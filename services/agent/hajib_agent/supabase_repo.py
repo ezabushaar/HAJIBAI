@@ -1,0 +1,217 @@
+"""Supabase adapter for TenantRepository, over the PostgREST HTTP API.
+
+Uses the SERVICE ROLE key, which bypasses row level security. That is why EVERY query here adds an
+organization_id filter itself, and why the tests assert it for every request. The service key comes
+from the environment and is never logged. Status: NOT yet run against the live project (needs the
+key and migration 0002); tested against a fake HTTP transport only.
+"""
+from __future__ import annotations
+
+import json
+import urllib.parse
+import urllib.request
+from datetime import date, datetime, time
+from typing import Callable
+
+from .models import (
+    Contact,
+    HoursWindow,
+    KnowledgeItem,
+    Message,
+    ReceptionistConfig,
+    RoutingRule,
+    ScheduleException,
+    TransferAttempt,
+)
+
+# (method, url, headers, body bytes | None) -> parsed JSON
+Transport = Callable[[str, str, dict[str, str], bytes | None], object]
+
+
+def _urllib_transport(method: str, url: str, headers: dict[str, str], body: bytes | None) -> object:
+    req = urllib.request.Request(url, data=body, headers=headers, method=method)
+    with urllib.request.urlopen(req, timeout=5) as resp:  # short timeout: a call is live
+        raw = resp.read()
+    return json.loads(raw) if raw else None
+
+
+def _t(value: str | None) -> time | None:
+    return time.fromisoformat(value) if value else None
+
+
+def _d(value: str | None) -> date | None:
+    return date.fromisoformat(value) if value else None
+
+
+class SupabaseRepository:
+    def __init__(self, base_url: str, service_key: str, transport: Transport | None = None) -> None:
+        if not base_url.startswith("https://"):
+            raise ValueError("Supabase URL must be https")
+        self._base = base_url.rstrip("/") + "/rest/v1"
+        self._headers = {
+            "apikey": service_key,
+            "Authorization": f"Bearer {service_key}",
+            "Content-Type": "application/json",
+        }
+        self._send = transport or _urllib_transport
+
+    # -- plumbing --------------------------------------------------------------------------
+    def _get(self, table: str, organization_id: str, **filters: str) -> list[dict]:
+        if not organization_id:
+            raise ValueError("organization_id is required")
+        params = {"select": "*", "organization_id": f"eq.{organization_id}"}
+        params.update({k: f"eq.{v}" for k, v in filters.items()})
+        url = f"{self._base}/{table}?{urllib.parse.urlencode(params)}"
+        rows = self._send("GET", url, self._headers, None)
+        return list(rows or [])  # type: ignore[arg-type]
+
+    def _post(self, table: str, row: dict) -> list[dict]:
+        headers = {**self._headers, "Prefer": "return=representation"}
+        rows = self._send("POST", f"{self._base}/{table}", headers, json.dumps(row).encode())
+        return list(rows or [])  # type: ignore[arg-type]
+
+    # -- routing by dialed number (the only query not scoped by organization) --------------
+    def find_org_for_number(self, dialed_e164: str) -> str | None:
+        params = urllib.parse.urlencode({"select": "organization_id", "e164": f"eq.{dialed_e164}"})
+        rows = self._send("GET", f"{self._base}/phone_numbers?{params}", self._headers, None) or []
+        if not rows:
+            return None
+        org_id = rows[0]["organization_id"]  # type: ignore[index]
+        orgs = self._send(
+            "GET",
+            f"{self._base}/organizations?" + urllib.parse.urlencode({"select": "status", "id": f"eq.{org_id}"}),
+            self._headers,
+            None,
+        ) or []
+        if not orgs or orgs[0]["status"] != "active":  # type: ignore[index]
+            return None
+        return str(org_id)
+
+    # -- reads -----------------------------------------------------------------------------
+    def get_published_config(self, organization_id: str) -> ReceptionistConfig | None:
+        rows = self._get("receptionist_configs", organization_id, published="true")
+        if not rows:
+            return None
+        r = rows[0]
+        return ReceptionistConfig(
+            organization_id=organization_id,
+            organization_name=r["display_name"],
+            timezone=r["timezone"],
+            greeting=r["greeting"],
+            languages=tuple(r["languages"]),
+            version=int(r["version"]),
+            published=True,
+        )
+
+    def hours(self, organization_id: str) -> list[HoursWindow]:
+        return [
+            HoursWindow(r["label"], int(r["weekday"]), time.fromisoformat(r["opens"]), time.fromisoformat(r["closes"]))
+            for r in self._get("hours_windows", organization_id)
+        ]
+
+    def exceptions(self, organization_id: str) -> list[ScheduleException]:
+        return [
+            ScheduleException(
+                label=r["label"],
+                on=date.fromisoformat(r["on_date"]),
+                closed=bool(r["closed"]),
+                opens=_t(r.get("opens")),
+                closes=_t(r.get("closes")),
+                note=r.get("note") or "",
+            )
+            for r in self._get("schedule_exceptions", organization_id)
+        ]
+
+    def knowledge(self, organization_id: str) -> list[KnowledgeItem]:
+        return [
+            KnowledgeItem(
+                id=r["id"],
+                category=r["category"],
+                question=r["question"],
+                content=r["answer"],
+                approved=bool(r["approved"]),
+                source=r["source"],
+                updated_at=datetime.fromisoformat(r["updated_at"].replace("Z", "+00:00")),
+                valid_from=_d(r.get("valid_from")),
+                valid_to=_d(r.get("valid_to")),
+                event_type=r.get("event_type"),
+            )
+            for r in self._get("knowledge_items", organization_id)
+        ]
+
+    def contacts(self, organization_id: str) -> list[Contact]:
+        return [
+            Contact(
+                id=r["id"],
+                label=r["display_name"],
+                phone_e164=r.get("phone_e164") or "",
+                enabled=bool(r["active"]),
+                approved=bool(r["approved"]),
+            )
+            for r in self._get("contacts", organization_id)
+        ]
+
+    def rules(self, organization_id: str) -> list[RoutingRule]:
+        return [
+            RoutingRule(
+                intent=r["intent"],
+                priority=int(r["priority"]),
+                contact_ids=tuple(r["contact_ids"]),
+                hours_label=r.get("hours_label"),
+                fallback=r["fallback"],
+            )
+            for r in self._get("routing_rules", organization_id)
+        ]
+
+    # -- writes ----------------------------------------------------------------------------
+    def save_message(self, message: Message) -> str:
+        if not message.organization_id:
+            raise ValueError("organization_id is required")
+        is_email = "@" in message.callback
+        row = {
+            "organization_id": message.organization_id,
+            "caller_name": message.caller_name,
+            "callback_email": message.callback if is_email else None,
+            "callback_phone": None if is_email else message.callback,
+            "body": message.summary,
+            "urgency": message.urgency,
+            "status": message.state,
+        }
+        created = self._post("messages", row)
+        message.id = str(created[0]["id"]) if created else message.id
+        return message.id
+
+    def messages(self, organization_id: str) -> list[Message]:
+        return [
+            Message(
+                id=r["id"],
+                organization_id=organization_id,
+                caller_name=r.get("caller_name") or "",
+                callback=r.get("callback_email") or r.get("callback_phone") or "",
+                summary=r["body"],
+                urgency=r["urgency"],
+                state=r["status"],
+            )
+            for r in self._get("messages", organization_id)
+        ]
+
+    def record_transfer_attempt(self, attempt: TransferAttempt) -> None:
+        if not attempt.organization_id:
+            raise ValueError("organization_id is required")
+        self._post(
+            "transfer_attempts",
+            {"organization_id": attempt.organization_id, "contact_id": attempt.contact_id, "status": attempt.outcome},
+        )
+
+    def transfer_attempts(self, organization_id: str) -> list[TransferAttempt]:
+        return [
+            TransferAttempt(organization_id, str(r["contact_id"] or ""), r["status"])
+            for r in self._get("transfer_attempts", organization_id)
+        ]
+
+    def record_call(self, organization_id: str, room_name: str, dialed_e164: str | None, language: str | None = None) -> str:
+        created = self._post(
+            "calls",
+            {"organization_id": organization_id, "room_name": room_name, "dialed_e164": dialed_e164, "language": language},
+        )
+        return str(created[0]["id"]) if created else ""

@@ -74,3 +74,9 @@ Not done:
 - The migration is NOT applied to the Supabase project yet. Applying it changes a real database, so it needs the owner's OK.
 - The same tests have not run against real Supabase. Real `auth.uid()`, role grants and the service role behave slightly differently from the stand-in (OPEN QUESTION until run there).
 - No dashboard, draft and publish screens, or call persistence yet. IMCA data is not loaded; IMCA fills it in once the system is live.
+
+## Phase 2 update (later 2026-12-08)
+
+- `supabase/migrations/0002_align_agent_fields.sql`: adds the agent's fields (config version, knowledge category, source and validity, contact approval, rule intent and contact list), rebuilds routing rules with a check that a rule can only point at its own organization's contacts, and allows all transfer outcomes the dialer can report. NOT applied to the live Supabase project yet; needs the owner's OK.
+- `services/agent/hajib_agent/supabase_repo.py`: production adapter over PostgREST with the service key. Every query filters by organization_id and tests assert it. Tested on a fake transport only; not run against the live project.
+- The agent loads this adapter unless HAJIB_DEMO_MODE=1. Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.

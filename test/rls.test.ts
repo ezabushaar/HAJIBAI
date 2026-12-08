@@ -36,7 +36,7 @@ beforeAll(async () => {
     grant execute on function auth.uid() to authenticated;
     grant usage on schema public to authenticated;
   `);
-  await db.exec(readFileSync("supabase/migrations/0001_init.sql", "utf8"));
+  await db.exec(readFileSync("supabase/migrations/0001_init.sql", "utf8") + readFileSync("supabase/migrations/0002_align_agent_fields.sql", "utf8"));
   // Fixture data, written as the privileged role (like the service role).
   await db.exec(`
     insert into organizations (id, name, slug) values
@@ -57,6 +57,9 @@ beforeAll(async () => {
     insert into contacts (id, organization_id, display_name) values
       ('a0000000-0000-0000-0000-0000000000c1', '${ORG_A}', 'A contact'),
       ('b0000000-0000-0000-0000-0000000000c2', '${ORG_B}', 'B contact');
+    insert into routing_rules (organization_id, intent, contact_ids) values
+      ('${ORG_A}', 'general', array['a0000000-0000-0000-0000-0000000000c1']::uuid[]),
+      ('${ORG_B}', 'general', array['b0000000-0000-0000-0000-0000000000c2']::uuid[]);
     insert into messages (organization_id, body) values
       ('${ORG_A}', 'msg for A'), ('${ORG_B}', 'msg for B');
     insert into calls (organization_id) values ('${ORG_A}'), ('${ORG_B}');
@@ -64,6 +67,7 @@ beforeAll(async () => {
 });
 
 const TABLES = [
+  "routing_rules",
   "organizations", "memberships", "phone_numbers", "receptionist_configs",
   "knowledge_items", "contacts", "messages", "calls",
 ];
@@ -178,5 +182,16 @@ describe("row level security, two tenants", () => {
     await expect(db.query(
       `insert into phone_numbers (organization_id, e164) values ('${ORG_A}', '+15550100002')`))
       .rejects.toThrow(/unique/);
+  });
+
+  it("a routing rule cannot point at another organization's contact", async () => {
+    await expect(db.query(
+      `insert into routing_rules (organization_id, intent, contact_ids)
+       values ('${ORG_A}', 'x', array['b0000000-0000-0000-0000-0000000000c2']::uuid[])`))
+      .rejects.toThrow(/another organization/);
+    await expect(asUser(USER_A_OWNER, () => db.query(
+      `insert into routing_rules (organization_id, intent, contact_ids)
+       values ('${ORG_A}', 'x', array['b0000000-0000-0000-0000-0000000000c2']::uuid[])`)))
+      .rejects.toThrow();
   });
 });

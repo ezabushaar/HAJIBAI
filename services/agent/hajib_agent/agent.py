@@ -37,7 +37,9 @@ def load_repository() -> TenantRepository:
     if os.environ.get("HAJIB_DEMO_MODE") == "1":
         logger.warning("DEMO MODE: using in-memory fixture data, not real tenant data")
         return demo_repository()
-    raise RuntimeError("No production repository yet. The Supabase adapter is Day 2. Set HAJIB_DEMO_MODE=1 for demo.")
+    from .supabase_repo import SupabaseRepository
+
+    return SupabaseRepository(_require_env("SUPABASE_URL"), _require_env("SUPABASE_SERVICE_ROLE_KEY"))
 
 
 def _speak(result: ToolResult) -> str:
