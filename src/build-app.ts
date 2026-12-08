@@ -9,17 +9,19 @@ declare module "@fastify/jwt" {
   }
 }
 
-export async function registerApp(app: FastifyInstance, opts: { db: Db; jwtSecret: string }) {
+export async function registerApp(app: FastifyInstance, opts: { db: Db | null; jwtSecret: string }) {
   await app.register(fastifyJwt, { secret: opts.jwtSecret });
 
-  app.get("/health", async () => ({ ok: true }));
+  app.get("/health", async () => ({ ok: true, db: opts.db !== null }));
 
   app.post("/auth/login", async (req, reply) => {
+    const db = opts.db;
+    if (!db) return reply.code(503).send({ error: "database unavailable" });
     const body = (req.body ?? {}) as { email?: unknown; password?: unknown };
     if (typeof body.email !== "string" || typeof body.password !== "string") {
       return reply.code(400).send({ error: "email and password are required" });
     }
-    const user = await findUserForLogin(opts.db, body.email);
+    const user = await findUserForLogin(db, body.email);
     if (!user || !verifyPassword(body.password, user.password_hash)) {
       return reply.code(401).send({ error: "invalid credentials" });
     }
@@ -30,6 +32,7 @@ export async function registerApp(app: FastifyInstance, opts: { db: Db; jwtSecre
   // Everything below requires a valid token. The tenant id comes only from that token.
   app.register(async (secured) => {
     secured.addHook("onRequest", async (req, reply) => {
+      if (!opts.db) return reply.code(503).send({ error: "database unavailable" });
       try {
         await req.jwtVerify();
       } catch {
@@ -37,11 +40,11 @@ export async function registerApp(app: FastifyInstance, opts: { db: Db; jwtSecre
       }
     });
 
-    secured.get("/customers", async (req) => scoped(opts.db, req.user.tenantId).customers.list());
+    secured.get("/customers", async (req) => scoped(opts.db!, req.user.tenantId).customers.list());
 
     secured.get("/customers/:id", async (req, reply) => {
       const { id } = req.params as { id: string };
-      const row = await scoped(opts.db, req.user.tenantId).customers.get(id);
+      const row = await scoped(opts.db!, req.user.tenantId).customers.get(id);
       if (!row) return reply.code(404).send({ error: "not found" });
       return row;
     });
@@ -52,7 +55,7 @@ export async function registerApp(app: FastifyInstance, opts: { db: Db; jwtSecre
         return reply.code(400).send({ error: "name is required" });
       }
       const phone = typeof body.phone === "string" ? body.phone : null;
-      const row = await scoped(opts.db, req.user.tenantId).customers.create({ name: body.name.trim(), phone });
+      const row = await scoped(opts.db!, req.user.tenantId).customers.create({ name: body.name.trim(), phone });
       return reply.code(201).send(row);
     });
   });
@@ -60,6 +63,6 @@ export async function registerApp(app: FastifyInstance, opts: { db: Db; jwtSecre
   return app;
 }
 
-export async function buildApp(opts: { db: Db; jwtSecret: string }) {
+export async function buildApp(opts: { db: Db | null; jwtSecret: string }) {
   return registerApp(Fastify({ logger: false }), opts);
 }

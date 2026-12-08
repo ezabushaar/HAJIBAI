@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
-import { PGlite } from "@electric-sql/pglite";
+import type { PGlite } from "@electric-sql/pglite";
 
 export type Db = PGlite;
 
@@ -38,6 +38,8 @@ CREATE INDEX IF NOT EXISTS customers_tenant_idx ON customers (tenant_id);
 `;
 
 export async function createDb(dataDir?: string): Promise<Db> {
+  // Loaded on first use so a failure to load the database engine cannot stop the server booting.
+  const { PGlite } = await import("@electric-sql/pglite");
   const db = dataDir ? new PGlite(dataDir) : new PGlite();
   await db.exec(SCHEMA);
   return db;
