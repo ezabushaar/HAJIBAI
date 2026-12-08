@@ -7,7 +7,7 @@ Source: HAJIB.AI Master build brief for Claude Code, reference date 2026-12-08. 
 | Item | State |
 | --- | --- |
 | Week 1 scaffold (`src/`, `test/`) | Fastify + in-process Postgres (PGlite). Login, tenants, customers, 12 isolation tests passing locally. |
-| Vercel project `hajibai` | Linked to this repo and builds. The deployed function fails at startup (500, no runtime log lines). Cause unconfirmed; most likely PGlite's WASM files are not bundled. Known issue, not fixed. |
+| Vercel project `hajibai` | Linked to this repo. Live at https://hajibai.vercel.app/health after fixing a startup crash (top-level await and process.exit in the entry file). Data is in memory and resets on each cold start, so it is a health check only, not a working product. Production branch is `week1-tenant-api` until `main` exists. |
 | Domain | `hajib.ai` showed as available on 2026-12-08. Not bought. Trademark: NO DATA. |
 | `CLAUDE.md` | A write to the repo root was refused by this session's permissions. Rules live in `docs/PROJECT_RULES.md`; copy them into `CLAUDE.md` by hand if wanted. |
 
