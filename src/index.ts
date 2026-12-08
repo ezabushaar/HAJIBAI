@@ -1,4 +1,4 @@
-import { buildApp } from "./app.js";
+import { buildApp } from "./build-app.js";
 import { createDb } from "./db/scoped.js";
 
 const secret = process.env.JWT_SECRET;

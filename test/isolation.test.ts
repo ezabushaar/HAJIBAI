@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { buildApp } from "../src/app.js";
+import { buildApp } from "../src/build-app.js";
 import { createDb, createTenant, createUser, scoped, type Db } from "../src/db/scoped.js";
 
 let db: Db;
