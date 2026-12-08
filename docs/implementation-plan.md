@@ -86,3 +86,10 @@ Not done:
 Next.js app (App Router, Tailwind) for organization staff: email-link sign-in, overview, messages (mark seen or done), calls, and settings (greeting as draft, approve and go live, add and approve answers, read-only hours and contacts). It uses the anon key and the user's session, so row level security decides what each user sees. It never holds the service key. Builds cleanly; NOT deployed and NOT run against the live project.
 
 Known gaps: no session-refresh proxy yet (sessions end after about an hour), accounts and organizations are created by HAJIB staff (no self-signup), hours and contacts are read-only in the UI, no Arabic or right-to-left layout yet, no visual review done. Needs a second Vercel project with root directory apps/dashboard and NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and NEXT_PUBLIC_SITE_URL set.
+
+## Deployed state (2026-12-08, evening)
+
+- Supabase: migrations 0001 and 0002 applied to project hajibai and verified (RLS on all tables, routing rules rebuilt). No data yet.
+- Vercel project hajibai-dashboard (root apps/dashboard) deploys from branch week1-tenant-api, state READY. It has Vercel login protection on, so only team members can open it. Uses the Supabase URL and the publishable key. The service key is NOT in this project.
+- Sign-in will not work yet: Supabase Auth needs the site URL and redirect URL (https://hajibai-dashboard.vercel.app/auth/callback) added, and a user plus organization membership must be created by staff.
+- Voice agent still not run: needs the LiveKit key secret and the agent environment (STT, LLM and TTS model names, Supabase URL and service key).
