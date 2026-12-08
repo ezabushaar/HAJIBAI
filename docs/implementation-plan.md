@@ -62,3 +62,15 @@ Without B1 there is no working voice agent, so Day 1's "one real test call" is b
 ## Next after Day 1
 
 Day 2 from the brief: Supabase schema and RLS, draft and publish settings, contact roster and FAQ screens, call event persistence, transfer outcomes, second-tenant isolation tests, notification outbox.
+
+## Phase 2 status (2026-12-08)
+
+Done and tested locally:
+- `supabase/migrations/0001_init.sql`: organizations, memberships, phone numbers, receptionist settings, hours, exceptions, knowledge, contacts, routing rules, calls, messages and transfer attempts. Every business table carries `organization_id` and has row level security.
+- Owners and admins write settings. Plain members read, and may change only a message's status. Browsers cannot create calls, messages, memberships or phone numbers. The agent uses the service role and must pass `organization_id` itself.
+- `test/rls.test.ts`: 27 two-tenant tests run on in-process Postgres (PGlite) with a stand-in for `auth.uid()`. Breaking a read policy on purpose made 9 of them fail, so they do catch leaks.
+
+Not done:
+- The migration is NOT applied to the Supabase project yet. Applying it changes a real database, so it needs the owner's OK.
+- The same tests have not run against real Supabase. Real `auth.uid()`, role grants and the service role behave slightly differently from the stand-in (OPEN QUESTION until run there).
+- No dashboard, draft and publish screens, or call persistence yet. IMCA data is not loaded; IMCA fills it in once the system is live.
