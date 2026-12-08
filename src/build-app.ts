@@ -1,4 +1,4 @@
-import Fastify from "fastify";
+import Fastify, { type FastifyInstance } from "fastify";
 import fastifyJwt from "@fastify/jwt";
 import { findUserForLogin, scoped, verifyPassword, type Db } from "./db/scoped.js";
 
@@ -9,8 +9,7 @@ declare module "@fastify/jwt" {
   }
 }
 
-export async function buildApp(opts: { db: Db; jwtSecret: string }) {
-  const app = Fastify({ logger: false });
+export async function registerApp(app: FastifyInstance, opts: { db: Db; jwtSecret: string }) {
   await app.register(fastifyJwt, { secret: opts.jwtSecret });
 
   app.get("/health", async () => ({ ok: true }));
@@ -59,4 +58,8 @@ export async function buildApp(opts: { db: Db; jwtSecret: string }) {
   });
 
   return app;
+}
+
+export async function buildApp(opts: { db: Db; jwtSecret: string }) {
+  return registerApp(Fastify({ logger: false }), opts);
 }

@@ -1,4 +1,5 @@
-import { buildApp } from "./build-app.js";
+import Fastify from "fastify";
+import { registerApp } from "./build-app.js";
 import { createDb } from "./db/scoped.js";
 
 const secret = process.env.JWT_SECRET;
@@ -8,7 +9,5 @@ if (!secret) {
 }
 
 const db = await createDb(process.env.DATA_DIR);
-const app = await buildApp({ db, jwtSecret: secret });
-const port = Number(process.env.PORT ?? 3000);
-await app.listen({ port, host: "0.0.0.0" });
-console.log(`Hajib API listening on ${port}`);
+const app = await registerApp(Fastify({ logger: true }), { db, jwtSecret: secret });
+await app.listen({ port: Number(process.env.PORT ?? 3000), host: "0.0.0.0" });
