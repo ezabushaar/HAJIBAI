@@ -80,3 +80,9 @@ Not done:
 - `supabase/migrations/0002_align_agent_fields.sql`: adds the agent's fields (config version, knowledge category, source and validity, contact approval, rule intent and contact list), rebuilds routing rules with a check that a rule can only point at its own organization's contacts, and allows all transfer outcomes the dialer can report. NOT applied to the live Supabase project yet; needs the owner's OK.
 - `services/agent/hajib_agent/supabase_repo.py`: production adapter over PostgREST with the service key. Every query filters by organization_id and tests assert it. Tested on a fake transport only; not run against the live project.
 - The agent loads this adapter unless HAJIB_DEMO_MODE=1. Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.
+
+## Dashboard (apps/dashboard)
+
+Next.js app (App Router, Tailwind) for organization staff: email-link sign-in, overview, messages (mark seen or done), calls, and settings (greeting as draft, approve and go live, add and approve answers, read-only hours and contacts). It uses the anon key and the user's session, so row level security decides what each user sees. It never holds the service key. Builds cleanly; NOT deployed and NOT run against the live project.
+
+Known gaps: no session-refresh proxy yet (sessions end after about an hour), accounts and organizations are created by HAJIB staff (no self-signup), hours and contacts are read-only in the UI, no Arabic or right-to-left layout yet, no visual review done. Needs a second Vercel project with root directory apps/dashboard and NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and NEXT_PUBLIC_SITE_URL set.
