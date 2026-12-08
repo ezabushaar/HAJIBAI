@@ -1,0 +1,15 @@
+[project]
+name = "hajib-agent"
+version = "0.1.0"
+description = "HAJIB.AI voice receptionist worker (Day 1: tenant config, hours, tools, LiveKit adapter)"
+requires-python = ">=3.12"
+dependencies = [
+  "livekit-agents==1.9.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

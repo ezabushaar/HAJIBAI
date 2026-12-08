@@ -1,0 +1,122 @@
+"""LiveKit adapter. Thin on purpose: all business rules live in the other modules.
+
+Status: written against livekit-agents 1.9.1 and the LiveKit docs as read on 2026-12-08. It has NOT
+been run against LiveKit Cloud because no credentials exist yet (blocker B1 in
+docs/implementation-plan.md). Treat it as unverified until `lk agent dev` runs a real session.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import os
+from datetime import date
+
+from livekit import rtc
+from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunContext, cli, function_tool
+
+from .fixtures import DEMO_A_NUMBER, demo_repository
+from .models import ToolResult
+from .prompt import build_instructions
+from .repository import TenantRepository
+from .tenant import Fallback, resolve_tenant
+from .tools import ToolBox
+
+logger = logging.getLogger("hajib.agent")
+server = AgentServer()
+
+
+def _require_env(name: str) -> str:
+    value = os.environ.get(name)
+    if not value:
+        # Administrator-facing message. Callers never see this.
+        raise RuntimeError(f"Missing required setting {name}. See docs/implementation-plan.md.")
+    return value
+
+
+def load_repository() -> TenantRepository:
+    if os.environ.get("HAJIB_DEMO_MODE") == "1":
+        logger.warning("DEMO MODE: using in-memory fixture data, not real tenant data")
+        return demo_repository()
+    raise RuntimeError("No production repository yet. The Supabase adapter is Day 2. Set HAJIB_DEMO_MODE=1 for demo.")
+
+
+def _speak(result: ToolResult) -> str:
+    return json.dumps({"ok": result.ok, **result.data, "offer_human": result.offer_human}, default=str)
+
+
+class Receptionist(Agent):
+    def __init__(self, box: ToolBox, instructions: str) -> None:
+        super().__init__(instructions=instructions)
+        self._box = box
+
+    @function_tool
+    async def get_organization_info(self, context: RunContext, topic: str) -> str:
+        """Look up an approved fact about the organization, such as address or services."""
+        return _speak(self._box.get_organization_info(topic))
+
+    @function_tool
+    async def get_schedule(self, context: RunContext, event_type: str, on_date: str) -> str:
+        """Get the approved schedule for an event type (for example jumuah) on a date, given as YYYY-MM-DD."""
+        try:
+            on = date.fromisoformat(on_date)
+        except ValueError:
+            return _speak(ToolResult(ok=False, data={"reason": "invalid_date"}))
+        return _speak(self._box.get_schedule(on, event_type))
+
+    @function_tool
+    async def search_knowledge(self, context: RunContext, query: str) -> str:
+        """Search the organization's approved answers for a caller's question."""
+        return _speak(self._box.search_knowledge(query))
+
+    @function_tool
+    async def resolve_transfer(self, context: RunContext, intent: str) -> str:
+        """Find who the caller may be connected to right now for this intent, such as general."""
+        return _speak(self._box.resolve_transfer(intent))
+
+    @function_tool
+    async def transfer_to_contact(self, context: RunContext, contact_id: str) -> str:
+        """Try to connect the caller to a contact returned by resolve_transfer. Reports the real outcome."""
+        return _speak(self._box.transfer_to_contact(contact_id))
+
+    @function_tool
+    async def create_message(self, context: RunContext, name: str, callback: str, summary: str, urgency: str) -> str:
+        """Save a message for staff. urgency is normal or urgent. Callback is a phone number or email."""
+        return _speak(self._box.create_message(name, callback, summary, urgency))
+
+
+@server.rtc_session(agent_name="hajib-receptionist")
+async def entrypoint(ctx: JobContext) -> None:
+    await ctx.connect()
+    participant = await ctx.wait_for_participant()
+
+    # Tenant comes from the number the carrier delivered the call to, never from caller ID.
+    if participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP:
+        dialed = participant.attributes.get("sip.trunkPhoneNumber")
+    elif os.environ.get("HAJIB_DEMO_MODE") == "1":
+        dialed = os.environ.get("HAJIB_DEMO_NUMBER", DEMO_A_NUMBER)  # browser test, demo only
+    else:
+        dialed = None
+
+    repo = load_repository()
+    resolved = resolve_tenant(repo, dialed)
+
+    session = AgentSession(
+        stt=_require_env("HAJIB_STT_MODEL"),
+        llm=_require_env("HAJIB_LLM_MODEL"),
+        tts=_require_env("HAJIB_TTS_MODEL"),
+    )
+
+    if isinstance(resolved, Fallback):
+        await session.start(agent=Agent(instructions="Say the given sentence once, then stop."), room=ctx.room, record=False)
+        await session.say(resolved.greeting)
+        ctx.shutdown(reason="no_tenant_for_route")
+        return
+
+    box = ToolBox(repo, resolved)
+    agent = Receptionist(box, build_instructions(resolved.config))
+    await session.start(agent=agent, room=ctx.room, record=False)  # recording stays off
+    await session.say(resolved.config.greeting)
+
+
+if __name__ == "__main__":
+    cli.run_app(server)
