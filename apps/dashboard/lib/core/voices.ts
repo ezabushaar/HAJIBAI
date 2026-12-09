@@ -10,6 +10,8 @@ export const VOICES = [
   { key: "edward", name: "Edward", note: "American, male, fast and emphatic" },
   { key: "sumayya", name: "Sumayya", note: "Arabic voice, Standard Arabic, warm and welcoming" },
   { key: "hamza", name: "Hamza", note: "Arabic voice, Standard Arabic, steady and trustworthy" },
+  { key: "rakan", name: "Rakan", note: "Saudi voice, Gulf Arabic, male, warm and friendly" },
+  { key: "lulwa", name: "Lulwa", note: "Saudi voice, Gulf Arabic, female, cheerful and gentle" },
   { key: "ara", name: "Ara", note: "American, warm and friendly, Arabic set to Saudi" },
   { key: "rex", name: "Rex", note: "American, confident and clear, Arabic set to Saudi" },
   { key: "astra", name: "Astra", note: "American, female, chipper and upbeat" },
