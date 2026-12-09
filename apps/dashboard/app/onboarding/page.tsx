@@ -10,8 +10,13 @@ import { Wordmark } from "@/components/brand-mark";
 import { FormError, Notice } from "@/components/notice";
 import { SubmitButton } from "@/components/submit-button";
 import { TimezoneSelect } from "@/components/timezone-select";
+import { BusinessStart, type BusinessKind } from "@/components/business-start";
+import { HtmlLang } from "@/components/html-lang";
+import { TestCall } from "@/components/test-call";
+import { translator, type Locale, type MessageKey } from "@/lib/i18n/messages";
+import { getT } from "@/lib/i18n/server";
 import { btn, btnAccent, btnQuiet, input, label, link, panel } from "@/components/ui";
-import { defaultGreeting } from "@/lib/core/greeting";
+import { greetingFor } from "@/lib/core/greeting";
 import { formatPhone } from "@/lib/core/phone";
 import { integrationStatus } from "@/lib/server/env";
 import { planPrice } from "@/lib/server/stripe";
@@ -23,24 +28,20 @@ export const metadata: Metadata = { title: "Set up your receptionist" };
 // Reading a website takes a few seconds per page, and the first step can do that.
 export const maxDuration = 60;
 
-const TYPES: Array<[string, string]> = [
-  ["clinic", "Clinic or medical office"],
-  ["restaurant", "Restaurant or cafe"],
-  ["retail", "Retail"],
-  ["wholesale", "Wholesale or distribution"],
-  ["services", "Professional or home services"],
-  ["masjid", "Community or faith organization"],
-  ["other", "Something else"],
-];
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-// What can go wrong when joining from an invitation. Other codes belong to the setup forms.
-const INVITE_ERRORS: Record<string, string> = {
-  invalid: "That invitation has expired, was revoked or was already used. Ask the owner for a new one.",
-  other_email: "That invitation is for a different email address.",
-  has_org: "Your account already belongs to an organization.",
-  unconfirmed: "Your email address is not confirmed yet. Use the sign-in link from your email first.",
+const KIND_ICONS: Record<string, string> = {
+  restaurant: "M7 3v8a2 2 0 0 0 2 2v8M11 3v8M15 3c-1.5 2-2 4-2 7h3v11",
+  clinic: "M12 6v12M6 12h12M4 4h16v16H4z",
+  services: "M14.5 5.5a3.5 3.5 0 0 0-4.6 4.6L4 16v4h4l5.9-5.9a3.5 3.5 0 0 0 4.6-4.6l-2.3 2.3-2.4-.6-.6-2.4z",
+  retail: "M4 8h16l-1 12H5zM8 8V6a4 4 0 0 1 8 0v2",
+  wholesale: "M3 7h11v10H3zM14 10h4l3 3v4h-7M7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01",
+  masjid: "M12 3c2 2 4 3 4 6v1H8V9c0-3 2-4 4-6zM5 21V12h14v9M10 21v-4a2 2 0 0 1 4 0v4",
+  other: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12h8M12 8v8",
 };
-const STEPS = ["Your business", "Website", "Greeting and hours", "Subscription", "Phone number", "Go live"];
+const KINDS = ["restaurant", "clinic", "services", "retail", "wholesale", "masjid", "other"];
+const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+// What can go wrong when joining from an invitation. Other codes belong to the setup forms.
+const INVITE_ERRORS = new Set(["invalid", "other_email", "has_org", "unconfirmed"]);
+const STEPS: MessageKey[] = ["onb.step.business", "onb.step.website", "onb.step.greeting", "onb.step.plan", "onb.step.number", "onb.step.live"];
 
 type Params = { error?: string; paid?: string; n?: string; site?: string; skip?: string; read?: string };
 
@@ -48,15 +49,22 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const ctx = await currentOrg();
   if (!ctx) redirect("/login");
+  const { t, locale } = await getT();
 
   if (!ctx.org) {
     const zones = Intl.supportedValuesOf("timeZone");
     // Someone invited as staff who signed in without the invitation link joins from here.
     const email = confirmedEmail(ctx.user);
     const invites = email ? await invitesForEmail(email) : [];
-    const inviteError = sp.error && INVITE_ERRORS[sp.error];
+    const inviteError = sp.error && INVITE_ERRORS.has(sp.error) ? t(`onb.invite.${sp.error}` as MessageKey) : null;
+    const kinds: BusinessKind[] = KINDS.map((k) => ({
+      value: k,
+      name: t(`onb.kind.${k}` as MessageKey),
+      hint: t(`onb.kindHint.${k}` as MessageKey),
+      icon: KIND_ICONS[k]!,
+    }));
     return (
-      <Shell email={ctx.user.email ?? ""}>
+      <Shell email={ctx.user.email ?? ""} locale={locale}>
         {invites.length || inviteError ? (
           <div className="mb-8 space-y-3">
             {inviteError ? <Notice tone="bad">{inviteError}</Notice> : null}
@@ -64,55 +72,38 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
               <form key={i.id} action={acceptInvite} className={`${panel} flex flex-wrap items-center justify-between gap-3 p-4`}>
                 <input type="hidden" name="invite_id" value={i.id} />
                 <p className="text-sm">
-                  You were invited to join <span className="font-medium" dir="auto">{i.orgName}</span> as staff.
+                  {t("onb.invitedTo")} <span className="font-medium" dir="auto">{i.orgName}</span>
                 </p>
-                <SubmitButton className={btn} pendingText="Joining...">Join the team</SubmitButton>
+                <SubmitButton className={btn} pendingText={t("onb.joining")}>{t("onb.join")}</SubmitButton>
               </form>
             ))}
-            {invites.length ? <p className="text-sm text-neutral-600">Or set up your own business below.</p> : null}
+            {invites.length ? <p className="text-sm text-neutral-600">{t("onb.orOwn")}</p> : null}
           </div>
         ) : null}
-        <Progress flags={STEPS.map(() => false)} current={0} />
-        <h1 className="mt-8 text-2xl font-semibold tracking-[-0.02em]">Start with your website</h1>
-        <p className="mt-2 text-neutral-600">
-          Paste your website and we read it for your hours, services and common answers. You approve everything before a caller hears it.
-        </p>
-        <div className="mt-4"><FormError code={inviteError ? undefined : sp.error} /></div>
-        <form action={createOrg} className="mt-6 space-y-5">
-          <div>
-            <label htmlFor="website" className={label}>Website, optional</label>
-            <input
-              id="website"
-              name="website"
-              maxLength={300}
-              inputMode="url"
-              autoCapitalize="none"
-              autoCorrect="off"
-              autoComplete="url"
-              placeholder="example.com"
-              className={`${input} mt-1`}
+        <Progress flags={STEPS.map(() => false)} current={0} t={t} />
+        <div className="hj-enter">
+          <h1 className="mt-8 text-[1.75rem] font-semibold leading-tight tracking-[-0.025em]">{t("onb.startTitle")}</h1>
+          <p className="mt-2 text-neutral-600">{t("onb.startIntro")}</p>
+          <div className="mt-4"><FormError code={inviteError ? undefined : sp.error} locale={locale} /></div>
+          <form action={createOrg} className="mt-6 space-y-6">
+            <BusinessStart
+              kinds={kinds}
+              locale={locale}
+              text={{
+                kind: t("onb.kindLabel"),
+                name: t("onb.nameLabel"),
+                nameHint: t("onb.nameHint"),
+                website: t("onb.websiteLabel"),
+                websiteHint: t("onb.websiteHint"),
+                zone: t("onb.zoneLabel"),
+                preview: t("onb.previewLabel"),
+                previewEmpty: t("onb.previewEmpty"),
+              }}
+              zoneSelect={<TimezoneSelect zones={zones} className={`${input} mt-1`} />}
             />
-            <p className="mt-1 text-xs text-neutral-600">No website? Leave it empty and add answers by hand later.</p>
-          </div>
-          <div>
-            <label htmlFor="name" className={label}>Business name</label>
-            <input id="name" name="name" dir="auto" required minLength={2} maxLength={80} autoComplete="organization" className={`${input} mt-1`} />
-            <p className="mt-1 text-xs text-neutral-600">Callers hear this name.</p>
-          </div>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div>
-              <label htmlFor="business_type" className={label}>Kind of business</label>
-              <select id="business_type" name="business_type" defaultValue="other" className={`${input} mt-1`}>
-                {TYPES.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="timezone" className={label}>Time zone</label>
-              <TimezoneSelect zones={zones} className={`${input} mt-1`} />
-            </div>
-          </div>
-          <SubmitButton className={btn} pendingText="Creating...">Continue</SubmitButton>
-        </form>
+            <SubmitButton className={`${btn} h-11 px-6`} pendingText={t("onb.creating")}>{t("onb.continue")}</SubmitButton>
+          </form>
+        </div>
       </Shell>
     );
   }
@@ -137,64 +128,50 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
   const tries = Math.min(Number(sp.n ?? "0") || 0, 10);
   const prefill = (sp.site ?? "").slice(0, 300);
 
+  const readCount = Number(sp.read) || 0;
+  const days = DAYS.map((d) => t(`onb.day.${d}` as MessageKey));
+
   return (
-    <Shell email={ctx.user.email ?? ""}>
+    <Shell email={ctx.user.email ?? ""} locale={locale}>
       {waitingForPayment && tries < 8 ? <meta httpEquiv="refresh" content={`4;url=/onboarding?paid=1&n=${tries + 1}`} /> : null}
-      <Progress flags={doneFlags} current={order.indexOf(current) + 1} />
-      <h1 className="mt-8 text-2xl font-semibold tracking-[-0.02em]">
-        Set up <span dir="auto">{org.name}</span>
+      <Progress flags={doneFlags} current={order.indexOf(current) + 1} t={t} />
+      <h1 className="mt-8 text-[1.75rem] font-semibold leading-tight tracking-[-0.025em]">
+        {t("onb.setUp")} <span dir="auto">{org.name}</span>
       </h1>
-      <p className="mt-2 text-neutral-600">Nothing reaches a caller until the last step.</p>
+      <p className="mt-2 text-neutral-600">{t("onb.nothingReaches")}</p>
       <div className="mt-4 space-y-3">
-        <FormError code={sp.error} />
-        {!manager ? <Notice>Only an owner or admin of the organization can finish setup.</Notice> : null}
-        {sp.read ? (
-          <Notice tone="ok">
-            We read {sp.read === "1" ? "1 page" : `${Number(sp.read) || 0} pages`}. The answers we found wait for your approval in Knowledge.
-          </Notice>
-        ) : null}
-        {waitingForPayment ? <Notice tone="warn">Payment received. We are confirming it, which usually takes a few seconds. This page refreshes by itself.</Notice> : null}
-        {sp.paid === "0" ? <Notice>Checkout was closed before paying. You have not been charged.</Notice> : null}
+        <FormError code={sp.error} locale={locale} />
+        {!manager ? <Notice>{t("onb.ownerOnly")}</Notice> : null}
+        {sp.read ? <Notice tone="ok">{readCount === 1 ? t("onb.readOne") : t("onb.readMany", { n: readCount })}</Notice> : null}
+        {waitingForPayment ? <Notice tone="warn">{t("onb.paymentWait")}</Notice> : null}
+        {sp.paid === "0" ? <Notice>{t("onb.checkoutClosed")}</Notice> : null}
       </div>
 
       <ol className="mt-8 space-y-3">
-        <Step n={1} title="Your website" done={!!site} open={current === "website"} summary={site ? site.url ?? site.title : "Skipped. You can add it in Knowledge."} skipped={!site && current !== "website"}>
-          <p className="text-sm text-neutral-600">
-            We read up to a few dozen pages of your site and turn them into answers. Nothing is used until you approve it. This takes up to a minute.
-          </p>
+        <Step n={1} t={t} title={t("onb.step.website")} done={!!site} open={current === "website"} summary={site ? site.url ?? site.title : t("onb.websiteSkipped")} skipped={!site && current !== "website"}>
+          <p className="text-sm text-neutral-600">{t("onb.websiteIntro")}</p>
           <form action={readSite} className="mt-4 space-y-4">
             <input type="hidden" name="from" value="onboarding" />
             <div>
-              <label htmlFor="url" className={label}>Website address</label>
-              <input
-                id="url"
-                name="url"
-                required
-                maxLength={300}
-                inputMode="url"
-                autoCapitalize="none"
-                autoCorrect="off"
-                defaultValue={prefill}
-                placeholder="example.com"
-                className={`${input} mt-1`}
-              />
+              <label htmlFor="url" className={label}>{t("onb.websiteAddress")}</label>
+              <input id="url" name="url" required maxLength={300} inputMode="url" autoCapitalize="none" autoCorrect="off" defaultValue={prefill} placeholder="example.com" dir="ltr" className={`${input} mt-1`} />
             </div>
             <label className="flex items-start gap-3 text-sm">
               <input type="checkbox" name="mine" required className="mt-0.5 h-4 w-4 accent-carbon" />
-              <span>This is my organization&apos;s website, and I may use its content.</span>
+              <span>{t("onb.websiteMine")}</span>
             </label>
             <div className="flex flex-wrap items-center gap-4">
-              <SubmitButton className={btn} pendingText="Reading your website..." disabled={!manager}>Read my website</SubmitButton>
-              <Link href="/onboarding?skip=1" className={`${link} text-sm`}>Skip, I have no website</Link>
+              <SubmitButton className={btn} pendingText={t("onb.reading")} disabled={!manager}>{t("onb.readSite")}</SubmitButton>
+              <Link href="/onboarding?skip=1" className={`${link} text-sm`}>{t("onb.skipSite")}</Link>
             </div>
           </form>
         </Step>
 
-        <Step n={2} title="Greeting and hours" done={steps.basics} open={current === "basics"} summary={setup.config?.greeting ?? ""}>
+        <Step n={2} t={t} title={t("onb.step.greeting")} done={steps.basics} open={current === "basics"} summary={setup.config?.greeting ?? ""}>
           <form action={saveBasics} className="space-y-5">
             <input type="hidden" name="from" value="onboarding" />
             <div>
-              <label htmlFor="greeting" className={label}>Greeting, spoken at the start of every call</label>
+              <label htmlFor="greeting" className={label}>{t("onb.greetingLabel")}</label>
               <textarea
                 id="greeting"
                 name="greeting"
@@ -203,138 +180,178 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
                 maxLength={500}
                 required
                 className={`${input} mt-1`}
-                defaultValue={setup.config?.greeting || defaultGreeting(org.name, org.businessType)}
+                defaultValue={setup.config?.greeting || greetingFor(locale, org.name, org.businessType)}
               />
-              <p className="mt-1 text-xs text-neutral-600">It must tell callers they are speaking with an AI assistant. Write it in the language most of your callers use.</p>
+              <p className="mt-1 text-xs text-neutral-600">{t("onb.greetingHint")}</p>
             </div>
             <fieldset>
-              <legend className={label}>Opening hours</legend>
-              <p className="text-xs text-neutral-600">Optional here. You can set different hours per day afterwards.</p>
+              <legend className={label}>{t("onb.hoursLabel")}</legend>
+              <p className="text-xs text-neutral-600">{t("onb.hoursHint")}</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                {DAYS.map((d, i) => (
+                {days.map((d, i) => (
                   <label
                     key={d}
-                    className="flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-neutral-300 px-3 text-sm has-checked:border-carbon has-checked:bg-neutral-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal-600"
+                    className="flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-neutral-300 px-3.5 text-sm transition-colors has-checked:border-carbon has-checked:bg-carbon has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal-600"
                   >
-                    <input type="checkbox" name="day" value={i} defaultChecked={i < 5} className="h-4 w-4 accent-carbon" /> {d}
+                    <input type="checkbox" name="day" value={i} defaultChecked={i < 5} className="sr-only" /> {d}
                   </label>
                 ))}
               </div>
               <div className="mt-3 flex flex-wrap items-end gap-3">
                 <div>
-                  <label htmlFor="opens" className="block text-xs text-neutral-600">Opens</label>
+                  <label htmlFor="opens" className="block text-xs text-neutral-600">{t("onb.opens")}</label>
                   <input id="opens" name="opens" type="time" defaultValue="09:00" className={`${input} mt-1`} />
                 </div>
                 <div>
-                  <label htmlFor="closes" className="block text-xs text-neutral-600">Closes</label>
+                  <label htmlFor="closes" className="block text-xs text-neutral-600">{t("onb.closes")}</label>
                   <input id="closes" name="closes" type="time" defaultValue="17:00" className={`${input} mt-1`} />
                 </div>
               </div>
             </fieldset>
-            <SubmitButton className={btn} pendingText="Saving..." disabled={!manager}>Save and continue</SubmitButton>
+            <SubmitButton className={btn} pendingText={t("common.saving")} disabled={!manager}>{t("onb.saveContinue")}</SubmitButton>
           </form>
         </Step>
 
+        {steps.basics && current !== "done" ? (
+          <li className="hj-pop overflow-hidden rounded-2xl bg-carbon p-5 text-white sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="min-w-0">
+                <div className="text-xs font-medium text-teal-300">{t("onb.tryEyebrow")}</div>
+                <h2 className="mt-1 text-lg font-semibold">{t("onb.tryTitle")}</h2>
+                <p className="mt-1 max-w-md text-sm text-white/70">{t("onb.tryIntro")}</p>
+              </div>
+              <TestCall tone="dark" locale={locale} />
+            </div>
+          </li>
+        ) : null}
+
         <Step
           n={3}
-          title="Subscription"
+          t={t}
+          title={t("onb.step.plan")}
           done={steps.plan}
           open={current === "plan"}
           summary={
             setup.billing?.plan === "pilot"
-              ? "Pilot plan, nothing to pay"
+              ? t("onb.planPilot")
               : setup.trial.active
-                ? `Free trial: ${setup.trial.daysLeft} days and ${setup.trial.callsLeft} calls left, no card needed`
-                : "Active"
+                ? t("onb.planTrial", { days: setup.trial.daysLeft, calls: setup.trial.callsLeft })
+                : t("onb.planActive")
           }
         >
           {price ? (
             <p className="text-neutral-600">
-              {price.productName ?? "HAJIB.AI receptionist"}: <strong className="text-carbon">{price.amountLabel}</strong> per {price.interval}. Includes one local phone number.
+              {price.productName ?? "HAJIB.AI"}: <strong className="text-carbon">{price.amountLabel}</strong> / {price.interval}. {t("onb.planIncludes")}
             </p>
           ) : null}
           {status.billingReady ? (
             <form action={startCheckout} className="mt-4">
               <input type="hidden" name="from" value="onboarding" />
-              <SubmitButton className={btn} pendingText="Opening checkout..." disabled={!manager}>Continue to payment</SubmitButton>
-              <p className="mt-2 text-xs text-neutral-600">You pay on Stripe&apos;s secure page and can cancel from your billing page.</p>
+              <SubmitButton className={btn} pendingText={t("onb.openingCheckout")} disabled={!manager}>{t("onb.toPayment")}</SubmitButton>
+              <p className="mt-2 text-xs text-neutral-600">{t("onb.stripeNote")}</p>
             </form>
           ) : (
-            <Notice>Billing is not open yet, so there is nothing to pay today. Your setup is saved, and this step opens as soon as billing does.</Notice>
+            <Notice>{t("onb.billingClosed")}</Notice>
           )}
         </Step>
 
-        <Step n={4} title="Phone number" done={steps.number} open={current === "number"} summary={setup.number ? formatPhone(setup.number) : ""}>
-          <p className="text-neutral-600">Pick a local number for callers to reach your receptionist. It is connected automatically.</p>
-          <Link href="/dashboard/number" className={`${btn} mt-4`}>Choose your number</Link>
+        <Step n={4} t={t} title={t("onb.step.number")} done={steps.number} open={current === "number"} summary={setup.number ? formatPhone(setup.number) : ""}>
+          <p className="text-neutral-600">{t("onb.numberIntro")}</p>
+          <Link href="/dashboard/number" className={`${btn} mt-4`}>{t("onb.chooseNumber")}</Link>
         </Step>
 
-        <Step n={5} title="Approve and go live" done={steps.live} open={current === "live"} summary={status.voiceServiceLive ? "Live" : "Approved"}>
-          <p className="text-neutral-600">
-            Before you approve, check the answers callers ask for most. You can do it now or after going live, and only approved answers are ever used.
-          </p>
+        <Step n={5} t={t} title={t("onb.step.live")} done={steps.live} open={current === "live"} summary={status.voiceServiceLive ? t("onb.isLive") : t("onb.isApproved")}>
+          <p className="text-neutral-600">{t("onb.liveIntro")}</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <form action={setLive}>
               <input type="hidden" name="from" value="onboarding" />
               <input type="hidden" name="live" value="1" />
-              <SubmitButton className={btnAccent} pendingText="Going live..." disabled={!manager}>Approve and go live</SubmitButton>
+              <SubmitButton className={btnAccent} pendingText={t("onb.goingLive")} disabled={!manager}>{t("onb.goLive")}</SubmitButton>
             </form>
-            <Link href="/dashboard/knowledge" className={btnQuiet}>Check knowledge first</Link>
+            <Link href="/dashboard/knowledge" className={btnQuiet}>{t("onb.checkKnowledge")}</Link>
           </div>
         </Step>
       </ol>
 
       {current === "done" ? (
-        <div className="mt-8 space-y-3">
-          {status.voiceServiceLive ? (
-            <Notice tone="ok">Setup is complete. Calls to {setup.number ? formatPhone(setup.number) : "your number"} are answered by your receptionist.</Notice>
-          ) : (
-            <Notice tone="warn">
-              Your side of setup is complete. Calls to {setup.number ? formatPhone(setup.number) : "your number"} are not answered yet, because the phone service is not switched on.
-            </Notice>
-          )}
-          <Link href="/dashboard" className={btn}>Open your dashboard</Link>
+        <div className="mt-8">
+          <Celebrate title={t("onb.doneTitle")}>
+            {status.voiceServiceLive
+              ? t("onb.doneLive", { number: setup.number ? formatPhone(setup.number) : t("onb.yourNumber") })
+              : t("onb.donePending", { number: setup.number ? formatPhone(setup.number) : t("onb.yourNumber") })}
+          </Celebrate>
+          <Link href="/dashboard" className={`${btn} mt-5`}>{t("onb.openDashboard")}</Link>
         </div>
       ) : (
         <p className="mt-8 text-sm">
-          <Link href="/dashboard" className="text-neutral-600 underline underline-offset-2 hover:text-carbon">Finish later and open the dashboard</Link>
+          <Link href="/dashboard" className="text-neutral-600 underline underline-offset-2 hover:text-carbon">{t("onb.finishLater")}</Link>
         </p>
       )}
     </Shell>
   );
 }
 
-// Where the person is in setup: six short bars, and the step named in words for screen readers.
-function Progress({ flags, current }: { flags: boolean[]; current: number }) {
+type T = ReturnType<typeof translator>;
+
+// A finished setup: rings that open out once, and a check that draws itself.
+function Celebrate({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div role="status" className="hj-pop relative overflow-hidden rounded-2xl bg-carbon p-6 text-white sm:p-8">
+      <div aria-hidden className="pointer-events-none absolute -end-10 -top-10 h-48 w-48">
+        {[0, 1, 2].map((i) => (
+          <span key={i} className="hj-ripple absolute inset-0 rounded-full border border-teal-400/40" style={{ animationDelay: `${i * 0.35}s` }} />
+        ))}
+      </div>
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-teal-500 text-carbon">
+        <svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+          <path className="hj-draw" d="m5 12.5 4.5 4.5L19 7.5" />
+        </svg>
+      </span>
+      <h2 className="mt-4 text-xl font-semibold">{title}</h2>
+      <p className="mt-1 max-w-md text-sm text-white/75">{children}</p>
+    </div>
+  );
+}
+
+// Where the person is in setup: six bars that fill as steps finish, and the step in words.
+function Progress({ flags, current, t }: { flags: boolean[]; current: number; t: T }) {
   const at = Math.min(current, STEPS.length - 1);
   const done = flags.filter(Boolean).length;
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3 text-xs">
         <span className="font-medium text-carbon">
-          {current >= STEPS.length ? "All steps done" : `Step ${at + 1} of ${STEPS.length}: ${STEPS[at]}`}
+          {current >= STEPS.length ? t("onb.allDone") : t("onb.stepOf", { n: at + 1, total: STEPS.length, name: t(STEPS[at]!) })}
         </span>
-        <span className="font-mono tabular-nums text-slate">{done} of {STEPS.length} done</span>
+        <span className="font-mono tabular-nums text-slate">{t("onb.doneOf", { n: done, total: STEPS.length })}</span>
       </div>
-      <div className="mt-2 flex gap-1" role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={STEPS.length} aria-valuenow={done}>
+      <div className="mt-2 flex gap-1" role="progressbar" aria-label={t("onb.progress")} aria-valuemin={0} aria-valuemax={STEPS.length} aria-valuenow={done}>
         {STEPS.map((name, i) => (
-          <span key={name} className={`h-1.5 flex-1 rounded-full ${flags[i] ? "bg-carbon" : i === at ? "bg-neutral-400" : "bg-neutral-200"}`} />
+          <span key={name} className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-200">
+            <span
+              className={`absolute inset-y-0 start-0 rounded-full transition-[width] duration-700 ease-[cubic-bezier(0.2,0,0,1)] ${flags[i] ? "w-full bg-carbon" : i === at ? "w-1/3 bg-neutral-400" : "w-0"}`}
+              style={{ transitionDelay: `${i * 80}ms` }}
+            />
+          </span>
         ))}
       </div>
     </div>
   );
 }
 
-function Shell({ email, children }: { email: string; children: React.ReactNode }) {
+function Shell({ email, locale, children }: { email: string; locale: Locale; children: React.ReactNode }) {
+  const t = translator(locale);
+  const dir = locale === "ar" ? "rtl" : "ltr";
   return (
-    <main className="mx-auto max-w-2xl px-4 py-8 sm:px-5 sm:py-10">
+    <main lang={locale} dir={dir} className="mx-auto max-w-2xl px-4 py-8 sm:px-5 sm:py-10">
+      <HtmlLang lang={locale} dir={dir} />
       <div className="mb-8 flex items-center justify-between gap-4">
         <Link href="/" className="block w-fit rounded p-1 focus-visible:outline-2 focus-visible:outline-teal-600" aria-label="HAJIB.AI">
           <Wordmark className="h-[18px] w-auto text-carbon" />
         </Link>
         <form action={signOut} className="flex items-center gap-3 text-sm text-neutral-600">
-          <span className="hidden sm:inline">{email}</span>
-          <button className="underline underline-offset-2 hover:text-carbon">Sign out</button>
+          <span className="hidden sm:inline" dir="ltr">{email}</span>
+          <button className="underline underline-offset-2 hover:text-carbon">{t("account.signOut")}</button>
         </form>
       </div>
       {children}
@@ -342,26 +359,30 @@ function Shell({ email, children }: { email: string; children: React.ReactNode }
   );
 }
 
-function Step({ n, title, done, open, summary, skipped, children }: {
-  n: number; title: string; done: boolean; open: boolean; summary: string; skipped?: boolean; children: React.ReactNode;
+function Step({ n, t, title, done, open, summary, skipped, children }: {
+  n: number; t: T; title: string; done: boolean; open: boolean; summary: string; skipped?: boolean; children: React.ReactNode;
 }) {
   return (
-    <li className={`${panel} ${open ? "border-carbon shadow-[0_0_0_1px_var(--color-carbon)]" : ""} p-4 sm:p-5`} aria-current={open ? "step" : undefined}>
+    <li className={`${panel} transition-shadow duration-300 ${open ? "border-carbon shadow-[0_0_0_1px_var(--color-carbon)]" : ""} p-4 sm:p-5`} aria-current={open ? "step" : undefined}>
       <div className="flex items-start gap-4">
         <span
           aria-hidden
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-xs ${
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-xs transition-colors duration-300 ${
             done ? "bg-carbon text-white" : open ? "border border-carbon text-carbon" : "bg-neutral-100 text-neutral-500"
           }`}
         >
-          {done ? "✓" : skipped ? "-" : `0${n}`}
+          {done ? (
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
+              <path className="hj-draw" d="m5 12.5 4.5 4.5L19 7.5" />
+            </svg>
+          ) : skipped ? "-" : `0${n}`}
         </span>
         <div className="min-w-0 flex-1">
           <h2 className={`font-semibold leading-8 ${!open && !done ? "text-neutral-600" : ""}`}>
-            {title} <span className="sr-only">{done ? "(done)" : open ? "(current step)" : skipped ? "(skipped)" : "(not started)"}</span>
+            {title} <span className="sr-only">{done ? t("onb.sr.done") : open ? t("onb.sr.current") : skipped ? t("onb.sr.skipped") : t("onb.sr.notStarted")}</span>
           </h2>
           {(done || skipped) && summary && !open ? <p className="truncate text-sm text-neutral-600" dir="auto">{summary}</p> : null}
-          {open ? <div className="mt-3">{children}</div> : null}
+          {open ? <div className="hj-enter mt-3">{children}</div> : null}
         </div>
       </div>
     </li>

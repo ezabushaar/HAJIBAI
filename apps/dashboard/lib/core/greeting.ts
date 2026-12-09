@@ -17,3 +17,12 @@ export function defaultGreeting(name: string, businessType: string): string {
   const opening = businessType === "masjid" ? "Assalamu alaikum, thank you" : "Thank you";
   return `${opening} for calling ${name}. I am an AI assistant. How can I help you?`;
 }
+
+// The same default in Arabic, for owners using the dashboard in Arabic.
+export function defaultGreetingAr(name: string, businessType: string): string {
+  const opening = businessType === "masjid" ? "السلام عليكم، شكرًا" : "أهلًا بك، شكرًا";
+  return `${opening} لاتصالك بـ${name}. أنا مساعد ذكاء اصطناعي. كيف أقدر أساعدك؟`;
+}
+
+export const greetingFor = (locale: string, name: string, businessType: string) =>
+  locale === "ar" ? defaultGreetingAr(name, businessType) : defaultGreeting(name, businessType);

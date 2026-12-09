@@ -108,6 +108,25 @@ html {
   animation: hj-pulse-ring 2.4s cubic-bezier(0.2, 0, 0, 1) infinite;
 }
 
+@keyframes hj-ripple-out {
+  from { transform: scale(0.4); opacity: 0.9; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+.hj-ripple {
+  animation: hj-ripple-out 1.8s cubic-bezier(0.2, 0, 0, 1) 2 both;
+}
+@keyframes hj-draw-in {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+.hj-draw {
+  stroke-dasharray: 24;
+  animation: hj-draw-in 450ms 150ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hj-ripple, .hj-draw { animation: none; stroke-dasharray: none; }
+}
+
 @keyframes hj-pop-in {
   from { opacity: 0; transform: scale(0.96) translateY(4px); }
   to { opacity: 1; transform: none; }
