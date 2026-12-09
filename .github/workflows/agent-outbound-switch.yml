@@ -1,0 +1,51 @@
+name: Agent outbound switch
+
+# Turns AI outbound calls ("Have Hajib call") and live transfer on or off on the voice agent, and
+# gives it the outbound trunk id. Started by hand only. Neither value is a secret. The LiveKit keys
+# come from the repository secrets and are never printed. The agent restarts with the new values.
+
+on:
+  workflow_dispatch:
+    inputs:
+      allow_real_outbound:
+        description: "Let the voice agent place real calls (Have Hajib call, live transfer)"
+        type: choice
+        options: ["false", "true"]
+        default: "false"
+      outbound_trunk_id:
+        description: "LiveKit outbound trunk id"
+        required: true
+        default: "ST_FmiHSwLPfKdg"
+
+concurrency:
+  group: agent-outbound-switch
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      LIVEKIT_URL: ${{ secrets.LIVEKIT_URL || vars.LIVEKIT_URL || 'wss://hajibai-m5dp93jv.livekit.cloud' }}
+      LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+      LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+      ALLOW: ${{ inputs.allow_real_outbound }}
+      TRUNK: ${{ inputs.outbound_trunk_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the values
+        run: |
+          case "$ALLOW" in true|false) ;; *) echo "::error::allow_real_outbound must be true or false"; exit 1;; esac
+          echo "$TRUNK" | grep -Eq '^ST_[A-Za-z0-9]{6,40}$' || { echo "::error::The trunk id must look like ST_..."; exit 1; }
+      - name: Install the LiveKit CLI
+        run: curl -sSL https://get.livekit.io/cli | bash
+      - name: Update the agent's settings (adds or changes these two, keeps every other secret)
+        working-directory: services/agent
+        run: |
+          lk agent update-secrets \
+            --secrets "LIVEKIT_SIP_OUTBOUND_TRUNK_ID=$TRUNK" \
+            --secrets "ALLOW_REAL_OUTBOUND=$ALLOW"
+          echo "Voice agent: ALLOW_REAL_OUTBOUND=$ALLOW, outbound trunk $TRUNK. The agent restarts with them."
