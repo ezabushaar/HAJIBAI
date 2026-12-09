@@ -6,6 +6,7 @@ docs/implementation-plan.md). Treat it as unverified until `lk agent dev` runs a
 """
 from __future__ import annotations
 
+import copy
 import json
 import logging
 import asyncio
@@ -16,11 +17,12 @@ from datetime import date, datetime, timezone
 from livekit import api, rtc
 from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunContext, cli, function_tool
 
-from .calls import SILENCE_PROMPT, SUMMARY_INSTRUCTIONS, WRAP_UP, Transcript, choose_greeting, goodbye_for
+from .calls import SUMMARY_INSTRUCTIONS, Transcript, choose_greeting, goodbye_for
 from .fixtures import DEMO_A_NUMBER, demo_repository
 from .lang import announce_language
 from .models import ToolResult
 from .prompt import build_instructions
+from .speech import MIN_UNHEARD_SPEECH, PHONE_TURN_HANDLING, TRANSCRIPTION_TIMEOUT, phrase, stt_keyterms
 from .repository import TenantRepository
 from .tenant import Fallback, resolve_tenant
 from .tools import ToolBox
@@ -69,6 +71,27 @@ def tts_for(voice_name: str | None):
     return inference.TTS(model=model, voice=voice, fallback=[{"model": fallback_model, "voice": fallback_voice}])
 
 
+def session_options(config) -> dict:
+    """Everything AgentSession is built with for one phone call. Argument names checked against 1.9.1.
+
+    Turn-taking is pinned for phone lines (see speech.py). The organization's name is given to the
+    speech-to-text as a word to expect, so it is heard right when the caller says it.
+    """
+    options = {
+        "stt": _require_env("HAJIB_STT_MODEL"),
+        "llm": _require_env("HAJIB_LLM_MODEL"),
+        "tts": tts_for(None if config is None else config.voice),
+        "turn_handling": copy.deepcopy(PHONE_TURN_HANDLING),
+        "transcription_timeout": TRANSCRIPTION_TIMEOUT,
+        "user_away_timeout": float(config.silence_seconds) if config else 15.0,
+    }
+    if config is not None:
+        terms = stt_keyterms(config.organization_name)
+        if terms:
+            options["stt_context_options"] = {"keyterms": terms}
+    return options
+
+
 def load_repository() -> TenantRepository:
     if os.environ.get("HAJIB_DEMO_MODE") == "1":
         logger.warning("DEMO MODE: using in-memory fixture data, not real tenant data")
@@ -100,6 +123,7 @@ class Receptionist(Agent):
         super().__init__(instructions=instructions)
         self._box = box
         self._voice_language: str | None = None
+        self.language: str | None = None  # the language of the last thing said, "en" or "ar"
         self._end_call = end_call  # async (reason) -> None, set for live calls
 
     def tts_node(self, text, model_settings):
@@ -112,6 +136,7 @@ class Receptionist(Agent):
         return Agent.default.tts_node(self, announce_language(text, self._follow_language), model_settings)
 
     def _follow_language(self, language: str) -> None:
+        self.language = language
         if language == self._voice_language:
             return
         if set_voice_language(self.session.tts, language):
@@ -161,6 +186,11 @@ class Receptionist(Agent):
         return _speak(ToolResult(ok=True, data={"ended": True}))
 
     @function_tool
+    async def check_callback(self, context: RunContext, callback: str) -> str:
+        """Check a callback phone number or email before saving a message. For a phone number it returns read_back_en and read_back_ar: say the one in the caller's language, exactly as written, and ask if it is right."""
+        return _speak(self._box.check_callback(callback))
+
+    @function_tool
     async def create_message(self, context: RunContext, name: str, callback: str, summary: str, urgency: str) -> str:
         """Save a message for staff. urgency is normal or urgent. Callback is a phone number or email."""
         return _speak(self._box.create_message(name, callback, summary, urgency))
@@ -202,12 +232,7 @@ async def entrypoint(ctx: JobContext) -> None:
             logger.exception("could not check the blocked list")
 
     config = None if isinstance(resolved, Fallback) else resolved.config
-    session = AgentSession(
-        stt=_require_env("HAJIB_STT_MODEL"),
-        llm=_require_env("HAJIB_LLM_MODEL"),
-        tts=tts_for(None if config is None else config.voice),
-        user_away_timeout=float(config.silence_seconds) if config else 15.0,
-    )
+    session = AgentSession(**session_options(config))
 
     if isinstance(resolved, Fallback):
         await session.start(agent=Agent(instructions="Say the given sentence once, then stop."), room=ctx.room, record=False)
@@ -241,13 +266,19 @@ async def entrypoint(ctx: JobContext) -> None:
             if text:
                 transcript.add(getattr(item, "role", ""), text)
 
+    agent_ref: dict = {}
+
+    def _language() -> str | None:
+        agent = agent_ref.get("agent")
+        return getattr(agent, "language", None)
+
     async def end_call(reason: str) -> None:
         if ended["done"]:
             return
         ended["done"] = True
         ended["reason"] = reason
         try:
-            handle = session.say(goodbye_for(config), allow_interruptions=False)
+            handle = session.say(goodbye_for(config, _language()), allow_interruptions=False)
             await handle.wait_for_playout()
         except Exception:
             logger.exception("could not say goodbye")
@@ -291,7 +322,7 @@ async def entrypoint(ctx: JobContext) -> None:
     # Silence: ask once, then end the call if the caller still says nothing.
     async def _on_away() -> None:
         try:
-            handle = session.say(SILENCE_PROMPT)
+            handle = session.say(phrase("silence", _language()))
             await handle.wait_for_playout()
             await asyncio.sleep(max(5.0, config.silence_seconds / 2))
             if session.user_state == "away" and not ended["done"]:
@@ -310,7 +341,7 @@ async def entrypoint(ctx: JobContext) -> None:
         await asyncio.sleep(max(0, total - 60))
         if not ended["done"]:
             try:
-                await session.say(WRAP_UP).wait_for_playout()
+                await session.say(phrase("wrap_up", _language())).wait_for_playout()
             except Exception:
                 logger.exception("could not warn about the time limit")
         await asyncio.sleep(60)
@@ -338,6 +369,21 @@ async def entrypoint(ctx: JobContext) -> None:
         greeting = f"{greeting} This call is transcribed."
 
     agent = Receptionist(box, build_instructions(config, reasons), end_call=end_call)
+    agent_ref["agent"] = agent
+
+    # Repair: the caller spoke but no words came through. Ask once, briefly, in their language,
+    # instead of leaving them in silence. Very short sounds are line noise, not speech.
+    @session.on("user_transcription_timeout")
+    def _not_heard(ev) -> None:
+        if ended["done"] or getattr(ev, "speech_duration", 0.0) < MIN_UNHEARD_SPEECH:
+            return
+        if session.agent_state == "speaking":
+            return
+        try:
+            session.say(phrase("repeat", _language()))
+        except Exception:
+            logger.exception("could not ask the caller to repeat")
+
     await session.start(agent=agent, room=ctx.room, record=False)  # audio recording stays off
     limit_task = asyncio.create_task(_limit())
     ctx.add_shutdown_callback(lambda: limit_task.cancel())

@@ -14,6 +14,7 @@ Voice receptionist worker. Business rules are plain Python in `hajib_agent/`; on
 | Data store | In-memory FIXTURES only. Supabase adapter is Day 2. |
 | Carrier and transfers | None. `NoCarrierDialer` reports `not_attempted`. |
 | LiveKit session (`agent.py`) | Imports cleanly against livekit-agents 1.9.1. NOT run against LiveKit Cloud (no credentials). |
+| Phone behavior: turn-taking, repairs, numbers read back digit by digit, Arabic greetings | Built, tested offline. See docs/agent-quality.md |
 | IMCA data | Draft and unapproved. The agent ignores it until it is published. |
 
 ## Run the tests
