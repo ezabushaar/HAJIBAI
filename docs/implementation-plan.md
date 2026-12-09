@@ -172,3 +172,7 @@ The owner asked for a Saudi number to test with. Nothing was bought.
 - The emergency rule named 911 for every organization. It now names 911 only for time zones in North America and says "the local emergency number" everywhere else. No other country's number is named, because a wrong emergency number is worse than none.
 - Numbers are shown in their own country's grouping (`formatPhone`). The database already accepted any international number.
 - One login still means one organization, so a second test organization needs a second email address.
+- 21:55: both deploys for 50abd7b finished: the site is READY and "Deploy voice agent" run 6 succeeded. LiveKit shows the new version in production and the agent Running.
+- 21:55: LiveKit's own session list shows the owner's calls. 20:11: caller only, no agent (the "no answer" call, before the agent was deployed). 20:50 and 21:07: caller and agent together for about two minutes each. So calls are being picked up. `VOICE_SERVICE_LIVE=1` is now set on the site, so the dashboard stops saying the phone service is off. NOT verified: what was said. Recording and transcripts are off by design, so only the caller knows how it sounded. No call has been made yet on the knowledge version (deployed about 21:23) or on this one.
+- The old address https://hajibai.vercel.app now forwards to https://hajib.ai.
+

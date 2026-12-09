@@ -23,9 +23,12 @@ Written 2026-12-08. Nothing here has been proven on a real phone call or a real 
   organization, US local numbers only (no toll-free, no premium).
 - `VOICE_SERVICE_LIVE` must be `1` before the dashboard tells any customer that calls are being
   answered. Set it only after the voice agent is deployed and a real test call was answered. Until
-  then an approved receptionist shows as "Approved, not answering yet".
+  then an approved receptionist shows as "Approved, not answering yet". It was set on 2026-12-08
+  after LiveKit's session list showed the agent on two real calls for about two minutes each.
+  What was said on them is not recorded anywhere.
 - Billing pages say "not open yet" until the three Stripe settings and the server database key exist.
-- The website is behind Vercel login protection until the owner turns that off.
+- The website is public at https://hajib.ai. Vercel login protection still covers the hosting
+  address, which only forwards.
 
 ## Sign-in email (launch blocker)
 
