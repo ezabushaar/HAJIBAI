@@ -1,0 +1,116 @@
+import Link from "next/link";
+import { revokeKey } from "@/app/actions/integrations";
+import { ApiKeyForm } from "@/components/api-key-form";
+import { Notice } from "@/components/notice";
+import { PageHeader, Section } from "@/components/page";
+import { SubmitButton } from "@/components/submit-button";
+import { btnSmall, link, panel, pill } from "@/components/ui";
+import { dateLocale } from "@/lib/i18n/messages";
+import { getT } from "@/lib/i18n/server";
+import { requestOrigin } from "@/lib/server/origin";
+import { canManage, requireOrg } from "@/lib/supabase/server";
+
+export async function generateMetadata() {
+  return { title: (await getT()).t("nav.integrations") };
+}
+
+function Code({ children }: { children: string }) {
+  return (
+    <pre dir="ltr" className="overflow-x-auto rounded-xl bg-carbon p-4 text-[12.5px] leading-relaxed text-white/90">
+      <code>{children}</code>
+    </pre>
+  );
+}
+
+// Connect HAJIB to other tools: API keys, the REST API, the MCP server for AI assistants, and the
+// per-call webhook for Zapier and Make.
+export default async function Integrations() {
+  const { supabase, org } = await requireOrg();
+  const { t, locale } = await getT();
+  const admin = canManage(org.role);
+  const site = await requestOrigin();
+  const { data: keys, error } = admin
+    ? await supabase.from("api_keys").select("id, name, prefix, can_write, created_at, last_used_at, revoked_at").order("created_at", { ascending: false }).limit(50)
+    : { data: [], error: null };
+  const day = (iso: string) => new Date(iso).toLocaleDateString(dateLocale(locale), { month: "short", day: "numeric", year: "numeric" });
+
+  return (
+    <div className="space-y-10">
+      <PageHeader title={t("nav.integrations")}>{t("api.intro")}</PageHeader>
+
+      <Section id="apps" title={t("api.appsTitle")} intro={t("api.appsIntro")}>
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {(["zapier", "mcp", "rest"] as const).map((k) => (
+            <li key={k} className={`${panel} p-4`}>
+              <div className="font-semibold">{t(`api.app.${k}.title`)}</div>
+              <p className="mt-1 text-sm text-neutral-600">{t(`api.app.${k}.body`)}</p>
+              {k === "zapier" ? <Link href="/dashboard/settings/calls#webhook" className={`${link} mt-2 inline-block text-sm`}>{t("api.app.zapier.link")}</Link> : null}
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {admin ? (
+        <Section id="keys" title={t("api.keysTitle")} intro={t("api.keysIntro")}>
+          <div className={`${panel} max-w-3xl p-4 sm:p-5`}>
+            <ApiKeyForm locale={locale} />
+          </div>
+          {error ? <div className="mt-3"><Notice>{t("api.notReady")}</Notice></div> : null}
+          {keys?.length ? (
+            <ul className={`${panel} mt-4 max-w-3xl divide-y divide-neutral-200 text-sm`}>
+              {keys.map((k) => (
+                <li key={k.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                  <span className="min-w-0">
+                    <span className="font-medium" dir="auto">{k.name}</span>{" "}
+                    <code className="text-xs text-neutral-600" dir="ltr">{k.prefix}_…</code>{" "}
+                    <span className={k.revoked_at ? pill.idle : k.can_write ? pill.warning : pill.success}>
+                      {k.revoked_at ? t("api.revoked") : k.can_write ? t("api.readWrite") : t("api.readOnly")}
+                    </span>
+                    <span className="block text-xs text-neutral-500">
+                      {t("api.createdOn", { date: day(k.created_at as string) })}
+                      {k.last_used_at ? ` · ${t("api.lastUsed", { date: day(k.last_used_at as string) })}` : ` · ${t("api.neverUsed")}`}
+                    </span>
+                  </span>
+                  {!k.revoked_at ? (
+                    <form action={revokeKey}>
+                      <input type="hidden" name="id" value={k.id} />
+                      <SubmitButton className={btnSmall} pendingText={t("team.revoking")}>{t("api.revoke")}</SubmitButton>
+                    </form>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </Section>
+      ) : (
+        <Notice>{t("api.adminOnly")}</Notice>
+      )}
+
+      <Section id="mcp" title={t("api.mcpTitle")} intro={t("api.mcpIntro")}>
+        <div className="max-w-3xl space-y-3">
+          <Code>{`URL:     ${site}/api/mcp
+Header:  Authorization: Bearer hjb_your_key
+
+Tools: get_business, call_stats, list_calls, get_call,
+       list_messages, set_message_status, list_contacts`}</Code>
+          <p className="text-sm text-neutral-600">{t("api.mcpHow")}</p>
+        </div>
+      </Section>
+
+      <Section id="rest" title={t("api.restTitle")} intro={t("api.restIntro")}>
+        <div className="max-w-3xl space-y-3">
+          <Code>{`curl ${site}/api/v1/calls?limit=10 \\
+  -H "Authorization: Bearer hjb_your_key"
+
+GET   /api/v1/me                      your business
+GET   /api/v1/stats?days=7            totals
+GET   /api/v1/calls?to_check=true     calls to check
+GET   /api/v1/calls/{id}              one call and transcript
+GET   /api/v1/messages?status=open    messages and orders
+PATCH /api/v1/messages/{id}           {"status":"done"}  (write keys)
+GET   /api/v1/contacts?search=sara    callers`}</Code>
+        </div>
+      </Section>
+    </div>
+  );
+}
