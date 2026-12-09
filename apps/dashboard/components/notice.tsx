@@ -20,6 +20,7 @@ const ERRORS: Record<string, string> = {
   limits: "Silence must be 10 to 300 seconds and the call length 2 to 60 minutes.",
   number: "That does not look like a phone number. Type it with the area code, or starting with +.",
   reason: "Give the call reason a name and say what to ask.",
+  contact: "Give the person a name of up to 80 characters.",
   reason_full: "You have the most call reasons allowed (20). Remove one first.",
   input: "Check the name and time zone, then try again.",
   exists: "This account already belongs to an organization.",

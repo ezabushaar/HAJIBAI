@@ -98,6 +98,8 @@ class TransferAttempt:
     organization_id: str
     contact_id: str
     outcome: str  # real outcome only; see dialer.py
+    call_id: str = ""  # the call it happened on, when known
+    detail: str = ""  # short reason such as "486 Busy Here", never a phone number
 
 
 @dataclass

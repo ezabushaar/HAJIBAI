@@ -1,11 +1,12 @@
 """Narrow, validated tools the voice model may call. One ToolBox per call, bound to one tenant."""
 from __future__ import annotations
 
+import logging
 import re
 from datetime import date, datetime, timezone
-from typing import Callable
+from typing import AsyncContextManager, Callable
 
-from .dialer import Dialer, NoCarrierDialer
+from .dialer import OUTCOMES, DialResult, Dialer, NoCarrierDialer
 from .hours import WEEKDAYS, describe_hours, evaluate_hours
 from .models import Message, ToolResult, TransferAttempt, KnowledgeItem
 from .repository import TenantRepository
@@ -17,6 +18,9 @@ URGENCIES = {"normal", "urgent"}
 _PHONE = re.compile(r"^\+?[0-9][0-9 ()\-]{6,18}[0-9]$")
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 MAX_TEXT = 1000
+# A caller is put on hold at most this many times per call. Then a message is taken.
+MAX_TRANSFER_ATTEMPTS = 2
+logger = logging.getLogger("hajib.tools")
 
 
 def _in_date(item: KnowledgeItem, on: date) -> bool:
@@ -43,6 +47,8 @@ class ToolBox:
         self._dialer = dialer or NoCarrierDialer()
         self._clock = clock
         self._resolved: set[str] = set()  # contact ids the backend allowed on this call
+        self._dial_attempts = 0
+        self.call_id = ""  # set by the agent once the call is recorded
         self._knowledge: list[KnowledgeItem] | None = None  # read once per call, on first use
         self._reported: set[str] = set()
 
@@ -150,30 +156,93 @@ class ToolBox:
         return ToolResult(ok=True, data={"noted": True, "next": "offer to take a message"})
 
     def resolve_transfer(self, intent: str) -> ToolResult:
-        """Allowed contacts for this intent right now. Returns ids and labels only, never numbers."""
+        """Allowed contacts for this intent right now. Returns ids and labels only, never numbers.
+
+        The owner's list in the dashboard is saved under the intent "general". An intent with no
+        rules of its own uses that list.
+        """
         now = self._clock()
         contacts = {c.id: c for c in self._repo.contacts(self._org)}
         windows = self._repo.hours(self._org)
         exceptions = self._repo.exceptions(self._org)
-        for rule in sorted((r for r in self._repo.rules(self._org) if r.intent == intent), key=lambda r: r.priority):
+        rules = self._repo.rules(self._org)
+        if not any(r.intent == intent for r in rules):
+            intent = "general"
+        for rule in sorted((r for r in rules if r.intent == intent), key=lambda r: r.priority):
             if rule.hours_label is not None and not evaluate_hours(rule.hours_label, windows, exceptions, now, self._tz).is_open:
                 continue
             allowed = [contacts[i] for i in rule.contact_ids if i in contacts and contacts[i].enabled and contacts[i].approved]
             if allowed:
                 self._resolved = {c.id for c in allowed}
-                return ToolResult(ok=True, data={"contacts": [{"id": c.id, "label": c.label} for c in allowed]})
+                return ToolResult(
+                    ok=True,
+                    data={
+                        "contacts": [{"id": c.id, "label": c.label} for c in allowed],
+                        "transfer_available": self._dialer.live,
+                    },
+                )
         return ToolResult(ok=False, data={"reason": "no_one_available", "next": "take_message"}, offer_human=False)
 
-    def transfer_to_contact(self, contact_id: str) -> ToolResult:
-        """Only a contact returned by resolve_transfer on this call can be dialed."""
+    def _record(self, contact_id: str, result: DialResult) -> None:
+        """Keep the real outcome. A database problem must not reach the caller."""
+        try:
+            self._repo.record_transfer_attempt(
+                TransferAttempt(self._org, contact_id, result.outcome, call_id=self.call_id, detail=result.detail)
+            )
+        except Exception:  # noqa: BLE001
+            logger.exception("could not record the transfer attempt")
+
+    async def transfer_to_contact(
+        self, contact_id: str, while_dialing: Callable[[], AsyncContextManager] | None = None
+    ) -> ToolResult:
+        """Only a contact returned by resolve_transfer on this call can be dialed.
+
+        The number dialed is always the one stored for that contact, never anything the caller
+        said. while_dialing, when given, runs around the dial itself (the "please hold" line).
+        Any outcome but connected comes back with next: take_message.
+        """
         if contact_id not in self._resolved:
             return ToolResult(ok=False, data={"reason": "not_allowed"})
         contact = next((c for c in self._repo.contacts(self._org) if c.id == contact_id), None)
-        if contact is None or not (contact.enabled and contact.approved):
+        if contact is None or not (contact.enabled and contact.approved and contact.phone_e164):
             return ToolResult(ok=False, data={"reason": "not_allowed"})
-        outcome = self._dialer.dial(self._org, contact.phone_e164)
-        self._repo.record_transfer_attempt(TransferAttempt(self._org, contact_id, outcome))
-        return ToolResult(ok=outcome == "connected", data={"outcome": outcome})
+        if not self._dialer.live:
+            self._record(contact_id, DialResult("not_attempted", "transfer switched off"))
+            return ToolResult(
+                ok=False,
+                data={
+                    "outcome": "not_attempted",
+                    "reason": "transfer_unavailable",
+                    "next": "take_message",
+                    "say": "Connecting calls is not available right now. Offer to take a message.",
+                },
+            )
+        if self._dial_attempts >= MAX_TRANSFER_ATTEMPTS:
+            return ToolResult(ok=False, data={"reason": "too_many_attempts", "next": "take_message"})
+        self._dial_attempts += 1
+        try:
+            if while_dialing is None:
+                result = await self._dialer.dial(self._org, contact.phone_e164)
+            else:
+                async with while_dialing():
+                    result = await self._dialer.dial(self._org, contact.phone_e164)
+        except Exception:  # noqa: BLE001 - a dialing problem must never end the caller's call
+            logger.exception("transfer dial raised")
+            result = DialResult("failed", "error")
+        if result.outcome not in OUTCOMES:
+            result = DialResult("failed", result.detail)
+        self._record(contact_id, result)
+        if result.outcome == "connected":
+            return ToolResult(ok=True, data={"outcome": "connected", "contact": contact.label})
+        return ToolResult(
+            ok=False,
+            data={
+                "outcome": result.outcome,
+                "contact": contact.label,
+                "next": "take_message",
+                "say": f"{contact.label} could not be reached right now. Say so plainly and offer to take a message.",
+            },
+        )
 
     def check_callback(self, callback: str) -> ToolResult:
         """Is this a usable callback, and how to read it back to the caller before saving it.
