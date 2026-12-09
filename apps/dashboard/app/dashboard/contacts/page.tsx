@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { removeCaller, saveCaller } from "@/app/actions/contacts";
+import { removeCaller, saveCaller, setAiConsent } from "@/app/actions/contacts";
+import { AiCallButton } from "@/components/ai-call";
 import { Avatar } from "@/components/avatar";
 import { EmptyState, PageHeader } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
-import { btnSmall, input, panel } from "@/components/ui";
+import { btnSmall, input, panel, pill } from "@/components/ui";
 import { formatPhone } from "@/lib/core/phone";
 import { dateLocale, ltr } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
@@ -18,8 +19,9 @@ export default async function Contacts({ searchParams }: { searchParams: Promise
   const q = ((await searchParams).q ?? "").trim().slice(0, 60);
   const { supabase, org } = await requireOrg();
   const { t, locale } = await getT();
+  const shortDate = (iso: string) => new Date(iso).toLocaleDateString(dateLocale(locale), { month: "short", day: "numeric" });
   const canEdit = canManage(org.role);
-  let query = supabase.from("callers").select("id, e164, name, notes, call_count, last_call_at").order("last_call_at", { ascending: false }).limit(300);
+  let query = supabase.from("callers").select("id, e164, name, notes, call_count, last_call_at, ai_call_ok, ai_call_ok_at").order("last_call_at", { ascending: false }).limit(300);
   if (q) {
     const safe = q.replace(/[%,()]/g, "");
     query = query.or(`name.ilike.%${safe}%,e164.ilike.%${safe.replace(/\D/g, "") || safe}%`);
@@ -53,7 +55,13 @@ export default async function Contacts({ searchParams }: { searchParams: Promise
                     <div>{t("contacts.last", { date: new Date(p.last_call_at).toLocaleDateString(dateLocale(locale), { month: "short", day: "numeric" }) })}</div>
                   ) : null}
                 </div>
-                <Link href={`tel:${p.e164}`} className={btnSmall}>{t("contacts.call")}</Link>
+                <Link href={`/dashboard/dialer?to=${encodeURIComponent(p.e164)}`} className={btnSmall}>{t("contacts.call")}</Link>
+              </div>
+              <div className="mt-2 flex flex-wrap items-start gap-2 ps-[3.25rem]">
+                {p.ai_call_ok ? (
+                  <span className={pill.live} title={p.ai_call_ok_at ? shortDate(p.ai_call_ok_at) : undefined}>{t("contacts.aiOk")}</span>
+                ) : null}
+                {/^\+[1-9]\d{6,14}$/.test(p.e164) ? <AiCallButton to={p.e164} locale={locale} /> : null}
               </div>
               {canEdit ? (
                 <details className="mt-2 ps-[3.25rem]">
@@ -65,6 +73,12 @@ export default async function Contacts({ searchParams }: { searchParams: Promise
                     <label className="sr-only" htmlFor={`t-${p.id}`}>{t("contacts.notes")}</label>
                     <input id={`t-${p.id}`} name="notes" dir="auto" maxLength={1000} defaultValue={p.notes} placeholder={t("contacts.notesPlaceholder")} className={input} />
                     <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
+                  </form>
+                  <form action={setAiConsent} className="mt-3">
+                    <input type="hidden" name="e164" value={p.e164} />
+                    <input type="hidden" name="ok" value={p.ai_call_ok ? "0" : "1"} />
+                    <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{p.ai_call_ok ? t("contacts.aiOkOff") : t("contacts.aiOkOn")}</SubmitButton>
+                    <p className="mt-1 text-xs text-neutral-600">{t("contacts.aiOkHelp")}</p>
                   </form>
                   <form action={removeCaller} className="mt-2">
                     <input type="hidden" name="id" value={p.id} />

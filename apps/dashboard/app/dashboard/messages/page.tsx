@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { setMessageStatus } from "@/app/actions/settings";
+import { AiCallButton } from "@/components/ai-call";
 import { Avatar } from "@/components/avatar";
 import { EmptyState, PageHeader } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
@@ -83,7 +84,7 @@ export default async function Messages({ searchParams }: { searchParams: Promise
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap gap-2">
                     {m.callback_phone ? (
-                      <a href={`tel:${m.callback_phone}`} className={`${btn} h-8 px-3 text-[13px]`}>{t("call.callBack")}</a>
+                      <a href={`/dashboard/dialer?to=${encodeURIComponent(m.callback_phone)}`} className={`${btn} h-8 px-3 text-[13px]`}>{t("call.callBack")}</a>
                     ) : m.callback_email ? (
                       <a href={`mailto:${m.callback_email}`} className={`${btn} h-8 px-3 text-[13px]`}>{t("messages.emailBack")}</a>
                     ) : (
@@ -91,6 +92,11 @@ export default async function Messages({ searchParams }: { searchParams: Promise
                     )}
                     {m.callback_email && m.callback_phone ? <a href={`mailto:${m.callback_email}`} className={link + " self-center text-sm"} dir="ltr">{m.callback_email}</a> : null}
                   </div>
+                  {m.callback_phone && m.status !== "done" ? (
+                    <div className="w-full sm:w-auto">
+                      <AiCallButton messageId={m.id} defaultPurpose="follow_up_message" locale={locale} />
+                    </div>
+                  ) : null}
                   <form action={setMessageStatus} className="flex items-center gap-2">
                     <input type="hidden" name="id" value={m.id} />
                     {m.status === "new" ? <SubmitButton name="status" value="seen" className={btnSmall} pendingText={t("common.saving")}>{t("messages.markSeen")}</SubmitButton> : null}

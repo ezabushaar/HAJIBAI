@@ -66,6 +66,9 @@ export function config() {
     // owner sets this to true. Until then the outbox records what would have been sent and nothing
     // goes out, and an invitation gives the owner a link to pass on by hand.
     allowRealOutbound: ["true", "1"].includes((v("ALLOW_REAL_OUTBOUND") ?? "").toLowerCase()),
+    // Outbound calls (team dialer and "Have Hajib call") go out through this LiveKit SIP outbound
+    // trunk. Real calls need it AND ALLOW_REAL_OUTBOUND; without both nothing is dialed.
+    outboundTrunkId: v("LIVEKIT_SIP_OUTBOUND_TRUNK_ID"),
     // Shared secret for the notification sender route. Vercel Cron sends it as a bearer token.
     cronSecret: v("CRON_SECRET"),
     // Text messages go through the same Twilio account. Needs a number or messaging service.
@@ -108,6 +111,7 @@ export function integrationStatus() {
     notifySms: !!c.sms,
     notifySchedule: !!c.cronSecret,
     realOutbound: c.allowRealOutbound,
+    outboundCalls: !!(c.allowRealOutbound && c.outboundTrunkId && c.livekitWeb && c.serviceKey),
     maxPlatformNumbers: c.maxPlatformNumbers,
     billingReady: !!(c.stripeSecret && c.stripePrice && c.stripeWebhookSecret && c.serviceKey),
     numberSetupReady: !!(c.provisioningEnabled && c.twilio && c.livekit && c.serviceKey),

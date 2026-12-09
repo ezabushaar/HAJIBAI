@@ -15,6 +15,14 @@ export const ENDED: Record<string, string> = {
   time_limit: "Reached the time limit",
   taken_over: "Taken over by your team",
   transferred: "Transferred to staff",
+  staff_call_ended: "Team call ended",
+  no_answer: "No answer",
+  busy: "Line busy",
+  rejected: "Declined",
+  failed: "Could not connect",
+  dial_failed: "Could not dial",
+  voicemail: "Left a voicemail",
+  opted_out: "Asked not to be called",
 };
 
 export type CallSummary = {
