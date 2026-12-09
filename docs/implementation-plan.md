@@ -155,3 +155,5 @@ Not verified: the reader has not been run against a real website from production
 - Supabase allows `https://hajib.ai/auth/callback` as a sign-in return address. The Site URL setting moves to hajib.ai once the domain resolves.
 - Launch blocker found by the owner trying to sign up: Supabase's built-in mailer sends 2 emails an hour for the whole project and only to the project's own team. No customer can sign up until custom SMTP is on. The owner is connecting his Hostinger mailbox (smtp.hostinger.com, port 465).
 - Vercel's login wall does not cover custom domains, so the site is public at hajib.ai as soon as the DNS records exist. The owner was told before pointing it.
+
+- 21:35: the owner added the DNS records and turned on custom SMTP. VERIFIED: Vercel reports both names correctly configured, and https://hajib.ai serves the home page to an outside reader with no login wall. Supabase Site URL and the site's own address setting now say https://hajib.ai. Custom SMTP is on with sender ez@hajib.ai. Not yet verified: that a sign-in email actually arrives.
