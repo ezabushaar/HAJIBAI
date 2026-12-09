@@ -51,6 +51,12 @@ export async function POST(req: Request) {
     const { data: who } = await db.from("callers").select("name").eq("organization_id", org).eq("e164", claimed.caller_e164).maybeSingle();
     callerName = (who?.name as string) || null;
   }
+  // Read on its own: the email still goes if this column is not there yet.
+  let reviewReason: string | null = null;
+  try {
+    const { data: r } = await db.from("calls").select("review_reason").eq("id", claimed.id).maybeSingle();
+    reviewReason = (r?.review_reason as string) || null;
+  } catch {}
   const mail = callEmail(
     {
       id: claimed.id as string,
@@ -61,6 +67,7 @@ export async function POST(req: Request) {
       summary: claimed.summary as string | null,
       tags: claimed.tags as string[] | null,
       timeZone: (cfg?.timezone as string) || "UTC",
+      reviewReason,
     },
     (orgRow?.name as string) || "Your business",
     c.siteUrl,

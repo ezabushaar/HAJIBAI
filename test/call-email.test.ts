@@ -58,3 +58,14 @@ describe("test call numbers", () => {
     }
   });
 });
+
+describe("check this call in the email", () => {
+  it("shows the reason when the receptionist flagged the call", async () => {
+    const { callEmail } = await import("../apps/dashboard/lib/core/call-email.js");
+    const base = { id: "c1", caller: "(317) 555-0134", startedAt: "2026-12-09T15:00:00Z", seconds: 60, summary: "Asked about catering", tags: [], timeZone: "UTC" };
+    const flagged = callEmail({ ...base, reviewReason: "Could not answer: <do you cater>" }, "A", "https://hajib.ai");
+    expect(flagged.text).toContain("Check this call: Could not answer");
+    expect(flagged.html).toContain("&lt;do you cater&gt;");
+    expect(callEmail(base, "A", "https://hajib.ai").text).not.toContain("Check this call");
+  });
+});

@@ -14,6 +14,7 @@ import { loadSetup } from "@/lib/setup";
 import { canManage, requireOrg } from "@/lib/supabase/server";
 import { UsageNotice } from "@/components/usage";
 import { loadUsage } from "@/lib/usage";
+import { callsToCheck } from "@/lib/server/review";
 
 const BARS = [6, 10, 8, 14, 11, 18, 24, 16, 28, 22, 32, 20, 26, 14, 20, 12, 16, 9, 12, 7];
 
@@ -30,6 +31,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const since = periodStart(period);
   const { supabase, org } = await requireOrg();
   const { t, locale } = await getT();
+  const toCheck = await callsToCheck(supabase, 50);
   const [setup, todo, recent, taken, gaps, latest, usage] = await Promise.all([
     loadSetup(supabase),
     supabase
@@ -307,6 +309,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           </p>
         ) : null}
       </section>
+
+      {toCheck.size ? (
+        <Link
+          href="/dashboard/calls?check=1"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-warning-subtle bg-warning-subtle px-5 py-4 text-warning-text transition-colors hover:brightness-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+        >
+          <span className="text-sm">
+            <span className="font-semibold">{t("review.home")}: {toCheck.size}</span>
+            <span className="ms-2 opacity-80" dir="auto">{[...toCheck.values()][0]}</span>
+          </span>
+          <span aria-hidden className="text-sm font-medium">{t("review.open")}</span>
+        </Link>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <section aria-labelledby="latest-title" className={panel}>

@@ -84,6 +84,8 @@ export type BriefingInput = {
   newMessages: Array<{ name: string; body: string; urgent: boolean; overdue: boolean }>;
   estimateCents: number | null;
   siteUrl: string;
+  // Calls the receptionist asked the owner to check.
+  toCheck?: Array<{ id: string; name: string; reason: string }>;
 };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -91,54 +93,96 @@ const clip = (s: string, n: number) => {
   const t = s.replace(/\s+/g, " ").trim();
   return t.length > n ? `${t.slice(0, n - 1)}…` : t;
 };
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-// The morning email: yesterday in one glance, and who still needs a call back.
+// The morning digest. What owners asked for, in this order and nothing else: what was caught,
+// orders, anything urgent, who to call back, and calls worth a look. Empty sections are left out.
 export function briefingEmail(b: BriefingInput) {
   const base = b.siteUrl.replace(/\/$/, "");
+  const urgent = b.newMessages.filter((m) => m.urgent);
+  const later = b.newMessages.filter((m) => !m.urgent);
+  const check = (b.toCheck ?? []).slice(0, 5);
   const owed = b.newMessages.length;
-  const subject = owed
-    ? `${owed} ${owed === 1 ? "caller is" : "callers are"} waiting for a call back`
-    : `Last 24 hours: ${b.calls} ${b.calls === 1 ? "call" : "calls"} answered`;
-  const facts = [
-    `${b.calls} ${b.calls === 1 ? "call" : "calls"} answered`,
-    b.leads ? `${b.leads} new ${b.leads === 1 ? "lead" : "leads"}` : null,
-    b.orders ? `${b.orders} ${b.orders === 1 ? "order" : "orders"}` : null,
-    b.complaints ? `${b.complaints} upset ${b.complaints === 1 ? "caller" : "callers"}` : null,
+  const subject = urgent.length
+    ? `${plural(urgent.length, "urgent caller is", "urgent callers are")} waiting for a call back`
+    : owed
+      ? `${plural(owed, "caller is", "callers are")} waiting for a call back`
+      : check.length
+        ? `${plural(check.length, "call", "calls")} to check`
+        : `Last 24 hours: ${plural(b.calls, "call", "calls")} answered`;
+  const caught = [
+    `${plural(b.calls, "call", "calls")} answered`,
+    b.leads ? plural(b.leads, "new lead", "new leads") : null,
+    b.complaints ? plural(b.complaints, "upset caller", "upset callers") : null,
     b.estimateCents != null ? `about ${money(b.estimateCents)} in leads (estimate)` : null,
   ].filter(Boolean) as string[];
-  const list = b.newMessages.slice(0, 8);
+
+  type Row = { title: string; note?: string; body?: string; href?: string };
+  type Section = { heading: string; rows: Row[]; link?: { href: string; label: string } };
+  const msgRow = (m: BriefingInput["newMessages"][number]): Row => ({
+    title: m.name,
+    note: m.overdue ? "Over a day" : undefined,
+    body: clip(m.body, 160),
+  });
+  const sections: Section[] = [];
+  if (b.orders) sections.push({ heading: `Orders: ${b.orders}`, rows: [], link: { href: `${base}/dashboard/messages`, label: "See orders" } });
+  if (urgent.length) sections.push({ heading: "Urgent", rows: urgent.slice(0, 5).map(msgRow), link: { href: `${base}/dashboard/messages`, label: "Open messages" } });
+  if (later.length) {
+    sections.push({
+      heading: `Call back: ${later.length}`,
+      rows: later.slice(0, 6).map(msgRow),
+      link: { href: `${base}/dashboard/messages`, label: "Open messages" },
+    });
+  }
+  if (check.length) {
+    sections.push({
+      heading: `Check: ${check.length}`,
+      rows: check.map((c) => ({ title: c.name, body: clip(c.reason, 160), href: `${base}/dashboard/calls?id=${c.id}` })),
+      link: { href: `${base}/dashboard/calls?check=1`, label: "See calls to check" },
+    });
+  }
+
   const text = [
-    `${b.orgName}: your morning briefing`,
+    `${b.orgName}: your daily digest`,
     "",
-    `Last 24 hours: ${facts.join(", ")}.`,
+    `Caught: ${caught.join(", ")}.`,
+    ...sections.flatMap((sec) => [
+      "",
+      `${sec.heading}`,
+      ...sec.rows.map((r) => `- ${r.title}${r.note ? ` (${r.note.toLowerCase()})` : ""}${r.body ? `: ${r.body}` : ""}${r.href ? ` ${r.href}` : ""}`),
+      sec.link ? sec.link.href : "",
+    ]),
+    owed ? "" : "\nNobody is waiting for a call back.",
     "",
-    owed ? "Waiting for a call back:" : "Nobody is waiting for a call back.",
-    ...list.map((m) => `- ${m.name}${m.urgent ? " (urgent)" : ""}${m.overdue ? " (over a day)" : ""}: ${clip(m.body, 120)}`),
-    owed > list.length ? `...and ${owed - list.length} more.` : "",
-    "",
-    `Open your messages: ${base}/dashboard/messages`,
+    `Open your dashboard: ${base}/dashboard`,
     "",
     "Switch this email off in Receptionist, Smart features.",
-  ].join("\n");
+  ]
+    .filter((line, i, all) => !(line === "" && all[i - 1] === ""))
+    .join("\n");
+
+  const sectionHtml = sections
+    .map(
+      (sec) => `<tr><td style="padding:18px 24px 0"><div style="font-size:13px;font-weight:600;color:#0b1015">${esc(sec.heading)}</div>${sec.rows
+        .map(
+          (r) =>
+            `<div style="border-top:1px solid #eff1f4;margin-top:8px;padding-top:8px"><div style="font-size:14px;font-weight:600" dir="auto">${
+              r.href ? `<a href="${esc(r.href)}" style="color:#0b1015">${esc(r.title)}</a>` : esc(r.title)
+            }${r.note ? ` <span style="color:#9a5b05;font-weight:500">${esc(r.note)}</span>` : ""}</div>${
+              r.body ? `<div style="font-size:14px;color:#475467" dir="auto">${esc(r.body)}</div>` : ""
+            }</div>`,
+        )
+        .join("")}${sec.link ? `<div style="padding-top:8px"><a href="${esc(sec.link.href)}" style="font-size:13px;color:#0b1015">${esc(sec.link.label)}</a></div>` : ""}</td></tr>`,
+    )
+    .join("");
   const html = `<!doctype html><html><body style="margin:0;background:#f7f8fa;font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#0b1015">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border:1px solid #e2e6eb;border-radius:12px">
-<tr><td style="padding:24px 24px 4px;font-size:13px;color:#667085">${esc(b.orgName)} &middot; Morning briefing</td></tr>
+<tr><td style="padding:24px 24px 4px;font-size:13px;color:#667085">${esc(b.orgName)} &middot; Daily digest</td></tr>
 <tr><td style="padding:0 24px;font-size:20px;font-weight:600">${esc(subject)}</td></tr>
-<tr><td style="padding:8px 24px 0;font-size:14px;color:#475467">Last 24 hours: ${esc(facts.join(", "))}.</td></tr>
-<tr><td style="padding:16px 24px 0">${
-    list.length
-      ? list
-          .map(
-            (m) =>
-              `<div style="border-top:1px solid #eff1f4;padding:10px 0"><div style="font-weight:600;font-size:14px">${esc(m.name)}${
-                m.urgent ? ' <span style="color:#b42318;font-weight:500">Urgent</span>' : ""
-              }${m.overdue ? ' <span style="color:#9a5b05;font-weight:500">Over a day</span>' : ""}</div><div style="font-size:14px;color:#475467" dir="auto">${esc(clip(m.body, 160))}</div></div>`,
-          )
-          .join("")
-      : '<div style="font-size:14px;color:#475467">Nobody is waiting for a call back.</div>'
-  }</td></tr>
-<tr><td style="padding:16px 24px 24px"><a href="${esc(base)}/dashboard/messages" style="display:inline-block;background:#0b1015;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600">Open messages</a></td></tr>
+<tr><td style="padding:8px 24px 0;font-size:14px;color:#475467">Caught: ${esc(caught.join(", "))}.</td></tr>
+${sectionHtml}${owed ? "" : '<tr><td style="padding:16px 24px 0;font-size:14px;color:#475467">Nobody is waiting for a call back.</td></tr>'}
+<tr><td style="padding:20px 24px 24px"><a href="${esc(base)}/dashboard" style="display:inline-block;background:#0b1015;color:#fff;text-decoration:none;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600">Open dashboard</a></td></tr>
 </table><p style="font-size:12px;color:#667085">Switch this email off in Receptionist, Smart features.</p></td></tr></table></body></html>`;
   return { subject, text, html };
 }

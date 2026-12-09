@@ -417,6 +417,11 @@ class SupabaseRepository:
             patch["summary"] = summary[:2000]
         self._patch("calls", organization_id, call_id, patch)
 
+    def flag_call_review(self, organization_id: str, call_id: str, reason: str) -> None:
+        """Mark the call for the owner to check, with a short reason."""
+        if reason.strip():
+            self._patch("calls", organization_id, call_id, {"review_reason": reason.strip()[:300]})
+
     def finish_call(self, organization_id: str, call_id: str, duration_seconds: int, outcome: str) -> None:
         self._patch(
             "calls",

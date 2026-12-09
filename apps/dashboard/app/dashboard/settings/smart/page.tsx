@@ -25,29 +25,31 @@ function Card({ id, title, status, children, intro }: { id: string; title: strin
   );
 }
 
-function hourName(h: number | null | undefined) {
+function hourName(h: number | null | undefined, locale: Locale = "en") {
   if (h == null || !Number.isFinite(h)) return "";
-  if (h === 0 || h === 24) return "midnight";
-  if (h === 12) return "noon";
-  return h < 12 ? `${h} am` : `${h - 12} pm`;
+  const t = translator(locale);
+  if (h === 0 || h === 24) return t("callHours.midnight");
+  if (h === 12) return t("callHours.noon");
+  return h < 12 ? t("callHours.am", { h }) : t("callHours.pm", { h: h - 12 });
 }
 
-function HourRange({ label: text, fromName, untilName, from, until, min, max }: { label: string; fromName: string; untilName: string; from: number; until: number; min: number; max: number }) {
+function HourRange({ label: text, fromName, untilName, from, until, min, max, locale }: { label: string; fromName: string; untilName: string; from: number; until: number; min: number; max: number; locale: Locale }) {
+  const t = translator(locale);
   const starts = Array.from({ length: max - min }, (_, i) => min + i);
   const ends = Array.from({ length: max - min }, (_, i) => min + i + 1);
   return (
     <fieldset className="flex flex-wrap items-end gap-3">
       <legend className="mb-1 w-full text-sm font-medium text-carbon">{text}</legend>
       <label className="text-sm text-neutral-600">
-        From
+        {t("callHours.from")}
         <select name={fromName} defaultValue={from} className={`${input} mt-1 w-36`}>
-          {starts.map((h) => <option key={h} value={h}>{hourName(h)}</option>)}
+          {starts.map((h) => <option key={h} value={h}>{hourName(h, locale)}</option>)}
         </select>
       </label>
       <label className="text-sm text-neutral-600">
-        Until
+        {t("callHours.until")}
         <select name={untilName} defaultValue={until} className={`${input} mt-1 w-36`}>
-          {ends.map((h) => <option key={h} value={h}>{h === 24 ? "midnight (any time)" : hourName(h)}</option>)}
+          {ends.map((h) => <option key={h} value={h}>{h === 24 ? t("callHours.anyTimeEnd") : hourName(h, locale)}</option>)}
         </select>
       </label>
     </fieldset>
@@ -96,24 +98,24 @@ export default async function SmartFeatures({ searchParams }: { searchParams: Pr
 
       <Card
         id="callme"
-        title="Have your receptionist call you"
-        intro="Hear exactly what a caller hears. Your receptionist rings your phone from your business number and talks to you like a customer. Test calls are not added to your calls."
+        title={t("callMe.title")}
+        intro={t("callMe.intro")}
       >
-        {canEdit ? <CallMe /> : <p className="text-sm text-neutral-600">Ask an owner or admin to run a test call.</p>}
+        {canEdit ? <CallMe locale={locale} /> : <p className="text-sm text-neutral-600">{t("callMe.askAdmin")}</p>}
       </Card>
 
       <Card
         id="hours"
-        title="Calling hours"
-        status={<span className={pill.idle}>{(c.team_call_from ?? 0) === 0 && (c.team_call_until ?? 24) === 24 ? "Your calls: any time" : `Your calls: ${hourName(c.team_call_from)} to ${hourName(c.team_call_until)}`}</span>}
-        intro="When calls may go out, in your time zone. Your own calls from the Dialer can be any time you choose. Calls Hajib makes for you stay between 8 am and 9 pm, the hours US law allows for automated calls."
+        title={t("callHours.title")}
+        status={<span className={pill.idle}>{(c.team_call_from ?? 0) === 0 && (c.team_call_until ?? 24) === 24 ? t("callHours.yoursAny") : t("callHours.yoursRange", { from: hourName(c.team_call_from, locale), until: hourName(c.team_call_until, locale) })}</span>}
+        intro={t("callHours.intro")}
       >
         {canEdit ? (
           <form action={saveSmart} className="space-y-4">
             <input type="hidden" name="card" value="hours" />
-            <HourRange label="Your calls (Dialer)" fromName="team_call_from" untilName="team_call_until" from={c.team_call_from ?? 0} until={c.team_call_until ?? 24} min={0} max={24} />
-            <HourRange label="Hajib's calls (Have Hajib call)" fromName="ai_call_from" untilName="ai_call_until" from={c.ai_call_from ?? 9} until={c.ai_call_until ?? 20} min={8} max={21} />
-            <SubmitButton className={btnQuiet} pendingText="Saving...">Save hours</SubmitButton>
+            <HourRange label={t("callHours.yours")} fromName="team_call_from" untilName="team_call_until" from={c.team_call_from ?? 0} until={c.team_call_until ?? 24} min={0} max={24} locale={locale} />
+            <HourRange label={t("callHours.hajibs")} fromName="ai_call_from" untilName="ai_call_until" from={c.ai_call_from ?? 9} until={c.ai_call_until ?? 20} min={8} max={21} locale={locale} />
+            <SubmitButton className={btnQuiet} pendingText={t("common.saving")}>{t("callHours.save")}</SubmitButton>
           </form>
         ) : null}
       </Card>

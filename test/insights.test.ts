@@ -48,10 +48,30 @@ describe("morning briefing", () => {
       newMessages: [{ name: "Sara <b>", body: "Call me", urgent: true, overdue: false }],
       estimateCents: 60000, siteUrl: "https://hajib.ai/",
     });
-    expect(m.subject).toBe("1 caller is waiting for a call back");
+    expect(m.subject).toBe("1 urgent caller is waiting for a call back");
     expect(m.text).toContain("about $600 in leads (estimate)");
     expect(m.html).toContain("Sara &lt;b&gt;");
     expect(m.text).toContain("https://hajib.ai/dashboard/messages");
+  });
+  it("is the simple digest: caught, orders, urgent, call back, check, empty parts left out", () => {
+    const m = briefingEmail({
+      orgName: "Shawarma House", calls: 6, leads: 0, complaints: 0, orders: 2,
+      newMessages: [
+        { name: "Omar", body: "Pipe burst", urgent: true, overdue: false },
+        { name: "Lina", body: "Catering quote", urgent: false, overdue: true },
+      ],
+      estimateCents: null, siteUrl: "https://hajib.ai",
+      toCheck: [{ id: "c1", name: "(317) 555-0134", reason: "Could not answer: do you deliver to Carmel?" }],
+    });
+    const order = ["Caught: 6 calls answered.", "Orders: 2", "Urgent", "Call back: 1", "Check: 1"].map((s) => m.text.indexOf(s));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(m.text).toContain("(over a day)");
+    expect(m.text).toContain("https://hajib.ai/dashboard/calls?id=c1");
+    expect(m.text).not.toContain("estimate");
+    const quiet = briefingEmail({ orgName: "A", calls: 3, leads: 0, complaints: 0, orders: 0, newMessages: [], estimateCents: null, siteUrl: "https://hajib.ai", toCheck: [{ id: "c2", name: "x", reason: "Upset caller" }] });
+    expect(quiet.subject).toBe("1 call to check");
+    expect(quiet.text).not.toContain("Orders");
   });
   it("is due once a day after 7 in the morning local time", () => {
     const at = new Date("2026-12-09T13:30:00Z"); // 8:30 in Indianapolis

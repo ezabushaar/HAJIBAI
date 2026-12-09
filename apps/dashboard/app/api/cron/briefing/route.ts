@@ -1,4 +1,5 @@
 import { briefingDue, briefingEmail, isOverdue, revenueEstimate } from "@/lib/core/insights";
+import { formatPhone } from "@/lib/core/phone";
 import { adminDb } from "@/lib/server/admin-db";
 import { config } from "@/lib/server/env";
 import { sendMail } from "@/lib/server/mailer";
@@ -42,9 +43,26 @@ export async function GET(req: Request) {
       db.from("memberships").select("user_id").eq("organization_id", org).in("role", ["owner", "admin"]).limit(5),
     ]);
     const rows = (calls.data ?? []) as Array<{ tags: string[] | null }>;
+    // Calls to check: read on its own so the digest still goes out if this query fails.
+    let toCheck: Array<{ id: string; name: string; reason: string }> = [];
+    try {
+      const { data: flagged } = await db
+        .from("calls")
+        .select("id, caller_e164, review_reason")
+        .eq("organization_id", org)
+        .not("review_reason", "is", null)
+        .is("reviewed_at", null)
+        .order("started_at", { ascending: false })
+        .limit(5);
+      toCheck = (flagged ?? []).map((f) => ({
+        id: f.id as string,
+        name: f.caller_e164 ? formatPhone(f.caller_e164 as string) : "Unknown caller",
+        reason: f.review_reason as string,
+      }));
+    } catch {}
     const has = (t: string) => rows.filter((r) => r.tags?.includes(t)).length;
     const owed = waiting.data ?? [];
-    if (!rows.length && !owed.length) continue; // a quiet day with nothing owed: no email
+    if (!rows.length && !owed.length && !toCheck.length) continue; // a quiet day with nothing owed: no email
 
     const emails: string[] = [];
     for (const m of members.data ?? []) {
@@ -65,6 +83,7 @@ export async function GET(req: Request) {
       })),
       estimateCents: revenueEstimate(has("new_lead"), (cfg.job_value_cents as number) ?? 0, (cfg.close_rate as number) ?? 0),
       siteUrl: c.siteUrl,
+      toCheck,
     });
     if (await sendMail(emails, mail)) sent++;
   }

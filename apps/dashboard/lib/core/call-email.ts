@@ -26,6 +26,7 @@ export type CallForEmail = {
   summary: string | null;
   tags: string[] | null;
   timeZone: string;
+  reviewReason?: string | null; // the receptionist asked the owner to check this call
 };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -58,6 +59,7 @@ export function callEmail(call: CallForEmail, orgName: string, siteUrl: string) 
     `From: ${who}${call.callerName && call.caller ? ` (${call.caller})` : ""}`,
     `When: ${when}${call.seconds != null ? `, ${length(call.seconds)}` : ""}`,
     tags.length ? `Tags: ${tags.join(", ")}` : null,
+    call.reviewReason ? `Check this call: ${oneLine(call.reviewReason, 300)}` : null,
     "",
     summary,
     "",
@@ -73,6 +75,7 @@ export function callEmail(call: CallForEmail, orgName: string, siteUrl: string) 
 <tr><td style="padding:0 24px;font-size:20px;font-weight:600">${urgent ? '<span style="color:#b42318">Urgent: </span>' : ""}New call from ${esc(who)}</td></tr>
 <tr><td style="padding:6px 24px 0;font-size:14px;color:#475467">${esc(when)}${call.seconds != null ? ` &middot; ${esc(length(call.seconds))}` : ""}${call.callerName && call.caller ? ` &middot; ${esc(call.caller)}` : ""}</td></tr>
 ${tags.length ? `<tr><td style="padding:10px 24px 0">${tags.map((t) => `<span style="display:inline-block;margin:0 4px 4px 0;padding:2px 10px;border-radius:999px;background:#eff1f4;font-size:12px">${esc(t)}</span>`).join("")}</td></tr>` : ""}
+${call.reviewReason ? `<tr><td style="padding:12px 24px 0"><div style="background:#fdf6e7;border-radius:10px;padding:10px 14px;font-size:14px;color:#7a4a04" dir="auto"><strong>Check this call:</strong> ${esc(oneLine(call.reviewReason, 300))}</div></td></tr>` : ""}
 <tr><td style="padding:16px 24px"><div style="background:#e6faf6;border-radius:10px;padding:14px 16px;font-size:15px;line-height:1.55" dir="auto">${esc(summary)}</div></td></tr>
 <tr><td style="padding:0 24px 24px"><a href="${esc(link)}" style="display:inline-block;background:#0b1015;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600">Open the call</a>${
     call.caller ? ` <a href="tel:${esc(call.caller)}" style="display:inline-block;margin-left:8px;color:#007a69;font-size:14px">Call back</a>` : ""

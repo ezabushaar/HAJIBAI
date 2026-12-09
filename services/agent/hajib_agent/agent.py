@@ -224,10 +224,16 @@ class Receptionist(Agent):
         self._config = config
         self._on_name = on_name  # (name) -> None: remembers the caller's name for next time
         self.tags: set[str] = set()
+        self.review: list[str] = []  # why the owner should check this call, if anything
         self._voice_language: str | None = None
         self.language: str | None = None  # the language of the last thing said, "en" or "ar"
         self._end_call = end_call  # async (reason) -> None, set for live calls
         self._hand_over = hand_over  # () -> None, set for live calls: the receptionist leaves the call
+
+    def _flag(self, reason: str) -> None:
+        reason = " ".join((reason or "").split())[:140]
+        if reason and reason not in self.review and len(self.review) < 4:
+            self.review.append(reason)
 
     def tts_node(self, text, model_settings):
         """Everything spoken passes through here: the greeting and every reply.
@@ -267,6 +273,7 @@ class Receptionist(Agent):
     @function_tool
     async def report_unanswered(self, context: RunContext, question: str) -> str:
         """Call this when search results came back but did not contain the answer. question is the caller's question as one short English sentence. The organization's owner will see it and can write the answer."""
+        self._flag(f"Could not answer: {question}")
         return _speak(self._box.report_unanswered(question))
 
     @function_tool
@@ -286,6 +293,8 @@ class Receptionist(Agent):
         result = await self._box.transfer_to_contact(
             contact_id, while_dialing=lambda: context.with_filler(hold_line, interval=10.0, max_steps=2)
         )
+        if not (result.ok and result.data.get("outcome") == "connected"):
+            self._flag("Transfer did not connect")
         if result.ok and result.data.get("outcome") == "connected" and self._hand_over is not None:
             # The staff member is in the room with the caller. Say one line and leave; the model
             # says nothing more.
@@ -395,10 +404,18 @@ class Receptionist(Agent):
         return _speak(ToolResult(ok=True, data={"date": on_date, "city": cfg.prayer_city, "adhan_times_24h": times}))
 
     @function_tool
+    async def flag_for_review(self, context: RunContext, reason: str) -> str:
+        """Ask the owner to check this call later. Use when you were unsure your answer was right, the caller was confused or unhappy, or something needs a person. reason is one short English sentence. Do not mention this to the caller."""
+        self._flag(reason)
+        return _speak(ToolResult(ok=True, data={"flagged": True}))
+
+    @function_tool
     async def tag_call(self, context: RunContext, tags: list[str]) -> str:
         """Label this call for the owner. Use any of: new_lead (a possible new customer), existing_customer, urgent, complaint (upset caller or complaint), order, spam, wrong_number."""
         kept = clean_tags(tags)
         self.tags.update(kept)
+        if "complaint" in kept:
+            self._flag("Upset caller")
         return _speak(ToolResult(ok=bool(kept), data={"tags": sorted(self.tags)}))
 
 
@@ -566,6 +583,19 @@ async def entrypoint(ctx: JobContext) -> None:
     async def _summary() -> str | None:
         return await summarize(transcript)
 
+    async def _flag_review() -> None:
+        agent = agent_ref.get("agent")
+        reasons = list(getattr(agent, "review", []) or [])
+        if ended["reason"] == "time_limit":
+            reasons.append("Call ended before it was finished")
+        flag = getattr(repo, "flag_call_review", None)
+        if not reasons or flag is None:
+            return
+        try:
+            await asyncio.to_thread(flag, org, call_id, "; ".join(reasons))
+        except Exception:  # noqa: BLE001 - e.g. the column is not there yet; the call record stands
+            logger.warning("could not mark the call for review", exc_info=True)
+
     async def _close_call_record() -> None:
         if not call_id:
             return
@@ -587,6 +617,7 @@ async def entrypoint(ctx: JobContext) -> None:
                         tags=tags, ended_reason=ended["reason"],
                     )
                     await asyncio.to_thread(send_webhook, config.webhook_url, payload)
+                await _flag_review()
                 # The owner's email about this call. The site checks the setting and sends it once.
                 await asyncio.to_thread(notify_site, call_id)
         except Exception:
