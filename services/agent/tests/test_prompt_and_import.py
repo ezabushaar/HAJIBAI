@@ -18,6 +18,17 @@ def test_instructions_name_only_this_tenant():
     assert "Demo Org B" not in build_instructions(ctx.config)
 
 
+def test_instructions_send_hours_questions_to_the_hours_tool():
+    ctx = resolve_tenant(demo_repository(), DEMO_A_NUMBER)
+    assert "get_opening_hours" in build_instructions(ctx.config)
+
+
+def test_the_voice_agent_exposes_every_tool_the_instructions_name():
+    mod = importlib.import_module("hajib_agent.agent")
+    for tool in ["get_opening_hours", "get_organization_info", "search_knowledge", "create_message", "resolve_transfer", "transfer_to_contact"]:
+        assert hasattr(mod.Receptionist, tool), tool
+
+
 def test_agent_module_imports_without_credentials():
     # Proves the adapter matches the installed SDK names. Does not prove a live call works.
     mod = importlib.import_module("hajib_agent.agent")

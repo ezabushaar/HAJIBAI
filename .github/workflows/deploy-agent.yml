@@ -2,8 +2,8 @@ name: Deploy voice agent
 
 # Deploys services/agent to LiveKit Cloud with LiveKit's own GitHub Action. The first run creates
 # the agent and saves its id in services/agent/livekit.toml. Later runs deploy a new version.
-# Needs four repository secrets: LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, SECRET_LIST.
-# See services/agent/DEPLOY.md.
+# Needs three repository secrets: LIVEKIT_API_KEY, LIVEKIT_API_SECRET, SUPABASE_SERVICE_ROLE_KEY.
+# The project address is not a secret, so it lives here. See services/agent/DEPLOY.md.
 
 on:
   workflow_dispatch:
@@ -27,10 +27,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
+      # The LiveKit project address. A LIVEKIT_URL secret or variable overrides it.
+      LIVEKIT_URL: ${{ secrets.LIVEKIT_URL || vars.LIVEKIT_URL || 'wss://hajibai-m5dp93jv.livekit.cloud' }}
       LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
       LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
-      SECRET_LIST: ${{ secrets.SECRET_LIST }}
+      # What the running agent receives. Either the database key on its own (the simple way), or a
+      # full SECRET_LIST (KEY=value,KEY=value) when more settings need to be passed.
+      SECRET_LIST: ${{ secrets.SECRET_LIST || (secrets.SUPABASE_SERVICE_ROLE_KEY && format('SUPABASE_SERVICE_ROLE_KEY={0}', secrets.SUPABASE_SERVICE_ROLE_KEY)) || '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -47,20 +50,19 @@ jobs:
       - name: Stop if the secrets are missing (manual run)
         if: steps.check.outputs.secrets != 'true' && github.event_name == 'workflow_dispatch'
         run: |
-          echo "::error::Add the repository secrets LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET and SECRET_LIST first. Steps are in services/agent/DEPLOY.md."
+          echo "::error::Add the repository secrets LIVEKIT_API_KEY, LIVEKIT_API_SECRET and SUPABASE_SERVICE_ROLE_KEY first. Steps are in services/agent/DEPLOY.md."
           exit 1
 
-      - name: Skip quietly (pushed before the agent was set up)
-        if: github.event_name == 'push' && (steps.check.outputs.secrets != 'true' || steps.check.outputs.created != 'true')
-        run: echo "::notice::Agent is not set up yet, so there is nothing to deploy. Run this workflow by hand once the secrets are added."
+      - name: Skip quietly (pushed before the secrets were added)
+        if: github.event_name == 'push' && steps.check.outputs.secrets != 'true'
+        run: echo "::notice::The repository secrets are not there yet, so there is nothing to deploy."
 
       - name: Decide
         id: go
         run: |
           if [ "${{ steps.check.outputs.secrets }}" != "true" ]; then echo "mode=skip" >> "$GITHUB_OUTPUT"
           elif [ "${{ steps.check.outputs.created }}" = "true" ]; then echo "mode=deploy" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "mode=create" >> "$GITHUB_OUTPUT"
-          else echo "mode=skip" >> "$GITHUB_OUTPUT"; fi
+          else echo "mode=create" >> "$GITHUB_OUTPUT"; fi
 
       - uses: actions/setup-python@v5
         if: steps.go.outputs.mode != 'skip'
@@ -89,7 +91,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add services/agent/livekit.toml
           git commit -m "Add LiveKit agent config"
-          git push
+          # Someone may have pushed while this ran. Losing this file would create a second agent next time.
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Deploy a new version
         if: steps.go.outputs.mode == 'deploy'

@@ -64,6 +64,86 @@ class TestHours:
         assert not s.is_open and s.note == "holiday"
 
 
+class TestOpeningHours:
+    """What a caller hears when they ask "are you open?". Demo Org A: office, Monday to Friday, 9 to 5."""
+
+    def test_open_now_with_todays_hours(self, repo):
+        out = box(repo, now=OPEN).get_opening_hours()
+        assert out.ok and out.data["today"] == "Wednesday 2026-12-09" and out.data["local_time"] == "10:00"
+        office = out.data["schedules"][0]
+        assert office["schedule"] == "office" and office["open_now"] is True
+        assert office["today"] == {"hours": ["09:00 to 17:00"], "closed_all_day": False, "note": ""}
+
+    def test_closed_in_the_evening_but_still_reports_the_days_hours(self, repo):
+        office = box(repo, now=CLOSED).get_opening_hours().data["schedules"][0]
+        assert office["open_now"] is False and office["today"]["hours"] == ["09:00 to 17:00"]
+
+    def test_regular_week_lists_closed_days_as_closed(self, repo):
+        week = box(repo).get_opening_hours().data["schedules"][0]["regular_week"]
+        assert week["Monday"] == ["09:00 to 17:00"] and week["Saturday"] == "closed" and week["Sunday"] == "closed"
+
+    def test_closure_today_overrides_the_weekly_hours(self, repo):
+        repo.org("org-a").exceptions.append(ScheduleException("office", date(2026, 12, 9), True, note="Staff training"))
+        office = box(repo, now=OPEN).get_opening_hours().data["schedules"][0]
+        assert office["open_now"] is False
+        assert office["today"] == {"hours": [], "closed_all_day": True, "note": "Staff training"}
+
+    def test_special_hours_today_replace_the_weekly_hours(self, repo):
+        from datetime import time
+
+        repo.org("org-a").exceptions.append(ScheduleException("office", date(2026, 12, 9), False, time(12), time(14)))
+        office = box(repo, now=OPEN).get_opening_hours().data["schedules"][0]
+        assert office["open_now"] is False  # 10:00 local, special hours start at noon
+        assert office["today"]["hours"] == ["12:00 to 14:00"]
+
+    def test_a_closure_with_no_label_covers_every_schedule(self, repo):
+        repo.org("org-a").exceptions.append(ScheduleException("", date(2026, 12, 9), True, note="Holiday"))
+        assert evaluate_hours("office", repo.hours("org-a"), repo.exceptions("org-a"), OPEN, "America/Indiana/Indianapolis").is_open is False
+        assert box(repo, now=OPEN).get_opening_hours().data["schedules"][0]["today"]["closed_all_day"] is True
+
+    def test_a_closure_that_names_the_schedule_beats_a_general_one(self, repo):
+        from datetime import time
+
+        repo.org("org-a").exceptions += [
+            ScheduleException("", date(2026, 12, 9), True, note="Holiday"),
+            ScheduleException("office", date(2026, 12, 9), False, time(9), time(12), note="Short day"),
+        ]
+        office = box(repo, now=OPEN).get_opening_hours().data["schedules"][0]
+        assert office["open_now"] is True and office["today"]["note"] == "Short day"
+
+    def test_upcoming_closures_are_listed_and_old_ones_are_not(self, repo):
+        repo.org("org-a").exceptions += [
+            ScheduleException("office", date(2026, 12, 1), True, note="Past"),
+            ScheduleException("office", date(2026, 12, 25), True, note="Later"),  # past the two-week window
+            ScheduleException("office", date(2026, 12, 11), True, note="Inventory day"),
+        ]
+        changes = box(repo, now=OPEN).get_opening_hours().data["schedules"][0]["dated_changes_next_two_weeks"]
+        assert changes == [{"date": "2026-12-11", "weekday": "Friday", "hours": [], "closed_all_day": True, "note": "Inventory day"}]
+
+    def test_naming_a_schedule_narrows_the_answer(self, repo):
+        from datetime import time
+        from hajib_agent.models import HoursWindow
+
+        repo.org("org-a").hours.append(HoursWindow("kitchen", 2, time(11), time(22)))
+        both = box(repo).get_opening_hours().data["schedules"]
+        assert [s["schedule"] for s in both] == ["kitchen", "office"]
+        only = box(repo).get_opening_hours("the Kitchen").data["schedules"]
+        assert [s["schedule"] for s in only] == ["kitchen"]
+        assert len(box(repo).get_opening_hours("parking").data["schedules"]) == 2  # unknown name: return everything
+
+    def test_no_hours_listed_means_not_sure_never_a_guess(self, repo):
+        repo.org("org-a").hours.clear()
+        out = box(repo).get_opening_hours()
+        assert out.ok is False and out.data == {"reason": "no_hours_listed"} and out.offer_human is True
+
+    def test_never_reports_another_tenants_hours_or_closures(self, repo):
+        repo.org("org-b").exceptions.append(ScheduleException("office", date(2026, 12, 9), True, note="B only"))
+        office_a = box(repo, DEMO_A_NUMBER, now=OPEN).get_opening_hours().data["schedules"][0]
+        assert office_a["open_now"] is True and office_a["today"]["note"] == ""
+        office_b = box(repo, DEMO_B_NUMBER, now=OPEN).get_opening_hours().data["schedules"][0]
+        assert office_b["today"]["note"] == "B only"
+
+
 class TestKnowledge:
     def test_returns_approved_schedule_with_source(self, repo):
         r = box(repo).get_schedule(date(2026, 12, 11), "jumuah")

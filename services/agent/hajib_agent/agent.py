@@ -59,6 +59,11 @@ class Receptionist(Agent):
         return _speak(self._box.get_organization_info(topic))
 
     @function_tool
+    async def get_opening_hours(self, context: RunContext, schedule: str) -> str:
+        """Get the opening hours the organization entered: whether it is open right now, today's hours, the regular week, and dated closures or special hours in the next two weeks. schedule names one part of the business, such as office or kitchen. Pass an empty string for the business in general."""
+        return _speak(self._box.get_opening_hours(schedule))
+
+    @function_tool
     async def get_schedule(self, context: RunContext, event_type: str, on_date: str) -> str:
         """Get the approved schedule for an event type (for example jumuah) on a date, given as YYYY-MM-DD."""
         try:

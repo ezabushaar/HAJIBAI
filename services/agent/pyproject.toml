@@ -5,6 +5,7 @@ description = "HAJIB.AI voice receptionist worker (Day 1: tenant config, hours, 
 requires-python = ">=3.12"
 dependencies = [
   "livekit-agents==1.9.1",
+  "tzdata==2026.6",  # time zone data for zoneinfo, in case the base image has none
 ]
 
 [project.optional-dependencies]

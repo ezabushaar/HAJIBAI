@@ -21,6 +21,9 @@ Written 2026-12-08. Nothing here has been proven on a real phone call or a real 
   caps self-serve numbers across all customers.
 - A number is only bought for an organization with an active or trialing subscription, one per
   organization, US local numbers only (no toll-free, no premium).
+- `VOICE_SERVICE_LIVE` must be `1` before the dashboard tells any customer that calls are being
+  answered. Set it only after the voice agent is deployed and a real test call was answered. Until
+  then an approved receptionist shows as "Approved, not answering yet".
 - Billing pages say "not open yet" until the three Stripe settings and the server database key exist.
 - The website is behind Vercel login protection until the owner turns that off.
 
@@ -37,7 +40,7 @@ Each is a paste into a web form. Nothing goes through chat.
    `customer.subscription.*` events, and copy its signing secret. Save the customer portal settings once.
 3. Twilio: create an API key and use it instead of the main auth token. Rotate the auth token that
    was pasted into a chat on 2026-12-08.
-4. GitHub: add the four repository secrets and run "Deploy voice agent" (see `services/agent/DEPLOY.md`).
+4. GitHub: add the three repository secrets and run "Deploy voice agent" (see `services/agent/DEPLOY.md`).
 5. Decide to make the site public (turn off Vercel login protection for the production address).
    Stripe cannot deliver webhooks while it is on.
 6. Set `PROVISIONING_ENABLED=1` when you are ready for customers to buy numbers.

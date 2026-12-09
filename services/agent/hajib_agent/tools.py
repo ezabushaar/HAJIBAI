@@ -6,7 +6,7 @@ from datetime import date, datetime, timezone
 from typing import Callable
 
 from .dialer import Dialer, NoCarrierDialer
-from .hours import evaluate_hours
+from .hours import WEEKDAYS, describe_hours, evaluate_hours
 from .models import Message, ToolResult, TransferAttempt, KnowledgeItem
 from .repository import TenantRepository
 from .tenant import TenantContext
@@ -59,6 +59,25 @@ class ToolBox:
             return ToolResult(ok=False, data={"reason": "not_found"}, offer_human=True)
         k = hits[0]
         return ToolResult(ok=True, data={"answer": k.content, "source": k.source, "updated": k.updated_at.date().isoformat()})
+
+    def get_opening_hours(self, schedule: str = "") -> ToolResult:
+        """Opening hours exactly as the organization entered them, in its own time zone. Never infers a time."""
+        from zoneinfo import ZoneInfo
+
+        windows = self._repo.hours(self._org)
+        if not windows:
+            return ToolResult(ok=False, data={"reason": "no_hours_listed"}, offer_human=True)
+        now = self._clock()
+        local = now.astimezone(ZoneInfo(self._tz))
+        return ToolResult(
+            ok=True,
+            data={
+                "today": f"{WEEKDAYS[local.weekday()]} {local.date().isoformat()}",
+                "local_time": local.strftime("%H:%M"),
+                "time_format": "24-hour, in the organization's own time zone",
+                "schedules": describe_hours(windows, self._repo.exceptions(self._org), now, self._tz, schedule),
+            },
+        )
 
     def get_schedule(self, on: date, event_type: str) -> ToolResult:
         """Approved local-time schedule or not found. Never infers a time."""
