@@ -8,6 +8,13 @@ export const VOICES = [
   { key: "robyn", name: "Robyn", note: "Australian, female, neutral and mature" },
   { key: "blake", name: "Blake", note: "American, male, energetic" },
   { key: "edward", name: "Edward", note: "American, male, fast and emphatic" },
+  { key: "sumayya", name: "Sumayya", note: "Arabic voice, Standard Arabic, warm and welcoming" },
+  { key: "hamza", name: "Hamza", note: "Arabic voice, Standard Arabic, steady and trustworthy" },
+  { key: "ara", name: "Ara", note: "American, warm and friendly, Arabic set to Saudi" },
+  { key: "rex", name: "Rex", note: "American, confident and clear, Arabic set to Saudi" },
+  { key: "astra", name: "Astra", note: "American, female, chipper and upbeat" },
+  { key: "hannah", name: "Hannah", note: "American, conversational" },
+  { key: "adrian", name: "Adrian", note: "American, male, friendly and casual" },
 ] as const;
 
 export type VoiceKey = (typeof VOICES)[number]["key"];
