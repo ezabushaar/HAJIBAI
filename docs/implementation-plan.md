@@ -125,3 +125,11 @@ Every promise on the website was checked against what the voice agent can actual
 Also added the `VOICE_SERVICE_LIVE` switch. An approved receptionist is only called "Live" in the dashboard once the owner has confirmed a real answered test call. Before that it reads "Approved, not answering yet".
 
 Still unverified: none of this has run on a real call.
+
+### Voice agent deployed, first real call (2026-12-08, 20:55)
+
+- The owner added the three repository secrets. "Deploy voice agent" run 4 created the agent on LiveKit Cloud and it reached Running: `hajib-receptionist`, agent id `CA_KpyeCnCx3YHz`, project `hajibai-m5dp93jv`, region us-east. VERIFIED on the LiveKit Agents page.
+- The owner approved the Brothers Wholesale receptionist from the dashboard (the one-tap "Approve and go live" worked on the live site).
+- First real call: 20:50:41, to the test line. LiveKit shows the phone caller and the agent in the same room. The agent matched the dialed number to the organization and wrote the call record: 115 seconds, outcome completed. The caller hung up after 96 seconds. VERIFIED in LiveKit session events and in the `calls` table.
+- NOT VERIFIED: what the caller heard. Recording is off by design, so there is no transcript. No message was saved during the call. `VOICE_SERVICE_LIVE` stays off until the owner confirms the receptionist spoke and understood.
+- Both LiveKit API keys created tonight were shown in chat screenshots. They must be deleted and replaced with one new key, pasted straight into the repository secrets.
