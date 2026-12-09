@@ -1043,6 +1043,9 @@ export const en = {
   "dialer.recentEmpty": "No outbound calls yet.",
   "dialer.byTeam": "Team call",
   "dialer.byAi": "Hajib call",
+  "number.addressTitle": "Business address for 911",
+  "number.addressNote": "Needed for 911 calls from your team phone. We register it with the phone carrier under your business name, so you do not have to.",
+  "number.e911": "911 address: {status}",
   "nav.phone": "Team phone",
   "phone.title": "Team phone",
   "phone.intro": "Your extension, your calls, and 911. Keep this page open to get calls in the browser.",
@@ -2213,6 +2216,9 @@ export const ar: Record<MessageKey, string> = {
   "dialer.recentEmpty": "لا توجد مكالمات صادرة بعد.",
   "dialer.byTeam": "مكالمة من الفريق",
   "dialer.byAi": "مكالمة من حاجب",
+  "number.addressTitle": "عنوان النشاط لـ911",
+  "number.addressNote": "مطلوب لمكالمات 911 من هاتف فريقك. نسجّله لدى شركة الاتصالات باسم نشاطك، فلا تحتاج إلى فعل ذلك بنفسك.",
+  "number.e911": "عنوان 911: {status}",
   "nav.phone": "هاتف الفريق",
   "phone.title": "هاتف الفريق",
   "phone.intro": "تحويلتك ومكالماتك و911. أبقِ هذه الصفحة مفتوحة لتصلك المكالمات في المتصفح.",
@@ -2375,6 +2381,7 @@ export const ar: Record<MessageKey, string> = {
 // Arabic for the notes a form sends back through the address bar (components/notice.tsx keeps
 // the English). A code with no Arabic here falls back to the English text.
 export const AR_ERRORS: Record<string, string> = {
+  address: "تحقق من عنوان النشاط: الشارع والمدينة ورمز الولاية من حرفين والرمز البريدي من 5 أرقام. لم يُشترَ شيء.",
   role: "لا يقوم بذلك إلا مالك المنشأة أو مشرفها.",
   rate: "محاولات كثيرة. انتظر بضع دقائق ثم حاول مجددًا.",
   limits: "يجب أن تكون مدة الصمت بين 10 و300 ثانية، ومدة المكالمة بين 2 و60 دقيقة.",

@@ -28,6 +28,8 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
   const manager = canManage(org.role);
 
   if (setup.number) {
+    const { data: num } = await supabase.from("phone_numbers").select("e911_status").eq("e164", setup.number).maybeSingle();
+    const e911 = (num?.e911_status as string | undefined) ?? null;
     return (
       <section className="space-y-4">
         <h1 className="text-2xl font-semibold tracking-[-0.02em]">{t("number.title")}</h1>
@@ -35,6 +37,11 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
         <div className={`${panel} p-5`}>
           <div className="text-xs text-slate">{t("number.line")}</div>
           <div className="mt-1 font-mono text-3xl font-medium tabular-nums tracking-[-0.02em]">{ltr(formatPhone(setup.number))}</div>
+          {e911 ? (
+            <Link href="/dashboard/settings/phone" className={`mt-2 inline-block text-sm ${link}`}>
+              {t("number.e911", { status: t.maybe(`phoneSet.carrier.${e911}`) ?? e911 })}
+            </Link>
+          ) : null}
         </div>
         <div className="max-w-2xl space-y-2 text-sm text-neutral-600">
           {integrationStatus().voiceServiceLive ? (
@@ -105,6 +112,9 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
 
   const confirm = sp.confirm && isUsLocalE164(sp.confirm) ? sp.confirm : null;
   if (confirm) {
+    const { count: places } = await supabase
+      .from("emergency_locations").select("id", { count: "exact", head: true }).eq("organization_id", org.id).is("owned_by", null);
+    const hasAddress = Boolean(places);
     return (
       <section className="space-y-4">
         {heading}
@@ -112,9 +122,30 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
           <div className="text-sm text-neutral-600">{t("number.picked")}</div>
           <div className="mt-1 font-mono text-3xl font-medium tabular-nums tracking-[-0.02em]">{ltr(formatPhone(confirm))}</div>
           <p className="mt-3 text-sm text-neutral-600">{t("number.confirmNote")}</p>
+          <FormError code={sp.error} locale={locale} />
           <div className="mt-5 flex flex-wrap gap-3">
-            <form action={purchaseNumber}>
+            <form action={purchaseNumber} className="w-full space-y-4">
               <input type="hidden" name="e164" value={confirm} />
+              {!hasAddress ? (
+                <fieldset className="space-y-3 rounded-xl border border-neutral-200 p-4">
+                  <legend className="px-1 text-sm font-semibold">{t("number.addressTitle")}</legend>
+                  <p className="text-sm text-neutral-600">{t("number.addressNote")}</p>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {([
+                      ["street", "phone.street", { required: true, maxLength: 120, autoComplete: "address-line1" }],
+                      ["detail", "phone.detail", { maxLength: 60, autoComplete: "address-line2" }],
+                      ["city", "phone.city", { required: true, maxLength: 60, autoComplete: "address-level2" }],
+                      ["state", "phone.state", { required: true, maxLength: 2, pattern: "[A-Za-z]{2}", placeholder: "IN", autoComplete: "address-level1" }],
+                      ["postal", "phone.postal", { required: true, inputMode: "numeric" as const, pattern: "[0-9]{5}(-[0-9]{4})?", autoComplete: "postal-code" }],
+                    ] as const).map(([name, key, extra]) => (
+                      <label key={name} className="block">
+                        <span className="block text-sm font-medium">{t(key)}</span>
+                        <input name={name} className={`${input} mt-1`} {...extra} />
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              ) : null}
               <SubmitButton className={btn} pendingText={t("number.settingUp")}>{t("number.confirm")}</SubmitButton>
             </form>
             <Link href="/dashboard/number" className={btnQuiet}>{t("number.pickDifferent")}</Link>

@@ -202,3 +202,27 @@ export async function followLine(orgId: string, userId: string): Promise<void> {
   }
   await syncNumberE911(orgId, line.direct_e164);
 }
+
+// Everything 911 for a business, done for them: every number without a 911 address gets one (the
+// business number takes the business address; a direct number takes its owner's confirmed place,
+// or the business address until they confirm one), then each is registered with the carrier under
+// the business's own name. Safe to run any time; returns why it could not, if it could not.
+export async function autoE911(orgId: string): Promise<"done" | "no_address" | "no_number"> {
+  const db = adminDb();
+  const [{ data: locs }, { data: nums }, { data: lines }] = await Promise.all([
+    db.from("emergency_locations").select("id, owned_by, created_at").eq("organization_id", orgId).is("owned_by", null).order("created_at"),
+    db.from("phone_numbers").select("e164, created_at, e911_location_id, e911_status").eq("organization_id", orgId),
+    db.from("team_lines").select("direct_e164, location_id").eq("organization_id", orgId),
+  ]);
+  const business = (locs ?? [])[0]?.id as string | undefined;
+  if (!nums?.length) return "no_number";
+  if (!business) return "no_address";
+  for (const n of nums) {
+    if (n.e911_location_id) continue;
+    const owner = (lines ?? []).find((l) => l.direct_e164 === n.e164);
+    const want = (owner?.location_id as string | null) ?? business;
+    await db.from("phone_numbers").update({ e911_location_id: want }).eq("organization_id", orgId).eq("e164", n.e164);
+  }
+  for (const n of nums) await syncNumberE911(orgId, n.e164 as string).catch(() => "failed");
+  return "done";
+}

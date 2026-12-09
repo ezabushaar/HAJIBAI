@@ -4,13 +4,14 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { toE164 } from "@/lib/core/phone";
-import { syncNumberE911 } from "@/lib/server/phone";
+import { autoE911, syncNumberE911 } from "@/lib/server/phone";
 import { requireOrg } from "@/lib/supabase/server";
 
 // Team phone settings. Every change runs as the signed-in person; the database functions check
 // whether they are an owner or admin (or, for "my line", that it is their own line).
 const PAGE = "/dashboard/settings/phone";
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+const background = (orgId: string) => after(() => autoE911(orgId).then(() => undefined).catch(() => undefined));
 const done = (ok: boolean) => {
   revalidatePath(PAGE);
   revalidatePath("/dashboard/dialer");
@@ -23,6 +24,8 @@ export async function saveLine(f: FormData) {
     p_org: org.id, p_user: s(f, "user"), p_extension: s(f, "extension"), p_name: s(f, "name"),
     p_direct: s(f, "direct") || null, p_enabled: f.get("enabled") === "on", p_take_calls: f.get("take_calls") === "on",
   });
+  // A newly assigned direct number gets its 911 address right away.
+  if (!error) background(org.id);
   done(!error);
 }
 
@@ -50,6 +53,8 @@ export async function addBusinessLocation(f: FormData) {
     p_org: org.id, p_label: s(f, "label"), p_street: s(f, "street"), p_detail: s(f, "detail"), p_city: s(f, "city"),
     p_state: s(f, "state").toUpperCase(), p_postal: s(f, "postal"), p_personal: false,
   });
+  // The business's numbers pick up this address and are registered for 911.
+  if (!error) background(org.id);
   done(!error);
 }
 

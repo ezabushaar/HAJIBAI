@@ -41,6 +41,15 @@ What the rules ask, and how this meets it. Sources checked 2026-12-09: FCC MLTS 
   English and Arabic. Each person accepts it once per version; `e911_notices` is the record.
 - **933.** Dialing 933 reaches the carrier's test line, which reads back the registered address.
 
+## Automatic 911 setup
+
+A business never registers 911 by hand. When an owner picks a number, the same screen asks for the
+business street address (saved before anything is bought). After the number connects, HAJIB links
+every number to an address (the business number to the business address, a direct number to its
+owner's confirmed place) and registers each with Twilio under the business's own name. The same
+runs when an admin adds a business address or gives someone a direct number, each time the phone
+page opens, and once a day.
+
 ## Switches (all off until the owner turns them on)
 
 | Setting | What it does |

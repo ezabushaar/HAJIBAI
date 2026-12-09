@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { provisionNumber } from "@/lib/core/provisioning";
 import { featureOn } from "@/lib/server/platform";
 import { provisionDeps } from "@/lib/server/provisioning";
+import { after } from "next/server";
+import { autoE911 } from "@/lib/server/phone";
 import { canManage, requireOrg } from "@/lib/supabase/server";
 
 // Buys the chosen number and connects it. Every rule (subscription, one number per organization,
@@ -19,10 +21,28 @@ export async function purchaseNumber(formData: FormData) {
   const deps = provisionDeps();
   if (!deps) redirect("/dashboard/number?error=disabled");
 
+  // 911 needs the business's street address. It is asked for on the same screen and saved before
+  // anything is bought, so a bad address never leaves a paid number without 911.
+  const { count: places } = await supabase
+    .from("emergency_locations").select("id", { count: "exact", head: true }).eq("organization_id", org.id).is("owned_by", null);
+  if (!places) {
+    const v = (k: string) => String(formData.get(k) ?? "").trim();
+    const { error } = await supabase.rpc("add_emergency_location", {
+      p_org: org.id, p_label: "Business", p_street: v("street"), p_detail: v("detail"), p_city: v("city"),
+      p_state: v("state").toUpperCase(), p_postal: v("postal"), p_personal: false,
+    });
+    if (error) redirect(`/dashboard/number?confirm=${encodeURIComponent(e164)}&error=address`);
+  }
+
   let outcome: string;
   try {
     const result = await provisionNumber(deps, { organizationId: org.id, userId: user.id, e164 });
     outcome = result.ok ? "done=1" : `error=${result.reason}`;
+    // The new number is registered for 911 at the business address, under the business's name.
+    if (result.ok) {
+      const orgId = org.id;
+      after(() => autoE911(orgId).then(() => undefined).catch(() => undefined));
+    }
   } catch (e) {
     console.error("number setup failed", org.id, e instanceof Error ? e.message : "unknown error");
     outcome = "error=unexpected";
