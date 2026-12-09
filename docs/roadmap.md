@@ -67,7 +67,7 @@ Status: `todo`, `doing`, `done`.
 | 37 | Call summaries written by the model at the end of each call | A | done |
 | 38 | Sentiment and urgency on each call (calm, upset, urgent) | A | done |
 | 39 | Better knowledge search: synonyms and Arabic stemming | A | done |
-| 40 | Knowledge freshness: re-read the website weekly and show what changed | A | todo |
+| 40 | Knowledge freshness: re-read the website weekly and show what changed | A | done |
 | 41 | Per-organization vocabulary (product names, staff names) passed to speech recognition | A | done |
 | 42 | Spell-back of phone numbers and names before saving a message | A | done |
 | 43 | Holiday calendar presets (US federal, Islamic holidays) as one-tap closures | A | done |
@@ -86,9 +86,9 @@ Status: `todo`, `doing`, `done`.
 | 51 | Appointment requests: the receptionist collects a preferred time and the owner confirms | A | done |
 | 52 | Order taking for restaurants and wholesale: items, quantities, pickup time | A | done |
 | 53 | Service menu with prices the receptionist can quote | A | done |
-| 54 | Warm transfer to staff with a whisper of who is calling | B | todo |
-| 55 | Transfer rules by time of day and by reason | A | todo |
-| 56 | Voicemail fallback when a transfer is not answered | A | todo |
+| 54 | Warm transfer to staff with a whisper of who is calling | B | done |
+| 55 | Transfer rules by time of day and by reason | A | done |
+| 56 | Voicemail fallback when a transfer is not answered | A | done |
 | 57 | Google Calendar availability for appointment requests | C | todo |
 | 58 | Calendly or Cal.com booking links sent after the call | C | todo |
 | 59 | Square or Toast menu import for restaurants | C | todo |

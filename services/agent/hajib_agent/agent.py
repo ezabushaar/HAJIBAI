@@ -196,9 +196,9 @@ class Receptionist(Agent):
         return _speak(self._box.resolve_transfer(intent))
 
     @function_tool
-    async def transfer_to_contact(self, context: RunContext, contact_id: str) -> str:
-        """Try to connect the caller to a contact returned by resolve_transfer. Reports the real outcome."""
-        return _speak(self._box.transfer_to_contact(contact_id))
+    async def transfer_to_contact(self, context: RunContext, contact_id: str, caller_name: str, reason: str) -> str:
+        """Try to connect the caller to a contact returned by resolve_transfer. caller_name and reason are what the caller said, in a few words, or empty. Reports the real outcome and what to do if no one answers."""
+        return _speak(self._box.transfer_to_contact(contact_id, caller_name, reason))
 
     @function_tool
     async def end_call(self, context: RunContext) -> str:
@@ -524,6 +524,17 @@ async def entrypoint(ctx: JobContext) -> None:
             asyncio.get_event_loop().run_in_executor(None, remember, org, caller, name)
 
     instructions = build_instructions(config, reasons, closed_now=is_closed)
+    try:
+        intents = box.transfer_intents()
+    except Exception:
+        logger.exception("could not load transfer reasons")
+        intents = []
+    if intents:
+        instructions += (
+            "\n\nTransfer reasons the owner set up, to pass to resolve_transfer as the intent: "
+            + ", ".join(" ".join(i.split())[:40] for i in intents)
+            + ". Use general when none fits."
+        )
     if known_name:
         instructions += (
             f"\n\nThis caller has called before and gave the name {' '.join(known_name.split())[:60]}. "

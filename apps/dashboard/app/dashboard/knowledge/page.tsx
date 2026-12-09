@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { groupQuestions } from "@/lib/core/lists";
-import { addNote, answerGap, dismissGap, readSite, removePiece, removeSource, setApproval } from "@/app/actions/knowledge";
+import { addNote, answerGap, dismissGap, readSite, removePiece, removeSource, setApproval, setAutoRefresh } from "@/app/actions/knowledge";
+import { changeNote } from "@/lib/core/site-change";
 import { addAnswer } from "@/app/actions/settings";
 import { ReceptionistTabs } from "@/components/receptionist-tabs";
 import { SubmitButton } from "@/components/submit-button";
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: "Knowledge" };
 export const maxDuration = 60;
 
 type Item = { id: string; question: string; answer: string; approved: boolean; category: string; source: string; source_id: string | null };
-type Source = { id: string; kind: string; title: string; url: string | null; refreshed_at: string };
+type Source = { id: string; kind: string; title: string; url: string | null; refreshed_at: string; auto_refresh?: boolean; last_change?: unknown };
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 const pathOf = (address: string) => {
@@ -78,7 +79,7 @@ export default async function Knowledge({ searchParams }: { searchParams: Promis
       .order("times", { ascending: false })
       .order("last_asked_at", { ascending: false })
       .limit(200),
-    supabase.from("knowledge_sources").select("id, kind, title, url, refreshed_at").order("created_at"),
+    supabase.from("knowledge_sources").select("id, kind, title, url, refreshed_at, auto_refresh, last_change").order("created_at"),
     supabase.from("knowledge_items").select("id, question, answer, approved, category, source, source_id").order("position").limit(600),
   ]);
   const groups = groupQuestions((gaps.data ?? []) as { id: string; question: string; times: number }[]).slice(0, 30);
@@ -186,7 +187,11 @@ export default async function Knowledge({ searchParams }: { searchParams: Promis
                   <div className="mt-0.5 break-all font-mono text-xs text-slate">{source.url}</div>
                   <div className="mt-1 text-xs text-slate">
                     Read {day(source.refreshed_at)}. <span className="font-mono">{done}</span> of <span className="font-mono">{pieces.length}</span> pieces approved.
+                    {source.auto_refresh === false ? " Weekly read is off." : " Read again weekly."}
                   </div>
+                  {changeNote(source.last_change) ? (
+                    <div className="mt-1 text-xs font-medium text-warning-text">{changeNote(source.last_change)}</div>
+                  ) : null}
                 </div>
                 {canEdit ? (
                   <div className="flex flex-wrap gap-2">
@@ -196,6 +201,11 @@ export default async function Knowledge({ searchParams }: { searchParams: Promis
                       <input type="hidden" name="url" value={source.url ?? ""} />
                       <input type="hidden" name="mine" value="on" />
                       <SubmitButton className={btnSmall} pendingText="Reading...">Read again</SubmitButton>
+                    </form>
+                    <form action={setAutoRefresh}>
+                      <input type="hidden" name="source" value={source.id} />
+                      <input type="hidden" name="on" value={source.auto_refresh === false ? "true" : "false"} />
+                      <SubmitButton className={btnSmall} pendingText="Saving...">{source.auto_refresh === false ? "Read weekly" : "Stop weekly read"}</SubmitButton>
                     </form>
                     <form action={removeSource}>
                       <input type="hidden" name="source" value={source.id} />

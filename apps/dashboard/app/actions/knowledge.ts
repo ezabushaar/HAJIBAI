@@ -87,6 +87,18 @@ export async function removePiece(formData: FormData) {
   refresh();
 }
 
+// The weekly read of a website, on or off.
+export async function setAutoRefresh(formData: FormData) {
+  const { supabase, org } = await manager();
+  await supabase
+    .from("knowledge_sources")
+    .update({ auto_refresh: formData.get("on") === "true" })
+    .eq("organization_id", org.id)
+    .eq("id", String(formData.get("source")));
+  refresh();
+  redirect(`${PAGE}#website`);
+}
+
 export async function removeSource(formData: FormData) {
   const { supabase } = await manager();
   await supabase.from("knowledge_sources").delete().eq("id", String(formData.get("source")));

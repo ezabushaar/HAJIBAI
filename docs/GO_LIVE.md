@@ -26,9 +26,11 @@ Written 2026-12-08. Nothing here has been proven on a real phone call or a real 
   then an approved receptionist shows as "Approved, not answering yet". It was set on 2026-12-08
   after LiveKit's session list showed the agent on two real calls for about two minutes each.
   What was said on them is not recorded anywhere.
-- `CRON_SECRET` turns on the daily clean-up at `/api/cron/purge` (Vercel Cron, 04:17 UTC). It deletes
+- `CRON_SECRET` turns on the daily job at `/api/cron/daily` (Vercel Cron, 04:17 UTC). It deletes
   calls and messages past each organization's own retention setting and accounts whose owner asked
-  for deletion more than 7 days ago. Without it the job does nothing and nothing is deleted.
+  for deletion more than 7 days ago. It also reads again up to 3 website sources a day that were
+  last read over a week ago: unchanged text stays approved, new or changed text waits for the owner.
+  Without it the job does nothing, nothing is deleted and no website is read again.
 - `ADMIN_IDLE_MINUTES` (default 60) signs platform admins out of `/admin` after that long without a
   page load. `VOICE_COST_PER_MINUTE_USD` shows an estimated voice cost in the admin usage export; it
   is left blank until set.

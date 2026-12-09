@@ -5,7 +5,7 @@ import re
 from datetime import date, datetime, timezone
 from typing import Callable
 
-from .dialer import Dialer, NoCarrierDialer
+from .dialer import Dialer, NoCarrierDialer, warm_transfer_enabled, whisper_text
 from .hours import WEEKDAYS, describe_hours, evaluate_hours
 from .models import Message, ToolResult, TransferAttempt, KnowledgeItem
 from .repository import TenantRepository
@@ -14,6 +14,15 @@ from .speech import ascii_digits, phone_digits, read_back_number, spell_out
 from .tenant import TenantContext
 
 URGENCIES = {"normal", "urgent"}
+# What the receptionist does when a transfer is not answered, by the rule's fallback.
+_AFTER_MISSED = {
+    "take_message": "say plainly that no one was reached, then offer to take a message",
+    "voicemail": (
+        "say no one was reached and ask the caller to leave a message in their own words. Save it with "
+        "create_message, keeping their words as the summary as closely as you can. Audio is not recorded"
+    ),
+    "none": "say plainly that no one was reached and suggest calling back during opening hours",
+}
 _PHONE = re.compile(r"^\+?[0-9][0-9 ()\-]{6,18}[0-9]$")
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 MAX_TEXT = 1000
@@ -43,6 +52,8 @@ class ToolBox:
         self._dialer = dialer or NoCarrierDialer()
         self._clock = clock
         self._resolved: set[str] = set()  # contact ids the backend allowed on this call
+        self._fallback = "take_message"  # what to do if the transfer is not answered, from the rule
+        self._warm = warm_transfer_enabled()
         self._knowledge: list[KnowledgeItem] | None = None  # read once per call, on first use
         self._reported: set[str] = set()
 
@@ -161,19 +172,29 @@ class ToolBox:
             allowed = [contacts[i] for i in rule.contact_ids if i in contacts and contacts[i].enabled and contacts[i].approved]
             if allowed:
                 self._resolved = {c.id for c in allowed}
+                self._fallback = rule.fallback
                 return ToolResult(ok=True, data={"contacts": [{"id": c.id, "label": c.label} for c in allowed]})
         return ToolResult(ok=False, data={"reason": "no_one_available", "next": "take_message"}, offer_human=False)
 
-    def transfer_to_contact(self, contact_id: str) -> ToolResult:
+    def transfer_intents(self) -> list[str]:
+        """The reasons the owner set transfer rules for, so the receptionist uses the same words."""
+        return sorted({r.intent for r in self._repo.rules(self._org) if r.intent})[:20]
+
+    def transfer_to_contact(self, contact_id: str, caller_name: str = "", reason: str = "") -> ToolResult:
         """Only a contact returned by resolve_transfer on this call can be dialed."""
         if contact_id not in self._resolved:
             return ToolResult(ok=False, data={"reason": "not_allowed"})
         contact = next((c for c in self._repo.contacts(self._org) if c.id == contact_id), None)
         if contact is None or not (contact.enabled and contact.approved):
             return ToolResult(ok=False, data={"reason": "not_allowed"})
-        outcome = self._dialer.dial(self._org, contact.phone_e164)
+        if self._warm:
+            outcome = self._dialer.dial(self._org, contact.phone_e164, whisper=whisper_text(caller_name, reason))
+        else:
+            outcome = self._dialer.dial(self._org, contact.phone_e164)
         self._repo.record_transfer_attempt(TransferAttempt(self._org, contact_id, outcome))
-        return ToolResult(ok=outcome == "connected", data={"outcome": outcome})
+        if outcome == "connected":
+            return ToolResult(ok=True, data={"outcome": outcome})
+        return ToolResult(ok=False, data={"outcome": outcome, "next": _AFTER_MISSED.get(self._fallback, _AFTER_MISSED["take_message"])})
 
     def check_callback(self, callback: str) -> ToolResult:
         """Is this a usable callback, and how to read it back to the caller before saving it.

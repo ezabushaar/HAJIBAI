@@ -3,7 +3,7 @@
   "ignoreCommand": "bash scripts/should-skip-build.sh",
   "crons": [
     {
-      "path": "/api/cron/purge",
+      "path": "/api/cron/daily",
       "schedule": "17 4 * * *"
     }
   ]
