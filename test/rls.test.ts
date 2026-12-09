@@ -36,7 +36,7 @@ beforeAll(async () => {
     grant execute on function auth.uid() to authenticated;
     grant usage on schema public to authenticated;
   `);
-  await db.exec(readFileSync("supabase/migrations/0001_init.sql", "utf8") + readFileSync("supabase/migrations/0002_align_agent_fields.sql", "utf8"));
+  await db.exec(readFileSync("supabase/migrations/0001_init.sql", "utf8") + readFileSync("supabase/migrations/0002_align_agent_fields.sql", "utf8") + readFileSync("supabase/migrations/0003_saas.sql", "utf8"));
   // Fixture data, written as the privileged role (like the service role).
   await db.exec(`
     insert into organizations (id, name, slug) values
