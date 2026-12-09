@@ -19,6 +19,9 @@ const ERRORS: Record<string, string> = {
   rate: "Too many attempts. Wait a few minutes, then try again.",
   limits: "Silence must be 10 to 300 seconds and the call length 2 to 60 minutes.",
   number: "That does not look like a phone number. Type it with the area code, or starting with +.",
+  email: "That does not look like an email address.",
+  recipient_exists: "That person is already on the list.",
+  recipients_full: "You have the most people allowed (10). Remove one first.",
   reason: "Give the call reason a name and say what to ask.",
   reason_full: "You have the most call reasons allowed (20). Remove one first.",
   input: "Check the name and time zone, then try again.",
@@ -64,6 +67,7 @@ const SAVED: Record<string, string> = {
   about: "Description saved.",
   timezone: "Time zone saved.",
   handling: "Call handling saved.",
+  recipient: "Notification settings saved.",
 };
 
 export function SavedNote({ code }: { code?: string }) {

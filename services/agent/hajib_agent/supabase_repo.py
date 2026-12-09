@@ -49,7 +49,13 @@ def _d(value: str | None) -> date | None:
 
 
 class SupabaseRepository:
-    def __init__(self, base_url: str, service_key: str, transport: Transport | None = None) -> None:
+    def __init__(
+        self,
+        base_url: str,
+        service_key: str,
+        transport: Transport | None = None,
+        on_message_saved: Callable[[], None] | None = None,
+    ) -> None:
         if not base_url.startswith("https://"):
             raise ValueError("Supabase URL must be https")
         if service_key.startswith("sb_publishable_"):
@@ -63,6 +69,8 @@ class SupabaseRepository:
             # (sb_secret_...) are not tokens and belong in the apikey header only.
             self._headers["Authorization"] = f"Bearer {service_key}"
         self._send = transport or _urllib_transport
+        # Wakes the staff notification sender once a message is stored. Optional.
+        self._on_message_saved = on_message_saved
 
     # -- plumbing --------------------------------------------------------------------------
     def _get(self, table: str, organization_id: str, **filters: str) -> list[dict]:
@@ -236,6 +244,11 @@ class SupabaseRepository:
         }
         created = self._post("messages", row)
         message.id = str(created[0]["id"]) if created else message.id
+        if self._on_message_saved is not None:
+            try:
+                self._on_message_saved()
+            except Exception:  # the message is saved; a missed wake-up is caught by the schedule
+                pass
         return message.id
 
     def messages(self, organization_id: str) -> list[Message]:

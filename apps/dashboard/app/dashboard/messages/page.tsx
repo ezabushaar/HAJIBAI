@@ -54,7 +54,7 @@ export default async function Messages({ searchParams }: { searchParams: Promise
           {data.map((m) => {
             const phone = m.callback_phone ? formatPhone(m.callback_phone) : null;
             return (
-              <li key={m.id} className="p-4">
+              <li key={m.id} id={`m-${m.id}`} className="scroll-mt-4 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     {m.status === "new" ? <span aria-hidden className="h-2 w-2 rounded-full bg-teal-500" /> : null}

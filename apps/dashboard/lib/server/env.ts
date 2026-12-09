@@ -17,6 +17,11 @@ export function config() {
   const lkSecret = v("LIVEKIT_API_SECRET");
   const lkTrunk = v("LIVEKIT_INBOUND_TRUNK_ID");
   const max = Number(v("MAX_PLATFORM_NUMBERS") ?? "5");
+  const smtpHost = v("SMTP_HOST");
+  const smtpUser = v("SMTP_USER");
+  const smtpPass = v("SMTP_PASS");
+  const smtpPort = Number(v("SMTP_PORT") ?? "465");
+  const smsFrom = v("TWILIO_SMS_FROM");
   return {
     siteUrl: (v("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000").replace(/\/$/, ""),
     supabaseUrl: v("NEXT_PUBLIC_SUPABASE_URL"),
@@ -39,6 +44,27 @@ export function config() {
     // Buying numbers spends the platform owner's money. It stays off until the owner sets this to 1.
     provisioningEnabled: v("PROVISIONING_ENABLED") === "1",
     maxPlatformNumbers: Number.isFinite(max) && max >= 0 ? Math.floor(max) : 5,
+    // Messages to real people (staff notifications) only leave when the owner sets this to true.
+    // Until then the outbox records what would have been sent and nothing goes out.
+    allowRealOutbound: ["true", "1"].includes((v("ALLOW_REAL_OUTBOUND") ?? "").toLowerCase()),
+    // Shared secret for the notification sender route. Vercel Cron sends it as a bearer token.
+    cronSecret: v("CRON_SECRET"),
+    // The mailbox that already sends sign-in links (set in Supabase SMTP settings), reused here.
+    smtp:
+      smtpHost && smtpUser && smtpPass
+        ? {
+            host: smtpHost,
+            port: Number.isFinite(smtpPort) && smtpPort > 0 ? smtpPort : 465,
+            user: smtpUser,
+            pass: smtpPass,
+            from: v("NOTIFY_EMAIL_FROM") ?? smtpUser,
+          }
+        : null,
+    // Text messages go through the same Twilio account. Needs a number or messaging service.
+    sms:
+      twilioAccount && twilioUser && twilioSecret && smsFrom
+        ? { accountSid: twilioAccount, user: twilioUser, secret: twilioSecret, from: smsFrom }
+        : null,
     adminEmails: (v("PLATFORM_ADMIN_EMAILS") ?? "")
       .toLowerCase()
       .split(",")
@@ -67,6 +93,10 @@ export function integrationStatus() {
     voicePlatform: !!c.livekit,
     voiceServiceLive: c.voiceServiceLive,
     provisioningSwitch: c.provisioningEnabled,
+    notifyEmail: !!c.smtp,
+    notifySms: !!c.sms,
+    notifySchedule: !!c.cronSecret,
+    realOutbound: c.allowRealOutbound,
     maxPlatformNumbers: c.maxPlatformNumbers,
     billingReady: !!(c.stripeSecret && c.stripePrice && c.stripeWebhookSecret && c.serviceKey),
     numberSetupReady: !!(c.provisioningEnabled && c.twilio && c.livekit && c.serviceKey),

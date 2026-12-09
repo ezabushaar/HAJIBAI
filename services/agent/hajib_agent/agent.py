@@ -105,9 +105,14 @@ def load_repository() -> TenantRepository:
     if os.environ.get("HAJIB_DEMO_MODE") == "1":
         logger.warning("DEMO MODE: using in-memory fixture data, not real tenant data")
         return demo_repository()
+    from .notify import sender_kick_from_env
     from .supabase_repo import SupabaseRepository
 
-    return SupabaseRepository(_require_env("SUPABASE_URL"), _require_env("SUPABASE_SERVICE_ROLE_KEY"))
+    return SupabaseRepository(
+        _require_env("SUPABASE_URL"),
+        _require_env("SUPABASE_SERVICE_ROLE_KEY"),
+        on_message_saved=sender_kick_from_env(),
+    )
 
 
 def _speak(result: ToolResult) -> str:
