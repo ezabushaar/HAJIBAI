@@ -11,11 +11,12 @@ import logging
 import asyncio
 import os
 import time
-from datetime import date
+from datetime import date, datetime, timezone
 
-from livekit import rtc
+from livekit import api, rtc
 from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunContext, cli, function_tool
 
+from .calls import SILENCE_PROMPT, SUMMARY_INSTRUCTIONS, WRAP_UP, Transcript, choose_greeting, goodbye_for
 from .fixtures import DEMO_A_NUMBER, demo_repository
 from .lang import announce_language
 from .models import ToolResult
@@ -95,10 +96,11 @@ def set_voice_language(tts: object, language: str) -> bool:
 
 
 class Receptionist(Agent):
-    def __init__(self, box: ToolBox, instructions: str) -> None:
+    def __init__(self, box: ToolBox, instructions: str, end_call=None) -> None:
         super().__init__(instructions=instructions)
         self._box = box
         self._voice_language: str | None = None
+        self._end_call = end_call  # async (reason) -> None, set for live calls
 
     def tts_node(self, text, model_settings):
         """Everything spoken passes through here: the greeting and every reply.
@@ -150,6 +152,15 @@ class Receptionist(Agent):
         return _speak(self._box.transfer_to_contact(contact_id))
 
     @function_tool
+    async def end_call(self, context: RunContext) -> str:
+        """End the call after the goodbye. Use only when the caller has what they need or said goodbye."""
+        if self._end_call is None:
+            return _speak(ToolResult(ok=False, data={"reason": "not_available"}))
+        await context.wait_for_playout()
+        await self._end_call("receptionist_ended")
+        return _speak(ToolResult(ok=True, data={"ended": True}))
+
+    @function_tool
     async def create_message(self, context: RunContext, name: str, callback: str, summary: str, urgency: str) -> str:
         """Save a message for staff. urgency is normal or urgent. Callback is a phone number or email."""
         return _speak(self._box.create_message(name, callback, summary, urgency))
@@ -170,11 +181,32 @@ async def entrypoint(ctx: JobContext) -> None:
 
     repo = load_repository()
     resolved = resolve_tenant(repo, dialed)
+    caller = participant.attributes.get("sip.phoneNumber") if participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP else None
 
+    async def hang_up() -> None:
+        try:
+            await ctx.api.room.delete_room(api.DeleteRoomRequest(room=ctx.room.name))
+        except Exception:
+            logger.exception("could not hang up")
+        ctx.shutdown(reason="call_ended")
+
+    # Blocked numbers are dropped before anything is said or recorded.
+    if not isinstance(resolved, Fallback) and caller:
+        is_blocked = getattr(repo, "is_blocked", None)
+        try:
+            if is_blocked is not None and await asyncio.to_thread(is_blocked, resolved.organization_id, caller):
+                logger.info("blocked caller dropped")
+                await hang_up()
+                return
+        except Exception:
+            logger.exception("could not check the blocked list")
+
+    config = None if isinstance(resolved, Fallback) else resolved.config
     session = AgentSession(
         stt=_require_env("HAJIB_STT_MODEL"),
         llm=_require_env("HAJIB_LLM_MODEL"),
-        tts=tts_for(None if isinstance(resolved, Fallback) else resolved.config.voice),
+        tts=tts_for(None if config is None else config.voice),
+        user_away_timeout=float(config.silence_seconds) if config else 15.0,
     )
 
     if isinstance(resolved, Fallback):
@@ -183,32 +215,133 @@ async def entrypoint(ctx: JobContext) -> None:
         ctx.shutdown(reason="no_tenant_for_route")
         return
 
-    # Call log: best effort. A database hiccup must never break a live call.
+    org = resolved.organization_id
     started = time.monotonic()
     call_id = ""
+    ended = {"reason": "caller_hung_up", "done": False}
+    transcript = Transcript()
     record_call = getattr(repo, "record_call", None)
     finish_call = getattr(repo, "finish_call", None)
+    save_details = getattr(repo, "save_call_details", None)
+    # Call log: best effort. A database hiccup must never break a live call.
     if record_call is not None:
         try:
-            call_id = await asyncio.to_thread(record_call, resolved.organization_id, ctx.room.name, dialed)
+            call_id = await asyncio.to_thread(record_call, org, ctx.room.name, dialed, None, caller)
+        except TypeError:
+            call_id = await asyncio.to_thread(record_call, org, ctx.room.name, dialed)
         except Exception:
             logger.exception("could not record the start of the call")
 
+    if config.transcripts_enabled:
+
+        @session.on("conversation_item_added")
+        def _keep(ev) -> None:
+            item = ev.item
+            text = getattr(item, "text_content", None)
+            if text:
+                transcript.add(getattr(item, "role", ""), text)
+
+    async def end_call(reason: str) -> None:
+        if ended["done"]:
+            return
+        ended["done"] = True
+        ended["reason"] = reason
+        try:
+            handle = session.say(goodbye_for(config), allow_interruptions=False)
+            await handle.wait_for_playout()
+        except Exception:
+            logger.exception("could not say goodbye")
+        await hang_up()
+
+    async def _summary() -> str | None:
+        if not transcript.caller_spoke():
+            return None
+        try:
+            from livekit.agents import inference
+            from livekit.agents.llm import ChatContext
+
+            chat = ChatContext()
+            chat.add_message(role="system", content=SUMMARY_INSTRUCTIONS)
+            chat.add_message(role="user", content=transcript.as_text()[:12000])
+            out = []
+            async with inference.LLM(model=_require_env("HAJIB_LLM_MODEL")).chat(chat_ctx=chat) as stream:
+                async for chunk in stream:
+                    if chunk.delta and chunk.delta.content:
+                        out.append(chunk.delta.content)
+            return "".join(out).strip() or None
+        except Exception:
+            logger.exception("could not summarize the call")
+            return None
+
     async def _close_call_record() -> None:
-        if not call_id or finish_call is None:
+        if not call_id:
             return
         try:
-            seconds = int(time.monotonic() - started)
-            await asyncio.to_thread(finish_call, resolved.organization_id, call_id, seconds, "completed")
+            if finish_call is not None:
+                await asyncio.to_thread(finish_call, org, call_id, int(time.monotonic() - started), "completed")
+            if save_details is not None:
+                kept = transcript.turns if config.transcripts_enabled else None
+                summary = await _summary() if config.transcripts_enabled else None
+                await asyncio.to_thread(save_details, org, call_id, kept, summary, ended["reason"])
         except Exception:
             logger.exception("could not record the end of the call")
 
     ctx.add_shutdown_callback(_close_call_record)
 
+    # Silence: ask once, then end the call if the caller still says nothing.
+    async def _on_away() -> None:
+        try:
+            handle = session.say(SILENCE_PROMPT)
+            await handle.wait_for_playout()
+            await asyncio.sleep(max(5.0, config.silence_seconds / 2))
+            if session.user_state == "away" and not ended["done"]:
+                await end_call("silence")
+        except Exception:
+            logger.exception("silence handling failed")
+
+    @session.on("user_state_changed")
+    def _away(ev) -> None:
+        if getattr(ev, "new_state", None) == "away" and not ended["done"]:
+            asyncio.create_task(_on_away())
+
+    # Length limit: warn a minute before, then end.
+    async def _limit() -> None:
+        total = config.max_call_minutes * 60
+        await asyncio.sleep(max(0, total - 60))
+        if not ended["done"]:
+            try:
+                await session.say(WRAP_UP).wait_for_playout()
+            except Exception:
+                logger.exception("could not warn about the time limit")
+        await asyncio.sleep(60)
+        await end_call("time_limit")
+
     box = ToolBox(repo, resolved)
-    agent = Receptionist(box, build_instructions(resolved.config))
-    await session.start(agent=agent, room=ctx.room, record=False)  # recording stays off
-    await session.say(resolved.config.greeting)
+    reasons_for = getattr(repo, "call_reasons", None)
+    reasons = []
+    if reasons_for is not None:
+        try:
+            reasons = await asyncio.to_thread(reasons_for, org)
+        except Exception:
+            logger.exception("could not load call reasons")
+    hours_for = getattr(repo, "hours", None)
+    exceptions_for = getattr(repo, "exceptions", None)
+    greeting = config.greeting
+    try:
+        if hours_for is not None and exceptions_for is not None:
+            windows = await asyncio.to_thread(hours_for, org)
+            exceptions = await asyncio.to_thread(exceptions_for, org)
+            greeting = choose_greeting(config, windows, exceptions, datetime.now(timezone.utc))
+    except Exception:
+        logger.exception("could not choose the greeting, using the usual one")
+    if config.transcripts_enabled:
+        greeting = f"{greeting} This call is transcribed."
+
+    agent = Receptionist(box, build_instructions(config, reasons), end_call=end_call)
+    await session.start(agent=agent, room=ctx.room, record=False)  # audio recording stays off
+    limit_task = asyncio.create_task(_limit())
+    ctx.add_shutdown_callback(lambda: limit_task.cancel())
+    await session.say(greeting)
 
 
 if __name__ == "__main__":

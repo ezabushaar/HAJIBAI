@@ -1,0 +1,58 @@
+name: Record voice samples
+
+# Records a short English and Arabic sample of each voice for the play buttons on the dashboard,
+# using the same LiveKit keys as the voice agent, and commits them to the site.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [week1-tenant-api]
+    paths:
+      - "services/agent/hajib_agent/voices.py"
+      - "services/agent/scripts/voice_samples.py"
+      - ".github/workflows/voice-samples.yml"
+
+concurrency:
+  group: voice-samples
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LIVEKIT_URL: ${{ secrets.LIVEKIT_URL || vars.LIVEKIT_URL || 'wss://hajibai-m5dp93jv.livekit.cloud' }}
+      LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+      LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: pip install "livekit-agents==1.9.1" aiohttp
+      - name: Record
+        run: python services/agent/scripts/voice_samples.py apps/dashboard/public/voices
+      - name: Make small MP3s
+        if: always()
+        run: |
+          cd apps/dashboard/public/voices
+          for f in *.wav; do
+            [ -e "$f" ] || continue
+            ffmpeg -loglevel error -y -i "$f" -ac 1 -b:a 64k "${f%.wav}.mp3"
+            rm "$f"
+          done
+          ls -la
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/dashboard/public/voices
+          if git diff --cached --quiet; then echo "No new samples."; exit 0; fi
+          git commit -m "Voice samples for the play buttons"
+          git pull --rebase
+          git push origin "HEAD:${GITHUB_REF_NAME}"

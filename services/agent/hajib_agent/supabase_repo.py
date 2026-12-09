@@ -14,6 +14,7 @@ from datetime import date, datetime, time, timezone
 from typing import Callable
 
 from .models import (
+    CallReason,
     Contact,
     HoursWindow,
     KnowledgeItem,
@@ -148,6 +149,11 @@ class SupabaseRepository:
             # Read with .get so the agent keeps working against a database from before these existed.
             voice=str(r.get("voice") or "jacqueline"),
             about=str(r.get("about") or ""),
+            transcripts_enabled=bool(r.get("transcripts_enabled") or False),
+            silence_seconds=int(r.get("silence_seconds") or 30),
+            max_call_minutes=int(r.get("max_call_minutes") or 15),
+            goodbye=str(r.get("goodbye") or ""),
+            after_hours_greeting=str(r.get("after_hours_greeting") or ""),
         )
 
     def hours(self, organization_id: str) -> list[HoursWindow]:
@@ -165,6 +171,7 @@ class SupabaseRepository:
                 opens=_t(r.get("opens")),
                 closes=_t(r.get("closes")),
                 note=r.get("note") or "",
+                greeting=r.get("greeting") or "",
             )
             for r in self._get("schedule_exceptions", organization_id)
         ]
@@ -267,12 +274,38 @@ class SupabaseRepository:
             json.dumps({"p_org": organization_id, "p_question": question[:200]}).encode(),
         )
 
-    def record_call(self, organization_id: str, room_name: str, dialed_e164: str | None, language: str | None = None) -> str:
-        created = self._post(
-            "calls",
-            {"organization_id": organization_id, "room_name": room_name, "dialed_e164": dialed_e164, "language": language},
-        )
+    def record_call(
+        self,
+        organization_id: str,
+        room_name: str,
+        dialed_e164: str | None,
+        language: str | None = None,
+        caller_e164: str | None = None,
+    ) -> str:
+        row = {"organization_id": organization_id, "room_name": room_name, "dialed_e164": dialed_e164, "language": language}
+        if caller_e164:
+            row["caller_e164"] = caller_e164[:32]
+        created = self._post("calls", row)
         return str(created[0]["id"]) if created else ""
+
+    def is_blocked(self, organization_id: str, caller_e164: str | None) -> bool:
+        if not caller_e164:
+            return False
+        return bool(self._get("blocked_numbers", organization_id, e164=caller_e164))
+
+    def call_reasons(self, organization_id: str) -> list[CallReason]:
+        rows = sorted(self._get("call_reasons", organization_id), key=lambda r: (int(r.get("position") or 0), str(r.get("title"))))
+        return [CallReason(str(r["title"]), str(r["instructions"])) for r in rows]
+
+    def save_call_details(
+        self, organization_id: str, call_id: str, transcript: list[dict] | None, summary: str | None, ended_reason: str
+    ) -> None:
+        patch: dict = {"ended_reason": ended_reason[:40]}
+        if transcript is not None:
+            patch["transcript"] = transcript
+        if summary:
+            patch["summary"] = summary[:2000]
+        self._patch("calls", organization_id, call_id, patch)
 
     def finish_call(self, organization_id: str, call_id: str, duration_seconds: int, outcome: str) -> None:
         self._patch(

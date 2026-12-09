@@ -16,6 +16,7 @@ import { btn, btnAccent, btnQuiet, btnSmall, input, label, link, panel, pill } f
 import { DEFAULT_VOICE, VOICES } from "@/lib/core/voices";
 import { integrationStatus } from "@/lib/server/env";
 import { canManage, requireOrg } from "@/lib/supabase/server";
+import { VoicePreview } from "@/components/voice-preview";
 
 export const metadata: Metadata = { title: "Receptionist" };
 
@@ -210,7 +211,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
 
       <section>
         <h2 className="text-lg font-semibold tracking-[-0.01em]">Voice</h2>
-        <p className="mt-1 text-sm text-neutral-600">The voice callers hear. To hear a voice, save it and call your number.</p>
+        <p className="mt-1 text-sm text-neutral-600">The voice callers hear. Press play to hear a sample, then save the one you like.</p>
         {canEdit && cfg.data ? (
           <form action={setVoice} className="mt-3 space-y-3">
             <fieldset className="grid gap-2 sm:grid-cols-2">
@@ -218,9 +219,10 @@ export default async function Settings({ searchParams }: { searchParams: Promise
               {VOICES.map((v) => (
                 <label key={v.key} className={`${panel} flex cursor-pointer items-start gap-3 p-3 has-checked:border-carbon`}>
                   <input type="radio" name="voice" value={v.key} defaultChecked={(cfg.data?.voice ?? DEFAULT_VOICE) === v.key} className="mt-1 h-4 w-4 accent-carbon" />
-                  <span>
+                  <span className="flex-1">
                     <span className="block text-sm font-medium">{v.name}</span>
                     <span className="block text-xs text-slate">{v.note}</span>
+                    <span className="mt-2 block"><VoicePreview voice={v.key} name={v.name} /></span>
                   </span>
                 </label>
               ))}

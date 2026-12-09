@@ -15,6 +15,11 @@ class ReceptionistConfig:
     published: bool  # drafts are never used on a call
     voice: str = "jacqueline"  # short name, see voices.py
     about: str = ""  # a few sentences the owner wrote about the organization
+    transcripts_enabled: bool = False  # keep the words said and a summary on the call record
+    silence_seconds: int = 30  # ask "are you still there?" after this much silence, then end the call
+    max_call_minutes: int = 15  # a call is wrapped up and ended at this length
+    goodbye: str = ""  # said when the receptionist ends a call; empty means a plain goodbye
+    after_hours_greeting: str = ""  # used instead of the greeting while closed; empty means no change
 
 
 @dataclass(frozen=True)
@@ -33,6 +38,13 @@ class ScheduleException:
     opens: time | None = None
     closes: time | None = None
     note: str = ""
+    greeting: str = ""  # said instead of the usual greeting on this date
+
+
+@dataclass(frozen=True)
+class CallReason:
+    title: str
+    instructions: str
 
 
 @dataclass(frozen=True)
