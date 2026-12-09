@@ -20,7 +20,7 @@ Status: `todo`, `doing`, `done`.
 | 5 | Loading skeletons for every dashboard and admin route (`loading.tsx`) | A | done |
 | 6 | Error pages for the admin panel that say what failed without leaking details | A | done |
 | 7 | Health endpoint `/api/health` that checks the database and returns only ok or not ok | A | done |
-| 8 | Structured server logs with a request id, never with secrets, phone numbers or emails | A | todo |
+| 8 | Structured server logs with a request id, never with secrets, phone numbers or emails | A | done |
 | 9 | Bundle check: keep client components small; move anything server-only out of client files | A | todo |
 | 10 | Image and font audit: preload the brand font, no layout shift on the landing page | A | todo |
 
@@ -30,14 +30,14 @@ Status: `todo`, `doing`, `done`.
 |---|------|------|--------|
 | 11 | Rate limits on every staff action and on the admin CSV export | A | done |
 | 12 | Content Security Policy with nonces for the dashboard | A | todo |
-| 13 | Session timeout setting for platform admins (sign out after a set idle time) | A | todo |
+| 13 | Session timeout setting for platform admins (sign out after a set idle time) | A | done |
 | 14 | Two-step confirmation for staff actions on paying customers | A | done |
 | 15 | Customer data export (everything an organization holds, as a zip of CSV files) | A | todo |
 | 16 | Organization deletion requested by the owner, with a 7 day undo window | A | todo |
 | 17 | Data retention setting per organization: delete calls and messages older than N days | A | todo |
 | 18 | Audit trail page for customers (their own owners and admins see who changed what) | A | todo |
-| 19 | Dependency and secret scanning in CI (no keys in the repo, lockfile audit) | A | todo |
-| 20 | Row level security test that runs every migration against a two-tenant fixture in CI | A | todo |
+| 19 | Dependency and secret scanning in CI (no keys in the repo, lockfile audit) | A | done |
+| 20 | Row level security test that runs every migration against a two-tenant fixture in CI | A | done |
 
 ## 3. Customer dashboard
 
@@ -144,12 +144,12 @@ Status: `todo`, `doing`, `done`.
 | # | Item | Tier | Status |
 |---|------|------|--------|
 | 91 | One command to run the dashboard locally against a stand-in Supabase | A | todo |
-| 92 | Seed script with demo organizations for screenshots and local work | A | todo |
+| 92 | Seed script with demo organizations for screenshots and local work | A | done |
 | 93 | Playwright smoke tests for sign-in, onboarding and the admin panel | A | todo |
 | 94 | CI on every push: tests, both type checks, build | A | done |
 | 95 | Fix the type errors in analytics.ts and call-email.ts so the root type check is clean | A | done |
 | 96 | Fewer Vercel builds: skip preview builds for docs-only changes (`ignoreCommand`) | A | done |
 | 97 | Migration check: refuse two migrations with the same number | A | done |
-| 98 | Runbook: what to do when calls fail, Stripe fails, or email fails | A | todo |
+| 98 | Runbook: what to do when calls fail, Stripe fails, or email fails | A | done |
 | 99 | Backups: document Supabase backup and restore, test a restore | C | todo |
 | 100 | Uptime monitor on hajib.ai and the voice agent | C | todo |

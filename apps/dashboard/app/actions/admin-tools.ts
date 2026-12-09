@@ -8,6 +8,7 @@ import { adminGate, GATE_TEXT, platformAdminRole, serverDbReady } from "@/lib/se
 import { adminDb } from "@/lib/server/admin-db";
 import { config } from "@/lib/server/env";
 import { requestOrigin } from "@/lib/server/origin";
+import { logError as logError_ } from "@/lib/server/log";
 
 // Staff tools. Each one checks again that the caller is a platform admin, checks the input, and
 // writes through a database function that also records an audit event. Nothing here touches
@@ -196,7 +197,7 @@ export async function setUserLogin(formData: FormData) {
     p_org: null, p_action: disable ? "admin.user_disabled" : "admin.user_enabled",
     p_detail: { user_id: target.id, email: target.email ?? null }, p_actor: user.id, p_note: note,
   });
-  if (logError) console.error("admin log failed", logError.code);
+  if (logError) await logError_("admin log failed", { code: logError.code });
   refresh();
   back(disable ? "done=disabled" : "done=enabled");
 }

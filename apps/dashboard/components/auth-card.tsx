@@ -5,6 +5,7 @@ import { btn, input, label, link, panel } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 
 const ERRORS: Record<string, string> = {
+  idle: "You were signed out of the admin panel after a period without activity. Sign in again.",
   email: "Enter a valid email address.",
   rate: "A link was already sent to this address in the last minute. Check your inbox and spam folder. You can ask for a new one in a minute.",
   failed: "The link could not be sent. Try again in a moment.",

@@ -6,6 +6,7 @@ import { provisionNumber } from "@/lib/core/provisioning";
 import { featureOn } from "@/lib/server/platform";
 import { provisionDeps } from "@/lib/server/provisioning";
 import { canManage, requireOrg } from "@/lib/supabase/server";
+import { errorText, logError } from "@/lib/server/log";
 
 // Buys the chosen number and connects it. Every rule (subscription, one number per organization,
 // platform cap, the owner's on/off switch) is checked on the server before any money is spent.
@@ -24,7 +25,7 @@ export async function purchaseNumber(formData: FormData) {
     const result = await provisionNumber(deps, { organizationId: org.id, userId: user.id, e164 });
     outcome = result.ok ? "done=1" : `error=${result.reason}`;
   } catch (e) {
-    console.error("number setup failed", org.id, e instanceof Error ? e.message : "unknown error");
+    await logError("number setup failed", { org: org.id, error: errorText(e) });
     outcome = "error=unexpected";
   }
   revalidatePath("/dashboard", "layout");

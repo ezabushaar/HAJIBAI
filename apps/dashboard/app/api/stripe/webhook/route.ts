@@ -3,6 +3,7 @@ import { adminDb } from "@/lib/server/admin-db";
 import { config } from "@/lib/server/env";
 import { billingStore } from "@/lib/server/stores";
 import { stripe } from "@/lib/server/stripe";
+import { errorText, logError } from "@/lib/server/log";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,7 +30,7 @@ export async function POST(request: Request) {
     });
     return Response.json({ received: true, outcome });
   } catch (e) {
-    console.error("stripe webhook failed", event.id, event.type, e instanceof Error ? e.message : "unknown error");
+    await logError("stripe webhook failed", { event_id: event.id, event_type: event.type, error: errorText(e) });
     return new Response("processing failed", { status: 500 });
   }
 }

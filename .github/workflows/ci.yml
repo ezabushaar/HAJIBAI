@@ -31,7 +31,11 @@ jobs:
       - run: npm ci
       - run: npm ci
         working-directory: apps/dashboard
-      - name: Tests
+      - name: Dependency audit (production packages, high and critical)
+        run: |
+          npm audit --omit=dev --audit-level=high
+          (cd apps/dashboard && npm audit --omit=dev --audit-level=high)
+      - name: Tests (includes the secret scan and the row level security guard)
         run: npx vitest run test/
       - name: Type check (root)
         run: npx tsc --noEmit -p .
