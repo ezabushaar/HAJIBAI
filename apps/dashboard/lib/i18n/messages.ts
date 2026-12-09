@@ -1044,6 +1044,8 @@ export const en = {
   "dialer.byTeam": "Team call",
   "dialer.byAi": "Hajib call",
   "number.addressTitle": "Business address for 911",
+  "number.chooseDirect": "Choose a direct number for {name}",
+  "phoneSet.getNumber": "Get a direct number",
   "number.addressNote": "Needed for 911 calls from your team phone. We register it with the phone carrier under your business name, so you do not have to.",
   "number.e911": "911 address: {status}",
   "nav.phone": "Team phone",
@@ -2217,6 +2219,8 @@ export const ar: Record<MessageKey, string> = {
   "dialer.byTeam": "مكالمة من الفريق",
   "dialer.byAi": "مكالمة من حاجب",
   "number.addressTitle": "عنوان النشاط لـ911",
+  "number.chooseDirect": "اختر رقمًا مباشرًا لـ{name}",
+  "phoneSet.getNumber": "احصل على رقم مباشر",
   "number.addressNote": "مطلوب لمكالمات 911 من هاتف فريقك. نسجّله لدى شركة الاتصالات باسم نشاطك، فلا تحتاج إلى فعل ذلك بنفسك.",
   "number.e911": "عنوان 911: {status}",
   "nav.phone": "هاتف الفريق",
@@ -2381,6 +2385,8 @@ export const ar: Record<MessageKey, string> = {
 // Arabic for the notes a form sends back through the address bar (components/notice.tsx keeps
 // the English). A code with no Arabic here falls back to the English text.
 export const AR_ERRORS: Record<string, string> = {
+  needs_main: "احصل أولًا على الرقم الرئيسي للنشاط، ثم أضف أرقامًا مباشرة لفريقك.",
+  org_limit: "وصل نشاطك إلى الحد الأقصى للأرقام. تواصل معنا لإضافة المزيد.",
   address: "تحقق من عنوان النشاط: الشارع والمدينة ورمز الولاية من حرفين والرمز البريدي من 5 أرقام. لم يُشترَ شيء.",
   role: "لا يقوم بذلك إلا مالك المنشأة أو مشرفها.",
   rate: "محاولات كثيرة. انتظر بضع دقائق ثم حاول مجددًا.",

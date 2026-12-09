@@ -122,14 +122,22 @@ describe("server-only tables", () => {
     expect(await asRole(db, USER_A_MEMBER, () => q("select * from audit_events"))).toEqual([]);
   });
 
-  it("allows only one live number order per organization", async () => {
-    await expect(q(`insert into number_orders (organization_id, e164) values ('${ORG_A}', '+15550100003')`))
-      .rejects.toThrow(/number_orders_one_live/);
+  it("allows one purchase in flight and one main number per organization, plus direct numbers", async () => {
     await db.exec("begin");
     try {
-      await q(`insert into number_orders (organization_id, e164, status) values ('${ORG_A}', '+15550100003', 'failed')`);
-      await q(`update number_orders set status = 'failed' where organization_id = '${ORG_A}' and status = 'active'`);
-      await q(`insert into number_orders (organization_id, e164) values ('${ORG_A}', '+15550100004')`);
+      // ORG_A already has an active main number: a direct number may be bought alongside it.
+      await q(`insert into number_orders (organization_id, e164, kind) values ('${ORG_A}', '+15550100003', 'direct')`);
+      // But not a second purchase while that one is in flight.
+      await expect(q(`insert into number_orders (organization_id, e164, kind) values ('${ORG_A}', '+15550100004', 'direct')`))
+        .rejects.toThrow(/number_orders_one_open/);
+    } finally {
+      await db.exec("rollback");
+    }
+    await db.exec("begin");
+    try {
+      // Never two active main numbers.
+      await expect(q(`insert into number_orders (organization_id, e164, status) values ('${ORG_A}', '+15550100005', 'active')`))
+        .rejects.toThrow(/number_orders_one_main/);
     } finally {
       await db.exec("rollback");
     }

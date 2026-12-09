@@ -19,6 +19,8 @@ export function Notice({ tone = "info", children }: { tone?: keyof typeof TONES;
 const ERRORS: Record<string, string> = {
   role: "Only an owner or admin of the organization can do that.",
   rate: "Too many attempts. Wait a few minutes, then try again.",
+  needs_main: "Get the business's main number first, then add direct numbers for your team.",
+  org_limit: "Your business has reached its number limit. Contact us to add more.",
   address: "Check the business address: street, city, a 2-letter state and a 5-digit ZIP code. Nothing was bought.",
   call_hours: "Pick a start that is before the end. Hajib's own calls must stay between 8 am and 9 pm.",
   numbers: "Enter a dollar amount up to 100,000 and a close rate from 0 to 100.",

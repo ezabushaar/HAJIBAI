@@ -52,6 +52,7 @@ export function provisionDeps(): ProvisionDeps | null {
   return {
     enabled: c.provisioningEnabled,
     maxPlatformNumbers: c.maxPlatformNumbers,
+    maxPerOrganization: Math.max(1, Number(process.env.MAX_NUMBERS_PER_ORG ?? "10") || 10),
     store: orderStore(adminDb()),
     carrier,
     sip,

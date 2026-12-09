@@ -6,8 +6,11 @@ import { canBuyNumber, type BillingState } from "./billing";
 import { isUsLocalE164 } from "./phone";
 
 export type OrderStatus = "pending" | "purchased" | "active" | "failed";
+export type NumberKind = "main" | "direct";
 export type Order = {
   id: string;
+  kind?: NumberKind;
+  for_user?: string | null;
   organization_id: string;
   e164: string;
   status: OrderStatus;
@@ -18,11 +21,16 @@ export type Order = {
 export type OrderStore = {
   billing(organizationId: string): Promise<BillingState>;
   platformNumberCount(): Promise<number>;
+  // A purchase still in flight (pending or purchased). At most one per organization.
   liveOrder(organizationId: string): Promise<Order | null>;
-  // Returns null when the organization already has a live order (enforced by a unique index).
-  createOrder(organizationId: string, e164: string, userId: string): Promise<Order | null>;
+  // Numbers the organization already has: whether one is its main number, and how many in all.
+  numbers(organizationId: string): Promise<{ hasMain: boolean; count: number }>;
+  // Returns null when another purchase is in flight, or a second main number (unique indexes).
+  createOrder(organizationId: string, e164: string, userId: string, kind: NumberKind, forUser: string | null): Promise<Order | null>;
   setOrder(orderId: string, patch: { status: OrderStatus; twilio_sid?: string; error?: string | null }): Promise<void>;
-  attachNumber(organizationId: string, e164: string, twilioSid: string): Promise<void>;
+  attachNumber(organizationId: string, e164: string, twilioSid: string, kind: NumberKind): Promise<void>;
+  // A direct number bought for someone becomes their line's direct number.
+  assignDirect(organizationId: string, userId: string, e164: string): Promise<void>;
   audit(organizationId: string, userId: string | null, action: string, detail: Record<string, unknown>): Promise<void>;
 };
 
@@ -37,6 +45,7 @@ export type SipWiring = { addNumber(e164: string): Promise<void> };
 export type ProvisionDeps = {
   enabled: boolean;
   maxPlatformNumbers: number;
+  maxPerOrganization?: number;
   store: OrderStore;
   carrier: Carrier;
   sip: SipWiring;
@@ -48,6 +57,8 @@ export type RefusalReason =
   | "invalid_number"
   | "billing"
   | "has_number"
+  | "needs_main"
+  | "org_limit"
   | "platform_limit"
   | "carrier_failed"
   | "wiring_pending";
@@ -58,7 +69,9 @@ const MESSAGES: Record<RefusalReason, string> = {
   disabled: "Number setup is not open yet. Please check back soon.",
   invalid_number: "That is not a US local number we can set up.",
   billing: "An active subscription is needed before choosing a number.",
-  has_number: "This organization already has a phone number.",
+  has_number: "This organization already has a main phone number.",
+  needs_main: "Get the business's main number first, then add direct numbers for your team.",
+  org_limit: "Your business has reached its number limit. Contact us to add more.",
   platform_limit: "We cannot add more numbers right now. Our team has been told.",
   carrier_failed: "That number could not be reserved. Nothing was charged for it. Please pick another.",
   wiring_pending: "Your number is reserved and we are finishing the connection. Try again in a minute.",
@@ -70,21 +83,26 @@ const PENDING_GRACE_MS = 2 * 60 * 1000;
 
 export async function provisionNumber(
   deps: ProvisionDeps,
-  input: { organizationId: string; userId: string; e164: string },
+  input: { organizationId: string; userId: string; e164: string; kind?: NumberKind; forUser?: string | null },
 ): Promise<ProvisionResult> {
+  const kind: NumberKind = input.kind ?? "main";
   const { store, carrier } = deps;
   if (!deps.enabled) return refuse("disabled");
   if (!isUsLocalE164(input.e164)) return refuse("invalid_number");
   if (!canBuyNumber(await store.billing(input.organizationId))) return refuse("billing");
 
   const live = await store.liveOrder(input.organizationId);
-  if (live) return live.status === "active" ? refuse("has_number") : resumeOrder(deps, live, input.userId);
+  if (live) return resumeOrder(deps, live, input.userId);
+  const have = await store.numbers(input.organizationId);
+  if (kind === "main" && have.hasMain) return refuse("has_number");
+  if (kind === "direct" && !have.hasMain) return refuse("needs_main");
+  if (have.count >= (deps.maxPerOrganization ?? 10)) return refuse("org_limit");
   if ((await store.platformNumberCount()) >= deps.maxPlatformNumbers) {
     await store.audit(input.organizationId, input.userId, "number.platform_limit_hit", {});
     return refuse("platform_limit");
   }
 
-  const order = await store.createOrder(input.organizationId, input.e164, input.userId);
+  const order = await store.createOrder(input.organizationId, input.e164, input.userId, kind, input.forUser ?? null);
   if (!order) return refuse("has_number");
   await store.audit(input.organizationId, input.userId, "number.order_started", { e164: input.e164 });
 
@@ -131,7 +149,8 @@ async function finishWiring(deps: ProvisionDeps, order: Order, userId: string | 
   const sid = order.twilio_sid as string;
   try {
     await sip.addNumber(order.e164);
-    await store.attachNumber(order.organization_id, order.e164, sid);
+    await store.attachNumber(order.organization_id, order.e164, sid, order.kind ?? "main");
+    if (order.kind === "direct" && order.for_user) await store.assignDirect(order.organization_id, order.for_user, order.e164);
     await store.setOrder(order.id, { status: "active", error: null });
     await store.audit(order.organization_id, userId, "number.activated", { e164: order.e164 });
     return { ok: true, e164: order.e164 };

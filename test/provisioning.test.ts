@@ -16,6 +16,7 @@ function world(over: Partial<{ billing: BillingState; enabled: boolean; platform
   const state = {
     orders: [] as Array<Order & { error?: string | null }>,
     attached: [] as Array<{ org: string; e164: string; sid: string }>,
+    assigned: [] as Array<{ org: string; user: string; e164: string }>,
     audit: [] as string[],
     bought: [] as string[],
     owned: new Map<string, { sid: string; trunkSid: string | null }>(),
@@ -34,12 +35,17 @@ function world(over: Partial<{ billing: BillingState; enabled: boolean; platform
       billing: async () => (over.billing === undefined ? { plan: "standard", status: "active" } : over.billing),
       platformNumberCount: async () => over.platformCount ?? 0,
       liveOrder: async (org) =>
-        state.orders.find((o) => o.organization_id === org && o.status !== "failed") ?? null,
-      createOrder: async (org, e164) => {
-        if (state.orders.some((o) => o.organization_id === org && o.status !== "failed")) return null;
+        state.orders.find((o) => o.organization_id === org && (o.status === "pending" || o.status === "purchased")) ?? null,
+      numbers: async (org) => {
+        const mine = state.attached.filter((a) => a.org === org);
+        return { hasMain: mine.length > 0, count: mine.length };
+      },
+      assignDirect: async (org, user, e164) => void state.assigned.push({ org, user, e164 }),
+      createOrder: async (org, e164, _user, kind, forUser) => {
+        if (state.orders.some((o) => o.organization_id === org && (o.status === "pending" || o.status === "purchased"))) return null;
         const order: Order = {
           id: `order-${state.orders.length + 1}`, organization_id: org, e164, status: "pending",
-          twilio_sid: null, created_at: state.now.toISOString(),
+          twilio_sid: null, created_at: state.now.toISOString(), kind, for_user: forUser,
         };
         state.orders.push(order);
         return { ...order };
@@ -165,5 +171,25 @@ describe("automatic number setup", () => {
     expect(await resumeOrder(deps, order, USER)).toMatchObject({ ok: false, reason: "carrier_failed" });
     expect(state.orders[0]?.status).toBe("failed");
     expect(state.bought).toEqual([]);
+  });
+});
+
+
+describe("direct numbers for staff", () => {
+  it("needs the main number first, then buys a direct number and gives it to that person", async () => {
+    const { state, deps } = world();
+    const staff = "b2222222-0000-0000-0000-000000000002";
+    expect(await provisionNumber(deps, { ...input, e164: "+16295550124", kind: "direct", forUser: staff })).toMatchObject({ ok: false, reason: "needs_main" });
+    expect(await provisionNumber(deps, input)).toEqual({ ok: true, e164: NUMBER });
+    expect(await provisionNumber(deps, input)).toMatchObject({ ok: false, reason: "has_number" });
+    expect(await provisionNumber(deps, { ...input, e164: "+16295550124", kind: "direct", forUser: staff })).toEqual({ ok: true, e164: "+16295550124" });
+    expect(state.assigned).toEqual([{ org: ORG, user: staff, e164: "+16295550124" }]);
+  });
+
+  it("stops at the per-business limit", async () => {
+    const { deps } = world();
+    deps.maxPerOrganization = 1;
+    await provisionNumber(deps, input);
+    expect(await provisionNumber(deps, { ...input, e164: "+16295550124", kind: "direct", forUser: null })).toMatchObject({ ok: false, reason: "org_limit" });
   });
 });

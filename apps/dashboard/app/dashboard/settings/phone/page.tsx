@@ -1,7 +1,8 @@
 import { addBusinessLocation, removeLine, saveLine, saveMyLine, savePhoneSettings, setNumberLocation } from "@/app/actions/phone";
 import { Notice } from "@/components/notice";
 import { PageHeader } from "@/components/page";
-import { btn, btnQuiet, btnSmall, input, label, panel, pill } from "@/components/ui";
+import Link from "next/link";
+import { btn, btnQuiet, btnSmall, input, label, link, panel, pill } from "@/components/ui";
 import { formatPhone } from "@/lib/core/phone";
 import { companyNumber, E911_NOTICE_VERSION, locationText, type Line, type Location } from "@/lib/core/phone-system";
 import { ltr } from "@/lib/i18n/messages";
@@ -114,6 +115,9 @@ export default async function PhoneSettingsPage({ searchParams }: { searchParams
                         <label className="flex items-center gap-2"><input type="checkbox" name="enabled" defaultChecked={l?.enabled ?? true} />{t("phoneSet.enabled")}</label>
                         <label className="flex items-center gap-2"><input type="checkbox" name="take_calls" defaultChecked={l?.take_calls ?? true} />{t("phoneSet.takeCalls")}</label>
                         <button className={btnSmall}>{t("phoneSet.save")}</button>
+                        {l && !l.direct_e164 ? (
+                          <Link href={`/dashboard/number?for=${m.userId}`} className={`text-sm ${link}`}>{t("phoneSet.getNumber")}</Link>
+                        ) : null}
                       </div>
                     </form>
                     {l ? (

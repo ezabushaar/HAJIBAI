@@ -4,7 +4,8 @@ import type { BillingState, BillingStore } from "../core/billing";
 import type { Order, OrderStore } from "../core/provisioning";
 
 const LIVE = ["pending", "purchased", "active"];
-const ORDER_COLS = "id, organization_id, e164, status, twilio_sid, created_at";
+const ORDER_COLS = "id, organization_id, e164, status, twilio_sid, created_at, kind, for_user";
+const OPEN = ["pending", "purchased"];
 
 const must = (error: { message: string } | null) => {
   if (error) throw new Error(error.message);
@@ -49,15 +50,29 @@ export function orderStore(db: SupabaseClient): OrderStore {
         .from("number_orders")
         .select(ORDER_COLS)
         .eq("organization_id", organizationId)
-        .in("status", LIVE)
+        .in("status", OPEN)
         .maybeSingle();
       must(error);
       return (data as Order | null) ?? null;
     },
-    async createOrder(organizationId, e164, userId) {
+    async numbers(organizationId) {
+      const [{ count, error }, { data: main, error: e2 }] = await Promise.all([
+        db.from("phone_numbers").select("e164", { count: "exact", head: true }).eq("organization_id", organizationId),
+        db.from("number_orders").select("id").eq("organization_id", organizationId).eq("status", "active").eq("kind", "main").limit(1),
+      ]);
+      must(error);
+      must(e2);
+      // A business set up by hand (no orders) still counts its first number as the main one.
+      return { hasMain: (main?.length ?? 0) > 0 || (count ?? 0) > 0, count: count ?? 0 };
+    },
+    async assignDirect(organizationId, userId, e164) {
+      const { error } = await db.from("team_lines").update({ direct_e164: e164 }).eq("organization_id", organizationId).eq("user_id", userId);
+      must(error);
+    },
+    async createOrder(organizationId, e164, userId, kind, forUser) {
       const { data, error } = await db
         .from("number_orders")
-        .insert({ organization_id: organizationId, e164, requested_by: userId })
+        .insert({ organization_id: organizationId, e164, requested_by: userId, kind, for_user: forUser })
         .select(ORDER_COLS)
         .single();
       if (error?.code === "23505") return null; // another live order exists
@@ -71,13 +86,13 @@ export function orderStore(db: SupabaseClient): OrderStore {
         .eq("id", orderId);
       must(error);
     },
-    async attachNumber(organizationId, e164, twilioSid) {
+    async attachNumber(organizationId, e164, twilioSid, kind) {
       const { error } = await db.from("phone_numbers").insert({
         organization_id: organizationId,
         e164,
         twilio_sid: twilioSid,
         source: "self_serve",
-        label: "Main line",
+        label: kind === "direct" ? "Direct line" : "Main line",
       });
       if (!error) return;
       if (error.code !== "23505") must(error);

@@ -18,7 +18,7 @@ export async function generateMetadata() {
   return { title: (await getT()).t("number.title") };
 }
 
-type Params = { area?: string; state?: string; confirm?: string; error?: string; done?: string };
+type Params = { area?: string; state?: string; confirm?: string; error?: string; done?: string; for?: string };
 
 export default async function NumberPage({ searchParams }: { searchParams: Promise<Params> }) {
   const sp = await searchParams;
@@ -26,8 +26,14 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
   const { t, locale } = await getT();
   const setup = await loadSetup(supabase);
   const manager = canManage(org.role);
+  // ?for=<member> picks a direct number for one team member instead of the main number.
+  const forUser = sp.for && /^[0-9a-f-]{36}$/i.test(sp.for) ? sp.for : null;
+  const forName = forUser
+    ? ((await supabase.from("team_lines").select("display_name").eq("user_id", forUser).maybeSingle()).data?.display_name as string | undefined) ?? null
+    : null;
+  const keep = forUser ? `&for=${forUser}` : "";
 
-  if (setup.number) {
+  if (setup.number && !forUser) {
     const { data: num } = await supabase.from("phone_numbers").select("e911_status").eq("e164", setup.number).maybeSingle();
     const e911 = (num?.e911_status as string | undefined) ?? null;
     return (
@@ -58,7 +64,9 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
     );
   }
 
-  const heading = <h1 className="text-2xl font-semibold tracking-[-0.02em]">{t("number.choose")}</h1>;
+  const heading = (
+    <h1 className="text-2xl font-semibold tracking-[-0.02em]">{forUser ? t("number.chooseDirect", { name: forName ?? "" }) : t("number.choose")}</h1>
+  );
 
   if (setup.openOrder) {
     return (
@@ -126,6 +134,7 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
           <div className="mt-5 flex flex-wrap gap-3">
             <form action={purchaseNumber} className="w-full space-y-4">
               <input type="hidden" name="e164" value={confirm} />
+              {forUser ? <input type="hidden" name="for" value={forUser} /> : null}
               {!hasAddress ? (
                 <fieldset className="space-y-3 rounded-xl border border-neutral-200 p-4">
                   <legend className="px-1 text-sm font-semibold">{t("number.addressTitle")}</legend>
@@ -148,7 +157,7 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
               ) : null}
               <SubmitButton className={btn} pendingText={t("number.settingUp")}>{t("number.confirm")}</SubmitButton>
             </form>
-            <Link href="/dashboard/number" className={btnQuiet}>{t("number.pickDifferent")}</Link>
+            <Link href={`/dashboard/number${forUser ? `?for=${forUser}` : ""}`} className={btnQuiet}>{t("number.pickDifferent")}</Link>
           </div>
         </div>
       </section>
@@ -183,6 +192,7 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
       <p className="max-w-2xl text-sm text-neutral-600">{t("number.searchIntro")}</p>
       <FormError code={sp.error} locale={locale} />
       <form method="get" className="flex flex-wrap items-end gap-3">
+        {forUser ? <input type="hidden" name="for" value={forUser} /> : null}
         <div>
           <label htmlFor="area" className={label}>{t("number.areaCode")}</label>
           <input id="area" name="area" inputMode="numeric" maxLength={5} placeholder="317" defaultValue={sp.area ?? ""} className={`${input} mt-1 w-28`} />
@@ -208,7 +218,7 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
                 <span className="font-mono font-medium tabular-nums">{ltr(n.display)}</span>
                 <span className="ms-3 text-sm text-neutral-600">{[n.locality, n.region].filter(Boolean).join(", ")}</span>
               </span>
-              <Link href={`/dashboard/number?confirm=${encodeURIComponent(n.e164)}`} className={btnQuiet}>{t("number.chooseOne")}</Link>
+              <Link href={`/dashboard/number?confirm=${encodeURIComponent(n.e164)}${keep}`} className={btnQuiet}>{t("number.chooseOne")}</Link>
             </li>
           ))}
         </ul>
