@@ -97,3 +97,10 @@ Each is a paste into a web form. Nothing goes through chat.
 - No usage cap per customer. A flat monthly price with unlimited minutes is an open business risk.
 - Terms and privacy pages are drafts marked as such. Legal review, a human code review of auth,
   payment and telephony code, and written customer approval of content are still required gates.
+
+## Test calls in the browser and call emails (Vercel, Production)
+
+- `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`: turn on "Talk to it now". 20 test calls per organization per day, 5 minutes each, not logged.
+- `SMTP_PASSWORD`: turns on the email after each call, sent from ez@hajib.ai through smtp.hostinger.com:465. Optional overrides: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_FROM`.
+- The voice agent asks `https://hajib.ai/api/calls/notify` to send the email. Set `HAJIB_SITE_URL` on the agent only if the site moves.
+- New keys apply only after a new deploy.
