@@ -55,7 +55,7 @@ describe("self-serve signup", () => {
       expect(await q("select role from memberships")).toEqual([{ role: "owner" }]);
       expect(await q("select plan, status from billing_accounts")).toEqual([{ plan: "trial", status: "none" }]);
       expect(await q("select published, timezone from receptionist_configs")).toEqual([{ published: false, timezone: TZ }]);
-      expect(await q("select action from audit_events")).toEqual([{ action: "organization.created" }]);
+      expect(await q(`select action from org_activity('${id}'::uuid, null, 50)`)).toEqual([{ action: "organization.created" }]);
     });
   });
 
@@ -112,14 +112,21 @@ describe("server-only tables", () => {
     await expect(asRole(db, USER_A_OWNER, () => q(`select * from ${table}`))).rejects.toThrow(/permission denied/);
   });
 
-  it.each(["billing_accounts", "number_orders", "audit_events"])("user A sees only org A rows in %s", async (table) => {
+  it.each(["billing_accounts", "number_orders"])("user A sees only org A rows in %s", async (table) => {
     const rows = await asRole(db, USER_A_OWNER, () => q<{ organization_id: string }>(`select * from ${table}`));
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) expect(row.organization_id).toBe(ORG_A);
   });
 
+  it("owners read their own organization's activity only, and never the raw audit table", async () => {
+    const rows = await asRole(db, USER_A_OWNER, () => q<{ action: string }>(`select action from org_activity('${ORG_A}'::uuid, null, 50)`));
+    expect(rows.length).toBeGreaterThan(0);
+    await expect(asRole(db, USER_A_OWNER, () => q(`select * from org_activity('${ORG_B}'::uuid, null, 50)`))).rejects.toThrow(/not allowed/);
+    await expect(asRole(db, USER_A_OWNER, () => q("select * from audit_events"))).rejects.toThrow(/permission denied/);
+  });
+
   it("a plain member does not see the audit trail", async () => {
-    expect(await asRole(db, USER_A_MEMBER, () => q("select * from audit_events"))).toEqual([]);
+    await expect(asRole(db, USER_A_MEMBER, () => q(`select * from org_activity('${ORG_A}'::uuid, null, 50)`))).rejects.toThrow(/not allowed/);
   });
 
   it("allows only one live number order per organization", async () => {
@@ -164,7 +171,7 @@ describe("audit trail", () => {
       await q("update receptionist_configs set greeting = 'hello'");
       await q("update receptionist_configs set published = false");
       const rows = await q<{ action: string; actor_user_id: string }>(
-        "select action, actor_user_id from audit_events where action like 'receptionist.%' order by id");
+        `select action, actor_user_id from org_activity('${ORG_A}'::uuid, null, 50) where action like 'receptionist.%' order by id`);
       expect(rows).toEqual([
         { action: "receptionist.published", actor_user_id: USER_A_OWNER },
         { action: "receptionist.unpublished", actor_user_id: USER_A_OWNER },

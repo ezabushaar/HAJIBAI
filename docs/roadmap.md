@@ -16,7 +16,7 @@ Status: `todo`, `doing`, `done`.
 | 1 | Load each admin page's data in one round trip where possible; drop repeated auth lookups | A | todo |
 | 2 | Cache the public settings read (announcement, signups) per request with React `cache` | A | done |
 | 3 | Paginate the calls page and the messages page on the server (today they load a fixed batch) | A | done |
-| 4 | Database indexes for every list the dashboard sorts (migrations 0013, 0014 and 0015, owner runs them) | A | done |
+| 4 | Database indexes for every list the dashboard sorts (migrations 0013 to 0016, owner runs them) | A | done |
 | 5 | Loading skeletons for every dashboard and admin route (`loading.tsx`) | A | done |
 | 6 | Error pages for the admin panel that say what failed without leaking details | A | done |
 | 7 | Health endpoint `/api/health` that checks the database and returns only ok or not ok | A | done |
@@ -32,10 +32,10 @@ Status: `todo`, `doing`, `done`.
 | 12 | Content Security Policy with nonces for the dashboard | A | todo |
 | 13 | Session timeout setting for platform admins (sign out after a set idle time) | A | done |
 | 14 | Two-step confirmation for staff actions on paying customers | A | done |
-| 15 | Customer data export (everything an organization holds, as a zip of CSV files) | A | todo |
-| 16 | Organization deletion requested by the owner, with a 7 day undo window | A | todo |
-| 17 | Data retention setting per organization: delete calls and messages older than N days | A | todo |
-| 18 | Audit trail page for customers (their own owners and admins see who changed what) | A | todo |
+| 15 | Customer data export (everything an organization holds, as a zip of CSV files) | A | done |
+| 16 | Organization deletion requested by the owner, with a 7 day undo window (also run by the daily job) | A | done |
+| 17 | Data retention setting per organization: delete calls and messages older than N days (the daily job runs once the owner sets CRON_SECRET in Vercel) | A | done |
+| 18 | Audit trail page for customers (their own owners and admins see who changed what) | A | done |
 | 19 | Dependency and secret scanning in CI (no keys in the repo, lockfile audit) | A | done |
 | 20 | Row level security test that runs every migration against a two-tenant fixture in CI | A | done |
 

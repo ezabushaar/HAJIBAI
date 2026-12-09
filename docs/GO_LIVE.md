@@ -26,6 +26,12 @@ Written 2026-12-08. Nothing here has been proven on a real phone call or a real 
   then an approved receptionist shows as "Approved, not answering yet". It was set on 2026-12-08
   after LiveKit's session list showed the agent on two real calls for about two minutes each.
   What was said on them is not recorded anywhere.
+- `CRON_SECRET` turns on the daily clean-up at `/api/cron/purge` (Vercel Cron, 04:17 UTC). It deletes
+  calls and messages past each organization's own retention setting and accounts whose owner asked
+  for deletion more than 7 days ago. Without it the job does nothing and nothing is deleted.
+- `ADMIN_IDLE_MINUTES` (default 60) signs platform admins out of `/admin` after that long without a
+  page load. `VOICE_COST_PER_MINUTE_USD` shows an estimated voice cost in the admin usage export; it
+  is left blank until set.
 - Billing pages say "not open yet" until the three Stripe settings and the server database key exist.
 - The website is public at https://hajib.ai. Vercel login protection still covers the hosting
   address, which only forwards.
