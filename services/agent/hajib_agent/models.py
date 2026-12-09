@@ -13,6 +13,8 @@ class ReceptionistConfig:
     languages: tuple[str, ...]
     version: int
     published: bool  # drafts are never used on a call
+    voice: str = "jacqueline"  # short name, see voices.py
+    about: str = ""  # a few sentences the owner wrote about the organization
 
 
 @dataclass(frozen=True)

@@ -8,6 +8,7 @@ const NAV: Array<[string, string]> = [
   ["/dashboard/messages", "Messages"],
   ["/dashboard/calls", "Calls"],
   ["/dashboard/settings", "Receptionist"],
+  ["/dashboard/knowledge", "Knowledge"],
   ["/dashboard/number", "Phone number"],
   ["/dashboard/billing", "Billing"],
 ];

@@ -176,3 +176,46 @@ def test_new_secret_key_goes_in_the_apikey_header_only(api):
 def test_publishable_key_is_refused_with_a_clear_reason(api):
     with pytest.raises(ValueError, match="publishable"):
         SupabaseRepository("https://example.supabase.co", "sb_publishable_example_value", api)
+
+
+# -- voice, description and unanswered questions ------------------------------------------------
+def _config_row(**extra):
+    return {
+        "organization_id": ORG_A,
+        "display_name": "Org A",
+        "timezone": "America/Indiana/Indianapolis",
+        "greeting": "Thank you for calling Org A. I am an AI assistant.",
+        "languages": ["en", "ar"],
+        "version": 1,
+        "published": "true",  # the fake matches filters as text, the way the address carries them
+        **extra,
+    }
+
+
+def test_config_carries_the_picked_voice_and_the_owner_description(repo, api):
+    api.tables["receptionist_configs"] = [_config_row(voice="blake", about="Family run since 1998.")]
+    config = repo.get_published_config(ORG_A)
+    assert config.voice == "blake" and config.about == "Family run since 1998."
+
+
+def test_config_from_an_older_database_gets_the_defaults(repo, api):
+    api.tables["receptionist_configs"] = [_config_row()]
+    config = repo.get_published_config(ORG_A)
+    assert config.voice == "jacqueline" and config.about == ""
+    api.tables["receptionist_configs"] = [_config_row(voice=None, about=None)]
+    config = repo.get_published_config(ORG_A)
+    assert config.voice == "jacqueline" and config.about == ""
+
+
+def test_unanswered_question_goes_through_the_counting_function(repo, api):
+    repo.record_gap(ORG_A, "Do you deliver? " + "x" * 400)
+    method, url, headers, body = api.requests[-1]
+    assert method == "POST" and url == "https://example.supabase.co/rest/v1/rpc/record_knowledge_gap"
+    sent = json.loads(body)
+    assert sent["p_org"] == ORG_A and sent["p_question"].startswith("Do you deliver?") and len(sent["p_question"]) == 200
+    assert headers["apikey"] == "service-key-for-test"
+
+
+def test_unanswered_question_needs_an_organization(repo):
+    with pytest.raises(ValueError):
+        repo.record_gap("", "Do you deliver?")

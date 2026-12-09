@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import {
-  addAnswer,
   addClosure,
   addHours,
-  approveAnswer,
-  removeAnswer,
   removeClosure,
   removeHours,
+  saveAbout,
   saveBasics,
   setTimezone,
+  setVoice,
 } from "@/app/actions/settings";
 import { FormError } from "@/components/notice";
 import { TimezoneSelect } from "@/components/timezone-select";
 import { btn, btnAccent, btnQuiet, btnSmall, input, label, link, panel, pill } from "@/components/ui";
+import { DEFAULT_VOICE, VOICES } from "@/lib/core/voices";
 import { integrationStatus } from "@/lib/server/env";
 import { canManage, requireOrg } from "@/lib/supabase/server";
 
@@ -31,8 +32,8 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   // Yesterday in UTC is still "today" somewhere, so nothing current is hidden by the cut-off.
   const since = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
   const [cfg, items, hours, closures, contacts] = await Promise.all([
-    supabase.from("receptionist_configs").select("greeting, published, timezone").maybeSingle(),
-    supabase.from("knowledge_items").select("id, question, answer, approved").order("updated_at", { ascending: false }),
+    supabase.from("receptionist_configs").select("greeting, published, timezone, voice, about").maybeSingle(),
+    supabase.from("knowledge_items").select("id", { count: "exact", head: true }).eq("approved", true),
     supabase.from("hours_windows").select("id, label, weekday, opens, closes").order("weekday").order("opens"),
     supabase.from("schedule_exceptions").select("id, label, on_date, closed, opens, closes, note").gte("on_date", since).order("on_date"),
     supabase.from("contacts").select("id, display_name, role_label"),
@@ -208,41 +209,52 @@ export default async function Settings({ searchParams }: { searchParams: Promise
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold tracking-[-0.01em]">Approved answers</h2>
-        <p className="mt-1 text-sm text-neutral-600">The receptionist answers only from this list, and only from the ones marked approved.</p>
-        <ul className="mt-3 space-y-2">
-          {items.data?.map((i) => (
-            <li key={i.id} className={`${panel} p-3 text-sm`}>
-              <div className="font-medium">{i.question}</div>
-              <div className="mt-1 text-neutral-600">{i.answer}</div>
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                <span className={i.approved ? "text-success-text" : "text-warning-text"}>{i.approved ? "Approved" : "Waiting for approval"}</span>
-                {canEdit ? (
-                  <>
-                    <form action={approveAnswer}>
-                      <input type="hidden" name="id" value={i.id} />
-                      <input type="hidden" name="approve" value={i.approved ? "0" : "1"} />
-                      <button className={btnSmall}>{i.approved ? "Withdraw approval" : "Approve"}</button>
-                    </form>
-                    <form action={removeAnswer}>
-                      <input type="hidden" name="id" value={i.id} />
-                      <button className={btnSmall}>Delete</button>
-                    </form>
-                  </>
-                ) : null}
-              </div>
-            </li>
-          ))}
-        </ul>
-        {canEdit ? (
-          <form action={addAnswer} className="mt-3 space-y-2">
-            <label htmlFor="question" className={label}>Add a question callers ask</label>
-            <input id="question" name="question" required maxLength={300} placeholder="Where are you located?" className={input} />
-            <label htmlFor="answer" className="sr-only">Answer</label>
-            <textarea id="answer" name="answer" required maxLength={1000} rows={2} placeholder="The answer you want callers to hear" className={input} />
-            <button className={btnQuiet}>Add answer</button>
+        <h2 className="text-lg font-semibold tracking-[-0.01em]">Voice</h2>
+        <p className="mt-1 text-sm text-neutral-600">The voice callers hear. To hear a voice, save it and call your number.</p>
+        {canEdit && cfg.data ? (
+          <form action={setVoice} className="mt-3 space-y-3">
+            <fieldset className="grid gap-2 sm:grid-cols-2">
+              <legend className="sr-only">Voice</legend>
+              {VOICES.map((v) => (
+                <label key={v.key} className={`${panel} flex cursor-pointer items-start gap-3 p-3 has-checked:border-carbon`}>
+                  <input type="radio" name="voice" value={v.key} defaultChecked={(cfg.data?.voice ?? DEFAULT_VOICE) === v.key} className="mt-1 h-4 w-4 accent-carbon" />
+                  <span>
+                    <span className="block text-sm font-medium">{v.name}</span>
+                    <span className="block text-xs text-slate">{v.note}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+            <button className={btnQuiet}>Save voice</button>
           </form>
+        ) : (
+          <p className="mt-2 text-sm">{VOICES.find((v) => v.key === cfg.data?.voice)?.name ?? "Jacqueline"}</p>
+        )}
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold tracking-[-0.01em]">About your business</h2>
+        <p className="mt-1 text-sm text-neutral-600">
+          A few sentences in your own words: what you do and who you serve. The receptionist uses this to describe you, so write only what is true.
+        </p>
+        {canEdit && cfg.data ? (
+          <form action={saveAbout} className="mt-3 space-y-2">
+            <label htmlFor="about" className="sr-only">About your business</label>
+            <textarea id="about" name="about" defaultValue={cfg.data.about ?? ""} rows={3} maxLength={1200} placeholder="We are a family-run wholesale distributor serving convenience stores across Indiana since 2012." className={input} />
+            <button className={btnQuiet}>Save description</button>
+          </form>
+        ) : cfg.data?.about ? (
+          <p className={`${panel} mt-3 p-3 text-sm`}>{cfg.data.about}</p>
         ) : null}
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold tracking-[-0.01em]">Knowledge</h2>
+        <p className="mt-1 text-sm text-neutral-600">
+          Answers, your website and notes live on their own page.{" "}
+          <span className="font-mono text-[13px] text-carbon">{items.count ?? 0}</span> approved so far.{" "}
+          <Link href="/dashboard/knowledge" className={link}>Open Knowledge</Link>
+        </p>
       </section>
 
       <section>

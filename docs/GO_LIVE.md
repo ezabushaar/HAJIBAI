@@ -27,6 +27,13 @@ Written 2026-12-08. Nothing here has been proven on a real phone call or a real 
 - Billing pages say "not open yet" until the three Stripe settings and the server database key exist.
 - The website is behind Vercel login protection until the owner turns that off.
 
+## Sign-in email (launch blocker)
+
+Sign-in links are sent by Supabase's built-in mailer until a real sender is connected. That mailer
+sends 2 emails an hour for the whole project and only to addresses on the project's own team, so
+no customer can sign up through it. Connect a sender under Supabase, Authentication, SMTP settings
+before inviting anyone.
+
 ## Owner steps
 
 Each is a paste into a web form. Nothing goes through chat.

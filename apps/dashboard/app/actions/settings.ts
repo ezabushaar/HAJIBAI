@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { greetingProblem } from "@/lib/core/greeting";
 import { isTimeZone } from "@/lib/core/timezone";
+import { isVoice } from "@/lib/core/voices";
 import { canManage, requireOrg, supabaseServer } from "@/lib/supabase/server";
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -101,28 +102,16 @@ export async function setLive(formData: FormData) {
 }
 
 export async function addAnswer(formData: FormData) {
-  const { supabase, org } = await manager(formData);
+  const { supabase, user, org } = await manager(formData);
   const question = String(formData.get("question") ?? "").trim().slice(0, 300);
   const answer = String(formData.get("answer") ?? "").trim().slice(0, 1000);
   if (question && answer) {
-    // New answers start unapproved. The receptionist only uses approved ones.
-    await supabase.from("knowledge_items").insert({ organization_id: org.id, question, answer, approved: false });
+    // "Save and approve" approves in the same step. Anything else is a draft the receptionist never uses.
+    const approved = formData.get("intent") === "approve";
+    await supabase
+      .from("knowledge_items")
+      .insert({ organization_id: org.id, question, answer, approved, approved_by: approved ? user.id : null });
   }
-  refresh();
-}
-
-export async function approveAnswer(formData: FormData) {
-  const { supabase, user } = await manager(formData);
-  await supabase
-    .from("knowledge_items")
-    .update({ approved: formData.get("approve") === "1", approved_by: user.id, updated_at: new Date().toISOString() })
-    .eq("id", String(formData.get("id")));
-  refresh();
-}
-
-export async function removeAnswer(formData: FormData) {
-  const { supabase } = await manager(formData);
-  await supabase.from("knowledge_items").delete().eq("id", String(formData.get("id")));
   refresh();
 }
 
@@ -187,6 +176,31 @@ export async function setTimezone(formData: FormData) {
   const { error } = await supabase
     .from("receptionist_configs")
     .update({ timezone, updated_at: new Date().toISOString() })
+    .eq("organization_id", org.id);
+  if (error) redirect("/dashboard/settings?error=failed");
+  refresh();
+}
+
+// The voice callers hear. Only the short name is stored. The voice agent maps it to a real voice.
+export async function setVoice(formData: FormData) {
+  const { supabase, org } = await manager(formData);
+  const voice = String(formData.get("voice") ?? "");
+  if (!isVoice(voice)) redirect("/dashboard/settings?error=voice");
+  const { error } = await supabase
+    .from("receptionist_configs")
+    .update({ voice, updated_at: new Date().toISOString() })
+    .eq("organization_id", org.id);
+  if (error) redirect("/dashboard/settings?error=failed");
+  refresh();
+}
+
+// A few sentences about the business, in the owner's own words. The receptionist may use them.
+export async function saveAbout(formData: FormData) {
+  const { supabase, org } = await manager(formData);
+  const about = String(formData.get("about") ?? "").trim().slice(0, 1200);
+  const { error } = await supabase
+    .from("receptionist_configs")
+    .update({ about, updated_at: new Date().toISOString() })
     .eq("organization_id", org.id);
   if (error) redirect("/dashboard/settings?error=failed");
   refresh();

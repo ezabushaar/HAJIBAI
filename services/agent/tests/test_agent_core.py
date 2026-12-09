@@ -164,6 +164,101 @@ class TestKnowledge:
         assert not box(repo).search_knowledge("program Saturday").ok
 
 
+class TestSearchAndLearning:
+    """search_knowledge is the one lookup the voice model has. Demo Org A knows about its Alpha program."""
+
+    def _note(self, repo, org, text, approved=True, category="note", title="Notes"):
+        from hajib_agent.models import KnowledgeItem
+
+        repo.org(org).knowledge.append(KnowledgeItem(f"{org}-{len(repo.org(org).knowledge)}", category, title, text, approved, "https://a.example/page", OPEN))
+
+    def test_answers_from_approved_knowledge_and_says_where_it_came_from(self, repo):
+        self._note(repo, "org-a", "Free parking is behind the building.", category="page", title="Home: Parking")
+        out = box(repo).search_knowledge("parking", "Where can I park?")
+        assert out.ok
+        first = out.data["snippets"][0]
+        assert first == {
+            "about": "Home: Parking",
+            "text": "Free parking is behind the building.",
+            "from": "the organization's website",
+            "source": "https://a.example/page",
+            "updated": "2026-12-09",
+        }
+        assert repo.gaps("org-a") == []
+
+    def test_never_uses_text_that_is_waiting_for_approval(self, repo):
+        self._note(repo, "org-a", "Free parking is behind the building.", approved=False)
+        out = box(repo).search_knowledge("parking", "Where can I park?")
+        assert out.ok is False and out.data == {"reason": "not_found"} and out.offer_human is True
+
+    def test_never_uses_another_tenants_knowledge(self, repo):
+        self._note(repo, "org-b", "Free parking is behind the building.")
+        assert box(repo, DEMO_A_NUMBER).search_knowledge("parking").ok is False
+        assert box(repo, DEMO_B_NUMBER).search_knowledge("parking").ok is True
+
+    def test_a_question_with_no_answer_is_remembered_for_the_owner(self, repo):
+        out = box(repo).search_knowledge("gift cards", "Do you sell gift cards?")
+        assert out.ok is False
+        assert repo.gaps("org-a") == ["Do you sell gift cards?"]
+        assert repo.gaps("org-b") == []
+
+    def test_without_a_sentence_the_keywords_are_remembered(self, repo):
+        box(repo).search_knowledge("gift   cards")
+        assert repo.gaps("org-a") == ["gift cards"]
+
+    def test_the_same_question_is_remembered_once_per_call(self, repo):
+        b = box(repo)
+        b.search_knowledge("gift cards", "Do you sell gift cards?")
+        b.search_knowledge("giftcard", "do you sell gift cards?")
+        b.report_unanswered("Do you sell gift cards?")
+        assert repo.gaps("org-a") == ["Do you sell gift cards?"]
+
+    def test_the_model_can_report_a_question_the_results_did_not_answer(self, repo):
+        out = box(repo).report_unanswered("  Is the Alpha program   free? ")
+        assert out.ok and out.data["noted"] is True
+        assert repo.gaps("org-a") == ["Is the Alpha program free?"]
+
+    def test_very_long_or_empty_reports_are_tamed(self, repo):
+        b = box(repo)
+        b.report_unanswered("")
+        b.report_unanswered("x")
+        b.report_unanswered("why " * 200)
+        assert len(repo.gaps("org-a")) == 1 and len(repo.gaps("org-a")[0]) <= 200
+
+    def test_a_failure_to_remember_never_reaches_the_caller(self, repo):
+        def broken(*_args):
+            raise RuntimeError("database is down")
+
+        repo.record_gap = broken
+        out = box(repo).search_knowledge("gift cards", "Do you sell gift cards?")
+        assert out.ok is False and out.data == {"reason": "not_found"}
+        assert box(repo).report_unanswered("Do you sell gift cards?").ok
+
+    def test_knowledge_is_read_once_per_call(self, repo):
+        calls = []
+        original = repo.knowledge
+
+        def counting(org):
+            calls.append(org)
+            return original(org)
+
+        repo.knowledge = counting
+        b = box(repo)
+        b.search_knowledge("alpha program")
+        b.search_knowledge("saturday")
+        b.search_knowledge("gift cards")
+        assert calls == ["org-a"]
+
+    def test_an_answer_that_has_expired_is_not_used(self, repo):
+        out = box(repo, now=datetime(2027, 2, 1, 15, 0, tzinfo=timezone.utc)).search_knowledge("friday prayer", "When is Friday prayer?")
+        assert out.ok is False
+
+    def test_long_text_is_shortened_for_the_call(self, repo):
+        self._note(repo, "org-a", "Parking is behind the building. " * 80)
+        text = box(repo).search_knowledge("parking").data["snippets"][0]["text"]
+        assert len(text) <= 700 and text.endswith(".")
+
+
 class TestTransfer:
     def test_resolves_only_approved_contacts_and_hides_numbers(self, repo):
         r = box(repo).resolve_transfer("general")

@@ -123,6 +123,9 @@ class SupabaseRepository:
             languages=tuple(r["languages"]),
             version=int(r["version"]),
             published=True,
+            # Read with .get so the agent keeps working against a database from before these existed.
+            voice=str(r.get("voice") or "jacqueline"),
+            about=str(r.get("about") or ""),
         )
 
     def hours(self, organization_id: str) -> list[HoursWindow]:
@@ -230,6 +233,17 @@ class SupabaseRepository:
             TransferAttempt(organization_id, str(r["contact_id"] or ""), r["status"])
             for r in self._get("transfer_attempts", organization_id)
         ]
+
+    def record_gap(self, organization_id: str, question: str) -> None:
+        """A question that found no approved answer. The database counts repeats and caps the list."""
+        if not organization_id:
+            raise ValueError("organization_id is required")
+        self._send(
+            "POST",
+            f"{self._base}/rpc/record_knowledge_gap",
+            self._headers,
+            json.dumps({"p_org": organization_id, "p_question": question[:200]}).encode(),
+        )
 
     def record_call(self, organization_id: str, room_name: str, dialed_e164: str | None, language: str | None = None) -> str:
         created = self._post(

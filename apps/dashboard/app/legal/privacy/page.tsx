@@ -9,6 +9,8 @@ export default function Privacy() {
       <section>
         <h2>What we store</h2>
         <p>For each organization: its settings, hours and approved answers, the email addresses of the people who sign in, a log of calls (time, length, which line was called) and the messages callers leave (name, callback number or email, and a short summary).</p>
+        <p>When an organization asks us to read its website, we store the text of the pages we read so the organization can review and approve it. Our reader identifies itself as HajibBot, reads a few pages at a time, and follows the rules a site sets for robots.</p>
+        <p>When a caller asks something that has no approved answer, we store the question as one short sentence, with no caller name or number, so the organization can write an answer.</p>
       </section>
       <section>
         <h2>What we do not store</h2>

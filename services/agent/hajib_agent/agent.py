@@ -22,6 +22,7 @@ from .prompt import build_instructions
 from .repository import TenantRepository
 from .tenant import Fallback, resolve_tenant
 from .tools import ToolBox
+from .voices import is_default, voice_for
 
 logger = logging.getLogger("hajib.agent")
 server = AgentServer()
@@ -50,6 +51,22 @@ def check_settings() -> None:
         )
 
 
+def tts_for(voice_name: str | None):
+    """The voice for this call. The default voice is the model named in the settings.
+
+    Any other voice the customer picked is asked for by name, with the default as a stand-by: if
+    the chosen voice cannot be produced, the caller still hears the receptionist.
+    """
+    default = _require_env("HAJIB_TTS_MODEL")
+    if is_default(voice_name):
+        return default
+    from livekit.agents import inference
+
+    model, voice = voice_for(voice_name)
+    fallback_model, _, fallback_voice = default.partition(":")
+    return inference.TTS(model=model, voice=voice, fallback=[{"model": fallback_model, "voice": fallback_voice}])
+
+
 def load_repository() -> TenantRepository:
     if os.environ.get("HAJIB_DEMO_MODE") == "1":
         logger.warning("DEMO MODE: using in-memory fixture data, not real tenant data")
@@ -69,11 +86,6 @@ class Receptionist(Agent):
         self._box = box
 
     @function_tool
-    async def get_organization_info(self, context: RunContext, topic: str) -> str:
-        """Look up an approved fact about the organization, such as address or services."""
-        return _speak(self._box.get_organization_info(topic))
-
-    @function_tool
     async def get_opening_hours(self, context: RunContext, schedule: str) -> str:
         """Get the opening hours the organization entered: whether it is open right now, today's hours, the regular week, and dated closures or special hours in the next two weeks. schedule names one part of the business, such as office or kitchen. Pass an empty string for the business in general."""
         return _speak(self._box.get_opening_hours(schedule))
@@ -88,9 +100,14 @@ class Receptionist(Agent):
         return _speak(self._box.get_schedule(on, event_type))
 
     @function_tool
-    async def search_knowledge(self, context: RunContext, query: str) -> str:
-        """Search the organization's approved answers for a caller's question."""
-        return _speak(self._box.search_knowledge(query))
+    async def search_knowledge(self, context: RunContext, query: str, question: str) -> str:
+        """Search everything this organization approved: its own answers, its website and its notes. Use it for any question about the organization. query is a few keywords. question is the caller's question as one short English sentence."""
+        return _speak(self._box.search_knowledge(query, question))
+
+    @function_tool
+    async def report_unanswered(self, context: RunContext, question: str) -> str:
+        """Call this when search results came back but did not contain the answer. question is the caller's question as one short English sentence. The organization's owner will see it and can write the answer."""
+        return _speak(self._box.report_unanswered(question))
 
     @function_tool
     async def resolve_transfer(self, context: RunContext, intent: str) -> str:
@@ -127,7 +144,7 @@ async def entrypoint(ctx: JobContext) -> None:
     session = AgentSession(
         stt=_require_env("HAJIB_STT_MODEL"),
         llm=_require_env("HAJIB_LLM_MODEL"),
-        tts=_require_env("HAJIB_TTS_MODEL"),
+        tts=tts_for(None if isinstance(resolved, Fallback) else resolved.config.voice),
     )
 
     if isinstance(resolved, Fallback):

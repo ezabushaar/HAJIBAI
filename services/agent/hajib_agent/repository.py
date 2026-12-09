@@ -34,6 +34,7 @@ class TenantRepository(Protocol):
     def messages(self, organization_id: str) -> list[Message]: ...
     def record_transfer_attempt(self, attempt: TransferAttempt) -> None: ...
     def transfer_attempts(self, organization_id: str) -> list[TransferAttempt]: ...
+    def record_gap(self, organization_id: str, question: str) -> None: ...
 
 
 @dataclass
@@ -46,6 +47,7 @@ class _Org:
     rules: list[RoutingRule] = field(default_factory=list)
     messages: list[Message] = field(default_factory=list)
     attempts: list[TransferAttempt] = field(default_factory=list)
+    gaps: list[str] = field(default_factory=list)
 
 
 class InMemoryRepository:
@@ -99,3 +101,9 @@ class InMemoryRepository:
 
     def transfer_attempts(self, organization_id: str) -> list[TransferAttempt]:
         return list(self.org(organization_id).attempts)
+
+    def record_gap(self, organization_id: str, question: str) -> None:
+        self.org(organization_id).gaps.append(question)
+
+    def gaps(self, organization_id: str) -> list[str]:
+        return list(self.org(organization_id).gaps)

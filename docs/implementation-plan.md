@@ -133,3 +133,17 @@ Still unverified: none of this has run on a real call.
 - First real call: 20:50:41, to the test line. LiveKit shows the phone caller and the agent in the same room. The agent matched the dialed number to the organization and wrote the call record: 115 seconds, outcome completed. The caller hung up after 96 seconds. VERIFIED in LiveKit session events and in the `calls` table.
 - NOT VERIFIED: what the caller heard. Recording is off by design, so there is no transcript. No message was saved during the call. `VOICE_SERVICE_LIVE` stays off until the owner confirms the receptionist spoke and understood.
 - Both LiveKit API keys created tonight were shown in chat screenshots. They must be deleted and replaced with one new key, pasted straight into the repository secrets.
+
+### Knowledge, learning from calls, website reading, voice (2026-12-08, 21:40)
+
+Asked for by the owner after the first call. Built without any new paid service.
+
+- **Website reading.** The owner gives an address. The server reads the home page and up to seven more pages it judges useful (hours, contact, services, prices, questions), extracts the readable text and the business details sites publish for search engines, and stores it in small pieces. Every piece starts unapproved. Reading the same site again keeps the approval of text that did not change.
+- **Safety of the reader.** Names only, standard ports only, no sign-in details in the address. Every address a name resolves to must be public or nothing is fetched, and the connection is pinned to the address that was checked. Redirects are followed by hand with the same checks, never off the site once inside it. robots.txt is obeyed, and a site whose rules cannot be fetched is treated as closed. Size cap 1.5 MB per page, 8 seconds per page, 24 seconds in total, 12 reads an hour per user.
+- **Notes and answers.** Pasted text is split into pieces the same way. Question and answer pairs outrank website and note text when the receptionist searches.
+- **Learning from calls.** When a search finds nothing, or the model reports that the results did not answer the caller, the question is stored as one short sentence with a counter. No caller name or number is stored with it. The owner answers it once on the Knowledge page and it becomes an approved answer.
+- **Search.** Word matching with ranking, in English and Arabic, run inside the call on the organization's own approved pieces. No outside service and no embeddings. Limits: it matches words, not meaning, so a question phrased with none of the words in the knowledge finds nothing and lands in the unanswered list.
+- **Voice.** Six voices from LiveKit's published list of voices served through LiveKit Inference. The database stores a short name, the agent holds the real ids. A picked voice is requested with the default as stand-by.
+- **Ceilings.** 10 sources and 500 pieces per organization, 120 pieces per source, 200 open unanswered questions.
+
+Not verified: the reader has not been run against a real website from production (the build machine cannot reach the open web). Its request code was tested against a real local server, and its decisions against a simulated web. Voices other than the default have not been heard on a call. Arabic search quality is untested with real Arabic content.

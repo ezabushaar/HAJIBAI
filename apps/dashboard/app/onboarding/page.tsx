@@ -152,7 +152,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
               <input type="hidden" name="live" value="1" />
               <button className={btnAccent} disabled={!manager}>Approve and go live</button>
             </form>
-            <Link href="/dashboard/settings" className={btnQuiet}>Add answers first</Link>
+            <Link href="/dashboard/knowledge" className={btnQuiet}>Add knowledge first</Link>
           </div>
         </Step>
       </ol>
