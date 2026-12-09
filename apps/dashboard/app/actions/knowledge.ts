@@ -1,5 +1,6 @@
 "use server";
 
+import { parseIds } from "@/lib/core/lists";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { noteToPieces } from "@/lib/core/site-reader";
@@ -108,12 +109,15 @@ export async function answerGap(formData: FormData) {
     source: "answered from a caller's question",
   });
   if (error) redirect(`${PAGE}?error=${saveError(error.code)}`);
-  await supabase.from("knowledge_gaps").update({ status: "answered" }).eq("id", gap.id);
+  // The same question asked in other words is answered by the same reply.
+  const ids = parseIds([gap.id, ...formData.getAll("also")]);
+  await supabase.from("knowledge_gaps").update({ status: "answered" }).in("id", ids);
   refresh();
 }
 
 export async function dismissGap(formData: FormData) {
   const { supabase } = await manager();
-  await supabase.from("knowledge_gaps").update({ status: "dismissed" }).eq("id", String(formData.get("gap")));
+  const ids = parseIds(formData.getAll("gap"));
+  if (ids.length) await supabase.from("knowledge_gaps").update({ status: "dismissed" }).in("id", ids);
   refresh();
 }

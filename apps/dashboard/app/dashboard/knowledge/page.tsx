@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { groupQuestions } from "@/lib/core/lists";
 import { addNote, answerGap, dismissGap, readSite, removePiece, removeSource, setApproval } from "@/app/actions/knowledge";
 import { addAnswer } from "@/app/actions/settings";
 import { ReceptionistTabs } from "@/components/receptionist-tabs";
@@ -76,10 +77,11 @@ export default async function Knowledge({ searchParams }: { searchParams: Promis
       .eq("status", "open")
       .order("times", { ascending: false })
       .order("last_asked_at", { ascending: false })
-      .limit(30),
+      .limit(200),
     supabase.from("knowledge_sources").select("id, kind, title, url, refreshed_at").order("created_at"),
     supabase.from("knowledge_items").select("id, question, answer, approved, category, source, source_id").order("position").limit(600),
   ]);
+  const groups = groupQuestions((gaps.data ?? []) as { id: string; question: string; times: number }[]).slice(0, 30);
   const all = (items.data ?? []) as Item[];
   const answers = all.filter((i) => !i.source_id);
   const of = (source: Source) => all.filter((i) => i.source_id === source.id);
@@ -108,24 +110,31 @@ export default async function Knowledge({ searchParams }: { searchParams: Promis
           When a caller asks something that has no approved answer, the receptionist says it is not sure, offers to take a message, and the question lands here.
           Answer it once and the receptionist knows it from the next call.
         </p>
-        {gaps.data?.length ? (
+        {groups.length ? (
           <ul className="mt-4 space-y-3">
-            {gaps.data.map((gap) => (
+            {groups.map(({ lead: gap, members, total }) => (
               <li key={gap.id} className={`${panel} p-4`}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div dir="auto" className="font-medium">{gap.question}</div>
-                  <div className="font-mono text-xs text-slate">asked {gap.times} {gap.times === 1 ? "time" : "times"}</div>
+                  <div className="font-mono text-xs text-slate">asked {total} {total === 1 ? "time" : "times"}</div>
                 </div>
+                {members.length > 1 ? (
+                  <p className="mt-1 text-sm text-neutral-600" dir="auto">
+                    Also asked as: {members.slice(1, 6).map((m) => `"${m.question}"`).join(", ")}
+                    {members.length > 6 ? `, and ${members.length - 6} more` : ""}
+                  </p>
+                ) : null}
                 {canEdit ? (
                   <div className="mt-3 flex flex-wrap items-start gap-2">
                     <form action={answerGap} className="flex min-w-64 flex-1 flex-wrap items-start gap-2">
                       <input type="hidden" name="gap" value={gap.id} />
+                      {members.slice(1).map((m) => <input key={m.id} type="hidden" name="also" value={m.id} />)}
                       <label htmlFor={`answer-${gap.id}`} className="sr-only">Answer</label>
                       <textarea dir="auto" id={`answer-${gap.id}`} name="answer" required maxLength={1000} rows={2} placeholder="The answer you want callers to hear" className={`${input} min-w-64 flex-1`} />
                       <SubmitButton className={btn} pendingText="Saving...">Save answer</SubmitButton>
                     </form>
                     <form action={dismissGap}>
-                      <input type="hidden" name="gap" value={gap.id} />
+                      {members.map((m) => <input key={m.id} type="hidden" name="gap" value={m.id} />)}
                       <SubmitButton className={btnQuiet} pendingText="Saving...">Not needed</SubmitButton>
                     </form>
                   </div>

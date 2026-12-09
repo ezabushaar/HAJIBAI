@@ -46,6 +46,17 @@ describe("callers, tags and webhook", () => {
     expect(await asRole(db, B_OWNER, () => q("select id from callers"))).toEqual([]);
   });
 
+  it("owners tag contacts; tags stay short, lower case and few", async () => {
+    await asRole(db, A_OWNER, async () => {
+      await q("update callers set tags = array['vip','wholesale'] where e164 = '+13175550199'");
+      expect(await q("select tags from callers where e164 = '+13175550199'")).toEqual([{ tags: ["vip", "wholesale"] }]);
+    });
+    expect(await asRole(db, A_OWNER, () => fails(() => q("update callers set tags = array['VIP'] where e164 = '+13175550199'")))).toBe(true);
+    expect(await asRole(db, A_OWNER, () => fails(() => q("update callers set tags = array['']")))).toBe(true);
+    expect(await asRole(db, A_OWNER, () => fails(() => q(`update callers set tags = array[${Array.from({ length: 11 }, (_, i) => `'t${i}'`).join(",")}]`)))).toBe(true);
+    expect(await asRole(db, A_MEMBER, async () => (await q("update callers set tags = array['x'] returning id")).length)).toBe(0);
+  });
+
   it("tags are limited to the known set", async () => {
     await q("insert into calls (organization_id, tags) values ($1, array['new_lead','urgent'])", [ORG_A]);
     expect(await fails(() => q("insert into calls (organization_id, tags) values ($1, array['vip'])", [ORG_A]))).toBe(true);

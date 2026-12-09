@@ -14,7 +14,7 @@ export type BillingRow = {
 // Where an organization stands in setup. Read with the signed-in user's own access, so row level
 // security guarantees it only ever describes that user's organization.
 export async function loadSetup(supabase: SupabaseClient) {
-  const [cfg, billing, numbers, orders, hours, calls] = await Promise.all([
+  const [cfg, billing, numbers, orders, hours, calls, knowledge] = await Promise.all([
     supabase.from("receptionist_configs").select("display_name, greeting, published, version, timezone").maybeSingle(),
     supabase
       .from("billing_accounts")
@@ -25,6 +25,7 @@ export async function loadSetup(supabase: SupabaseClient) {
     supabase.from("hours_windows").select("id", { count: "exact", head: true }),
     // Every call counts toward the trial allowance.
     supabase.from("calls").select("id", { count: "exact", head: true }),
+    supabase.from("knowledge_items").select("id", { count: "exact", head: true }).eq("approved", true),
   ]);
   const billingRow = (billing.data as BillingRow | null) ?? null;
   const state: BillingState = billingRow
@@ -39,9 +40,14 @@ export async function loadSetup(supabase: SupabaseClient) {
     number: number as string | null,
     openOrder: (orders.data?.[0] as { id: string; e164: string; status: string } | undefined) ?? null,
     hoursCount: hours.count ?? 0,
+    knowledgeCount: knowledge.count ?? 0,
+    callsCount: callsUsed,
     trial: trialStatus(state, callsUsed),
     steps: {
       basics: !!cfg.data?.greeting,
+      hours: (hours.count ?? 0) > 0,
+      knowledge: (knowledge.count ?? 0) > 0,
+      tested: callsUsed > 0,
       plan: canTakeCalls(state, callsUsed),
       number: !!number,
       live: !!cfg.data?.published,

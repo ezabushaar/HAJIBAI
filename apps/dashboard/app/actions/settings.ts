@@ -1,5 +1,6 @@
 "use server";
 
+import { parseIds } from "@/lib/core/lists";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { toE164 } from "@/lib/core/phone";
@@ -231,6 +232,16 @@ export async function setMessageStatus(formData: FormData) {
   if (!["new", "seen", "done"].includes(status)) return;
   // Row level security limits this to messages in the user's own organization.
   await supabase.from("messages").update({ status }).eq("id", String(formData.get("id")));
+  revalidatePath("/dashboard", "layout");
+}
+
+// Marks many messages at once. Row level security still limits it to the user's organization.
+export async function bulkMessages(formData: FormData) {
+  const { supabase } = await requireOrg();
+  const status = String(formData.get("status"));
+  const ids = parseIds(formData.getAll("id"));
+  if (!["seen", "done"].includes(status) || !ids.length) return;
+  await supabase.from("messages").update({ status }).in("id", ids);
   revalidatePath("/dashboard", "layout");
 }
 

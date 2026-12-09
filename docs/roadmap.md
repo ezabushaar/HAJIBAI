@@ -15,8 +15,8 @@ Status: `todo`, `doing`, `done`.
 |---|------|------|--------|
 | 1 | Load each admin page's data in one round trip where possible; drop repeated auth lookups | A | todo |
 | 2 | Cache the public settings read (announcement, signups) per request with React `cache` | A | done |
-| 3 | Paginate the calls page and the messages page on the server (today they load a fixed batch) | A | todo |
-| 4 | Database indexes for every list the dashboard sorts (migration 0013_list_indexes.sql, owner runs it) | A | done |
+| 3 | Paginate the calls page and the messages page on the server (today they load a fixed batch) | A | done |
+| 4 | Database indexes for every list the dashboard sorts (migrations 0013_list_indexes.sql and 0014_contact_tags.sql, owner runs them) | A | done |
 | 5 | Loading skeletons for every dashboard and admin route (`loading.tsx`) | A | done |
 | 6 | Error pages for the admin panel that say what failed without leaking details | A | done |
 | 7 | Health endpoint `/api/health` that checks the database and returns only ok or not ok | A | done |
@@ -43,16 +43,16 @@ Status: `todo`, `doing`, `done`.
 
 | # | Item | Tier | Status |
 |---|------|------|--------|
-| 21 | Search across calls, messages and contacts from one box | A | todo |
-| 22 | Filters on calls: date range, tags, answered or hang-up, caller | A | todo |
-| 23 | Bulk actions on messages: mark done, archive | A | todo |
-| 24 | Contact page per caller: every call and message from that number | A | todo |
-| 25 | Notes and tags on contacts, editable by owners | A | todo |
-| 26 | Home page: today's calls, messages waiting, busiest hour, week over week | A | todo |
-| 27 | Weekly summary on the dashboard (calls, top questions, new callers) | A | todo |
-| 28 | Unanswered questions: group similar ones and show how often each was asked | A | todo |
-| 29 | Setup checklist that stays until every step is done (greeting, hours, knowledge, number, test call) | A | todo |
-| 30 | Empty states with one clear next step on every page | A | todo |
+| 21 | Search across calls, messages and contacts from one box | A | done |
+| 22 | Filters on calls: date range, tags, answered or hang-up, caller | A | done |
+| 23 | Bulk actions on messages: mark done, archive | A | done |
+| 24 | Contact page per caller: every call and message from that number | A | done |
+| 25 | Notes and tags on contacts, editable by owners | A | done |
+| 26 | Home page: today's calls, messages waiting, busiest hour, week over week | A | done |
+| 27 | Weekly summary on the dashboard (calls, top questions, new callers) | A | done |
+| 28 | Unanswered questions: group similar ones and show how often each was asked | A | done |
+| 29 | Setup checklist that stays until every step is done (greeting, hours, knowledge, number, test call) | A | done |
+| 30 | Empty states with one clear next step on every page | A | done |
 | 31 | Staff page: invite a teammate by email (owner, admin, member) | B | todo |
 | 32 | Notification settings per person: email after each call, daily digest, urgent only | A | todo |
 | 33 | Dark mode | A | todo |
