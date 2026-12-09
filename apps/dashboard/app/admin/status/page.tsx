@@ -7,14 +7,18 @@ import { requirePlatformAdmin } from "@/lib/server/admin";
 import { adminDb } from "@/lib/server/admin-db";
 import { integrationStatus } from "@/lib/server/env";
 import { card } from "@/components/admin/kit";
+import { PlanAllowances } from "@/components/admin/plan-allowances";
+import { loadPlanAllowances } from "@/lib/server/admin-usage";
 
 export const metadata: Metadata = { title: "Platform status" };
 export const dynamic = "force-dynamic";
 
 // Which integrations are configured (yes or no, never a value) and number orders that need a look.
-export default async function PlatformStatus() {
+export default async function PlatformStatus({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requirePlatformAdmin();
+  const sp = await searchParams;
   const s = integrationStatus();
+  const allowances = await loadPlanAllowances();
   const checks: Array<[string, boolean, string]> = [
     ["Server database key", s.serverDatabase, "SUPABASE_SERVICE_ROLE_KEY. Needed by billing, number setup and the admin panel."],
     ["Stripe secret key", s.stripeKey, `STRIPE_SECRET_KEY. Also used to read MRR.${s.stripeMode ? ` Current mode: ${s.stripeMode}.` : ""}`],
@@ -23,6 +27,8 @@ export default async function PlatformStatus() {
     ["Twilio", s.carrier, "TWILIO_ACCOUNT_SID, TWILIO_API_KEY_SID, TWILIO_API_KEY_SECRET, TWILIO_TRUNK_SID."],
     ["LiveKit", s.voicePlatform, "LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LIVEKIT_INBOUND_TRUNK_ID."],
     ["Voice service marked live", s.voiceServiceLive, "VOICE_SERVICE_LIVE=1 once the voice agent is deployed and a real test call was answered. Until then customers are told that calls are not answered yet."],
+    ["Live transfer marked on", s.transferLive, "TRANSFER_LIVE=1 once the voice agent has ALLOW_REAL_OUTBOUND=true and LIVEKIT_SIP_OUTBOUND_TRUNK_ID, and a real test transfer reached a person. Until then customers are told transfer is switched off."],
+    ["Outbound calls", s.outboundCalls, "ALLOW_REAL_OUTBOUND=true and LIVEKIT_SIP_OUTBOUND_TRUNK_ID on this site (and the same on the voice agent for AI calls). Until both are set, the dialer and Have Hajib call record every attempt as not dialed. See docs/outbound-calls.md."],
     ["Number buying switch", s.provisioningSwitch, `PROVISIONING_ENABLED=1 lets paying customers buy numbers on your Twilio account. Cap: ${s.maxPlatformNumbers} numbers (MAX_PLATFORM_NUMBERS).`],
   ];
 
@@ -118,6 +124,7 @@ export default async function PlatformStatus() {
           </ul>
         </section>
       ) : null}
+      <PlanAllowances res={allowances} done={sp.done} error={sp.error} />
 
       <section>
         <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Number orders to look at</h2>

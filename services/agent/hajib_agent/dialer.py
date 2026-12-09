@@ -1,38 +1,152 @@
 """Outbound transfer adapter.
 
-Day 1 has no carrier. NoCarrierDialer reports the real outcome: nothing was dialed. The agent must
-never tell a caller that someone was reached unless a dialer returns "connected".
+Two dialers. NoCarrierDialer is the default: it never dials and reports the real outcome, nothing
+was attempted. LiveKitDialer dials an approved staff number into the caller's own room through a
+LiveKit SIP outbound trunk and waits until it is answered (CreateSIPParticipant with
+wait_until_answered). Real dialing needs two settings: ALLOW_REAL_OUTBOUND=true and
+LIVEKIT_SIP_OUTBOUND_TRUNK_ID. Without both, every call uses NoCarrierDialer.
+
+The agent must never tell a caller that someone was reached unless a dialer returns "connected".
+Docs read on 2026-12-09: https://docs.livekit.io/telephony/making-calls/outbound-calls.md
+(call outcomes and SIP codes) and https://docs.livekit.io/reference/telephony/sip-api.md.
 """
 from __future__ import annotations
 
-from typing import Protocol
+import asyncio
+import logging
+import os
+import re
+import time
+import uuid
+from dataclasses import dataclass
+from typing import Callable, Mapping, Protocol
+
+logger = logging.getLogger("hajib.dialer")
 
 OUTCOMES = {"connected", "busy", "no_answer", "rejected", "failed", "not_attempted"}
 
+# How long a staff phone may ring. LiveKit allows up to 80 seconds; a caller on hold should not
+# wait anywhere near that long.
+DEFAULT_RING_SECONDS = 25
+MIN_RING_SECONDS = 10
+MAX_RING_SECONDS = 60
+
+
+@dataclass(frozen=True)
+class DialResult:
+    outcome: str  # one of OUTCOMES
+    detail: str = ""  # short reason for the owner, such as "486 Busy Here". Never a phone number.
+
 
 class Dialer(Protocol):
-    # whisper, when given, is said to the person who answers before the caller is joined.
-    def dial(self, organization_id: str, phone_e164: str, whisper: str | None = None) -> str: ...
+    live: bool  # False means this dialer never dials
+
+    async def dial(self, organization_id: str, phone_e164: str) -> DialResult: ...
 
 
 class NoCarrierDialer:
-    def dial(self, organization_id: str, phone_e164: str, whisper: str | None = None) -> str:
-        return "not_attempted"
+    """The switch is off. Nothing is dialed, and that is what gets reported."""
+
+    live = False
+
+    async def dial(self, organization_id: str, phone_e164: str) -> DialResult:
+        return DialResult("not_attempted", "transfer switched off")
 
 
-def warm_transfer_enabled(environ: dict | None = None) -> bool:
-    """Warm transfer (a short whisper to staff before the caller is joined). Off unless the owner turns it on."""
-    import os
+def outcome_for_sip_status(code: int | None) -> str:
+    """What a SIP final response means for the caller. Codes from the LiveKit outbound calls page."""
+    if code in (486, 600):
+        return "busy"
+    if code in (403, 603):
+        return "rejected"
+    if code in (408, 480, 487):
+        return "no_answer"
+    return "failed"
 
-    return (environ if environ is not None else os.environ).get("HAJIB_WARM_TRANSFER") == "1"
+
+_DIGITS = re.compile(r"\+?\d[\d \-()]{5,}\d")
 
 
-def whisper_text(caller_name: str, reason: str) -> str:
-    """What staff hear when they pick up a transferred call: who is calling and why, in a few words.
+def _clean(text: str) -> str:
+    """A short detail with any run of digits that could be a phone number taken out."""
+    return _DIGITS.sub("[number]", " ".join(str(text).split()))[:80]
 
-    Only what the caller said on this call. Never their number, which staff can see on their phone.
+
+class LiveKitDialer:
+    """Rings an approved staff number into the caller's room and waits for an answer.
+
+    When the staff member answers they are in the same room as the caller and the two can talk.
+    The receptionist then leaves (see agent.py). The staff number is hidden from room attributes.
     """
-    name = " ".join((caller_name or "").split())[:60]
-    why = " ".join((reason or "").split())[:160]
-    who = f"a call from {name}" if name else "a caller"
-    return f"Hajib here with {who}{f' about {why}' if why else ''}. Connecting you now."
+
+    live = True
+
+    def __init__(
+        self,
+        sip,  # livekit.api SipService, normally JobContext.api.sip
+        room_name: str,
+        trunk_id: str,
+        ring_seconds: int = DEFAULT_RING_SECONDS,
+        monotonic: Callable[[], float] = time.monotonic,
+    ) -> None:
+        self._sip = sip
+        self._room = room_name
+        self._trunk = trunk_id
+        self.ring_seconds = max(MIN_RING_SECONDS, min(MAX_RING_SECONDS, int(ring_seconds)))
+        self._monotonic = monotonic
+        self.participant_identity = ""  # set once a staff member answered
+
+    async def dial(self, organization_id: str, phone_e164: str) -> DialResult:
+        from livekit import api
+
+        identity = f"staff-{uuid.uuid4().hex[:12]}"
+        request = api.CreateSIPParticipantRequest(
+            sip_trunk_id=self._trunk,
+            sip_call_to=phone_e164,
+            room_name=self._room,
+            participant_identity=identity,
+            participant_name="Staff",
+            wait_until_answered=True,
+            hide_phone_number=True,
+        )
+        request.ringing_timeout.seconds = self.ring_seconds
+        started = self._monotonic()
+        try:
+            await self._sip.create_sip_participant(request)
+        except api.SipCallError as e:
+            code = e.sip_status_code
+            outcome = outcome_for_sip_status(code)
+            # LiveKit ends an unanswered ring with 486 by default, so a "busy" at the end of the
+            # ring time is really no answer.
+            if outcome == "busy" and self._monotonic() - started >= self.ring_seconds - 1:
+                outcome = "no_answer"
+            detail = f"{code} {e.sip_status or ''}".strip() if code is not None else (e.sip_transfer_reason or e.code)
+            logger.info("transfer dial ended", extra={"outcome": outcome, "sip_status_code": code})
+            return DialResult(outcome, _clean(detail))
+        except api.ServerError as e:
+            logger.warning("transfer dial refused", extra={"code": e.code})
+            return DialResult("failed", _clean(e.code))
+        except asyncio.TimeoutError:
+            return DialResult("no_answer", "timed out")
+        except Exception:  # noqa: BLE001 - a dialing problem must never end the caller's call
+            logger.exception("transfer dial failed")
+            return DialResult("failed", "error")
+        self.participant_identity = identity
+        return DialResult("connected")
+
+
+def _switch_on(value: str | None) -> bool:
+    return (value or "").strip().lower() in ("1", "true")
+
+
+def dialer_from_env(sip, room_name: str, environ: Mapping[str, str] | None = None) -> Dialer:
+    """The dialer for one call. Real dialing only with ALLOW_REAL_OUTBOUND and an outbound trunk."""
+    env = os.environ if environ is None else environ
+    if not _switch_on(env.get("ALLOW_REAL_OUTBOUND")):
+        return NoCarrierDialer()
+    trunk = (env.get("LIVEKIT_SIP_OUTBOUND_TRUNK_ID") or "").strip()
+    if not trunk:
+        logger.warning("ALLOW_REAL_OUTBOUND is on but LIVEKIT_SIP_OUTBOUND_TRUNK_ID is empty: transfer stays off")
+        return NoCarrierDialer()
+    ring = env.get("TRANSFER_RING_SECONDS") or ""
+    return LiveKitDialer(sip, room_name, trunk, int(ring) if ring.strip().isdigit() else DEFAULT_RING_SECONDS)

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { purchaseNumber } from "@/app/actions/number";
 import { SubmitButton } from "@/components/submit-button";
@@ -8,38 +7,46 @@ import { canBuyNumber } from "@/lib/core/billing";
 import { forwardingCodes } from "@/lib/core/forwarding";
 import { formatPhone, isUsLocalE164, parseAreaCode, parseState, US_STATES } from "@/lib/core/phone";
 import type { AvailableNumber } from "@/lib/core/twilio";
+import { ltr } from "@/lib/i18n/messages";
+import { getT } from "@/lib/i18n/server";
+import { rich } from "@/lib/i18n/rich";
 import { integrationStatus } from "@/lib/server/env";
 import { numberSearchReady, numberSetupReady, searchNumbers } from "@/lib/server/provisioning";
 import { loadSetup } from "@/lib/setup";
 import { canManage, requireOrg } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Phone number" };
+export async function generateMetadata() {
+  return { title: (await getT()).t("number.title") };
+}
 
 type Params = { area?: string; state?: string; confirm?: string; error?: string; done?: string };
 
 export default async function NumberPage({ searchParams }: { searchParams: Promise<Params> }) {
   const sp = await searchParams;
   const { supabase, org } = await requireOrg();
+  const { t, locale } = await getT();
   const setup = await loadSetup(supabase);
   const manager = canManage(org.role);
 
   if (setup.number) {
     return (
       <section className="space-y-4">
-        <h1 className="text-2xl font-semibold tracking-[-0.02em]">Phone number</h1>
-        {sp.done ? <Notice tone="ok">Your number is connected.</Notice> : null}
+        <h1 className="text-2xl font-semibold tracking-[-0.02em]">{t("number.title")}</h1>
+        {sp.done ? <Notice tone="ok">{t("number.connected")}</Notice> : null}
         <div className={`${panel} p-5`}>
-          <div className="text-xs text-slate">Your receptionist line</div>
-          <div className="mt-1 font-mono text-3xl font-medium tabular-nums tracking-[-0.02em]">{formatPhone(setup.number)}</div>
+          <div className="text-xs text-slate">{t("number.line")}</div>
+          <div className="mt-1 font-mono text-3xl font-medium tabular-nums tracking-[-0.02em]">{ltr(formatPhone(setup.number))}</div>
         </div>
         <div className="max-w-2xl space-y-2 text-sm text-neutral-600">
           {integrationStatus().voiceServiceLive ? (
-            <p>Calls to this number are answered by your receptionist once it is live. Until then, callers hear a short message that the line is not set up.</p>
+            <p>{t("number.liveNote")}</p>
           ) : (
-            <p>The phone service is not switched on yet, so calls to this number are not answered. Nothing else is needed from you for that.</p>
+            <p>{t("number.offNote")}</p>
           )}
-          <p>To keep your current number, turn on call forwarding from it to this line. The codes below work for most US carriers.</p>
-          {!setup.steps.live ? <p><Link href="/dashboard/settings" className={link}>Approve your receptionist</Link> to start taking calls.</p> : null}
+          <p>{t("number.forwardNote")}</p>
+          {!setup.steps.live ? (
+            <p>{rich(t("number.approveRest"), { link: <Link href="/dashboard/settings" className={link}>{t("number.approveLink")}</Link> })}</p>
+          ) : null}
         </div>
         <div className={`${panel} max-w-2xl p-5`}>
           <h2 className="font-semibold">Forward your existing number</h2>
@@ -66,18 +73,18 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
     );
   }
 
-  const heading = <h1 className="text-2xl font-semibold tracking-[-0.02em]">Choose your phone number</h1>;
+  const heading = <h1 className="text-2xl font-semibold tracking-[-0.02em]">{t("number.choose")}</h1>;
 
   if (setup.openOrder) {
     return (
       <section className="space-y-4">
         {heading}
-        <FormError code={sp.error} />
-        <Notice tone="warn">{formatPhone(setup.openOrder.e164)} is reserved for you and we are finishing the connection.</Notice>
+        <FormError code={sp.error} locale={locale} />
+        <Notice tone="warn">{t("number.reserved", { number: ltr(formatPhone(setup.openOrder.e164)) })}</Notice>
         {manager ? (
           <form action={purchaseNumber}>
             <input type="hidden" name="e164" value={setup.openOrder.e164} />
-            <SubmitButton className={btn} pendingText="Connecting...">Finish connecting this number</SubmitButton>
+            <SubmitButton className={btn} pendingText={t("number.connecting")}>{t("number.finish")}</SubmitButton>
           </form>
         ) : null}
       </section>
@@ -89,11 +96,11 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
       <section className="space-y-4">
         {heading}
         {setup.billing?.plan === "pilot" ? (
-          <Notice>Your organization is on the pilot plan. Our team sets up your number with you.</Notice>
+          <Notice>{t("number.pilot")}</Notice>
         ) : (
           <>
-            <Notice>A number is added once your subscription is active.</Notice>
-            <Link href="/dashboard/billing" className={btn}>Go to billing</Link>
+            <Notice>{t("number.needsSubscription")}</Notice>
+            <Link href="/dashboard/billing" className={btn}>{t("number.toBilling")}</Link>
           </>
         )}
       </section>
@@ -104,7 +111,7 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
     return (
       <section className="space-y-4">
         {heading}
-        <Notice>Number setup is not open yet. Your subscription is active, and you will be able to choose a number here as soon as it opens.</Notice>
+        <Notice>{t("number.notOpen")}</Notice>
       </section>
     );
   }
@@ -113,7 +120,7 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
     return (
       <section className="space-y-4">
         {heading}
-        <Notice>Only an owner or admin of the organization can choose the number.</Notice>
+        <Notice>{t("number.onlyManager")}</Notice>
       </section>
     );
   }
@@ -124,17 +131,15 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
       <section className="space-y-4">
         {heading}
         <div className={`${panel} max-w-xl p-5`}>
-          <div className="text-sm text-neutral-600">You picked</div>
-          <div className="mt-1 font-mono text-3xl font-medium tabular-nums tracking-[-0.02em]">{formatPhone(confirm)}</div>
-          <p className="mt-3 text-sm text-neutral-600">
-            This becomes your organization's line and is included in your subscription. One number per organization, and it cannot be swapped from this page afterwards.
-          </p>
+          <div className="text-sm text-neutral-600">{t("number.picked")}</div>
+          <div className="mt-1 font-mono text-3xl font-medium tabular-nums tracking-[-0.02em]">{ltr(formatPhone(confirm))}</div>
+          <p className="mt-3 text-sm text-neutral-600">{t("number.confirmNote")}</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <form action={purchaseNumber}>
               <input type="hidden" name="e164" value={confirm} />
-              <SubmitButton className={btn} pendingText="Setting up your number...">Confirm this number</SubmitButton>
+              <SubmitButton className={btn} pendingText={t("number.settingUp")}>{t("number.confirm")}</SubmitButton>
             </form>
-            <Link href="/dashboard/number" className={btnQuiet}>Pick a different one</Link>
+            <Link href="/dashboard/number" className={btnQuiet}>{t("number.pickDifferent")}</Link>
           </div>
         </div>
       </section>
@@ -148,16 +153,16 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
   let searchError: string | null = null;
   if (searched) {
     if (sp.area && !areaCode) {
-      searchError = "An area code is three digits, like 317.";
+      searchError = t("number.areaInvalid");
     } else {
       const { data: allowed } = await supabase.rpc("rate_limit_hit", { p_action: "number_search" });
       if (!allowed) {
-        searchError = "Too many searches. Wait a few minutes, then try again.";
+        searchError = t("number.tooMany");
       } else {
         try {
           results = await searchNumbers({ areaCode, state });
         } catch {
-          searchError = "The number search is not responding. Try again in a moment.";
+          searchError = t("number.searchDown");
         }
       }
     }
@@ -166,35 +171,35 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
   return (
     <section className="space-y-5">
       {heading}
-      <p className="max-w-2xl text-sm text-neutral-600">Search for a local number. Callers dial it directly, or you forward your current line to it.</p>
-      <FormError code={sp.error} />
+      <p className="max-w-2xl text-sm text-neutral-600">{t("number.searchIntro")}</p>
+      <FormError code={sp.error} locale={locale} />
       <form method="get" className="flex flex-wrap items-end gap-3">
         <div>
-          <label htmlFor="area" className={label}>Area code</label>
+          <label htmlFor="area" className={label}>{t("number.areaCode")}</label>
           <input id="area" name="area" inputMode="numeric" maxLength={5} placeholder="317" defaultValue={sp.area ?? ""} className={`${input} mt-1 w-28`} />
         </div>
         <div>
-          <label htmlFor="state" className={label}>State</label>
+          <label htmlFor="state" className={label}>{t("number.state")}</label>
           <select id="state" name="state" defaultValue={state ?? ""} className={`${input} mt-1 w-28`}>
-            <option value="">Any</option>
+            <option value="">{t("number.any")}</option>
             {US_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </div>
-        <button className={btnQuiet}>Search numbers</button>
+        <button className={btnQuiet}>{t("number.search")}</button>
       </form>
       {searchError ? <Notice tone="bad">{searchError}</Notice> : null}
       {searched && !searchError && !results.length ? (
-        <Notice>No numbers are available for that search right now. Try a neighboring area code, or search by state only.</Notice>
+        <Notice>{t("number.noResults")}</Notice>
       ) : null}
       {results.length ? (
         <ul className={`${panel} divide-y divide-neutral-200`}>
           {results.map((n) => (
             <li key={n.e164} className="flex flex-wrap items-center justify-between gap-3 p-3">
               <span>
-                <span className="font-mono font-medium tabular-nums">{n.display}</span>
+                <span className="font-mono font-medium tabular-nums">{ltr(n.display)}</span>
                 <span className="ms-3 text-sm text-neutral-600">{[n.locality, n.region].filter(Boolean).join(", ")}</span>
               </span>
-              <Link href={`/dashboard/number?confirm=${encodeURIComponent(n.e164)}`} className={btnQuiet}>Choose</Link>
+              <Link href={`/dashboard/number?confirm=${encodeURIComponent(n.e164)}`} className={btnQuiet}>{t("number.chooseOne")}</Link>
             </li>
           ))}
         </ul>

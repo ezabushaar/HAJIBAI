@@ -14,7 +14,8 @@ export const TAG_LABELS: Record<string, string> = {
   new_lead: "New lead",
   existing_customer: "Customer",
   urgent: "Urgent",
-  upset: "Upset",
+  complaint: "Upset caller",
+  order: "Order",
   spam: "Spam",
   wrong_number: "Wrong number",
 };

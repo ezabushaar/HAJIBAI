@@ -25,6 +25,11 @@ class ReceptionistConfig:
     style_examples: str = ""  # the owner's own example lines, used as style only
     webhook_url: str = ""  # https address that receives each call's summary
     vocabulary: str = ""  # the owner's words for speech recognition: product and staff names
+    live_listen: bool = False  # the owner may listen in and take over; callers hear a monitoring notice
+    orders_enabled: bool = False  # the receptionist may take phone orders
+    order_instructions: str = ""  # the owner's notes on taking orders (pickup only, lead time, ...)
+    prayer_city: str = ""  # for masjids: city used to calculate daily prayer times
+    prayer_country: str = ""
 
 
 @dataclass(frozen=True)
@@ -111,6 +116,8 @@ class TransferAttempt:
     organization_id: str
     contact_id: str
     outcome: str  # real outcome only; see dialer.py
+    call_id: str = ""  # the call it happened on, when known
+    detail: str = ""  # short reason such as "486 Busy Here", never a phone number
 
 
 @dataclass

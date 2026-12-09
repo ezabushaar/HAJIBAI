@@ -19,10 +19,10 @@ beforeAll(async () => {
 });
 
 describe("agent quality columns", () => {
-  it("the agent saves the reply time and the upset tag", async () => {
+  it("the agent saves the reply time and the complaint tag", async () => {
     await asServer(db, async () => {
-      await q("update calls set reply_ms = 850, tags = array['upset','urgent']");
-      expect(await q("select reply_ms, tags from calls")).toEqual([{ reply_ms: 850, tags: ["upset", "urgent"] }]);
+      await q("update calls set reply_ms = 850, tags = array['complaint','urgent']");
+      expect(await q("select reply_ms, tags from calls")).toEqual([{ reply_ms: 850, tags: ["complaint", "urgent"] }]);
     });
   });
 

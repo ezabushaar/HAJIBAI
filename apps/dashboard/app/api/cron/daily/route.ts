@@ -1,4 +1,4 @@
-import { digestEmail } from "@/lib/core/notify";
+import { digestEmail } from "@/lib/core/notify-prefs";
 import { adminDb } from "@/lib/server/admin-db";
 import { cronAllowed } from "@/lib/server/cron";
 import { config } from "@/lib/server/env";

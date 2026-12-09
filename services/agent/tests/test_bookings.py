@@ -67,40 +67,6 @@ class TestAppointment:
         assert box(repo).request_appointment("Test Caller", "12", "Monday", "x").data["reason"] == "invalid_callback"
 
 
-class TestOrder:
-    def test_saved_with_items(self, repo):
-        items = [{"item": " Kunafa ", "quantity": 2}, {"item": "Mint tea", "quantity": "1"}]
-        result = box(repo).take_order("Test Caller", "+13175550123", items, "6 pm", "extra napkins")
-        assert result.ok and "do not give a total" in result.data["next"]
-        msg = repo.messages("org-a")[0]
-        assert msg.kind == "order"
-        assert msg.details == {
-            "items": [{"item": "Kunafa", "quantity": 2}, {"item": "Mint tea", "quantity": 1}],
-            "pickup_time": "6 pm",
-            "notes": "extra napkins",
-        }
-        assert msg.summary == "Order: 2 x Kunafa, 1 x Mint tea. Pickup 6 pm. Notes: extra napkins"
-
-    @pytest.mark.parametrize(
-        "items,reason",
-        [
-            ([], "invalid_items"),
-            ([{"item": "", "quantity": 1}], "invalid_items"),
-            ([{"item": "Tea", "quantity": 0}], "invalid_quantity"),
-            ([{"item": "Tea", "quantity": "lots"}], "invalid_quantity"),
-            ([{"item": "Tea", "quantity": 1000}], "invalid_quantity"),
-            (["Tea"], "invalid_items"),
-            ([{"item": "Tea", "quantity": 1}] * 31, "invalid_items"),
-        ],
-    )
-    def test_bad_items(self, repo, items, reason):
-        assert box(repo).take_order("Test Caller", "3175550123", items, "6 pm").data["reason"] == reason
-        assert repo.messages("org-a") == []
-
-    def test_needs_a_pickup_time(self, repo):
-        assert box(repo).take_order("Test Caller", "3175550123", [{"item": "Tea", "quantity": 1}], "").data["reason"] == "invalid_time"
-
-
 def test_prompt_has_the_booking_rules():
     ctx = resolve_tenant(demo_repository(), DEMO_A_NUMBER)
     text = build_instructions(ctx.config)

@@ -95,7 +95,7 @@ def caller_mood(caller_lines: list[str]) -> str:
 
 def mood_tags(mood: str) -> list[str]:
     """The call tags a mood adds. Calm adds none."""
-    return [mood] if mood in ("urgent", "upset") else []
+    return {"urgent": ["urgent"], "upset": ["complaint"]}.get(mood, [])
 
 
 # --- Repeated short calls -------------------------------------------------------------------------

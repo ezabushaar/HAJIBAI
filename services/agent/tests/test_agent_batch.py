@@ -125,8 +125,8 @@ class TestPhrases:
 
 
 class TestTags:
-    def test_upset_is_kept(self):
-        assert clean_tags(["upset", "urgent", "made_up"]) == ["urgent", "upset"]
+    def test_complaint_is_kept(self):
+        assert clean_tags(["complaint", "urgent", "made_up"]) == ["urgent", "complaint"]
 
 
 class Fake:
@@ -168,10 +168,10 @@ class TestRepository:
     def test_reply_time_is_saved_and_clamped(self):
         api = Fake()
         repo = SupabaseRepository("https://example.supabase.co", "key", api)
-        repo.save_call_details(ORG, "call-1", None, None, "completed", ["upset"], 900)
+        repo.save_call_details(ORG, "call-1", None, None, "completed", ["complaint"], 900)
         repo.save_call_details(ORG, "call-1", None, None, "completed", None, 10_000_000)
         first, second = (json.loads(r[2]) for r in api.requests)
-        assert first == {"ended_reason": "completed", "tags": ["upset"], "reply_ms": 900}
+        assert first == {"ended_reason": "completed", "tags": ["complaint"], "reply_ms": 900}
         assert second["reply_ms"] == 600000
 
     def test_vocabulary_is_read(self):

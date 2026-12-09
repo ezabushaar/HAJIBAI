@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { isCallEmail } from "@/lib/core/notify";
+import { isCallEmail } from "@/lib/core/notify-prefs";
 import { requireOrg } from "@/lib/supabase/server";
 
 const PAGE = "/dashboard/account/notifications";

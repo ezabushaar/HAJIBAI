@@ -34,6 +34,10 @@ Written 2026-12-08. Nothing here has been proven on a real phone call or a real 
 - `ADMIN_IDLE_MINUTES` (default 60) signs platform admins out of `/admin` after that long without a
   page load. `VOICE_COST_PER_MINUTE_USD` shows an estimated voice cost in the admin usage export; it
   is left blank until set.
+- Outbound calls (the Dialer page and "Have Hajib call") dial nothing until both
+  `ALLOW_REAL_OUTBOUND=true` and `LIVEKIT_SIP_OUTBOUND_TRUNK_ID` are set, on Vercel for team calls
+  and on the voice agent for AI calls. Until then each try is recorded as not dialed and the
+  Dialer page says outbound calling is switched off. See `docs/outbound-calls.md`.
 - Billing pages say "not open yet" until the three Stripe settings and the server database key exist.
 - The website is public at https://hajib.ai. Vercel login protection still covers the hosting
   address, which only forwards.
@@ -89,6 +93,12 @@ Each is a paste into a web form. Nothing goes through chat.
 5. Decide to make the site public (turn off Vercel login protection for the production address).
    Stripe cannot deliver webhooks while it is on.
 6. Set `PROVISIONING_ENABLED=1` when you are ready for customers to buy numbers.
+7. Supabase, SQL editor: run the admin panel migrations 0026 to 0036, in order, after 0013 and 0021
+   to 0025. Numbers 0014 to 0020 are retired and never used. 0026 to 0036 add the staff roles,
+   customer data tools, bookings and the service menu, website re-reads, per-person notification
+   settings, last-seen status, the support view log and the cost page rates.
+8. Vercel: set `CRON_SECRET` so the daily job (`/api/cron/daily`) and the briefing run.
+9. Stripe: roll the test secret key that was pasted into a chat, then update `STRIPE_SECRET_KEY`.
 
 ## Known gaps
 
@@ -99,9 +109,32 @@ Each is a paste into a web form. Nothing goes through chat.
   delivery to customers is not dependable. See "Sign-in email" above.
 - Arabic has not been heard on a real call. Speech recognition, the model and the voices are all
   listed by their makers as supporting Arabic, and that is all that is known.
-- Staff are not notified of new messages. They see them in the dashboard.
-- No live transfer to a person, no staff invitations (one login per organization), no Arabic dashboard.
+- Staff notifications for new messages are built but off until set up (see `docs/staff-notifications.md`).
+  No real email or text has been sent yet.
+- Staff invitations are built but not tried on the live project. Migration 0021 and the Supabase
+  email and redirect settings in `docs/staff-invites.md` are owner steps.
+- Live transfer to a person is built but off until set up (see `docs/live-transfer.md`). No real
+  transfer has run yet.
+- Outbound calls (team dialer and "Have Hajib call") are built but off until set up (see
+  `docs/outbound-calls.md`). Migration 0025, the Twilio termination settings, the LiveKit outbound
+  trunk and a test call to the owner's own phone are owner steps. No real outbound call has run yet.
+- The Arabic dashboard is built (see `docs/arabic-dashboard.md`) but not yet reviewed by a native speaker.
 - A canceled customer's number is kept and still costs the monthly fee until released by hand.
-- No usage cap per customer. A flat monthly price with unlimited minutes is an open business risk.
+- Usage cap per customer is built (docs/usage-cap.md) but caps nothing until the owner sets the
+  included minutes per plan in the admin panel, after migration 0022 is applied.
 - Terms and privacy pages are drafts marked as such. Legal review, a human code review of auth,
   payment and telephony code, and written customer approval of content are still required gates.
+
+## Test calls in the browser and call emails (Vercel, Production)
+
+- `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`: turn on "Talk to it now". 20 test calls per organization per day, 5 minutes each, not logged.
+- `SMTP_PASSWORD`: turns on the email after each call, sent from ez@hajib.ai through smtp.hostinger.com:465. Optional overrides: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_FROM`.
+- The voice agent asks `https://hajib.ai/api/calls/notify` to send the email. Set `HAJIB_SITE_URL` on the agent only if the site moves.
+- New keys apply only after a new deploy.
+
+## Outbound calling (set up 2026-12-09)
+
+- Twilio trunk livekit-hajibai: Termination SIP URI hajibai.pstn.twilio.com, credential list livekit-outbound (user hajib-livekit; the password is only in the owner's password manager, Twilio and LiveKit).
+- LiveKit outbound trunk twilio-outbound: ST_FmiHSwLPfKdg (numbers "*"). Override with LIVEKIT_SIP_OUTBOUND_TRUNK_ID.
+- Test: GitHub Actions "Test call me", or Smart features, "Call my phone" in the dashboard.
+- Geo permissions: low-risk countries only (US and Canada, UK, France, Germany, Israel, India, Japan, Australia, Brazil). No high-risk countries.

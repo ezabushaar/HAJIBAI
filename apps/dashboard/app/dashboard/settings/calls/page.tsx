@@ -1,14 +1,17 @@
-import type { Metadata } from "next";
 import { addCallReason, blockNumber, removeCallReason, saveCallHandling, saveEmailAlerts, saveWebhook, unblockNumber } from "@/app/actions/settings";
 import { FormError, SavedNote } from "@/components/notice";
 import { Section } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
 import { btnQuiet, btnSmall, input, label, panel, pill } from "@/components/ui";
 import { formatPhone } from "@/lib/core/phone";
+import { ltr } from "@/lib/i18n/messages";
+import { getT } from "@/lib/i18n/server";
 import { canManage, requireOrg } from "@/lib/supabase/server";
 import { integrationStatus } from "@/lib/server/env";
 
-export const metadata: Metadata = { title: "Call settings" };
+export async function generateMetadata() {
+  return { title: (await getT()).t("callSettings.title") };
+}
 
 const languageChoice = (langs: string[] | null | undefined) =>
   langs?.length === 1 && (langs[0] === "en" || langs[0] === "ar") ? langs[0] : "both";
@@ -17,6 +20,7 @@ const languageChoice = (langs: string[] | null | undefined) =>
 export default async function CallSettings({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
   const sp = await searchParams;
   const { supabase, org } = await requireOrg();
+  const { t, locale } = await getT();
   const emailReady = integrationStatus().callEmails;
   const canEdit = canManage(org.role);
   const [cfg, blocked, reasons] = await Promise.all([
@@ -33,35 +37,33 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
     <div className="space-y-10">
       {sp.error || sp.saved ? (
         <div className="space-y-2">
-          <FormError code={sp.error} />
-          <SavedNote code={sp.saved} />
+          <FormError code={sp.error} locale={locale} />
+          <SavedNote code={sp.saved} locale={locale} />
         </div>
       ) : null}
 
-      <Section id="handling" title="Call handling" intro="How calls start and end, and what is kept afterwards.">
+      <Section id="handling" title={t("callSettings.handling")} intro={t("callSettings.handlingIntro")}>
         {canEdit && c ? (
           <form action={saveCallHandling} className={`${panel} max-w-2xl space-y-5 p-4 sm:p-5`}>
             <label className="flex items-start gap-3">
               <input type="checkbox" name="transcripts_enabled" defaultChecked={!!c.transcripts_enabled} className="mt-1 h-4 w-4 accent-carbon" />
               <span>
-                <span className="block text-sm font-medium">Keep transcripts and summaries</span>
-                <span className="block text-xs text-slate">
-                  Each call shows what was said and a short summary. Callers hear &quot;This call is transcribed.&quot; Audio is not recorded.
-                </span>
+                <span className="block text-sm font-medium">{t("callSettings.transcripts")}</span>
+                <span className="block text-xs text-slate">{t("callSettings.transcriptsNote")}</span>
               </span>
             </label>
             <div>
-              <label htmlFor="after-hours" className={label}>Greeting while closed, optional</label>
+              <label htmlFor="after-hours" className={label}>{t("callSettings.afterHours")}</label>
               <input
                 id="after-hours"
                 name="after_hours_greeting"
                 dir="auto"
                 maxLength={500}
                 defaultValue={c.after_hours_greeting ?? ""}
-                placeholder="Thank you for calling. We are closed right now, but I can answer questions and take a message."
+                placeholder={t("callSettings.afterHoursPlaceholder")}
                 className={`${input} mt-1`}
               />
-              <p className="mt-1 text-xs text-slate">Used outside your opening hours. It must still say callers are speaking with an AI assistant.</p>
+              <p className="mt-1 text-xs text-slate">{t("callSettings.afterHoursNote")}</p>
             </div>
             <div>
               <label htmlFor="languages" className={label}>Language</label>
@@ -86,32 +88,32 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
               <p className="mt-1 text-xs text-slate">Helps the receptionist hear names it would not expect. Your business name and contact names are included already. The first 20 are used.</p>
             </div>
             <div>
-              <label htmlFor="goodbye" className={label}>Goodbye</label>
-              <input id="goodbye" name="goodbye" dir="auto" maxLength={300} defaultValue={c.goodbye ?? ""} placeholder="Thank you for calling. Goodbye." className={`${input} mt-1`} />
+              <label htmlFor="goodbye" className={label}>{t("callSettings.goodbye")}</label>
+              <input id="goodbye" name="goodbye" dir="auto" maxLength={300} defaultValue={c.goodbye ?? ""} placeholder={t("callSettings.goodbyePlaceholder")} className={`${input} mt-1`} />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="silence" className={label}>End the call after silence (seconds)</label>
+                <label htmlFor="silence" className={label}>{t("callSettings.silence")}</label>
                 <input id="silence" name="silence_seconds" type="number" min={10} max={300} defaultValue={c.silence_seconds ?? 30} className={`${input} mt-1 w-32`} />
-                <p className="mt-1 text-xs text-slate">It asks &quot;Are you still there?&quot; first.</p>
+                <p className="mt-1 text-xs text-slate">{t("callSettings.silenceNote")}</p>
               </div>
               <div>
-                <label htmlFor="max-minutes" className={label}>Longest call (minutes)</label>
+                <label htmlFor="max-minutes" className={label}>{t("callSettings.maxMinutes")}</label>
                 <input id="max-minutes" name="max_call_minutes" type="number" min={2} max={60} defaultValue={c.max_call_minutes ?? 15} className={`${input} mt-1 w-32`} />
-                <p className="mt-1 text-xs text-slate">A warning is given one minute before.</p>
+                <p className="mt-1 text-xs text-slate">{t("callSettings.maxMinutesNote")}</p>
               </div>
             </div>
-            <SubmitButton className={btnQuiet} pendingText="Saving...">Save call handling</SubmitButton>
+            <SubmitButton className={btnQuiet} pendingText={t("common.saving")}>{t("callSettings.save")}</SubmitButton>
           </form>
         ) : c ? (
-          <p className="text-sm text-neutral-600">Transcripts are {c.transcripts_enabled ? "on" : "off"}.</p>
+          <p className="text-sm text-neutral-600">{c.transcripts_enabled ? t("callSettings.transcriptsOn") : t("callSettings.transcriptsOff")}</p>
         ) : null}
       </Section>
 
       <Section
         id="reasons"
-        title="Call reasons"
-        intro="Why people call and what the receptionist should ask each time. It asks the questions one at a time, then takes a message with the answers."
+        title={t("callSettings.reasons")}
+        intro={t("callSettings.reasonsIntro")}
       >
         {reasons.data?.length ? (
           <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>
@@ -124,96 +126,94 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
                 {canEdit ? (
                   <form action={removeCallReason}>
                     <input type="hidden" name="id" value={r.id} />
-                    <SubmitButton className={btnSmall} pendingText="Removing...">Remove</SubmitButton>
+                    <SubmitButton className={btnSmall} pendingText={t("common.removing")}>{t("common.remove")}</SubmitButton>
                   </form>
                 ) : null}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-neutral-600">
-            No call reasons yet. Add the two or three things people call about most, like a booking or a price question.
-          </p>
+          <p className="text-sm text-neutral-600">{t("callSettings.noReasons")}</p>
         )}
         {canEdit ? (
           <form action={addCallReason} className="mt-4 flex flex-wrap items-end gap-3">
             <div className="w-full sm:w-56">
-              <label htmlFor="reason-title" className={label}>Reason</label>
-              <input id="reason-title" name="title" dir="auto" required maxLength={80} placeholder="Nikah booking" className={`${input} mt-1`} />
+              <label htmlFor="reason-title" className={label}>{t("callSettings.reason")}</label>
+              <input id="reason-title" name="title" dir="auto" required maxLength={80} placeholder={t("callSettings.reasonPlaceholder")} className={`${input} mt-1`} />
             </div>
             <div className="min-w-0 flex-1 basis-64">
-              <label htmlFor="reason-steps" className={label}>What to ask</label>
+              <label htmlFor="reason-steps" className={label}>{t("callSettings.whatToAsk")}</label>
               <input
                 id="reason-steps"
                 name="instructions"
                 dir="auto"
                 required
                 maxLength={1000}
-                placeholder="Ask for both names, the preferred date and a callback number."
+                placeholder={t("callSettings.whatToAskPlaceholder")}
                 className={`${input} mt-1`}
               />
             </div>
-            <SubmitButton className={btnQuiet} pendingText="Adding...">Add reason</SubmitButton>
+            <SubmitButton className={btnQuiet} pendingText={t("common.adding")}>{t("callSettings.addReason")}</SubmitButton>
           </form>
         ) : null}
       </Section>
 
-      <Section id="blocked" title="Blocked numbers" intro="Calls from these numbers are dropped without an answer and do not count toward your calls.">
+      <Section id="blocked" title={t("callSettings.blocked")} intro={t("callSettings.blockedIntro")}>
         {blocked.data?.length ? (
           <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>
             {blocked.data.map((b) => (
               <li key={b.id} className="flex items-center justify-between gap-3 px-4 py-3">
                 <span>
-                  <span className="font-mono tabular-nums">{formatPhone(b.e164)}</span>
+                  <span className="font-mono tabular-nums">{ltr(formatPhone(b.e164))}</span>
                   {b.note ? <span className="text-neutral-600" dir="auto"> ({b.note})</span> : null}
                 </span>
                 {canEdit ? (
                   <form action={unblockNumber}>
                     <input type="hidden" name="id" value={b.id} />
-                    <SubmitButton className={btnSmall} pendingText="Unblocking...">Unblock</SubmitButton>
+                    <SubmitButton className={btnSmall} pendingText={t("callSettings.unblocking")}>{t("callSettings.unblock")}</SubmitButton>
                   </form>
                 ) : null}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-neutral-600">No blocked numbers.</p>
+          <p className="text-sm text-neutral-600">{t("callSettings.noBlocked")}</p>
         )}
         {canEdit ? (
           <form action={blockNumber} className="mt-4 flex flex-wrap items-end gap-3">
             <div className="w-full sm:w-56">
-              <label htmlFor="block-number" className={label}>Phone number</label>
-              <input id="block-number" name="number" required inputMode="tel" autoComplete="off" placeholder="(317) 555-0100" className={`${input} mt-1`} />
+              <label htmlFor="block-number" className={label}>{t("callSettings.phone")}</label>
+              <input id="block-number" name="number" dir="ltr" required inputMode="tel" autoComplete="off" placeholder="(317) 555-0100" className={`${input} mt-1`} />
             </div>
             <div className="w-full sm:w-56">
-              <label htmlFor="block-note" className={label}>Note, optional</label>
-              <input id="block-note" name="note" dir="auto" maxLength={120} placeholder="Spam" className={`${input} mt-1`} />
+              <label htmlFor="block-note" className={label}>{t("common.optionalNote")}</label>
+              <input id="block-note" name="note" dir="auto" maxLength={120} placeholder={t("callSettings.notePlaceholder")} className={`${input} mt-1`} />
             </div>
-            <SubmitButton className={btnQuiet} pendingText="Blocking...">Block</SubmitButton>
+            <SubmitButton className={btnQuiet} pendingText={t("callSettings.blocking")}>{t("callSettings.block")}</SubmitButton>
           </form>
         ) : null}
       </Section>
 
-      <Section id="emails" title="Email after each call" intro="A short email to the owners and admins after every call: who called, the summary, tags and a link to the call.">
+      <Section id="emails" title={t("callEmails.title")} intro={t("callEmails.intro")}>
         {canEdit && c ? (
           <form action={saveEmailAlerts} className="flex flex-wrap items-center gap-3">
-            <span className={c.email_alerts === false ? pill.idle : pill.success}>{c.email_alerts === false ? "Off" : "On"}</span>
+            <span className={c.email_alerts === false ? pill.idle : pill.success}>{c.email_alerts === false ? t("callEmails.off") : t("callEmails.on")}</span>
             <input type="hidden" name="email_alerts" value={c.email_alerts === false ? "1" : "0"} />
-            <SubmitButton className={btnQuiet} pendingText="Saving...">{c.email_alerts === false ? "Turn on" : "Turn off"}</SubmitButton>
-            {!emailReady ? <span className="text-sm text-slate">Email sending is not switched on for the platform yet.</span> : null}
+            <SubmitButton className={btnQuiet} pendingText={t("common.saving")}>{c.email_alerts === false ? t("callEmails.turnOn") : t("callEmails.turnOff")}</SubmitButton>
+            {!emailReady ? <span className="text-sm text-slate">{t("callEmails.notReady")}</span> : null}
           </form>
         ) : null}
       </Section>
 
-      <Section id="integrations" title="Send calls to Zapier, Make or your own system" intro="After each call, a summary is sent to this web address: caller, length, tags, ended reason and the summary.">
+      <Section id="integrations" title={t("webhook.title", { apps: ltr("Zapier, Make") })} intro={t("webhook.intro")}>
         {canEdit && c ? (
           <form action={saveWebhook} className="flex max-w-2xl flex-wrap items-end gap-3">
             <div className="min-w-72 flex-1">
-              <label htmlFor="webhook" className={label}>Web address (https)</label>
-              <input id="webhook" name="webhook_url" type="url" inputMode="url" maxLength={500} defaultValue={c.webhook_url ?? ""} placeholder="https://hooks.zapier.com/hooks/catch/..." className={`${input} mt-1`} />
-              <p className="mt-1 text-xs text-slate">In Zapier, choose &quot;Webhooks by Zapier&quot;, then &quot;Catch Hook&quot;, and paste its address here. Leave empty to turn it off.</p>
+              <label htmlFor="webhook" className={label}>{t("webhook.label", { scheme: "https" })}</label>
+              <input id="webhook" name="webhook_url" type="url" inputMode="url" dir="ltr" maxLength={500} defaultValue={c.webhook_url ?? ""} placeholder="https://hooks.zapier.com/hooks/catch/..." className={`${input} mt-1`} />
+              <p className="mt-1 text-xs text-slate">{t("webhook.help", { app: ltr("Webhooks by Zapier"), trigger: ltr("Catch Hook") })}</p>
             </div>
-            <SubmitButton className={btnQuiet} pendingText="Saving...">Save</SubmitButton>
+            <SubmitButton className={btnQuiet} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
           </form>
         ) : null}
       </Section>

@@ -84,7 +84,7 @@ class TestMood:
 
     def test_tags(self):
         assert mood_tags("urgent") == ["urgent"]
-        assert mood_tags("upset") == ["upset"]
+        assert mood_tags("upset") == ["complaint"]
         assert mood_tags("calm") == []
 
 

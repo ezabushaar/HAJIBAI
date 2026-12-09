@@ -3,8 +3,10 @@
 
 -- 1. A message can be a plain message, an appointment request or an order. The details hold what
 --    the caller asked for (preferred time, or items and a pickup time), as the agent wrote them.
-alter table messages add column if not exists kind text not null default 'message'
-  check (kind in ('message', 'appointment', 'order'));
+--    Migration 0013 added kind for orders; appointments are added to what it allows.
+alter table messages add column if not exists kind text not null default 'message';
+alter table messages drop constraint if exists messages_kind_check;
+alter table messages add constraint messages_kind_check check (kind in ('message', 'appointment', 'order'));
 alter table messages add column if not exists details jsonb not null default '{}'::jsonb
   check (jsonb_typeof(details) = 'object' and octet_length(details::text) <= 4000);
 

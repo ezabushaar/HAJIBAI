@@ -1,5 +1,5 @@
 import { callEmail } from "@/lib/core/call-email";
-import { wantsCallEmail } from "@/lib/core/notify";
+import { wantsCallEmail } from "@/lib/core/notify-prefs";
 import { formatPhone } from "@/lib/core/phone";
 import { adminDb } from "@/lib/server/admin-db";
 import { config } from "@/lib/server/env";

@@ -2,12 +2,14 @@ import { PageHeader } from "@/components/page";
 import { ReceptionistTabs } from "@/components/receptionist-tabs";
 import { TestCall } from "@/components/test-call";
 import { pill } from "@/components/ui";
+import { getT } from "@/lib/i18n/server";
 import { integrationStatus } from "@/lib/server/env";
 import { requireOrg } from "@/lib/supabase/server";
 
 
 export default async function SettingsLayout({ children }: { children: React.ReactNode }) {
   const { supabase } = await requireOrg();
+  const { t, locale } = await getT();
   const { data: cfg } = await supabase.from("receptionist_configs").select("published, greeting").maybeSingle();
   // "Live" is only said when the phone service is really answering, not just because it is approved.
   const status = integrationStatus();
@@ -16,29 +18,25 @@ export default async function SettingsLayout({ children }: { children: React.Rea
   return (
     <div>
       <PageHeader
-        actions={status.webTestCalls && cfg?.greeting ? <TestCall label="Test it in your browser" /> : null}
+        actions={status.webTestCalls && cfg?.greeting ? <TestCall label={t("testCall.inBrowser")} locale={locale} /> : null}
         title={
           <>
-            Receptionist
+            {t("settings.title")}
             {!published ? (
-              <span className={pill.idle}>Draft</span>
+              <span className={pill.idle}>{t("common.draft")}</span>
             ) : answering ? (
               <span className={pill.live}>
                 <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-teal-500" />
-                Live
+                {t("common.live")}
               </span>
             ) : (
-              <span className={pill.warning}>Approved, not answering yet</span>
+              <span className={pill.warning}>{t("common.approvedNotAnswering")}</span>
             )}
           </>
         }
       >
-        Callers only hear what you approved.{" "}
-        {!published
-          ? "Nothing is answered until you approve and go live."
-          : answering
-            ? "Your receptionist is answering calls."
-            : "The phone service is not switched on yet, so calls to your number are not answered."}
+        {t("settings.onlyApproved")}{" "}
+        {!published ? t("settings.notLive") : answering ? t("settings.answering") : t("settings.serviceOff")}
       </PageHeader>
       <ReceptionistTabs />
       <div>{children}</div>

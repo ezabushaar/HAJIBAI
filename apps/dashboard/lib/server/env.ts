@@ -17,8 +17,11 @@ export function config() {
   const lkSecret = v("LIVEKIT_API_SECRET");
   const lkTrunk = v("LIVEKIT_INBOUND_TRUNK_ID");
   const max = Number(v("MAX_PLATFORM_NUMBERS") ?? "5");
-  const smtpPass = v("SMTP_PASSWORD");
+  // SMTP_PASSWORD is the name on the live site. SMTP_PASS, the name staff notifications first used,
+  // is still read so either works.
+  const smtpPass = v("SMTP_PASSWORD") ?? v("SMTP_PASS");
   const smtpPort = Number(v("SMTP_PORT") ?? "465");
+  const smsFrom = v("TWILIO_SMS_FROM");
   return {
     siteUrl: (v("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000").replace(/\/$/, ""),
     supabaseUrl: v("NEXT_PUBLIC_SUPABASE_URL"),
@@ -38,24 +41,43 @@ export function config() {
         : null,
     // Browser test calls need only the LiveKit address and a key, not the phone trunk.
     livekitWeb: lkUrl && lkKey && lkSecret ? { wsUrl: lkUrl.replace(/^http/, "ws"), httpUrl: lkUrl.replace(/^ws/, "http"), key: lkKey, secret: lkSecret } : null,
-    // Outgoing email (the note to the owner after each call). Host, user and sender have defaults
-    // for the hajib.ai mailbox; only the password is a secret.
+    // Outgoing email: the note to the owner after each call and staff notifications. Host, user and
+    // sender have defaults for the hajib.ai mailbox (the one that already sends sign-in links); only
+    // the password is a secret.
     smtp: smtpPass
       ? {
           host: v("SMTP_HOST") ?? "smtp.hostinger.com",
-          port: Number.isFinite(smtpPort) ? smtpPort : 465,
+          port: Number.isFinite(smtpPort) && smtpPort > 0 ? smtpPort : 465,
           user: v("SMTP_USER") ?? "ez@hajib.ai",
           pass: smtpPass,
-          from: v("SMTP_FROM") ?? "HAJIB.AI <ez@hajib.ai>",
+          from: v("SMTP_FROM") ?? v("NOTIFY_EMAIL_FROM") ?? "HAJIB.AI <ez@hajib.ai>",
         }
       : null,
     // Is the phone service really answering? The owner sets this to 1 after the voice agent is
     // deployed and a real test call was answered. Until then the dashboard says plainly that calls
     // are not answered yet, instead of calling an approved receptionist "live".
     voiceServiceLive: v("VOICE_SERVICE_LIVE") === "1",
+    // Live transfer to a person. The voice agent dials only with its own ALLOW_REAL_OUTBOUND switch
+    // and an outbound trunk. The owner sets this to 1 after a real test transfer worked; until then
+    // the dashboard says transfer is switched off.
+    transferLive: v("TRANSFER_LIVE") === "1",
     // Buying numbers spends the platform owner's money. It stays off until the owner sets this to 1.
     provisioningEnabled: v("PROVISIONING_ENABLED") === "1",
     maxPlatformNumbers: Number.isFinite(max) && max >= 0 ? Math.floor(max) : 5,
+    // Messages to real people (staff notifications, staff invitation emails) only leave when the
+    // owner sets this to true. Until then the outbox records what would have been sent and nothing
+    // goes out, and an invitation gives the owner a link to pass on by hand.
+    allowRealOutbound: ["true", "1"].includes((v("ALLOW_REAL_OUTBOUND") ?? "").toLowerCase()),
+    // Outbound calls (team dialer and "Have Hajib call") go out through this LiveKit SIP outbound
+    // trunk. Real calls need it AND ALLOW_REAL_OUTBOUND; without both nothing is dialed.
+    outboundTrunkId: v("LIVEKIT_SIP_OUTBOUND_TRUNK_ID"),
+    // Shared secret for the notification sender route. Vercel Cron sends it as a bearer token.
+    cronSecret: v("CRON_SECRET"),
+    // Text messages go through the same Twilio account. Needs a number or messaging service.
+    sms:
+      twilioAccount && twilioUser && twilioSecret && smsFrom
+        ? { accountSid: twilioAccount, user: twilioUser, secret: twilioSecret, from: smsFrom }
+        : null,
     adminEmails: (v("PLATFORM_ADMIN_EMAILS") ?? "")
       .toLowerCase()
       .split(",")
@@ -85,7 +107,13 @@ export function integrationStatus() {
     webTestCalls: !!(c.livekitWeb && c.serviceKey),
     callEmails: !!(c.smtp && c.serviceKey),
     voiceServiceLive: c.voiceServiceLive,
+    transferLive: c.transferLive,
     provisioningSwitch: c.provisioningEnabled,
+    notifyEmail: !!c.smtp,
+    notifySms: !!c.sms,
+    notifySchedule: !!c.cronSecret,
+    realOutbound: c.allowRealOutbound,
+    outboundCalls: !!(c.allowRealOutbound && c.outboundTrunkId && c.livekitWeb && c.serviceKey),
     maxPlatformNumbers: c.maxPlatformNumbers,
     billingReady: !!(c.stripeSecret && c.stripePrice && c.stripeWebhookSecret && c.serviceKey),
     numberSetupReady: !!(c.provisioningEnabled && c.twilio && c.livekit && c.serviceKey),

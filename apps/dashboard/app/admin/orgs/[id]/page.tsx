@@ -17,6 +17,8 @@ import { trialStatus } from "@/lib/core/billing";
 import { formatPhone } from "@/lib/core/phone";
 import { actionLabel, FEATURES, healthFlags } from "@/lib/core/admin-tools";
 import { loadDaily, loadOrgDetail, requirePlatformAdmin } from "@/lib/server/admin";
+import { OrgUsageSection } from "@/components/admin/org-usage";
+import { loadOrgUsage } from "@/lib/server/admin-usage";
 import { loadCrmAccount, loadCrmNotes, loadDisabledFeatures } from "@/lib/server/admin-tools";
 
 export const metadata: Metadata = { title: "Organization" };
@@ -100,8 +102,8 @@ export default async function AdminOrg({
   const error = typeof sp.error === "string" ? (ERRORS[sp.error] ?? ERRORS.failed) : undefined;
   const sec = sp.sec === "crm" || sp.sec === "features" ? sp.sec : null;
 
-  const [res, dailyRes, crmRes, notesRes, featRes] = await Promise.all([
-    loadOrgDetail(id), loadDaily(30, id), loadCrmAccount(id), loadCrmNotes(id), loadDisabledFeatures(id),
+  const [res, dailyRes, usageRes, crmRes, notesRes, featRes] = await Promise.all([
+    loadOrgDetail(id), loadDaily(30, id), loadOrgUsage(id), loadCrmAccount(id), loadCrmNotes(id), loadDisabledFeatures(id),
   ]);
   if (!res.ok) {
     return (
@@ -303,6 +305,8 @@ export default async function AdminOrg({
           </ul>
         </section>
       ) : null}
+
+      <OrgUsageSection res={usageRes} orgId={d.org.id} orgName={d.org.name} done={sp.usage_done} error={sp.usage_error} />
 
       <section id="actions" className="scroll-mt-6">
         <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Staff actions</h2>

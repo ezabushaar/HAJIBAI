@@ -67,3 +67,48 @@ def test_notify_site_refuses_plain_http_and_never_raises(monkeypatch):
 
     monkeypatch.setattr("urllib.request.urlopen", boom)
     assert hooks.notify_site("call-1", "https://hajib.ai") is False
+
+
+def test_phone_test_mode_is_read_from_the_dispatch():
+    from hajib_agent.tenant import test_call
+
+    assert test_call(json.dumps({"mode": "phone_test", "org_id": ORG})) == (ORG, "phone_test")
+    assert test_call(json.dumps({"mode": "web_test", "org_id": ORG})) == (ORG, "web_test")
+    assert test_call(json.dumps({"mode": "outbound_spam", "org_id": ORG})) is None
+
+
+def test_test_call_script_only_accepts_us_and_canada_numbers():
+    import importlib.util
+    import pathlib
+
+    import pytest
+
+    path = pathlib.Path(__file__).resolve().parents[1] / "scripts" / "test_call_me.py"
+    spec = importlib.util.spec_from_file_location("test_call_me", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.clean_number("(317) 555-0101") == "+13175550101"
+    assert mod.clean_number("+1 317 555 0101") == "+13175550101"
+    for bad in ["+966501234567", "+44 20 7946 0958", "911", "+1 900 555 0101x", "+10005550101"]:
+        with pytest.raises(ValueError):
+            mod.clean_number(bad)
+    assert mod.masked("+13175550101") == "+1******0101"
+
+
+def test_web_test_and_scripted_test_metadata_do_not_mix():
+    """A dashboard test call is never read as a scripted test call, and the other way round."""
+    from hajib_agent.tenant import call_test_number
+
+    web = json.dumps({"mode": "web_test", "org_id": ORG})
+    scripted = json.dumps({"call_test": True, "dialed_number": "+15550100001"})
+    assert call_test_number(web, "+15550100001") is None
+    assert web_test_org(scripted) is None
+    assert call_test_number(scripted, "+15550100001") == "+15550100001"
+
+
+def test_dashboard_test_calls_never_dial_staff():
+    """Live transfer is off in a dashboard test call: the entrypoint picks the no-carrier dialer."""
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "hajib_agent" / "agent.py").read_text(encoding="utf-8")
+    assert "NoCarrierDialer() if web_test else dialer_from_env(" in source

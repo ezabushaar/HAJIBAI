@@ -2,24 +2,23 @@
 
 import { ConnectionState, Room, RoomEvent, Track, type Participant, type RemoteTrack } from "livekit-client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { translator, type Locale } from "@/lib/i18n/messages";
 
 type Phase = "idle" | "starting" | "on" | "ended" | "error";
 type Line = { id: string; who: "you" | "receptionist"; text: string };
 
-const ERRORS: Record<string, string> = {
-  not_configured: "Test calls are not switched on yet.",
-  signed_out: "Your session ended. Sign in again.",
-  no_greeting: "Write a greeting first, then try again.",
-  limit: "You have used today's 20 test calls. Try again tomorrow.",
-  voice_unavailable: "The voice service did not answer. Try again in a minute.",
-  mic: "Allow the microphone in your browser, then try again.",
-};
+// Error codes from /api/test-call, plus "mic" when the browser gives no microphone.
+const ERROR_CODES = ["not_configured", "signed_out", "no_greeting", "limit", "voice_unavailable", "mic"] as const;
+type ErrorCode = (typeof ERROR_CODES)[number];
+const errorKey = (code: string) =>
+  `testCall.error.${(ERROR_CODES as readonly string[]).includes(code) ? (code as ErrorCode) : "voice_unavailable"}` as const;
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500";
 
 // Talk to your own receptionist in the browser, before or after it goes live. It hears the
 // current settings, approved or not. Test calls are not logged and do not count toward the trial.
-export function TestCall({ tone = "light", label = "Talk to it now" }: { tone?: "light" | "dark"; label?: string }) {
+export function TestCall({ tone = "light", label, locale = "en" }: { tone?: "light" | "dark"; label?: string; locale?: Locale }) {
+  const t = translator(locale);
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState("");
   const [state, setState] = useState("connecting");
@@ -43,8 +42,8 @@ export function TestCall({ tone = "light", label = "Talk to it now" }: { tone?: 
   useEffect(() => {
     if (phase !== "on") return;
     endBtn.current?.focus();
-    const t = setInterval(() => setSeconds((s) => s + 1), 1000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(timer);
   }, [phase]);
   useEffect(() => {
     if (phase === "on" && seconds >= limit) void stop();
@@ -104,7 +103,7 @@ export function TestCall({ tone = "light", label = "Talk to it now" }: { tone?: 
       setPhase("on");
     } catch (e) {
       const code = e instanceof Error ? e.message : "voice_unavailable";
-      setError(ERRORS[code] ?? ERRORS.voice_unavailable);
+      setError(t(errorKey(code)));
       setPhase("error");
       await room.current?.disconnect();
       room.current = null;
@@ -130,24 +129,24 @@ export function TestCall({ tone = "light", label = "Talk to it now" }: { tone?: 
     <>
       <button type="button" onClick={start} disabled={open} className={`${trigger} disabled:opacity-60`}>
         <Mic />
-        {phase === "starting" ? "Connecting..." : label}
+        {phase === "starting" ? t("testCall.connecting") : label ?? t("testCall.talkNow")}
       </button>
       {phase === "error" || phase === "ended" ? (
         <p role="status" className={`mt-2 w-full text-sm ${tone === "dark" ? "text-white/80" : "text-neutral-600"}`}>
-          {phase === "error" ? error : "Test call ended. Nothing was logged."}
+          {phase === "error" ? error : t("testCall.ended")}
         </p>
       ) : null}
       <div ref={audio} hidden />
 
       {open ? (
-        <div className="hj-fade fixed inset-0 z-[70] flex items-end justify-center bg-carbon/50 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label="Test call">
+        <div className="hj-fade fixed inset-0 z-[70] flex items-end justify-center bg-carbon/50 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={t("testCall.title")}>
           <div className="flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-carbon text-white shadow-2xl sm:rounded-3xl">
             <div className="flex items-center justify-between px-6 pt-5 text-sm text-white/70">
               <span className="flex items-center gap-2">
                 <span aria-hidden className={`h-2 w-2 rounded-full ${phase === "on" ? "hj-pulse bg-teal-400" : "bg-white/40"}`} />
-                Test call
+                {t("testCall.title")}
               </span>
-              <span className="font-mono tabular-nums" aria-label="Call time">{clock} / {Math.floor(limit / 60)}:00</span>
+              <span dir="ltr" className="font-mono tabular-nums" aria-label={t("testCall.time")}>{clock} / {Math.floor(limit / 60)}:00</span>
             </div>
 
             <div className="flex flex-col items-center px-6 pb-4 pt-8">
@@ -162,19 +161,19 @@ export function TestCall({ tone = "light", label = "Talk to it now" }: { tone?: 
               </div>
               <p role="status" className="mt-5 text-lg font-semibold">
                 {phase === "starting" || state === "connecting" || state === "initializing"
-                  ? "Calling your receptionist..."
+                  ? t("testCall.calling")
                   : speaking
-                    ? "Receptionist is talking"
+                    ? t("testCall.talking")
                     : state === "thinking"
-                      ? "Thinking..."
+                      ? t("testCall.thinking")
                       : muted
-                        ? "You are muted"
-                        : "Listening, go ahead"}
+                        ? t("testCall.muted")
+                        : t("testCall.listening")}
               </p>
-              <p className="mt-1 text-center text-sm text-white/60">Speak like a caller would. Try booking, hours or a question about your business.</p>
+              <p className="mt-1 text-center text-sm text-white/60">{t("testCall.hint")}</p>
             </div>
 
-            <ol ref={log} aria-label="What was said" aria-live="polite" className="min-h-0 flex-1 space-y-2 overflow-y-auto px-5 pb-2">
+            <ol ref={log} aria-label={t("testCall.said")} aria-live="polite" className="min-h-0 flex-1 space-y-2 overflow-y-auto px-5 pb-2">
               {lines.map((l) => (
                 <li key={l.id} className={`flex ${l.who === "you" ? "justify-end" : "justify-start"}`}>
                   <p dir="auto" className={`max-w-[85%] px-3.5 py-2 text-sm leading-relaxed ${l.who === "you" ? "rounded-2xl rounded-se-md bg-white text-carbon" : "rounded-2xl rounded-ss-md bg-white/10"}`}>
@@ -193,7 +192,7 @@ export function TestCall({ tone = "light", label = "Talk to it now" }: { tone?: 
                 className={`flex h-14 w-14 items-center justify-center rounded-full transition-colors disabled:opacity-40 ${muted ? "bg-white text-carbon" : "bg-white/10 hover:bg-white/20"} ${focus}`}
               >
                 <Mic off={muted} />
-                <span className="sr-only">{muted ? "Unmute" : "Mute"}</span>
+                <span className="sr-only">{muted ? t("testCall.unmute") : t("testCall.mute")}</span>
               </button>
               <button
                 ref={endBtn}
@@ -204,7 +203,7 @@ export function TestCall({ tone = "light", label = "Talk to it now" }: { tone?: 
                 <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5 rotate-[135deg]" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                   <path d="M5 4h3.5l1.5 4.5-2 1.5a11 11 0 0 0 6 6l1.5-2L20 15.5V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
                 </svg>
-                End call
+                {t("testCall.end")}
               </button>
             </div>
           </div>

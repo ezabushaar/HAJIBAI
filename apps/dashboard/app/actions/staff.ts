@@ -2,9 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { ruleInput, staffInput } from "@/lib/core/staff";
+import { parseContact } from "@/lib/core/transfer";
 import { canManage, requireOrg } from "@/lib/supabase/server";
 
+// The people a caller may be connected to. Row level security limits every change to owners and
+// admins of the signed-in organization; the checks here only give a clear message first.
 const STAFF = "/dashboard/settings/staff";
 
 async function manager() {
@@ -15,57 +17,53 @@ async function manager() {
 
 const done = (saved?: string) => {
   revalidatePath(STAFF);
-  redirect(saved ? `${STAFF}?saved=${saved}` : STAFF);
+  redirect(saved ? `${STAFF}?saved=${saved}#people` : `${STAFF}#people`);
 };
 
-export async function addStaff(formData: FormData) {
+export async function addContact(formData: FormData) {
   const { supabase, org } = await manager();
-  const input = staffInput(formData);
-  if (!input) redirect(`${STAFF}?error=staff`);
-  const { error } = await supabase.from("contacts").insert({ organization_id: org.id, ...input, active: true });
-  if (error) redirect(`${STAFF}?error=failed`);
-  done("staff");
+  const parsed = parseContact({
+    name: String(formData.get("name") ?? ""),
+    role: String(formData.get("role") ?? ""),
+    phone: String(formData.get("phone") ?? ""),
+  });
+  if (!parsed.ok) redirect(`${STAFF}?error=${parsed.error}#people`);
+  // A new person starts not allowed to receive transfers. The owner turns that on separately.
+  const { error } = await supabase.from("contacts").insert({ organization_id: org.id, ...parsed.contact, approved: false });
+  if (error) redirect(`${STAFF}?error=failed#people`);
+  done();
 }
 
-export async function setStaffState(formData: FormData) {
+// Who may receive transferred calls, and during which opening-hours schedule. One step in the
+// database: the approval and the routing rule the voice agent reads change together.
+export async function setContactTransfer(formData: FormData) {
+  const { supabase } = await manager();
+  const allowed = formData.get("allowed") === "on";
+  const label = String(formData.get("hours_label") ?? "").trim().slice(0, 40);
+  const { error } = await supabase.rpc("set_contact_transfer", {
+    p_contact: String(formData.get("id") ?? ""),
+    p_allowed: allowed,
+    p_hours_label: label,
+  });
+  if (error) redirect(`${STAFF}?error=failed#people`);
+  done();
+}
+
+// A quick on and off, for a day off, without losing the person's settings.
+export async function setContactActive(formData: FormData) {
   const { supabase, org } = await manager();
-  const field = String(formData.get("field"));
-  if (field !== "active" && field !== "approved") redirect(`${STAFF}?error=failed`);
-  await supabase
+  const { error } = await supabase
     .from("contacts")
-    .update({ [field]: formData.get("value") === "true" })
+    .update({ active: formData.get("active") === "1" })
     .eq("organization_id", org.id)
-    .eq("id", String(formData.get("id")));
+    .eq("id", String(formData.get("id") ?? ""));
+  if (error) redirect(`${STAFF}?error=failed#people`);
   done();
 }
 
-export async function removeStaff(formData: FormData) {
+export async function removeContact(formData: FormData) {
   const { supabase, org } = await manager();
-  const id = String(formData.get("id"));
-  // A rule that names this person keeps working for the others on it.
-  const { data: rules } = await supabase.from("routing_rules").select("id, contact_ids").contains("contact_ids", [id]);
-  for (const rule of rules ?? []) {
-    const left = (rule.contact_ids as string[]).filter((c) => c !== id);
-    if (left.length) await supabase.from("routing_rules").update({ contact_ids: left }).eq("id", rule.id);
-    else await supabase.from("routing_rules").delete().eq("id", rule.id);
-  }
-  await supabase.from("contacts").delete().eq("organization_id", org.id).eq("id", id);
-  done();
-}
-
-export async function addRule(formData: FormData) {
-  const { supabase, org } = await manager();
-  const { data: windows } = await supabase.from("hours_windows").select("label");
-  const schedules = [...new Set((windows ?? []).map((w) => String(w.label)))];
-  const input = ruleInput(formData, schedules);
-  if (!input) redirect(`${STAFF}?error=rule`);
-  const { error } = await supabase.from("routing_rules").insert({ organization_id: org.id, ...input });
-  if (error) redirect(`${STAFF}?error=failed`);
-  done("rule");
-}
-
-export async function removeRule(formData: FormData) {
-  const { supabase, org } = await manager();
-  await supabase.from("routing_rules").delete().eq("organization_id", org.id).eq("id", String(formData.get("id")));
+  // The database also takes the person out of every routing rule.
+  await supabase.from("contacts").delete().eq("organization_id", org.id).eq("id", String(formData.get("id") ?? ""));
   done();
 }

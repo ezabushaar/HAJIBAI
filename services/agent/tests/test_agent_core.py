@@ -1,3 +1,4 @@
+import asyncio
 from dataclasses import replace
 from datetime import date, datetime, timezone
 
@@ -272,18 +273,18 @@ class TestTransfer:
 
     def test_cannot_dial_a_contact_that_was_not_resolved(self, repo):
         b = box(repo)
-        assert b.transfer_to_contact("org-a-c1").data["reason"] == "not_allowed"
+        assert asyncio.run(b.transfer_to_contact("org-a-c1")).data["reason"] == "not_allowed"
 
     def test_cannot_dial_an_arbitrary_number_or_another_orgs_contact(self, repo):
         b = box(repo)
         b.resolve_transfer("general")
-        assert not b.transfer_to_contact("+15551234567").ok
-        assert not b.transfer_to_contact("org-b-c1").ok
+        assert not asyncio.run(b.transfer_to_contact("+15551234567")).ok
+        assert not asyncio.run(b.transfer_to_contact("org-b-c1")).ok
 
     def test_no_carrier_reports_the_truth(self, repo):
         b = box(repo, dialer=NoCarrierDialer())
         b.resolve_transfer("general")
-        r = b.transfer_to_contact("org-a-c1")
+        r = asyncio.run(b.transfer_to_contact("org-a-c1"))
         assert not r.ok and r.data["outcome"] == "not_attempted"
         assert repo.transfer_attempts("org-a")[0].outcome == "not_attempted"
         assert repo.transfer_attempts("org-b") == []

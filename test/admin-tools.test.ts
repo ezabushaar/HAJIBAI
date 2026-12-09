@@ -177,8 +177,8 @@ describe("settings, features, users, activity", () => {
   });
 
   it("turns ticked features into the list of features turned off", () => {
-    expect(disabledFromForm(["webhook", "csv_export", "website_import", "number_purchase"])).toEqual([]);
-    expect(disabledFromForm(["webhook", "bogus"])).toEqual(["website_import", "csv_export", "number_purchase"]);
+    expect(disabledFromForm(["webhook", "csv_export", "website_import", "number_purchase", "outbound", "outbound_ai"])).toEqual([]);
+    expect(disabledFromForm(["webhook", "bogus"])).toEqual(["website_import", "csv_export", "number_purchase", "outbound", "outbound_ai"]);
   });
 
   it("knows a disabled login", () => {

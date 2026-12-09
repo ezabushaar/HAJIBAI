@@ -139,3 +139,19 @@ export async function usageRecords(creds: TwilioCreds, fetchImpl: FetchLike, per
     priceUnit: s(r.price_unit),
   }));
 }
+
+// Sends one text message. `from` is a Twilio number (+digits) or a messaging service id (MG...).
+// Only the staff notification sender calls this, and only when ALLOW_REAL_OUTBOUND is on.
+export async function sendSms(
+  creds: TwilioCreds,
+  fetchImpl: FetchLike,
+  input: { from: string; to: string; body: string },
+): Promise<string> {
+  const params: Record<string, string> = { To: input.to, Body: input.body.slice(0, 1600) };
+  if (/^MG[0-9a-f]{32}$/i.test(input.from)) params.MessagingServiceSid = input.from;
+  else params.From = input.from;
+  const json = await call(creds, fetchImpl, "POST", "/Messages.json", params);
+  const sid = typeof json.sid === "string" ? json.sid : "";
+  if (!/^(SM|MM)/.test(sid)) throw new CarrierError("carrier did not return a message id", 502, null);
+  return sid;
+}

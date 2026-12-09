@@ -192,9 +192,42 @@ PHRASES: dict[str, dict[str, str]] = {
         "en": "I'm sorry, I don't seem to be able to help with this over the phone. Please try again later, or leave a message next time and someone will call you back.",
         "ar": "عذراً، يبدو أني لا أستطيع المساعدة في هذا عبر الهاتف. حاول مرة ثانية لاحقاً، أو اترك رسالة وسيتواصل معك أحد.",
     },
+    # Said after the greeting when the organization's included minutes are used up (see usage.py).
+    "limited": {
+        "en": "Our line is limited right now, but I can take a message for the team.",
+        "ar": "خطنا محدود حالياً، لكن أقدر آخذ رسالة للفريق.",
+    },
+    # Added to the greeting when the owner's greeting does not already say it is an AI.
+    "ai_intro": {
+        "en": "I'm the AI assistant.",
+        "ar": "معك المساعد الآلي.",
+    },
+    # Added to the greeting when the owner may listen in.
+    "monitored": {
+        "en": "This call may be monitored.",
+        "ar": "قد تتم متابعة هذه المكالمة.",
+    },
+    # Said when the owner takes over the call from the dashboard.
+    "handover": {
+        "en": "One moment, I'm connecting you with a member of our team now.",
+        "ar": "لحظة من فضلك، أحوّلك الآن لأحد أعضاء الفريق.",
+    },
     "goodbye": {
         "en": "Thank you for calling. Goodbye.",
         "ar": "شكراً لاتصالك. مع السلامة.",
+    },
+    # Live transfer: said while a staff phone rings, and once someone answered.
+    "transfer_hold": {
+        "en": "Please hold while I try to connect you.",
+        "ar": "لحظة من فضلك، أحاول أوصلك الآن.",
+    },
+    "transfer_still_ringing": {
+        "en": "Still ringing. Thank you for holding.",
+        "ar": "ما زال يرن. شكراً على انتظارك.",
+    },
+    "transfer_connected": {
+        "en": "You are now connected. Goodbye from the receptionist.",
+        "ar": "تم توصيلك الآن. مع السلامة.",
     },
 }
 

@@ -1,26 +1,32 @@
-import type { Metadata } from "next";
 import { addClosure, addHolidays, addHours, removeClosure, removeHours, setTimezone } from "@/app/actions/settings";
 import { upcomingHolidays } from "@/lib/core/holidays";
 import { FormError, SavedNote } from "@/components/notice";
 import { Section } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
 import { TimezoneSelect } from "@/components/timezone-select";
+import { rich } from "@/lib/i18n/rich";
 import { btnQuiet, btnSmall, input, label, link, panel } from "@/components/ui";
+import { dateLocale, type Locale } from "@/lib/i18n/messages";
+import { getT } from "@/lib/i18n/server";
 import { canManage, requireOrg } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Hours" };
+export async function generateMetadata() {
+  return { title: (await getT()).t("hours.title") };
+}
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const DAY_KEYS = ["day.0", "day.1", "day.2", "day.3", "day.4", "day.5", "day.6"] as const;
 const hhmm = (value: unknown) => String(value).slice(0, 5);
 // Dates are stored as plain calendar days, so they are shown without shifting through a time zone.
-const longDate = (day: string) =>
-  new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+const longDate = (day: string, locale: Locale) =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString(dateLocale(locale), { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 type Window = { id: string; label: string; weekday: number; opens: string; closes: string };
 
 export default async function Hours({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
   const sp = await searchParams;
   const { supabase, org } = await requireOrg();
+  const { t, locale } = await getT();
   const canEdit = canManage(org.role);
   // Yesterday in UTC is still "today" somewhere, so nothing current is hidden by the cut-off.
   const since = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
@@ -39,51 +45,49 @@ export default async function Hours({ searchParams }: { searchParams: Promise<{ 
     <div className="space-y-10">
       {sp.error || sp.saved ? (
         <div className="space-y-2">
-          <FormError code={sp.error} />
-          <SavedNote code={sp.saved} />
+          <FormError code={sp.error} locale={locale} />
+          <SavedNote code={sp.saved} locale={locale} />
         </div>
       ) : null}
 
       <Section
         id="week"
-        title="Opening hours"
-        intro={
-          <>
-            Times are in <span className="font-mono text-[13px] text-carbon">{cfg.data?.timezone ?? "no time zone yet"}</span>. With no hours listed,
-            the receptionist tells callers it is not sure rather than guess.
-          </>
-        }
+        title={t("hours.title")}
+        intro={rich(t("hours.intro"), {
+          zone: <span className="font-mono text-[13px] text-carbon" dir="ltr">{cfg.data?.timezone ?? t("hours.noZone")}</span>,
+        })}
       >
         {canEdit && cfg.data ? (
           <details className="mb-4 text-sm">
-            <summary className={`${link} w-fit cursor-pointer`}>Change time zone</summary>
+            <summary className={`${link} w-fit cursor-pointer`}>{t("hours.changeZone")}</summary>
             <form action={setTimezone} className="mt-3 flex flex-wrap items-end gap-3">
               <div>
-                <label htmlFor="timezone" className={label}>Time zone</label>
+                <label htmlFor="timezone" className={label}>{t("hours.zone")}</label>
                 <TimezoneSelect zones={zones} initial={cfg.data.timezone} className={`${input} mt-1`} />
               </div>
-              <SubmitButton className={btnQuiet} pendingText="Saving...">Save time zone</SubmitButton>
+              <SubmitButton className={btnQuiet} pendingText={t("common.saving")}>{t("hours.saveZone")}</SubmitButton>
             </form>
           </details>
         ) : null}
 
         <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>
-          {DAYS.map((day, weekday) => {
+          {DAYS.map((english, weekday) => {
             const today = windows.filter((w) => w.weekday === weekday);
+            const day = t(DAY_KEYS[weekday]);
             return (
-              <li key={day} className="flex flex-wrap items-start gap-x-4 gap-y-2 px-4 py-3">
+              <li key={english} className="flex flex-wrap items-start gap-x-4 gap-y-2 px-4 py-3">
                 <span className="w-28 shrink-0 pt-1 font-medium">{day}</span>
                 {today.length ? (
                   <ul className="flex flex-1 flex-wrap gap-2">
                     {today.map((w) => (
                       <li key={w.id} className="inline-flex items-center gap-2 rounded-md border border-neutral-200 bg-neutral-50 py-1 ps-2.5 pe-1">
-                        <span className="font-mono text-[13px] tabular-nums">{hhmm(w.opens)} to {hhmm(w.closes)}</span>
+                        <span className="font-mono text-[13px] tabular-nums">{t("hours.range", { opens: hhmm(w.opens), closes: hhmm(w.closes) })}</span>
                         {schedules.length > 1 || w.label !== "Office" ? <span className="text-xs text-slate" dir="auto">{w.label}</span> : null}
                         {canEdit ? (
                           <form action={removeHours}>
                             <input type="hidden" name="id" value={w.id} />
                             <button
-                              aria-label={`Remove ${day} ${hhmm(w.opens)} to ${hhmm(w.closes)}`}
+                              aria-label={t("hours.removeRange", { day, opens: hhmm(w.opens), closes: hhmm(w.closes) })}
                               className="inline-flex h-6 w-6 items-center justify-center rounded text-neutral-500 hover:bg-neutral-200 hover:text-carbon focus-visible:outline-2 focus-visible:outline-teal-600"
                             >
                               <span aria-hidden>×</span>
@@ -94,7 +98,7 @@ export default async function Hours({ searchParams }: { searchParams: Promise<{ 
                     ))}
                   </ul>
                 ) : (
-                  <span className="flex-1 pt-1 text-neutral-500">Closed</span>
+                  <span className="flex-1 pt-1 text-neutral-500">{t("hours.closed")}</span>
                 )}
               </li>
             );
@@ -104,98 +108,100 @@ export default async function Hours({ searchParams }: { searchParams: Promise<{ 
         {canEdit ? (
           <form action={addHours} className="mt-4 flex flex-wrap items-end gap-3">
             <div>
-              <label htmlFor="weekday" className={label}>Day</label>
+              <label htmlFor="weekday" className={label}>{t("hours.day")}</label>
               <select id="weekday" name="weekday" className={`${input} mt-1`}>
-                {DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
+                {DAYS.map((d, i) => <option key={d} value={i}>{t(DAY_KEYS[i])}</option>)}
               </select>
             </div>
             <div>
-              <label htmlFor="opens" className={label}>Opens</label>
+              <label htmlFor="opens" className={label}>{t("hours.opens")}</label>
               <input id="opens" name="opens" type="time" defaultValue="09:00" required className={`${input} mt-1`} />
             </div>
             <div>
-              <label htmlFor="closes" className={label}>Closes</label>
+              <label htmlFor="closes" className={label}>{t("hours.closes")}</label>
               <input id="closes" name="closes" type="time" defaultValue="17:00" required className={`${input} mt-1`} />
             </div>
             <div>
-              <label htmlFor="hours-label" className={label}>What is open</label>
-              <input id="hours-label" name="label" dir="auto" placeholder="Office" maxLength={40} className={`${input} mt-1 w-40`} />
+              <label htmlFor="hours-label" className={label}>{t("hours.whatIsOpen")}</label>
+              <input id="hours-label" name="label" dir="auto" placeholder={t("hours.whatIsOpenPlaceholder")} maxLength={40} className={`${input} mt-1 w-40`} />
             </div>
-            <SubmitButton className={btnQuiet} pendingText="Adding...">Add hours</SubmitButton>
+            <SubmitButton className={btnQuiet} pendingText={t("common.adding")}>{t("hours.add")}</SubmitButton>
           </form>
         ) : null}
       </Section>
 
-      <Section id="closures" title="Closures and special days" intro="A holiday, a short day, a stock count. On that date this replaces the regular hours, and callers are told.">
+      <Section id="closures" title={t("hours.closuresTitle")} intro={t("hours.closuresIntro")}>
         {closures.data?.length ? (
           <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>
             {closures.data.map((c) => (
               <li key={c.id} className="flex items-start justify-between gap-3 px-4 py-3">
                 <span className="min-w-0">
-                  <span className="font-medium">{longDate(String(c.on_date))}</span>
-                  <span className="text-neutral-700">: {c.closed ? "closed all day" : `open ${hhmm(c.opens)} to ${hhmm(c.closes)}`}</span>
+                  <span className="font-medium">{longDate(String(c.on_date), locale)}</span>
+                  <span className="text-neutral-700">
+                    {c.closed ? t("hours.closedAllDay") : t("hours.openRange", { opens: hhmm(c.opens), closes: hhmm(c.closes) })}
+                  </span>
                   {c.note || c.label ? <span className="text-neutral-600" dir="auto"> ({[c.label, c.note].filter(Boolean).join(", ")})</span> : null}
-                  {c.greeting ? <span className="mt-0.5 block text-xs text-neutral-600" dir="auto">Greeting that day: {c.greeting}</span> : null}
+                  {c.greeting ? <span className="mt-0.5 block text-xs text-neutral-600" dir="auto">{t("hours.greetingThatDay", { greeting: c.greeting })}</span> : null}
                 </span>
                 {canEdit ? (
                   <form action={removeClosure}>
                     <input type="hidden" name="id" value={c.id} />
-                    <SubmitButton className={btnSmall} pendingText="Removing...">Remove</SubmitButton>
+                    <SubmitButton className={btnSmall} pendingText={t("common.removing")}>{t("common.remove")}</SubmitButton>
                   </form>
                 ) : null}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-neutral-600">No special days coming up.</p>
+          <p className="text-sm text-neutral-600">{t("hours.noSpecialDays")}</p>
         )}
         {canEdit ? (
           <form action={addClosure} className={`${panel} mt-4 flex flex-wrap items-end gap-3 p-4`}>
             <div>
-              <label htmlFor="on_date" className={label}>Date</label>
+              <label htmlFor="on_date" className={label}>{t("hours.date")}</label>
               <input id="on_date" name="on_date" type="date" min={since} required className={`${input} mt-1`} />
             </div>
             <div>
-              <label htmlFor="kind" className={label}>That day</label>
+              <label htmlFor="kind" className={label}>{t("hours.thatDay")}</label>
               <select id="kind" name="kind" className={`${input} mt-1`}>
-                <option value="closed">Closed all day</option>
-                <option value="special">Open special hours</option>
+                <option value="closed">{t("hours.optionClosed")}</option>
+                <option value="special">{t("hours.optionSpecial")}</option>
               </select>
             </div>
             <div>
-              <label htmlFor="special-opens" className={label}>Opens</label>
+              <label htmlFor="special-opens" className={label}>{t("hours.opens")}</label>
               <input id="special-opens" name="opens" type="time" defaultValue="09:00" className={`${input} mt-1`} />
             </div>
             <div>
-              <label htmlFor="special-closes" className={label}>Closes</label>
+              <label htmlFor="special-closes" className={label}>{t("hours.closes")}</label>
               <input id="special-closes" name="closes" type="time" defaultValue="13:00" className={`${input} mt-1`} />
             </div>
             {schedules.length > 1 ? (
               <div>
-                <label htmlFor="closure-label" className={label}>Applies to</label>
+                <label htmlFor="closure-label" className={label}>{t("hours.appliesTo")}</label>
                 <select id="closure-label" name="label" className={`${input} mt-1`}>
-                  <option value="">Everything</option>
+                  <option value="">{t("hours.everything")}</option>
                   {schedules.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
               </div>
             ) : null}
             <div>
-              <label htmlFor="closure-note" className={label}>Reason, optional</label>
-              <input id="closure-note" name="note" dir="auto" placeholder="Holiday" maxLength={120} className={`${input} mt-1`} />
+              <label htmlFor="closure-note" className={label}>{t("hours.reason")}</label>
+              <input id="closure-note" name="note" dir="auto" placeholder={t("hours.reasonPlaceholder")} maxLength={120} className={`${input} mt-1`} />
             </div>
             <div className="basis-full">
-              <label htmlFor="closure-greeting" className={label}>Greeting that day, optional</label>
+              <label htmlFor="closure-greeting" className={label}>{t("hours.greetingLabel")}</label>
               <input
                 id="closure-greeting"
                 name="greeting"
                 dir="auto"
                 maxLength={500}
-                placeholder="Eid Mubarak! We are closed today. I can take a message."
+                placeholder={t("hours.greetingPlaceholder")}
                 className={`${input} mt-1`}
               />
-              <p className="mt-1 text-xs text-neutral-600">Opens and closes are used only for special hours.</p>
+              <p className="mt-1 text-xs text-neutral-600">{t("hours.specialNote")}</p>
             </div>
-            <SubmitButton className={btnQuiet} pendingText="Adding...">Add day</SubmitButton>
+            <SubmitButton className={btnQuiet} pendingText={t("common.adding")}>{t("hours.addDay")}</SubmitButton>
           </form>
         ) : null}
       </Section>
@@ -219,7 +225,7 @@ export default async function Hours({ searchParams }: { searchParams: Promise<{ 
                         {h.estimated ? <span className="text-xs text-slate"> (estimated)</span> : null}
                         {added ? <span className="text-xs text-slate"> (already closed)</span> : null}
                       </span>
-                      <span className="font-mono text-xs tabular-nums text-neutral-600">{longDate(h.date)}</span>
+                      <span className="font-mono text-xs tabular-nums text-neutral-600">{longDate(h.date, locale)}</span>
                     </label>
                   </li>
                 );

@@ -395,3 +395,34 @@ export async function saveEmailAlerts(formData: FormData) {
   if (error) redirect(`${CALLS}?error=failed#emails`);
   redirect(`${CALLS}?saved=${on ? "emails_on" : "emails_off"}#emails`);
 }
+
+const SMART = "/dashboard/settings/smart";
+
+// Smart features: one form per card, each says which card it is.
+export async function saveSmart(formData: FormData) {
+  const { supabase, org } = await manager(formData, SMART);
+  const card = String(formData.get("card") ?? "");
+  const on = (name: string) => formData.get(name) === "1";
+  const text = (name: string, max: number) => String(formData.get(name) ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+  let changes: Record<string, unknown> | null = null;
+  if (card === "listen") changes = { live_listen: on("live_listen") };
+  if (card === "briefing") changes = { morning_briefing: on("morning_briefing") };
+  if (card === "orders") changes = { orders_enabled: on("orders_enabled"), order_instructions: String(formData.get("order_instructions") ?? "").trim().slice(0, 1500) };
+  if (card === "prayer") changes = { prayer_city: text("prayer_city", 80), prayer_country: text("prayer_country", 80) };
+  if (card === "revenue") {
+    const dollars = Number(String(formData.get("job_value") ?? "").replace(/[$,\s]/g, ""));
+    const rate = Number(formData.get("close_rate"));
+    if (!Number.isFinite(dollars) || dollars < 0 || dollars > 100000 || !Number.isFinite(rate) || rate < 0 || rate > 100) {
+      redirect(`${SMART}?error=numbers#revenue`);
+    }
+    changes = { job_value_cents: Math.round(dollars * 100), close_rate: Math.round(rate) };
+  }
+  if (!changes) redirect(`${SMART}?error=failed`);
+  const { error } = await supabase
+    .from("receptionist_configs")
+    .update({ ...changes, updated_at: new Date().toISOString() })
+    .eq("organization_id", org.id);
+  if (error) redirect(`${SMART}?error=failed#${card}`);
+  revalidatePath("/dashboard", "layout");
+  redirect(`${SMART}?saved=smart#${card}`);
+}

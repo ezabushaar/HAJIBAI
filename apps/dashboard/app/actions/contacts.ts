@@ -30,3 +30,13 @@ export async function removeCaller(formData: FormData) {
   revalidatePath("/dashboard/contacts", "layout");
   if (formData.get("back") === "list") redirect("/dashboard/contacts");
 }
+
+// "OK for AI to call": the owner's note that this person agreed to calls from the receptionist.
+// Saved with who and when by the database function, which checks the organization again.
+export async function setAiConsent(formData: FormData) {
+  const { supabase, org } = await manager();
+  const e164 = String(formData.get("e164") ?? "");
+  if (!/^\+[1-9]\d{6,14}$/.test(e164)) return;
+  await supabase.rpc("set_ai_call_consent", { p_org: org.id, p_e164: e164, p_ok: formData.get("ok") === "1" });
+  revalidatePath("/dashboard/contacts");
+}

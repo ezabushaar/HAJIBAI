@@ -2,9 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "ignoreCommand": "bash scripts/should-skip-build.sh",
   "crons": [
-    {
-      "path": "/api/cron/daily",
-      "schedule": "17 4 * * *"
-    }
+    { "path": "/api/cron/daily", "schedule": "17 4 * * *" },
+    { "path": "/api/cron/briefing", "schedule": "0 13 * * *" },
+    { "path": "/api/cron/briefing", "schedule": "0 16 * * *" }
   ]
 }

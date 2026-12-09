@@ -10,10 +10,15 @@ describe("migrations", () => {
     for (const f of files) expect(f).toMatch(/^\d{4}_[a-z0-9_]+\.sql$/);
   });
 
-  it("each number is used once, with no gaps", () => {
+  // 0014 to 0020 were used on a branch that was renumbered when it merged, after 0021 to 0025 had
+  // already run on the live database. They stay unused so no live migration changes its number.
+  const RETIRED = [14, 15, 16, 17, 18, 19, 20];
+
+  it("each number is used once, with no gaps but the retired ones", () => {
     const numbers = files.map((f) => Number(f.slice(0, 4)));
     expect(new Set(numbers).size).toBe(numbers.length);
-    expect(numbers).toEqual(numbers.map((_, i) => i + 1));
+    const expected = Array.from({ length: numbers.length + RETIRED.length }, (_, i) => i + 1).filter((n) => !RETIRED.includes(n));
+    expect(numbers).toEqual(expected);
   });
 
   it("contain no em dashes (project rule 8)", () => {

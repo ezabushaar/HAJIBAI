@@ -1,3 +1,5 @@
+import { AR_ERRORS, AR_SAVED, type Locale } from "@/lib/i18n/messages";
+
 const TONES = {
   ok: "border-success/30 bg-success-subtle text-success-text",
   warn: "border-warning/30 bg-warning-subtle text-warning-text",
@@ -17,14 +19,17 @@ export function Notice({ tone = "info", children }: { tone?: keyof typeof TONES;
 const ERRORS: Record<string, string> = {
   role: "Only an owner or admin of the organization can do that.",
   rate: "Too many attempts. Wait a few minutes, then try again.",
+  numbers: "Enter a dollar amount up to 100,000 and a close rate from 0 to 100.",
   webhook: "Use a full https address, like the one Zapier or Make gives you.",
   limits: "Silence must be 10 to 300 seconds and the call length 2 to 60 minutes.",
   number: "That does not look like a phone number. Type it with the area code, or starting with +.",
+  email: "That does not look like an email address.",
+  recipient_exists: "That person is already on the list.",
+  recipients_full: "You have the most people allowed (10). Remove one first.",
   reason: "Give the call reason a name and say what to ask.",
+  contact: "Give the person a name of up to 80 characters.",
   reason_full: "You have the most call reasons allowed (20). Remove one first.",
   holiday: "Tick at least one holiday.",
-  staff: "Give the person a name and a phone number with the area code.",
-  rule: "A rule needs a reason and at least one person. Pick a schedule from your Hours, or Any time.",
   service: "Give the service a name. Prices can be up to 60 characters, descriptions up to 300.",
   service_full: "You have the most services allowed (200). Remove one first.",
   input: "Check the name and time zone, then try again.",
@@ -58,9 +63,11 @@ const ERRORS: Record<string, string> = {
   unexpected: "Something went wrong on our side. If a number was reserved it will show here. Try again in a minute.",
 };
 
-export function FormError({ code }: { code?: string }) {
+// In Arabic, a code with no Arabic yet falls back to its English text.
+export function FormError({ code, locale = "en" }: { code?: string; locale?: Locale }) {
   if (!code) return null;
-  return <Notice tone="bad">{ERRORS[code] ?? ERRORS.failed}</Notice>;
+  const ar = locale === "ar";
+  return <Notice tone="bad">{(ar && AR_ERRORS[code]) || ERRORS[code] || (ar ? AR_ERRORS.failed : ERRORS.failed)}</Notice>;
 }
 
 // One place for every "it worked" note a form can send back through the address bar.
@@ -74,14 +81,14 @@ const SAVED: Record<string, string> = {
   timezone: "Time zone saved.",
   handling: "Call handling saved.",
   service: "Service saved.",
-  staff: "Person added. Tick Agreed once they have said they are happy to take transferred calls.",
-  rule: "Transfer rule added.",
   holidays: "Holidays added as closed days. Check the Islamic dates against your local announcement.",
+  recipient: "Notification settings saved.",
+  smart: "Saved. The next call uses it.",
   emails_on: "Saved. You get an email after each call.",
   emails_off: "Saved. Call emails are off.",
 };
 
-export function SavedNote({ code }: { code?: string }) {
+export function SavedNote({ code, locale = "en" }: { code?: string; locale?: Locale }) {
   if (!code || !SAVED[code]) return null;
-  return <Notice tone="ok">{SAVED[code]}</Notice>;
+  return <Notice tone="ok">{(locale === "ar" && AR_SAVED[code]) || SAVED[code]}</Notice>;
 }

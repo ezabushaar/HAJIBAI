@@ -1,60 +1,142 @@
-// Who gets which email. Pure: no network, no secrets.
+// Staff notifications for new caller messages. Pure: the outbox store and the senders are passed
+// in, so this file never reads the environment, never opens a connection and can be tested alone.
+import { CarrierError } from "./twilio";
+import { formatPhone, toE164 } from "./phone";
 
-export const CALL_EMAIL = ["every", "urgent", "none"] as const;
-export type CallEmail = (typeof CALL_EMAIL)[number];
+export type Channel = "email" | "sms";
+export const MAX_RECIPIENTS = 10;
 
-export const CALL_EMAIL_LABELS: Record<CallEmail, string> = {
-  every: "After every call",
-  urgent: "Only calls tagged urgent",
-  none: "No call emails",
+// One row the sender has taken from the outbox, with what the notification needs to say.
+export type Claimed = {
+  id: string;
+  organization_id: string;
+  message_id: string;
+  channel: Channel;
+  address: string;
+  attempts: number;
+  caller_name: string | null;
+  callback_phone: string | null;
+  callback_email: string | null;
+  body: string;
+  urgency: string;
+  org_name: string;
 };
 
-export const isCallEmail = (v: unknown): v is CallEmail => typeof v === "string" && (CALL_EMAIL as readonly string[]).includes(v);
+export type Outcome = "sent" | "would_send" | "retry" | "failed";
 
-// With no saved choice, owners and admins get every call and members get none, as before.
-export const defaultCallEmail = (role: string): CallEmail => (role === "owner" || role === "admin" ? "every" : "none");
+export type OutboxStore = {
+  claim(limit: number): Promise<Claimed[]>;
+  // Returns the row's new status, or null when the row was not waiting on this sender.
+  finish(id: string, outcome: Outcome, detail?: string | null): Promise<string | null>;
+};
 
-export function wantsCallEmail(role: string, saved: string | null | undefined, urgent: boolean): boolean {
-  const choice = isCallEmail(saved) ? saved : defaultCallEmail(role);
-  return choice === "every" || (choice === "urgent" && urgent);
+// Each sender returns the provider's id for what it sent.
+export type Senders = {
+  email?: (to: string, subject: string, text: string) => Promise<string>;
+  sms?: (to: string, body: string) => Promise<string>;
+};
+
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+// A recipient typed into the settings form. Phone numbers go through the shared phone helper.
+export function parseRecipient(
+  channel: string,
+  raw: string,
+): { channel: Channel; address: string } | { error: "channel" | "email" | "number" } {
+  if (channel === "email") {
+    const address = raw.trim().toLowerCase();
+    if (address.length > 254 || !EMAIL.test(address)) return { error: "email" };
+    return { channel, address };
+  }
+  if (channel === "sms") {
+    const address = toE164(raw);
+    return address ? { channel, address } : { error: "number" };
+  }
+  return { error: "channel" };
 }
 
-export type DigestCounts = { orgName: string; calls: number; urgent: number; newMessages: number };
+// Caller text is put on one line, so it can never add a header to an email or break a text.
+const oneLine = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
+const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 3).trimEnd()}...` : s);
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-const oneLine = (s: string, max: number) => s.replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+export function messageLink(siteUrl: string, messageId: string): string {
+  return `${siteUrl.replace(/\/+$/, "")}/dashboard/messages#m-${messageId}`;
+}
 
-// The daily digest: the counts the database returned, nothing estimated.
-export function digestEmail(d: DigestCounts, siteUrl: string) {
-  const org = oneLine(d.orgName || "Your business", 80);
-  const root = siteUrl.replace(/\/$/, "");
-  const rows: Array<[string, string]> = [
-    ["Calls in the last 24 hours", String(d.calls)],
-    ["Tagged urgent", String(d.urgent)],
-    ["Messages waiting", String(d.newMessages)],
-  ];
-  const quiet = d.calls === 0 && d.newMessages === 0;
-  const subject = oneLine(quiet ? `${org}: a quiet day` : `${org}: ${plural(d.calls, "call", "calls")}, ${plural(d.newMessages, "message", "messages")} waiting`, 120);
+export function composeNotification(n: Claimed, siteUrl: string): { subject: string; text: string; sms: string } {
+  const name = clip(oneLine(n.caller_name), 80) || "Unknown caller";
+  const org = clip(oneLine(n.org_name), 80);
+  const callback = n.callback_phone ? formatPhone(n.callback_phone) : n.callback_email ? oneLine(n.callback_email) : "no contact given";
+  const reason = oneLine(n.body);
+  const urgent = n.urgency === "urgent";
+  const link = messageLink(siteUrl, n.message_id);
+  const subject = `${urgent ? "Urgent" : "New"} message for ${org} from ${name}`;
   const text = [
-    `${org}: your daily summary`,
-    "",
-    ...rows.map(([k, v]) => `${k}: ${v}`),
-    "",
-    `Calls: ${root}/dashboard/calls`,
-    `Messages: ${root}/dashboard/messages`,
-    "",
-    "Change or stop this email in Account, Notifications.",
+    `A caller left a message with your receptionist.`,
+    ``,
+    `Caller: ${name}`,
+    `Call back: ${callback}`,
+    `Reason: ${clip(reason, 2000)}`,
+    `Urgency: ${urgent ? "urgent" : "normal"}`,
+    ``,
+    `Open the message: ${link}`,
   ].join("\n");
-  const html = `<!doctype html><html><body style="margin:0;background:#f7f8fa;font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#0b1015">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e2e6eb;border-radius:12px">
-<tr><td style="padding:24px 24px 8px;font-size:13px;color:#667085">${esc(org)}</td></tr>
-<tr><td style="padding:0 24px 12px;font-size:20px;font-weight:600">Your daily summary</td></tr>
-${rows.map(([k, v]) => `<tr><td style="padding:6px 24px;font-size:15px"><span style="color:#475467">${esc(k)}</span><span style="float:right;font-weight:600">${esc(v)}</span></td></tr>`).join("\n")}
-<tr><td style="padding:16px 24px 24px"><a href="${esc(root)}/dashboard/messages" style="display:inline-block;background:#0b1015;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600">Open messages</a> <a href="${esc(root)}/dashboard/calls" style="display:inline-block;margin-left:8px;color:#007a69;font-size:14px">See calls</a></td></tr>
-</table>
-<p style="font-size:12px;color:#667085;max-width:520px">Change or stop this email in Account, Notifications.</p>
-</td></tr></table></body></html>`;
-  return { subject, text, html };
+  // Two text segments at most. The link always fits; the reason is shortened to make room.
+  const head = `${urgent ? "URGENT " : ""}New message for ${org}: ${name}, call back ${callback}.`;
+  const room = 320 - head.length - link.length - 2;
+  const sms = room > 10 ? `${head} ${clip(reason, room)} ${link}` : `${clip(head, 320 - link.length - 1)} ${link}`;
+  return { subject, text, sms };
+}
+
+// A failure that will not change on a retry: the carrier refused the request (4xx other than
+// too many requests), or the mail server answered with a permanent 5xx code.
+export function isPermanentFailure(e: unknown): boolean {
+  if (e instanceof CarrierError) return e.status >= 400 && e.status < 500 && e.status !== 429;
+  const code = (e as { responseCode?: unknown } | null)?.responseCode;
+  return typeof code === "number" && code >= 500 && code < 600;
+}
+
+const errorText = (e: unknown) => (e instanceof Error ? e.message : "unknown error").slice(0, 300);
+
+// Takes what is due from the outbox and delivers it. While real sending is off, every row is
+// recorded as "would send" and no sender is called. A row is only ever reported on once.
+export async function deliverPending(input: {
+  store: OutboxStore;
+  senders: Senders;
+  allowRealOutbound: boolean;
+  siteUrl: string;
+  limit?: number;
+}): Promise<{ sent: number; wouldSend: number; retrying: number; failed: number }> {
+  const out = { sent: 0, wouldSend: 0, retrying: 0, failed: 0 };
+  const rows = await input.store.claim(input.limit ?? 20);
+  for (const row of rows) {
+    if (!input.allowRealOutbound) {
+      await input.store.finish(row.id, "would_send", null);
+      out.wouldSend++;
+      continue;
+    }
+    const note = composeNotification(row, input.siteUrl);
+    const send =
+      row.channel === "email"
+        ? input.senders.email && (() => input.senders.email!(row.address, note.subject, note.text))
+        : input.senders.sms && (() => input.senders.sms!(row.address, note.sms));
+    if (!send) {
+      await input.store.finish(row.id, "failed", `${row.channel === "email" ? "email" : "text message"} sending is not set up`);
+      out.failed++;
+      continue;
+    }
+    let ref: string;
+    try {
+      ref = await send();
+    } catch (e) {
+      const permanent = isPermanentFailure(e);
+      const status = await input.store.finish(row.id, permanent ? "failed" : "retry", errorText(e));
+      if (status === "failed") out.failed++;
+      else out.retrying++;
+      continue;
+    }
+    await input.store.finish(row.id, "sent", ref);
+    out.sent++;
+  }
+  return out;
 }

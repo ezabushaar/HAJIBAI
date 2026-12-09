@@ -7,6 +7,9 @@ anywhere in the result. Callers are fictional.
 """
 from __future__ import annotations
 
+import asyncio
+import inspect
+
 from datetime import date, datetime, timezone
 
 import pytest
@@ -96,7 +99,7 @@ SCRIPTS = [
         "steps": [
             ("get_services", {}, {"ok": False, "reason": "no_menu"}),
             ("check_callback", {"callback": "+1 317 555 0123"}, {"ok": True}),
-            ("take_order", {"name": "Test Caller", "callback": "+13175550123", "items": [{"item": "Kunafa", "quantity": 2}, {"item": "Mint tea", "quantity": 1}], "pickup_time": "6 pm"}, {"ok": True}),
+            ("take_order", {"name": "Test Caller", "callback": "+13175550123", "items": "2 Kunafa, 1 Mint tea", "notes": "pickup at 6 pm"}, {"ok": True}),
         ],
         "messages": 1,
     },
@@ -126,6 +129,8 @@ SCRIPTS = [
 
 def run_step(box: ToolBox, tool: str, args: dict, expected: dict) -> None:
     result = getattr(box, tool)(**args)
+    if inspect.isawaitable(result):
+        result = asyncio.run(result)
     for key, want in expected.items():
         if key == "never_says":
             assert want not in str(result.data), f"{tool} returned {want!r}: {result.data}"

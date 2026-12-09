@@ -4,7 +4,7 @@ import { Notice } from "@/components/notice";
 import { PageHeader, Section } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
 import { btn, panel } from "@/components/ui";
-import { CALL_EMAIL, CALL_EMAIL_LABELS, defaultCallEmail, isCallEmail } from "@/lib/core/notify";
+import { CALL_EMAIL, CALL_EMAIL_LABELS, defaultCallEmail, isCallEmail } from "@/lib/core/notify-prefs";
 import { requireOrg } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Notifications" };

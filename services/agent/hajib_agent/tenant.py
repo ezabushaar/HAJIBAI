@@ -56,14 +56,40 @@ def resolve_tenant(repo: TenantRepository, dialed_e164: str | None) -> TenantCon
     return TenantContext(organization_id=org_id, config=config)
 
 
+def call_test_number(job_metadata: str | None, allowed: str | None) -> str | None:
+    """The number a scripted test call stands in for, or None.
+
+    A test call from scripts/call_test.py is not a phone call, so no carrier says which number was
+    dialed. It names one in the dispatch metadata instead: {"call_test": true, "dialed_number": ...}.
+    Only a number listed in the agent's HAJIB_TEST_NUMBERS setting (comma separated) is used, so a
+    test can only reach an organization the owner set aside for testing. Anything else gives None,
+    which means the neutral fallback, exactly as before.
+    """
+    numbers = {n.strip() for n in (allowed or "").split(",") if n.strip()}
+    if not numbers or not job_metadata:
+        return None
+    try:
+        data = json.loads(job_metadata)
+    except ValueError:
+        return None
+    if not isinstance(data, dict) or data.get("call_test") is not True:
+        return None
+    number = data.get("dialed_number")
+    return number if isinstance(number, str) and number in numbers else None
+
+
 _UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
 
-def web_test_org(job_metadata: str | None) -> str | None:
-    """The organization for a test call from the dashboard, or None.
+TEST_MODES = ("web_test", "phone_test")
 
-    Only the job's dispatch metadata is read. The website creates that dispatch with the platform's
-    own LiveKit key after checking who is signed in, so a browser cannot write or change it.
+
+def test_call(job_metadata: str | None) -> tuple[str, str] | None:
+    """(organization, mode) for a test call, or None for a real call.
+
+    mode is web_test (the owner talks in the browser) or phone_test (the receptionist calls the
+    owner's phone). Only the job's dispatch metadata is read. The website, or the owner's own test
+    workflow, creates that dispatch with the platform's LiveKit key, so a caller cannot write it.
     """
     if not job_metadata:
         return None
@@ -71,10 +97,16 @@ def web_test_org(job_metadata: str | None) -> str | None:
         data = json.loads(job_metadata)
     except (ValueError, TypeError):
         return None
-    if not isinstance(data, dict) or data.get("mode") != "web_test":
+    if not isinstance(data, dict) or data.get("mode") not in TEST_MODES:
         return None
     org = str(data.get("org_id") or "").lower()
-    return org if _UUID.match(org) else None
+    return (org, str(data["mode"])) if _UUID.match(org) else None
+
+
+def web_test_org(job_metadata: str | None) -> str | None:
+    """The organization for any test call, or None. Kept for callers that only need the org."""
+    found = test_call(job_metadata)
+    return found[0] if found else None
 
 
 def resolve_test_tenant(repo: TenantRepository, organization_id: str) -> TenantContext | Fallback:

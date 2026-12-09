@@ -19,7 +19,7 @@ export const platformAdminRole = cache(async (email: string | null | undefined):
     const db = adminDb();
     const { data, error } = await db.from("platform_admins").select("email, role").eq("email", email.toLowerCase()).maybeSingle();
     if (!error) return data ? (isStaffRole(data.role) ? data.role : "readonly") : null;
-    // Before migration 0015 there is no role column: everyone in the table is full staff.
+    // Before migration 0028 there is no role column: everyone in the table is full staff.
     if (!/role/.test(error.message)) return null;
     const old = await db.from("platform_admins").select("email").eq("email", email.toLowerCase()).maybeSingle();
     return !old.error && old.data ? "staff" : null;

@@ -10,7 +10,8 @@ const TAGS: Record<string, string> = {
   new_lead: "New lead",
   existing_customer: "Customer",
   urgent: "Urgent",
-  upset: "Upset",
+  complaint: "Upset caller",
+  order: "Order",
   spam: "Spam",
   wrong_number: "Wrong number",
 };
@@ -44,8 +45,9 @@ const length = (s: number | null) => (s == null ? "" : s < 60 ? `${s} sec` : `${
 export function callEmail(call: CallForEmail, orgName: string, siteUrl: string) {
   const who = oneLine(call.callerName || call.caller || "Unknown caller", 80);
   const tags = (call.tags ?? []).map((t) => TAGS[t]).filter((t): t is string => !!t);
-  const urgent = (call.tags ?? []).includes("urgent");
-  const subject = oneLine(`${urgent ? "Urgent: " : ""}New call from ${who}`, 120);
+  const upset = (call.tags ?? []).includes("complaint");
+  const urgent = upset || (call.tags ?? []).includes("urgent");
+  const subject = oneLine(`${upset ? "Upset caller: " : urgent ? "Urgent: " : ""}New call from ${who}`, 120);
   const link = `${siteUrl.replace(/\/$/, "")}/dashboard/calls?id=${encodeURIComponent(call.id)}`;
   const when = at(call.startedAt, call.timeZone);
   const summary = call.summary?.trim() || "No summary for this call. Turn on transcripts to get one.";
@@ -78,4 +80,18 @@ ${tags.length ? `<tr><td style="padding:10px 24px 0">${tags.map((t) => `<span st
 <p style="font-size:12px;color:#667085;max-width:520px">Choose which call emails you get in Account, Notifications.</p>
 </td></tr></table></body></html>`;
   return { subject, text: lines.join("\n"), html };
+}
+
+export const PHONE_TESTS_PER_DAY = 5;
+
+// A number the receptionist may call for an owner's test: US or Canada only, never premium (900,
+// 976) or service (N11) numbers. Returns +1XXXXXXXXXX or null.
+export function testCallNumber(raw: string): string | null {
+  let digits = String(raw ?? "").replace(/\D/g, "");
+  if (digits.length === 10) digits = `1${digits}`;
+  const n = `+${digits}`;
+  if (!/^\+1[2-9]\d{2}[2-9]\d{6}$/.test(n)) return null;
+  const area = n.slice(2, 5);
+  if (area === "900" || area === "976" || area.slice(1) === "11") return null;
+  return n;
 }

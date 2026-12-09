@@ -6,13 +6,24 @@ import { Notice } from "@/components/notice";
 import { SubmitButton } from "@/components/submit-button";
 import { AdminIcon } from "@/components/admin/icons";
 import { Badge, card, Empty, Monogram, PageHeader, tableWrap, tbody, td, th, thead, trHover, type Tone } from "@/components/admin/kit";
-import { btn, input, label } from "@/components/ui";
+import { btn, input, label, pill } from "@/components/ui";
 import { filterOrgs, num, parseOrgFilter, SEGMENTS, segmentOf, type Segment } from "@/lib/core/admin";
 import { trialStatus } from "@/lib/core/billing";
 import { formatPhone } from "@/lib/core/phone";
 import { adminCan, healthFlags, STAGES, stageLabel } from "@/lib/core/admin-tools";
 import { loadOrgRows, requireAdmin } from "@/lib/server/admin";
+import { loadUsageRows } from "@/lib/server/admin-usage";
+import type { UsageView } from "@/lib/core/usage";
 import { loadCrmAccounts } from "@/lib/server/admin-tools";
+
+// Used and included minutes this period, colored at 80% and 100%.
+function UsageCell({ usage }: { usage: UsageView | undefined }) {
+  if (!usage) return <>n/a</>;
+  if (usage.allowanceMinutes == null) return <>{usage.usedMinutes}, no cap</>;
+  const tone = usage.state === "over" ? pill.danger : usage.state === "warning" ? pill.warning : null;
+  const text = `${usage.usedMinutes} of ${usage.allowanceMinutes}`;
+  return tone ? <span className={tone}>{text} ({usage.percent}%)</span> : <>{text}</>;
+}
 
 export const metadata: Metadata = { title: "Organizations" };
 export const dynamic = "force-dynamic";
@@ -41,7 +52,8 @@ export default async function AdminOrgs({ searchParams }: { searchParams: Promis
   const f = parseOrgFilter(params);
   const page = Math.max(1, Math.min(1000, Math.floor(Number(params.page) || 1)));
   const now = Date.now();
-  const [res, crmRes] = await Promise.all([loadOrgRows(30), loadCrmAccounts()]);
+  const [res, usageRes, crmRes] = await Promise.all([loadOrgRows(30), loadUsageRows(), loadCrmAccounts()]);
+  const usage = usageRes.ok ? usageRes.data : new Map<string, UsageView>();
   const crm = crmRes.ok ? crmRes.data : new Map();
   const all = res.ok ? res.data : [];
   const stageParam = typeof params.stage === "string" ? params.stage : "all";
@@ -147,6 +159,7 @@ export default async function AdminOrgs({ searchParams }: { searchParams: Promis
       </form>
 
       {!res.ok ? <Notice tone="bad">Organizations could not be loaded: {res.reason}</Notice> : null}
+      {res.ok && !usageRes.ok ? <Notice tone="warn">Minutes this period could not be loaded: {usageRes.reason}</Notice> : null}
       {!crmRes.ok ? <Notice tone="warn">CRM data could not be loaded: {crmRes.reason}</Notice> : null}
 
       <div className={tableWrap}>
@@ -201,6 +214,7 @@ export default async function AdminOrgs({ searchParams }: { searchParams: Promis
                   <th scope="col" className={th}>Line</th>
                   <th scope="col" className={`${th} text-right`}>Calls</th>
                   <th scope="col" className={`${th} text-right`}>Minutes</th>
+                  <th scope="col" className={th}>This period</th>
                   <th scope="col" className={th}>Last call</th>
                   <th scope="col" className={th}>Joined</th>
                 </tr>
@@ -268,6 +282,7 @@ export default async function AdminOrgs({ searchParams }: { searchParams: Promis
                       </td>
                       <td className={`${td} tabular-nums text-right font-medium`}>{num(r.calls_period).toLocaleString("en-US")}</td>
                       <td className={`${td} tabular-nums text-right text-neutral-600`}>{Math.ceil(num(r.seconds_period) / 60).toLocaleString("en-US")}</td>
+                      <td className={`${td} tabular-nums whitespace-nowrap text-[13px]`}><UsageCell usage={usage.get(r.organization_id)} /></td>
                       <td className={`${td} whitespace-nowrap text-neutral-600`}>{date(r.last_call_at)}</td>
                       <td className={`${td} whitespace-nowrap text-neutral-600`}>{date(r.created_at)}</td>
                     </tr>
