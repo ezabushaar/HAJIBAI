@@ -291,7 +291,7 @@ class SupabaseRepository:
         try:
             self._post("transfer_attempts", {**row, "detail": attempt.detail[:80]})
         except Exception:
-            # A database from before migration 0019 has no detail column. The outcome still counts.
+            # A database from before migration 0023 has no detail column. The outcome still counts.
             self._post("transfer_attempts", row)
 
     def transfer_attempts(self, organization_id: str) -> list[TransferAttempt]:

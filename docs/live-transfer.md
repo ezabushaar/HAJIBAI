@@ -72,7 +72,7 @@ Voice agent (LiveKit Cloud, through the `SECRET_LIST` secret, see `services/agen
 Dashboard (Vercel): `TRANSFER_LIVE=1`, set only after a real test transfer reached a person. Until
 then the staff page says transfer is switched off, which is true whatever the agent is set to.
 
-Database: apply `supabase/migrations/0019_live_transfer.sql`. It adds `transfer_attempts.detail`,
+Database: apply `supabase/migrations/0023_live_transfer.sql`. It adds `transfer_attempts.detail`,
 requires a phone number on a contact that may receive transfers, adds `set_contact_transfer` (the
 dashboard's one-step save of the approval and the routing rule) and removes a deleted contact
 from every routing rule. The agent still records outcomes on a database without it, just without
@@ -101,4 +101,4 @@ Members see the list but cannot change it; the database enforces this too.
   the docs and the SDK (the room is not deleted on close by default), not seen on a call.
 - The hold lines use `RunContext.with_filler`, which was read in the SDK source, not heard.
 - Caller ID shown to the staff phone depends on the outbound trunk's number.
-- Migration 0019 has run only in the test database (PGlite), not on the live project.
+- Migration 0023 has run only in the test database (PGlite), not on the live project.

@@ -53,7 +53,7 @@ back, so the notices catch up on the next finished call.
 
 ## How to turn it on
 
-1. Apply `supabase/migrations/0018_usage_cap.sql` to the database.
+1. Apply `supabase/migrations/0022_usage_cap.sql` to the database.
 2. Deploy the dashboard and the voice agent from this branch. No new environment variables.
 3. As a platform admin, open Admin, Platform status, "Included minutes per plan", and enter the
    number of included minutes for each plan. This is a business decision for the owner; no number

@@ -11,7 +11,7 @@ dashboard (`/dashboard/messages#m-<id>`).
 1. **Who is told.** Settings, Notifications. An owner or admin adds up to 10 people, each by email
    or by text, and can switch each one off or to "urgent only". Typed numbers go through the same
    phone helper as blocked numbers (`toE164`). Plain members can see the list but not change it.
-2. **Outbox.** Migration `0020_staff_notifications.sql`. A trigger on `messages` queues one
+2. **Outbox.** Migration `0024_staff_notifications.sql`. A trigger on `messages` queues one
    `notification_outbox` row per enabled recipient in the same transaction that saves the message,
    so a notification is never lost because sending failed. One row per message and address
    (a unique key), so nobody is queued twice for the same message.
@@ -41,7 +41,7 @@ few minutes to send retries and anything a wake-up missed.
 
 ## How to turn it on
 
-1. Apply `supabase/migrations/0020_staff_notifications.sql` to the database.
+1. Apply `supabase/migrations/0024_staff_notifications.sql` to the database.
 2. Vercel, project hajibai-dashboard, Environment Variables (names are in `apps/dashboard/.env.example`):
    - `CRON_SECRET`: a long random string.
    - `SMTP_PASSWORD`: the same mailbox as the email after each call (see `docs/GO_LIVE.md`). Host,

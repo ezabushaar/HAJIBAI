@@ -45,12 +45,12 @@ Enforced in the database, not only by hiding buttons:
   any other organization, and the email must match.
 - Owners can read their own invitations but not the token hash column.
 
-Migration: `supabase/migrations/0017_staff_invites.sql`. Tests: `test/invites.test.ts` (database)
+Migration: `supabase/migrations/0021_staff_invites.sql`. Tests: `test/invites.test.ts` (database)
 and `test/invite-core.test.ts` (tokens, emails, redirect checks).
 
 ## How to turn it on
 
-1. Apply migration `0017_staff_invites.sql` to the Supabase project.
+1. Apply migration `0021_staff_invites.sql` to the Supabase project.
 2. `SUPABASE_SERVICE_ROLE_KEY` must be set (it already is needed for billing and /admin). Without
    it, member emails show as ids and invitees cannot join.
 3. Supabase, Authentication, URL Configuration: the redirect list must allow

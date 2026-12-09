@@ -1,5 +1,5 @@
 // Minutes used against the included allowance. Pure: the database rows are passed in.
-// The numbers themselves are worked out in the database (migration 0018); this only presents them.
+// The numbers themselves are worked out in the database (migration 0022); this only presents them.
 
 export type UsageState = "ok" | "warning" | "over" | "no_cap";
 export type AtLimit = "limited" | "continue";
