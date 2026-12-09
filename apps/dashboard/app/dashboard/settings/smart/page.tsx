@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { saveSmart } from "@/app/actions/settings";
 import { FormError, SavedNote } from "@/components/notice";
+import { CallMe } from "@/components/call-me";
 import { SubmitButton } from "@/components/submit-button";
 import { btn, btnQuiet, input, label, panel, pill } from "@/components/ui";
 import { integrationStatus } from "@/lib/server/env";
@@ -54,6 +55,14 @@ export default async function SmartFeatures({ searchParams }: { searchParams: Pr
           <SavedNote code={sp.saved} />
         </div>
       ) : null}
+
+      <Card
+        id="callme"
+        title="Have your receptionist call you"
+        intro="Hear exactly what a caller hears. Your receptionist rings your phone from your business number and talks to you like a customer. Up to 5 test calls a day, 3 minutes each, not added to your calls."
+      >
+        {canEdit ? <CallMe /> : <p className="text-sm text-neutral-600">Ask an owner or admin to run a test call.</p>}
+      </Card>
 
       <Card
         id="honest"

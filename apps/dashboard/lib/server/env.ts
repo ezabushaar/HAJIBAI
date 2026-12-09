@@ -35,6 +35,8 @@ export function config() {
         ? { url: lkUrl.replace(/^ws/, "http"), key: lkKey, secret: lkSecret, inboundTrunkId: lkTrunk }
         : null,
     // Browser test calls need only the LiveKit address and a key, not the phone trunk.
+    // The LiveKit outbound trunk (to Twilio) used when the receptionist calls out. An id, not a secret.
+    outboundTrunkId: v("LIVEKIT_SIP_OUTBOUND_TRUNK_ID") ?? "ST_FmiHSwLPfKdg",
     livekitWeb: lkUrl && lkKey && lkSecret ? { wsUrl: lkUrl.replace(/^http/, "ws"), httpUrl: lkUrl.replace(/^ws/, "http"), key: lkKey, secret: lkSecret } : null,
     // Outgoing email (the note to the owner after each call). Host, user and sender have defaults
     // for the hajib.ai mailbox; only the password is a secret.

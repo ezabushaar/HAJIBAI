@@ -27,7 +27,7 @@ from .models import ToolResult
 from .prompt import build_instructions
 from .speech import MIN_UNHEARD_SPEECH, PHONE_TURN_HANDLING, TRANSCRIPTION_TIMEOUT, phrase, stt_keyterms
 from .repository import TenantRepository
-from .tenant import Fallback, resolve_tenant, resolve_test_tenant, web_test_org
+from .tenant import Fallback, resolve_tenant, resolve_test_tenant, test_call
 from .tools import ToolBox
 from .personas import speed_options
 from .prayer import prayer_times
@@ -273,18 +273,24 @@ async def entrypoint(ctx: JobContext) -> None:
 
     # Tenant comes from the number the carrier delivered the call to, never from caller ID.
     # A test call from the dashboard names its organization in the dispatch the website created.
-    test_org = None
-    if participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP:
+    test = test_call(getattr(ctx.job, "metadata", None))
+    test_org, test_mode = test if test else (None, "")
+    if test_org:
+        dialed = None
+    elif participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP:
         dialed = participant.attributes.get("sip.trunkPhoneNumber")
     elif os.environ.get("HAJIB_DEMO_MODE") == "1":
         dialed = os.environ.get("HAJIB_DEMO_NUMBER", DEMO_A_NUMBER)  # browser test, demo only
     else:
         dialed = None
-        test_org = web_test_org(getattr(ctx.job, "metadata", None))
 
     repo = load_repository()
     resolved = resolve_test_tenant(repo, test_org) if test_org else resolve_tenant(repo, dialed)
-    caller = participant.attributes.get("sip.phoneNumber") if participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP else None
+    caller = (
+        participant.attributes.get("sip.phoneNumber")
+        if participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP and not test_org
+        else None
+    )
 
     async def hang_up() -> None:
         try:
@@ -317,7 +323,7 @@ async def entrypoint(ctx: JobContext) -> None:
     web_test = bool(test_org)
     if web_test:
         # Test calls are short, are not logged as calls and do not count toward the trial.
-        config = dataclasses.replace(config, max_call_minutes=min(config.max_call_minutes, 5), webhook_url="")
+        config = dataclasses.replace(config, max_call_minutes=min(config.max_call_minutes, 5 if test_mode == "web_test" else 3), webhook_url="")
     started = time.monotonic()
     started_at = datetime.now(timezone.utc).isoformat()
     agent_ref: dict = {}
@@ -457,6 +463,12 @@ async def entrypoint(ctx: JobContext) -> None:
             greeting = choose_greeting(config, windows, exceptions, datetime.now(timezone.utc))
     except Exception:
         logger.exception("could not choose the greeting, using the usual one")
+    # The receptionist is calling the owner's phone for a test: say why, instead of "thanks for calling".
+    if test_mode == "phone_test":
+        greeting = (
+            f"Hi, this is the AI receptionist for {config.organization_name}, calling for the test you asked for. "
+            "Talk to me the way one of your customers would."
+        )
     # Honest from the first sentence: if the owner's greeting does not say it is an AI, add it.
     if not _says_ai(greeting):
         greeting = f"{greeting} {phrase('ai_intro', 'ar' if _is_arabic(greeting) else 'en')}"

@@ -1,0 +1,49 @@
+name: Test call me
+
+# The receptionist calls YOUR phone so you can hear outbound calling work. Started by hand only:
+# Actions, "Test call me", Run workflow, enter your number. US and Canada numbers only, 3 minutes max,
+# nothing is logged in the dashboard.
+
+on:
+  workflow_dispatch:
+    inputs:
+      phone:
+        description: "Your phone number (US or Canada), like +13175550101"
+        required: true
+      org_id:
+        description: "Organization whose receptionist calls (default: Brothers Wholesale, the one with a live number)"
+        required: true
+        default: "7d337858-0693-47ce-a357-c24073be0ddc"
+      from_number:
+        description: "Caller ID: a number on the Twilio trunk"
+        required: true
+        default: "+16292967244"
+
+concurrency:
+  group: test-call-me
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  call:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      LIVEKIT_URL: ${{ secrets.LIVEKIT_URL || vars.LIVEKIT_URL || 'wss://hajibai-m5dp93jv.livekit.cloud' }}
+      LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+      LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+      HAJIB_OUTBOUND_TRUNK_ID: ${{ vars.HAJIB_OUTBOUND_TRUNK_ID || 'ST_FmiHSwLPfKdg' }}
+      TO: ${{ inputs.phone }}
+      ORG: ${{ inputs.org_id }}
+      FROM: ${{ inputs.from_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: pip install "livekit-api>=1.0"
+      - name: Call
+        run: python services/agent/scripts/test_call_me.py --to "$TO" --org "$ORG" --from "$FROM"
