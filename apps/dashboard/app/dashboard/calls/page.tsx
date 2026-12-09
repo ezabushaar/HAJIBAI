@@ -1,11 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { CallDetail, callerName, ENDED, lengthOf, when, type CallFull, type CallSummary } from "@/components/call-detail";
+import { CallDetail, callerName, endedText, lengthOf, when, type CallFull, type CallSummary } from "@/components/call-detail";
 import { EmptyState, PageHeader } from "@/components/page";
 import { link } from "@/components/ui";
+import { getT } from "@/lib/i18n/server";
 import { requireOrg } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Calls" };
+export async function generateMetadata() {
+  return { title: (await getT()).t("calls.title") };
+}
 
 const ID = /^[0-9a-f-]{36}$/i;
 
@@ -15,6 +17,7 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
   const sp = await searchParams;
   const picked = sp.id && ID.test(sp.id) ? sp.id : null;
   const { supabase } = await requireOrg();
+  const { t, locale } = await getT();
   const { data } = await supabase
     .from("calls")
     .select("id, caller_e164, started_at, duration_seconds, ended_reason, summary")
@@ -33,14 +36,14 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <div>
-      <PageHeader title="Calls">Every call with the caller&apos;s number, a summary and what was said. Audio is not recorded.</PageHeader>
+      <PageHeader title={t("calls.title")}>{t("calls.intro")}</PageHeader>
       {!calls.length ? (
-        <EmptyState title="No calls yet" action={{ href: "/dashboard/number", label: "Check your phone number" }}>
-          When someone calls your receptionist, the call shows up here with a summary. Make sure your number is set up and forwarded.
+        <EmptyState title={t("calls.emptyTitle")} action={{ href: "/dashboard/number", label: t("calls.emptyAction") }}>
+          {t("calls.emptyBody")}
         </EmptyState>
       ) : (
         <div className="overflow-hidden rounded-lg border border-neutral-200 lg:grid lg:h-[calc(100vh-12rem)] lg:min-h-[32rem] lg:grid-cols-[22rem_1fr]">
-          <nav aria-label="Calls" className={`overflow-y-auto border-neutral-200 lg:border-e ${picked ? "hidden lg:block" : ""}`}>
+          <nav aria-label={t("calls.title")} className={`overflow-y-auto border-neutral-200 lg:border-e ${picked ? "hidden lg:block" : ""}`}>
             <ul className="divide-y divide-neutral-200">
               {calls.map((c) => {
                 const on = c.id === openId;
@@ -54,13 +57,13 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
                       }`}
                     >
                       <span className="flex items-baseline justify-between gap-3">
-                        <span className={`truncate text-sm font-medium ${c.caller_e164 ? "font-mono tabular-nums" : ""}`}>{callerName(c)}</span>
-                        <time dateTime={c.started_at} className="shrink-0 text-xs text-slate">{when(c.started_at)}</time>
+                        <span className={`truncate text-sm font-medium ${c.caller_e164 ? "font-mono tabular-nums" : ""}`}>{callerName(c, t)}</span>
+                        <time dateTime={c.started_at} className="shrink-0 text-xs text-slate">{when(c.started_at, locale)}</time>
                       </span>
                       <span className="mt-0.5 line-clamp-2 text-sm text-neutral-600" dir="auto">
-                        {c.summary ?? ENDED[c.ended_reason ?? ""] ?? "No summary"}
+                        {c.summary ?? endedText(c.ended_reason, t) ?? t("call.noSummary")}
                       </span>
-                      <span className="mt-1 block font-mono text-[11px] tabular-nums text-slate">{lengthOf(c.duration_seconds)}</span>
+                      <span className="mt-1 block font-mono text-[11px] tabular-nums text-slate">{lengthOf(c.duration_seconds, t)}</span>
                     </Link>
                   </li>
                 );
@@ -69,12 +72,12 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
           </nav>
           <div className={`overflow-y-auto p-4 sm:p-6 ${picked ? "" : "hidden lg:block"}`}>
             {picked ? (
-              <Link href="/dashboard/calls" className={`${link} mb-4 inline-block text-sm lg:hidden`}>All calls</Link>
+              <Link href="/dashboard/calls" className={`${link} mb-4 inline-block text-sm lg:hidden`}>{t("calls.all")}</Link>
             ) : null}
             {open ? (
-              <CallDetail call={open as CallFull} />
+              <CallDetail call={open as CallFull} locale={locale} />
             ) : (
-              <p className="text-sm text-neutral-600">That call was not found. Pick one from the list.</p>
+              <p className="text-sm text-neutral-600">{t("calls.notFound")}</p>
             )}
           </div>
         </div>

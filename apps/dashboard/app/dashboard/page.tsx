@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { callerName, ENDED, lengthOf, when, type CallSummary } from "@/components/call-detail";
+import { callerName, endedText, lengthOf, when, type CallSummary } from "@/components/call-detail";
 import { PageHeader } from "@/components/page";
 import { btn, link, panel, pill } from "@/components/ui";
 import { callStats, clock, parsePeriod, periodStart, PERIODS, type CallRow } from "@/lib/core/analytics";
 import { formatPhone } from "@/lib/core/phone";
+import { ltr } from "@/lib/i18n/messages";
+import { getT } from "@/lib/i18n/server";
 import { integrationStatus } from "@/lib/server/env";
 import { loadSetup } from "@/lib/setup";
 import { requireOrg } from "@/lib/supabase/server";
@@ -12,6 +14,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
   const period = parsePeriod((await searchParams).p);
   const since = periodStart(period);
   const { supabase, org } = await requireOrg();
+  const { t, locale } = await getT();
   const [setup, msgs, recent, taken, gaps, latest] = await Promise.all([
     loadSetup(supabase),
     supabase.from("messages").select("id, urgency", { count: "exact" }).eq("status", "new"),
@@ -34,27 +37,29 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     <div className="space-y-8">
       <PageHeader title={<span dir="auto">{org.name}</span>}>
         {!published
-          ? "Your receptionist is a draft. Callers hear nothing until you approve it."
+          ? t("overview.draft")
           : answering
-            ? `Your receptionist is answering calls${setup.number ? ` on ${formatPhone(setup.number)}` : ""}.`
-            : "Approved. Calls are not answered yet, because the phone service is not switched on."}
+            ? setup.number
+              ? t("overview.answeringOn", { number: ltr(formatPhone(setup.number)) })
+              : t("overview.answering")
+            : t("overview.notSwitchedOn")}
       </PageHeader>
 
       {remaining ? (
         <div className={`${panel} border-carbon p-5`}>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="font-semibold">Finish setting up</h2>
+              <h2 className="font-semibold">{t("overview.finish")}</h2>
               <p className="mt-1 text-sm text-neutral-600">
-                {remaining === 1 ? "One step is left" : `${remaining} steps are left`} before callers can reach your receptionist.
+                {remaining === 1 ? t("overview.stepsLeftOne") : t("overview.stepsLeftMany", { n: remaining })}
               </p>
             </div>
-            <Link href="/onboarding" className={btn}>Continue setup</Link>
+            <Link href="/onboarding" className={btn}>{t("overview.continue")}</Link>
           </div>
           <div
             className="mt-4 flex gap-1"
             role="progressbar"
-            aria-label="Setup progress"
+            aria-label={t("overview.progress")}
             aria-valuemin={0}
             aria-valuemax={steps.length}
             aria-valuenow={steps.length - remaining}
@@ -64,33 +69,33 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         </div>
       ) : null}
 
-      <section aria-label="At a glance" className={`${panel} grid divide-y divide-neutral-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0`}>
-        <Glance href="/dashboard/messages" label="New messages">
+      <section aria-label={t("overview.glance")} className={`${panel} grid divide-y divide-neutral-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0`}>
+        <Glance href="/dashboard/messages" label={t("overview.newMessages")}>
           <span className="font-mono text-2xl font-medium tabular-nums">{newCount}</span>
-          {urgent ? <span className={pill.danger}>{urgent} urgent</span> : null}
+          {urgent ? <span className={pill.danger}>{t("overview.urgentCount", { n: urgent })}</span> : null}
         </Glance>
-        <Glance href="/dashboard/settings" label="Receptionist">
+        <Glance href="/dashboard/settings" label={t("nav.receptionist")}>
           {!published ? (
-            <span className={pill.idle}>Draft</span>
+            <span className={pill.idle}>{t("common.draft")}</span>
           ) : answering ? (
-            <span className={pill.live}><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-teal-500" />Live</span>
+            <span className={pill.live}><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-teal-500" />{t("common.live")}</span>
           ) : (
-            <span className={pill.warning}>Approved, not answering yet</span>
+            <span className={pill.warning}>{t("common.approvedNotAnswering")}</span>
           )}
         </Glance>
-        <Glance href="/dashboard/number" label="Phone number">
+        <Glance href="/dashboard/number" label={t("nav.number")}>
           {setup.number ? (
-            <span className="font-mono text-lg font-medium tabular-nums">{formatPhone(setup.number)}</span>
+            <span className="font-mono text-lg font-medium tabular-nums">{ltr(formatPhone(setup.number))}</span>
           ) : (
-            <span className="text-sm text-neutral-600">None yet. Choose one</span>
+            <span className="text-sm text-neutral-600">{t("overview.noNumber")}</span>
           )}
         </Glance>
       </section>
 
       <section aria-labelledby="calls-title" className={`${panel} p-5`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="calls-title" className="font-semibold">Calls</h2>
-          <nav className="flex gap-1 rounded-md bg-neutral-100 p-1 text-sm" aria-label="Period">
+          <h2 id="calls-title" className="font-semibold">{t("nav.calls")}</h2>
+          <nav className="flex gap-1 rounded-md bg-neutral-100 p-1 text-sm" aria-label={t("overview.period")}>
             {PERIODS.map(([key, label]) => (
               <Link
                 key={key}
@@ -100,45 +105,45 @@ export default async function Overview({ searchParams }: { searchParams: Promise
                   key === period ? "bg-white font-medium shadow-sm" : "text-neutral-600 hover:text-carbon"
                 }`}
               >
-                {label}
+                {t.maybe(`period.${key}`) ?? label}
               </Link>
             ))}
           </nav>
         </div>
         <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-6">
-          <Figure label="Total calls" value={String(stats.total)} />
-          <Figure label="Answered" value={String(stats.answered)} />
-          <Figure label="Hang-ups" value={String(stats.hangUps)} note="under 15 seconds" />
-          <Figure label="Avg. length" value={clock(stats.avgSeconds)} />
-          <Figure label="Minutes" value={String(stats.minutes)} />
-          <Figure label="Messages taken" value={String(taken.count ?? 0)} />
+          <Figure label={t("overview.total")} value={String(stats.total)} />
+          <Figure label={t("overview.answered")} value={String(stats.answered)} />
+          <Figure label={t("overview.hangUps")} value={String(stats.hangUps)} note={t("overview.hangUpsNote")} />
+          <Figure label={t("overview.avgLength")} value={clock(stats.avgSeconds)} />
+          <Figure label={t("overview.minutes")} value={String(stats.minutes)} />
+          <Figure label={t("overview.taken")} value={String(taken.count ?? 0)} />
         </dl>
         {stats.total ? (
           <div className="mt-5">
-            <div className="flex h-2 overflow-hidden rounded-full bg-neutral-200" role="img" aria-label={`${stats.answered} answered, ${stats.hangUps} hang-ups`}>
+            <div className="flex h-2 overflow-hidden rounded-full bg-neutral-200" role="img" aria-label={t("overview.bar", { answered: stats.answered, hangUps: stats.hangUps })}>
               <div className="bg-carbon" style={{ width: `${(stats.answered / stats.total) * 100}%` }} />
               <div className="bg-neutral-400" style={{ width: `${(stats.hangUps / stats.total) * 100}%` }} />
             </div>
             <div aria-hidden className="mt-2 flex gap-4 text-xs text-slate">
-              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-carbon" />Answered</span>
-              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-neutral-400" />Hang-ups</span>
+              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-carbon" />{t("overview.answered")}</span>
+              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-neutral-400" />{t("overview.hangUps")}</span>
             </div>
           </div>
         ) : (
-          <p className="mt-5 text-sm text-neutral-600">No calls in this period.</p>
+          <p className="mt-5 text-sm text-neutral-600">{t("overview.noCallsPeriod")}</p>
         )}
         {gaps.count ? (
           <p className="mt-5 border-t border-neutral-200 pt-4 text-sm">
-            Callers asked {gaps.count} {gaps.count === 1 ? "question" : "questions"} the receptionist could not answer.{" "}
-            <Link href="/dashboard/knowledge" className={link}>Answer them</Link>
+            {gaps.count === 1 ? t("overview.gapsOne") : t("overview.gapsMany", { n: gaps.count })}{" "}
+            <Link href="/dashboard/knowledge" className={link}>{t("overview.answerThem")}</Link>
           </p>
         ) : null}
       </section>
 
       <section aria-labelledby="latest-title">
         <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 id="latest-title" className="font-semibold">Latest calls</h2>
-          {calls.length ? <Link href="/dashboard/calls" className={`${link} text-sm`}>All calls</Link> : null}
+          <h2 id="latest-title" className="font-semibold">{t("overview.latest")}</h2>
+          {calls.length ? <Link href="/dashboard/calls" className={`${link} text-sm`}>{t("calls.all")}</Link> : null}
         </div>
         {calls.length ? (
           <ul className={`${panel} divide-y divide-neutral-200`}>
@@ -149,20 +154,21 @@ export default async function Overview({ searchParams }: { searchParams: Promise
                   className="flex items-start gap-4 px-4 py-3 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-600"
                 >
                   <span className="w-36 shrink-0">
-                    <span className={`block text-sm font-medium ${c.caller_e164 ? "font-mono tabular-nums" : ""}`}>{callerName(c)}</span>
-                    <time dateTime={c.started_at} className="block text-xs text-slate">{when(c.started_at)}</time>
+                    <span className={`block text-sm font-medium ${c.caller_e164 ? "font-mono tabular-nums" : ""}`}>{callerName(c, t)}</span>
+                    <time dateTime={c.started_at} className="block text-xs text-slate">{when(c.started_at, locale)}</time>
                   </span>
                   <span className="min-w-0 flex-1 truncate text-sm text-neutral-700" dir="auto">
-                    {c.summary ?? ENDED[c.ended_reason ?? ""] ?? "No summary"}
+                    {c.summary ?? endedText(c.ended_reason, t) ?? t("call.noSummary")}
                   </span>
-                  <span className="hidden shrink-0 font-mono text-xs tabular-nums text-slate sm:block">{lengthOf(c.duration_seconds)}</span>
+                  <span className="hidden shrink-0 font-mono text-xs tabular-nums text-slate sm:block">{lengthOf(c.duration_seconds, t)}</span>
                 </Link>
               </li>
             ))}
           </ul>
         ) : (
           <p className="rounded-lg border border-dashed border-neutral-300 px-4 py-6 text-sm text-neutral-600">
-            No calls yet. {setup.number ? `Call ${formatPhone(setup.number)} to hear your receptionist.` : "Choose a phone number so callers can reach your receptionist."}
+            {t("overview.noCallsYet")}{" "}
+            {setup.number ? t("overview.callToHear", { number: ltr(formatPhone(setup.number)) }) : t("overview.chooseNumber")}
           </p>
         )}
       </section>

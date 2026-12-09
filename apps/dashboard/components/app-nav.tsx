@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { CompactMark } from "@/components/brand-mark";
 
 export type NavItem = { href: string; label: string; icon: IconName; badge?: number };
+// The words of the shell itself, in the dashboard's language. They come from the server.
+export type NavLabels = { openMenu: string; closeMenu: string; home: string; tagline: string; main: string; new: string; admin: string };
 type IconName = keyof typeof ICONS;
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600";
@@ -16,12 +18,14 @@ export function AppNav({
   orgName,
   items,
   admin,
+  labels,
   trial,
   account,
 }: {
   orgName: string;
   items: NavItem[];
   admin: boolean;
+  labels: NavLabels;
   trial: React.ReactNode;
   account: React.ReactNode;
 }) {
@@ -53,9 +57,9 @@ export function AppNav({
           className={`-ms-2 inline-flex h-10 w-10 items-center justify-center rounded-md hover:bg-neutral-100 ${focus}`}
         >
           <Icon name="menu" />
-          <span className="sr-only">Open menu</span>
+          <span className="sr-only">{labels.openMenu}</span>
         </button>
-        <Link href="/dashboard" aria-label="HAJIB.AI, overview" className={`rounded p-1 ${focus}`}>
+        <Link href="/dashboard" aria-label={labels.home} className={`rounded p-1 ${focus}`}>
           <CompactMark className="h-4 w-auto text-carbon" />
         </Link>
         <span className="min-w-0 truncate text-sm font-semibold" dir="auto">{orgName}</span>
@@ -66,16 +70,16 @@ export function AppNav({
       <aside
         id="app-sidebar"
         className={`fixed inset-y-0 start-0 z-50 flex w-64 flex-col border-e border-neutral-200 bg-neutral-25 transition-[transform,visibility] duration-200 lg:z-20 lg:translate-x-0 ${
-          open ? "translate-x-0 shadow-xl" : "-translate-x-full max-lg:invisible"
+          open ? "translate-x-0 shadow-xl" : "max-lg:invisible max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full"
         }`}
       >
         <div className="flex h-14 items-center gap-3 border-b border-neutral-200 px-4 lg:h-16">
-          <Link href="/dashboard" aria-label="HAJIB.AI, overview" className={`rounded p-1 ${focus}`}>
+          <Link href="/dashboard" aria-label={labels.home} className={`rounded p-1 ${focus}`}>
             <CompactMark className="h-[18px] w-auto text-carbon" />
           </Link>
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-semibold tracking-[-0.01em]" dir="auto">{orgName}</div>
-            <div className="text-xs text-slate">Voice receptionist</div>
+            <div className="text-xs text-slate">{labels.tagline}</div>
           </div>
           <button
             ref={closeRef}
@@ -84,11 +88,11 @@ export function AppNav({
             className={`inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-neutral-100 lg:hidden ${focus}`}
           >
             <Icon name="close" />
-            <span className="sr-only">Close menu</span>
+            <span className="sr-only">{labels.closeMenu}</span>
           </button>
         </div>
 
-        <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-4">
+        <nav aria-label={labels.main} className="flex-1 overflow-y-auto px-3 py-4">
           <ul className="space-y-0.5">
             {items.map((item) => {
               const on = active(item.href);
@@ -106,7 +110,7 @@ export function AppNav({
                     {item.badge ? (
                       <span className="rounded-full bg-carbon px-1.5 py-px font-mono text-[11px] tabular-nums text-white">
                         {item.badge}
-                        <span className="sr-only"> new</span>
+                        <span className="sr-only"> {labels.new}</span>
                       </span>
                     ) : null}
                   </Link>
@@ -118,7 +122,7 @@ export function AppNav({
             <div className="mt-6 border-t border-neutral-200 pt-4">
               <Link href="/admin" className={`flex h-9 items-center gap-3 rounded-md px-2.5 text-sm font-medium text-carbon hover:bg-neutral-100 ${focus}`}>
                 <Icon name="shield" className="text-neutral-500" />
-                Platform admin
+                {labels.admin}
               </Link>
             </div>
           ) : null}

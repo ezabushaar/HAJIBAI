@@ -1,3 +1,5 @@
+import { AR_ERRORS, AR_SAVED, type Locale } from "@/lib/i18n/messages";
+
 const TONES = {
   ok: "border-success/30 bg-success-subtle text-success-text",
   warn: "border-warning/30 bg-warning-subtle text-warning-text",
@@ -50,9 +52,11 @@ const ERRORS: Record<string, string> = {
   unexpected: "Something went wrong on our side. If a number was reserved it will show here. Try again in a minute.",
 };
 
-export function FormError({ code }: { code?: string }) {
+// In Arabic, a code with no Arabic yet falls back to its English text.
+export function FormError({ code, locale = "en" }: { code?: string; locale?: Locale }) {
   if (!code) return null;
-  return <Notice tone="bad">{ERRORS[code] ?? ERRORS.failed}</Notice>;
+  const ar = locale === "ar";
+  return <Notice tone="bad">{(ar && AR_ERRORS[code]) || ERRORS[code] || (ar ? AR_ERRORS.failed : ERRORS.failed)}</Notice>;
 }
 
 // One place for every "it worked" note a form can send back through the address bar.
@@ -66,7 +70,7 @@ const SAVED: Record<string, string> = {
   handling: "Call handling saved.",
 };
 
-export function SavedNote({ code }: { code?: string }) {
+export function SavedNote({ code, locale = "en" }: { code?: string; locale?: Locale }) {
   if (!code || !SAVED[code]) return null;
-  return <Notice tone="ok">{SAVED[code]}</Notice>;
+  return <Notice tone="ok">{(locale === "ar" && AR_SAVED[code]) || SAVED[code]}</Notice>;
 }
