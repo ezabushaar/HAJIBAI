@@ -135,9 +135,14 @@ class SupabaseRepository:
     # -- reads -----------------------------------------------------------------------------
     def get_published_config(self, organization_id: str) -> ReceptionistConfig | None:
         rows = self._get("receptionist_configs", organization_id, published="true")
-        if not rows:
-            return None
-        r = rows[0]
+        return self._config(organization_id, rows[0]) if rows else None
+
+    def get_test_config(self, organization_id: str) -> ReceptionistConfig | None:
+        """The current settings, approved or not, for a test call from the dashboard."""
+        rows = self._get("receptionist_configs", organization_id)
+        return self._config(organization_id, rows[0]) if rows and rows[0].get("greeting") else None
+
+    def _config(self, organization_id: str, r: dict) -> ReceptionistConfig:
         return ReceptionistConfig(
             organization_id=organization_id,
             organization_name=r["display_name"],
@@ -145,7 +150,7 @@ class SupabaseRepository:
             greeting=r["greeting"],
             languages=tuple(r["languages"]),
             version=int(r["version"]),
-            published=True,
+            published=bool(r.get("published", True)),
             # Read with .get so the agent keeps working against a database from before these existed.
             voice=str(r.get("voice") or "jacqueline"),
             about=str(r.get("about") or ""),

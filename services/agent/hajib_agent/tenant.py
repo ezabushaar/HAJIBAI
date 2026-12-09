@@ -5,6 +5,8 @@ mapping). Caller ID and anything the caller says are never used to pick a tenant
 """
 from __future__ import annotations
 
+import json
+import re
 from dataclasses import dataclass
 
 from .models import ReceptionistConfig
@@ -37,3 +39,33 @@ def resolve_tenant(repo: TenantRepository, dialed_e164: str | None) -> TenantCon
     if config is None:
         return Fallback()
     return TenantContext(organization_id=org_id, config=config)
+
+
+_UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+
+
+def web_test_org(job_metadata: str | None) -> str | None:
+    """The organization for a test call from the dashboard, or None.
+
+    Only the job's dispatch metadata is read. The website creates that dispatch with the platform's
+    own LiveKit key after checking who is signed in, so a browser cannot write or change it.
+    """
+    if not job_metadata:
+        return None
+    try:
+        data = json.loads(job_metadata)
+    except (ValueError, TypeError):
+        return None
+    if not isinstance(data, dict) or data.get("mode") != "web_test":
+        return None
+    org = str(data.get("org_id") or "").lower()
+    return org if _UUID.match(org) else None
+
+
+def resolve_test_tenant(repo: TenantRepository, organization_id: str) -> TenantContext | Fallback:
+    """A dashboard test call hears the receptionist as it is now, approved or still a draft."""
+    load = getattr(repo, "get_test_config", None) or repo.get_published_config
+    config = load(organization_id)
+    if config is None:
+        return Fallback()
+    return TenantContext(organization_id=organization_id, config=config)

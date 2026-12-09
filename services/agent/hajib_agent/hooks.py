@@ -87,3 +87,26 @@ def send_webhook(url: str, payload: dict, opener=urllib.request.urlopen, resolve
     except Exception:
         logger.warning("webhook delivery failed")
         return False
+
+
+def notify_site(call_id: str, site_url: str | None = None, timeout: float = 5.0) -> bool:
+    """Ask the website to email the owner about a finished call. Only the call id is sent: the site
+    looks the call up itself and emails once. Never raises."""
+    import os
+    import urllib.request
+
+    base = (site_url or os.environ.get("HAJIB_SITE_URL") or "https://hajib.ai").rstrip("/")
+    if not call_id or not base.startswith("https://"):
+        return False
+    try:
+        req = urllib.request.Request(
+            f"{base}/api/calls/notify",
+            data=json.dumps({"call_id": call_id}).encode(),
+            headers={"Content-Type": "application/json", "User-Agent": "hajib-agent"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - fixed https address
+            return 200 <= resp.status < 300
+    except Exception:
+        logger.exception("could not ask the site to email about the call")
+        return False

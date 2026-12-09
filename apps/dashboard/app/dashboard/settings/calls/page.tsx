@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { addCallReason, blockNumber, removeCallReason, saveCallHandling, saveWebhook, unblockNumber } from "@/app/actions/settings";
+import { addCallReason, blockNumber, removeCallReason, saveCallHandling, saveEmailAlerts, saveWebhook, unblockNumber } from "@/app/actions/settings";
 import { FormError, SavedNote } from "@/components/notice";
 import { Section } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
-import { btnQuiet, btnSmall, input, label, panel } from "@/components/ui";
+import { btnQuiet, btnSmall, input, label, panel, pill } from "@/components/ui";
 import { formatPhone } from "@/lib/core/phone";
 import { canManage, requireOrg } from "@/lib/supabase/server";
+import { integrationStatus } from "@/lib/server/env";
 
 export const metadata: Metadata = { title: "Call settings" };
 
@@ -13,11 +14,12 @@ export const metadata: Metadata = { title: "Call settings" };
 export default async function CallSettings({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
   const sp = await searchParams;
   const { supabase, org } = await requireOrg();
+  const emailReady = integrationStatus().callEmails;
   const canEdit = canManage(org.role);
   const [cfg, blocked, reasons] = await Promise.all([
     supabase
       .from("receptionist_configs")
-      .select("transcripts_enabled, silence_seconds, max_call_minutes, goodbye, after_hours_greeting, webhook_url")
+      .select("transcripts_enabled, silence_seconds, max_call_minutes, goodbye, after_hours_greeting, webhook_url, email_alerts")
       .maybeSingle(),
     supabase.from("blocked_numbers").select("id, e164, note").order("created_at", { ascending: false }),
     supabase.from("call_reasons").select("id, title, instructions").order("position"),
@@ -163,6 +165,17 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
               <input id="block-note" name="note" dir="auto" maxLength={120} placeholder="Spam" className={`${input} mt-1`} />
             </div>
             <SubmitButton className={btnQuiet} pendingText="Blocking...">Block</SubmitButton>
+          </form>
+        ) : null}
+      </Section>
+
+      <Section id="emails" title="Email after each call" intro="A short email to the owners and admins after every call: who called, the summary, tags and a link to the call.">
+        {canEdit && c ? (
+          <form action={saveEmailAlerts} className="flex flex-wrap items-center gap-3">
+            <span className={c.email_alerts === false ? pill.idle : pill.success}>{c.email_alerts === false ? "Off" : "On"}</span>
+            <input type="hidden" name="email_alerts" value={c.email_alerts === false ? "1" : "0"} />
+            <SubmitButton className={btnQuiet} pendingText="Saving...">{c.email_alerts === false ? "Turn on" : "Turn off"}</SubmitButton>
+            {!emailReady ? <span className="text-sm text-slate">Email sending is not switched on for the platform yet.</span> : null}
           </form>
         ) : null}
       </Section>
