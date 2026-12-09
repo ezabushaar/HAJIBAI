@@ -25,6 +25,8 @@ const ERRORS: Record<string, string> = {
   input: "Check the name and time zone, then try again.",
   exists: "This account already belongs to an organization.",
   failed: "That did not save. Try again.",
+  feature_off: "This feature is turned off for your account. Contact us to turn it on.",
+  signups_closed: "New signups are paused right now. Please check back soon.",
   greeting: "The greeting must be a full sentence and tell callers they are speaking with an AI assistant.",
   hours: "Check the day and times. Opening must be before closing.",
   date: "Check the date. For special hours, opening must be before closing.",
