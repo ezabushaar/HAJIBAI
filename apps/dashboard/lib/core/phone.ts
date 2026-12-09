@@ -49,3 +49,15 @@ export function parseState(input: string): string | null {
   const s = input.trim().toUpperCase();
   return (US_STATES as readonly string[]).includes(s) ? s : null;
 }
+
+// A phone number typed by a person, as +digits. US numbers may be typed with or without the 1.
+// Returns null for anything that is not a plausible phone number.
+export function toE164(input: string): string | null {
+  const raw = input.trim();
+  const digits = raw.replace(/\D/g, "");
+  if (raw.startsWith("+")) return /^[1-9]\d{6,14}$/.test(digits) ? `+${digits}` : null;
+  if (digits.length === 10 && /^[2-9]/.test(digits)) return `+1${digits}`;
+  if (digits.length === 11 && digits.startsWith("1")) return `+${digits}`;
+  return null;
+}
+

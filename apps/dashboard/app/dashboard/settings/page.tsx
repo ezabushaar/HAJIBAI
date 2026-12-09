@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  addCallReason,
   addClosure,
   addHours,
+  blockNumber,
+  removeCallReason,
+  saveCallHandling,
+  unblockNumber,
   removeClosure,
   removeHours,
   saveAbout,
@@ -14,6 +19,7 @@ import { FormError } from "@/components/notice";
 import { TimezoneSelect } from "@/components/timezone-select";
 import { btn, btnAccent, btnQuiet, btnSmall, input, label, link, panel, pill } from "@/components/ui";
 import { DEFAULT_VOICE, VOICES } from "@/lib/core/voices";
+import { formatPhone } from "@/lib/core/phone";
 import { integrationStatus } from "@/lib/server/env";
 import { canManage, requireOrg } from "@/lib/supabase/server";
 import { VoicePreview } from "@/components/voice-preview";
@@ -32,12 +38,17 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   const canEdit = canManage(org.role);
   // Yesterday in UTC is still "today" somewhere, so nothing current is hidden by the cut-off.
   const since = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
-  const [cfg, items, hours, closures, contacts] = await Promise.all([
-    supabase.from("receptionist_configs").select("greeting, published, timezone, voice, about").maybeSingle(),
+  const [cfg, items, hours, closures, contacts, blocked, reasons] = await Promise.all([
+    supabase
+      .from("receptionist_configs")
+      .select("greeting, published, timezone, voice, about, transcripts_enabled, silence_seconds, max_call_minutes, goodbye, after_hours_greeting")
+      .maybeSingle(),
     supabase.from("knowledge_items").select("id", { count: "exact", head: true }).eq("approved", true),
     supabase.from("hours_windows").select("id, label, weekday, opens, closes").order("weekday").order("opens"),
-    supabase.from("schedule_exceptions").select("id, label, on_date, closed, opens, closes, note").gte("on_date", since).order("on_date"),
+    supabase.from("schedule_exceptions").select("id, label, on_date, closed, opens, closes, note, greeting").gte("on_date", since).order("on_date"),
     supabase.from("contacts").select("id, display_name, role_label"),
+    supabase.from("blocked_numbers").select("id, e164, note").order("created_at", { ascending: false }),
+    supabase.from("call_reasons").select("id, title, instructions").order("position"),
   ]);
   const schedules = [...new Set((hours.data ?? []).map((h) => String(h.label)))];
   // "Live" is only said when the phone service is really answering, not just because it is approved.
@@ -158,6 +169,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
                 <span>
                   {longDate(String(c.on_date))}: {c.closed ? "closed all day" : `open ${hhmm(c.opens)} to ${hhmm(c.closes)}`}
                   {c.note || c.label ? <span className="text-neutral-600"> ({[c.label, c.note].filter(Boolean).join(", ")})</span> : null}
+                  {c.greeting ? <span className="block text-xs text-neutral-600">Greeting that day: {c.greeting}</span> : null}
                 </span>
                 {canEdit ? (
                   <form action={removeClosure}>
@@ -203,6 +215,10 @@ export default async function Settings({ searchParams }: { searchParams: Promise
               <label htmlFor="closure-note" className={label}>Reason, optional</label>
               <input id="closure-note" name="note" placeholder="Holiday" maxLength={120} className={`${input} mt-1`} />
             </div>
+            <div className="basis-full">
+              <label htmlFor="closure-greeting" className={label}>Greeting that day, optional</label>
+              <input id="closure-greeting" name="greeting" maxLength={500} placeholder="Eid Mubarak! We are closed today. I can take a message." className={`${input} mt-1`} />
+            </div>
             <button className={btnQuiet}>Add day</button>
             <p className="basis-full text-xs text-neutral-600">Opens and closes are used only for special hours.</p>
           </form>
@@ -232,6 +248,118 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         ) : (
           <p className="mt-2 text-sm">{VOICES.find((v) => v.key === cfg.data?.voice)?.name ?? "Jacqueline"}</p>
         )}
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold tracking-[-0.01em]">Call handling</h2>
+        <p className="mt-1 text-sm text-neutral-600">How calls start and end, and what is kept afterwards.</p>
+        {canEdit && cfg.data ? (
+          <form action={saveCallHandling} className={`${panel} mt-3 space-y-4 p-4`}>
+            <label className="flex items-start gap-3">
+              <input type="checkbox" name="transcripts_enabled" defaultChecked={!!cfg.data.transcripts_enabled} className="mt-1 h-4 w-4 accent-carbon" />
+              <span>
+                <span className="block text-sm font-medium">Keep transcripts and summaries</span>
+                <span className="block text-xs text-slate">Each call shows what was said and a short summary. Callers hear &quot;This call is transcribed.&quot; Audio is not recorded.</span>
+              </span>
+            </label>
+            <div>
+              <label htmlFor="after-hours" className={label}>Greeting while closed, optional</label>
+              <input id="after-hours" name="after_hours_greeting" maxLength={500} defaultValue={cfg.data.after_hours_greeting ?? ""} placeholder="Thank you for calling. We are closed right now, but I can answer questions and take a message." className={`${input} mt-1`} />
+              <p className="mt-1 text-xs text-slate">Used outside your opening hours. It must still say callers are speaking with an AI assistant.</p>
+            </div>
+            <div>
+              <label htmlFor="goodbye" className={label}>Goodbye</label>
+              <input id="goodbye" name="goodbye" maxLength={300} defaultValue={cfg.data.goodbye ?? ""} placeholder="Thank you for calling. Goodbye." className={`${input} mt-1`} />
+            </div>
+            <div className="flex flex-wrap gap-4">
+              <div>
+                <label htmlFor="silence" className={label}>End the call after silence (seconds)</label>
+                <input id="silence" name="silence_seconds" type="number" min={10} max={300} defaultValue={cfg.data.silence_seconds ?? 30} className={`${input} mt-1 w-32`} />
+                <p className="mt-1 text-xs text-slate">It asks &quot;Are you still there?&quot; first.</p>
+              </div>
+              <div>
+                <label htmlFor="max-minutes" className={label}>Longest call (minutes)</label>
+                <input id="max-minutes" name="max_call_minutes" type="number" min={2} max={60} defaultValue={cfg.data.max_call_minutes ?? 15} className={`${input} mt-1 w-32`} />
+                <p className="mt-1 text-xs text-slate">A warning is given one minute before.</p>
+              </div>
+            </div>
+            <button className={btnQuiet}>Save call handling</button>
+          </form>
+        ) : null}
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold tracking-[-0.01em]">Call reasons</h2>
+        <p className="mt-1 text-sm text-neutral-600">
+          Why people call and what the receptionist should ask each time. It asks the questions one at a time, then takes a message with the answers.
+        </p>
+        {reasons.data?.length ? (
+          <ul className={`${panel} mt-3 divide-y divide-neutral-200 text-sm`}>
+            {reasons.data.map((r) => (
+              <li key={r.id} className="flex items-start justify-between gap-3 p-3">
+                <span>
+                  <span className="block font-medium">{r.title}</span>
+                  <span className="block text-neutral-600">{r.instructions}</span>
+                </span>
+                {canEdit ? (
+                  <form action={removeCallReason}>
+                    <input type="hidden" name="id" value={r.id} />
+                    <button className={btnSmall}>Remove</button>
+                  </form>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {canEdit ? (
+          <form action={addCallReason} className="mt-3 flex flex-wrap items-end gap-3">
+            <div>
+              <label htmlFor="reason-title" className={label}>Reason</label>
+              <input id="reason-title" name="title" required maxLength={80} placeholder="Nikah booking" className={`${input} mt-1 w-56`} />
+            </div>
+            <div className="min-w-72 flex-1">
+              <label htmlFor="reason-steps" className={label}>What to ask</label>
+              <input id="reason-steps" name="instructions" required maxLength={1000} placeholder="Ask for both names, the preferred date and a callback number." className={`${input} mt-1`} />
+            </div>
+            <button className={btnQuiet}>Add reason</button>
+          </form>
+        ) : null}
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold tracking-[-0.01em]">Blocked numbers</h2>
+        <p className="mt-1 text-sm text-neutral-600">Calls from these numbers are dropped without an answer and do not count toward your calls.</p>
+        {blocked.data?.length ? (
+          <ul className={`${panel} mt-3 divide-y divide-neutral-200 text-sm`}>
+            {blocked.data.map((b) => (
+              <li key={b.id} className="flex items-center justify-between gap-3 p-3">
+                <span>
+                  <span className="font-mono tabular-nums">{formatPhone(b.e164)}</span>
+                  {b.note ? <span className="text-neutral-600"> ({b.note})</span> : null}
+                </span>
+                {canEdit ? (
+                  <form action={unblockNumber}>
+                    <input type="hidden" name="id" value={b.id} />
+                    <button className={btnSmall}>Unblock</button>
+                  </form>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {canEdit ? (
+          <form action={blockNumber} className="mt-3 flex flex-wrap items-end gap-3">
+            <div>
+              <label htmlFor="block-number" className={label}>Phone number</label>
+              <input id="block-number" name="number" required inputMode="tel" placeholder="(317) 555-0100" className={`${input} mt-1 w-56`} />
+            </div>
+            <div>
+              <label htmlFor="block-note" className={label}>Note, optional</label>
+              <input id="block-note" name="note" maxLength={120} placeholder="Spam" className={`${input} mt-1 w-56`} />
+            </div>
+            <button className={btnQuiet}>Block</button>
+          </form>
+        ) : null}
       </section>
 
       <section>

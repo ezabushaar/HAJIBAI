@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { toE164 } from "@/lib/core/phone";
 import { greetingProblem } from "@/lib/core/greeting";
 import { isTimeZone } from "@/lib/core/timezone";
 import { isVoice } from "@/lib/core/voices";
@@ -141,6 +142,7 @@ export async function addClosure(formData: FormData) {
   const on_date = String(formData.get("on_date") ?? "");
   const label = String(formData.get("label") ?? "").trim().slice(0, 40);
   const note = String(formData.get("note") ?? "").trim().slice(0, 120);
+  const greeting = String(formData.get("greeting") ?? "").trim().slice(0, 500);
   const special = formData.get("kind") === "special";
   const opens = String(formData.get("opens") ?? "");
   const closes = String(formData.get("closes") ?? "");
@@ -154,6 +156,7 @@ export async function addClosure(formData: FormData) {
     on_date,
     label,
     note,
+    greeting,
     closed: !special,
     opens: special ? opens : null,
     closes: special ? closes : null,
@@ -214,3 +217,61 @@ export async function setMessageStatus(formData: FormData) {
   await supabase.from("messages").update({ status }).eq("id", String(formData.get("id")));
   revalidatePath("/dashboard", "layout");
 }
+
+// How calls are handled: transcripts, silence, length, goodbye and the after-hours greeting.
+export async function saveCallHandling(formData: FormData) {
+  const { supabase, org } = await manager(formData);
+  const silence = Number(formData.get("silence_seconds"));
+  const minutes = Number(formData.get("max_call_minutes"));
+  if (!Number.isInteger(silence) || silence < 10 || silence > 300 || !Number.isInteger(minutes) || minutes < 2 || minutes > 60) {
+    redirect("/dashboard/settings?error=limits");
+  }
+  const { error } = await supabase
+    .from("receptionist_configs")
+    .update({
+      transcripts_enabled: formData.get("transcripts_enabled") === "on",
+      silence_seconds: silence,
+      max_call_minutes: minutes,
+      goodbye: String(formData.get("goodbye") ?? "").trim().slice(0, 300),
+      after_hours_greeting: String(formData.get("after_hours_greeting") ?? "").trim().slice(0, 500),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("organization_id", org.id);
+  if (error) redirect("/dashboard/settings?error=failed");
+  refresh();
+}
+
+// A number the receptionist will not answer. Accepts US numbers typed any way, or + and digits.
+export async function blockNumber(formData: FormData) {
+  const { supabase, org } = await manager(formData);
+  const e164 = toE164(String(formData.get("number") ?? ""));
+  if (!e164) redirect("/dashboard/settings?error=number");
+  const note = String(formData.get("note") ?? "").trim().slice(0, 120);
+  const { error } = await supabase.from("blocked_numbers").insert({ organization_id: org.id, e164, note });
+  if (error && error.code !== "23505") redirect("/dashboard/settings?error=failed");
+  refresh();
+}
+
+export async function unblockNumber(formData: FormData) {
+  const { supabase, org } = await manager(formData);
+  await supabase.from("blocked_numbers").delete().eq("organization_id", org.id).eq("id", String(formData.get("id")));
+  refresh();
+}
+
+export async function addCallReason(formData: FormData) {
+  const { supabase, org } = await manager(formData);
+  const title = String(formData.get("title") ?? "").trim().slice(0, 80);
+  const instructions = String(formData.get("instructions") ?? "").trim().slice(0, 1000);
+  if (!title || !instructions) redirect("/dashboard/settings?error=reason");
+  const { count } = await supabase.from("call_reasons").select("id", { count: "exact", head: true });
+  const { error } = await supabase.from("call_reasons").insert({ organization_id: org.id, title, instructions, position: count ?? 0 });
+  if (error) redirect("/dashboard/settings?error=reason_full");
+  refresh();
+}
+
+export async function removeCallReason(formData: FormData) {
+  const { supabase, org } = await manager(formData);
+  await supabase.from("call_reasons").delete().eq("organization_id", org.id).eq("id", String(formData.get("id")));
+  refresh();
+}
+
