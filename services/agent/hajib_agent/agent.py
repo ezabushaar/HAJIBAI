@@ -25,7 +25,7 @@ from .models import ToolResult
 from .prompt import build_instructions
 from .speech import MIN_UNHEARD_SPEECH, PHONE_TURN_HANDLING, TRANSCRIPTION_TIMEOUT, phrase, stt_keyterms
 from .repository import TenantRepository
-from .tenant import Fallback, resolve_tenant
+from .tenant import Fallback, call_test_number, resolve_tenant
 from .tools import ToolBox
 from .personas import speed_options
 from .voices import is_default, language_code, voice_for
@@ -231,7 +231,9 @@ async def entrypoint(ctx: JobContext) -> None:
     elif os.environ.get("HAJIB_DEMO_MODE") == "1":
         dialed = os.environ.get("HAJIB_DEMO_NUMBER", DEMO_A_NUMBER)  # browser test, demo only
     else:
-        dialed = None
+        # A scripted test call (scripts/call_test.py) may stand in for a number the owner listed
+        # in HAJIB_TEST_NUMBERS. Nothing else gets a tenant without a carrier.
+        dialed = call_test_number(ctx.job.metadata, os.environ.get("HAJIB_TEST_NUMBERS"))
 
     repo = load_repository()
     resolved = resolve_tenant(repo, dialed)

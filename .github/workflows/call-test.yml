@@ -1,0 +1,122 @@
+name: Test calls
+
+# Scripted test calls to the voice receptionist, without the phone network. Each scenario joins a
+# fresh LiveKit room as a fake caller, speaks its lines, records both sides and checks the replies.
+# The report and the recordings are uploaded as an artifact to listen to.
+#
+# Run by hand only. It never runs on push. Same LiveKit secrets as voice-samples.yml.
+# target "local" (the default) starts this branch's receptionist inside the job, in demo mode with
+# the fictional Demo Org A, under its own agent name, so it tests a change before it goes live and
+# touches no real data. target "deployed" calls the receptionist already on LiveKit Cloud and needs
+# a test number the owner listed in the agent's HAJIB_TEST_NUMBERS. See docs/call-test.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "local (this branch, demo data) or deployed (the live agent, test organization)"
+        type: choice
+        options: [local, deployed]
+        default: local
+      scenarios:
+        description: "Comma separated scenario ids, or all"
+        type: string
+        default: all
+      test_number:
+        description: "deployed only: a number listed in the agent's HAJIB_TEST_NUMBERS (else the CALL_TEST_NUMBER variable)"
+        type: string
+        default: ""
+
+concurrency:
+  group: call-test-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  call:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      LIVEKIT_URL: ${{ secrets.LIVEKIT_URL || vars.LIVEKIT_URL || 'wss://hajibai-m5dp93jv.livekit.cloud' }}
+      LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+      LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+      TARGET: ${{ inputs.target }}
+      SCENARIOS: ${{ inputs.scenarios }}
+      TEST_NUMBER: ${{ inputs.test_number || vars.CALL_TEST_NUMBER || '' }}
+      OUT: ${{ github.workspace }}/call-test-report
+      AGENT_NAME: hajib-call-test-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stop if the secrets are missing
+        run: |
+          if [ -z "$LIVEKIT_API_KEY" ] || [ -z "$LIVEKIT_API_SECRET" ]; then
+            echo "::error::Add the repository secrets LIVEKIT_API_KEY and LIVEKIT_API_SECRET first. See services/agent/DEPLOY.md."
+            exit 1
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          pip install "livekit-agents==1.9.1" "tzdata==2026.6" aiohttp
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Start this branch's receptionist (demo data, its own agent name)
+        if: inputs.target == 'local'
+        working-directory: services/agent
+        env:
+          HAJIB_DEMO_MODE: "1"
+          # The SDK's own override (livekit-agents 1.9.1, AgentServer.rtc_session). Jobs for
+          # hajib-receptionist never reach this worker, and test calls never reach the live one.
+          LIVEKIT_AGENT_NAME_OVERRIDE: ${{ env.AGENT_NAME }}
+        run: |
+          # The same TEST model settings the deployed agent starts with, read from the Dockerfile.
+          for name in HAJIB_STT_MODEL HAJIB_LLM_MODEL HAJIB_TTS_MODEL; do
+            value=$(grep -oE "$name=[^ \\]+" Dockerfile | head -1 | cut -d= -f2-)
+            export "$name=$value"
+            echo "$name=$value"
+          done
+          python -m livekit.agents download-files || echo "::warning::download-files did not finish"
+          nohup python -m hajib_agent.agent start > "$RUNNER_TEMP/worker.log" 2>&1 &
+          for i in $(seq 1 90); do
+            if grep -qi "registered worker" "$RUNNER_TEMP/worker.log"; then echo "Worker registered as $AGENT_NAME"; exit 0; fi
+            sleep 1
+          done
+          echo "::error::The receptionist did not register with LiveKit in 90 s."
+          cat "$RUNNER_TEMP/worker.log"
+          exit 1
+
+      - name: Call
+        working-directory: services/agent
+        run: |
+          if [ "$TARGET" = "deployed" ]; then
+            python scripts/call_test.py "$OUT" --target deployed --test-number "$TEST_NUMBER" --scenarios "$SCENARIOS" --run-id "${{ github.run_id }}"
+          else
+            python scripts/call_test.py "$OUT" --target local --agent-name "$AGENT_NAME" --scenarios "$SCENARIOS" --run-id "${{ github.run_id }}"
+          fi
+
+      - name: Make small MP3s and the summary
+        if: always()
+        run: |
+          [ -d "$OUT" ] || exit 0
+          find "$OUT" -name call.wav | while read -r f; do
+            ffmpeg -loglevel error -y -i "$f" -b:a 96k "${f%.wav}.mp3" && rm "$f"
+          done
+          find "$OUT" \( -name '*.md' -o -name '*.json' \) -exec sed -i 's#/call\.wav#/call.mp3#g' {} +
+          [ -f "$RUNNER_TEMP/worker.log" ] && cp "$RUNNER_TEMP/worker.log" "$OUT/worker.log"
+          [ -f "$OUT/report.md" ] && cat "$OUT/report.md" >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+
+      - name: Upload the report and recordings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: call-test-${{ github.run_id }}
+          path: ${{ env.OUT }}
+          if-no-files-found: warn
+          retention-days: 14
