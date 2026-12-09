@@ -208,6 +208,9 @@ export function Landing({ locale, price }: { locale: Locale; price: PlanPrice | 
                 </li>
               ))}
             </ul>
+            <Link href={locale === "ar" ? "/ar/for/restaurants" : "/for/restaurants"} className={`mt-8 inline-flex h-11 items-center rounded-full border border-neutral-300 bg-white px-5 text-sm font-medium hover:bg-neutral-50 ${focus}`}>
+              {locale === "ar" ? "صفحة لكل قطاع، مع عرض مباشر" : "See your industry, with a live demo"}
+            </Link>
           </div>
         </section>
 

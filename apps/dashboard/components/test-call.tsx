@@ -17,7 +17,18 @@ const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 
 // Talk to your own receptionist in the browser, before or after it goes live. It hears the
 // current settings, approved or not. Test calls are not logged and do not count toward the trial.
-export function TestCall({ tone = "light", label, locale = "en" }: { tone?: "light" | "dark"; label?: string; locale?: Locale }) {
+export function TestCall({
+  tone = "light",
+  label,
+  locale = "en",
+  demo,
+}: {
+  tone?: "light" | "dark";
+  label?: string;
+  locale?: Locale;
+  // A public demo on the website: talks to a made-up business for this industry, no sign-in.
+  demo?: string;
+}) {
   const t = translator(locale);
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState("");
@@ -64,7 +75,9 @@ export function TestCall({ tone = "light", label, locale = "en" }: { tone?: "lig
       if (!probe) throw new Error("mic");
       probe.getTracks().forEach((t) => t.stop());
 
-      const res = await fetch("/api/test-call", { method: "POST" });
+      const res = demo
+        ? await fetch("/api/demo-call", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ industry: demo, language: locale }) })
+        : await fetch("/api/test-call", { method: "POST" });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || "voice_unavailable");
       setLimit((body.minutes ?? 5) * 60);

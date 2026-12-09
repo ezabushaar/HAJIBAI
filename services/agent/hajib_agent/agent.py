@@ -20,6 +20,7 @@ from livekit import api, rtc
 from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunContext, StopResponse, cli, function_tool
 
 from .ambience import start_room_sound
+from .demos import demo_call, demo_org_id, demo_repository
 from .audio_in import room_options
 from .calls import SUMMARY_INSTRUCTIONS, Transcript, choose_greeting, goodbye_for
 from .dialer import NoCarrierDialer, dialer_from_env
@@ -479,6 +480,10 @@ async def entrypoint(ctx: JobContext) -> None:
     # A test call from the dashboard names its organization in the dispatch the website created.
     test = test_call(getattr(ctx.job, "metadata", None))
     test_org, test_mode = test if test else (None, "")
+    # A visitor on the website's industry pages talking to a made-up business (demos.py).
+    demo = demo_call(getattr(ctx.job, "metadata", None))
+    if demo:
+        test_org, test_mode = demo_org_id(demo[0]), "web_test"
     if test_org:
         dialed = None
     elif participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP:
@@ -490,7 +495,7 @@ async def entrypoint(ctx: JobContext) -> None:
         # HAJIB_TEST_NUMBERS. Nothing else gets a tenant without a carrier.
         dialed = call_test_number(getattr(ctx.job, "metadata", None), os.environ.get("HAJIB_TEST_NUMBERS"))
 
-    repo = load_repository()
+    repo = demo_repository(*demo) if demo else load_repository()
     resolved = resolve_test_tenant(repo, test_org) if test_org else resolve_tenant(repo, dialed)
     caller = (
         participant.attributes.get("sip.phoneNumber")
