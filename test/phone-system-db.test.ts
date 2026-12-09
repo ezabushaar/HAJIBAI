@@ -125,3 +125,15 @@ describe("rings", () => {
     expect(await asRole(db, ADMIN, async () => (await q("select id from rings")).length)).toBe(0);
   });
 });
+
+describe("911 state on numbers", () => {
+  it("the server may update only the 911 columns of a number", async () => {
+    await db.exec("begin; set local role service_role");
+    try {
+      await db.query("update phone_numbers set e911_status = 'pending', e911_checked_at = now() where e164 = '+13175550100'");
+      await expect(db.query("update phone_numbers set organization_id = $1 where e164 = '+13175550100'", [OTHER])).rejects.toThrow();
+    } finally {
+      await db.exec("rollback");
+    }
+  });
+});
