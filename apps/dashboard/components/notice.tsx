@@ -54,3 +54,19 @@ export function FormError({ code }: { code?: string }) {
   if (!code) return null;
   return <Notice tone="bad">{ERRORS[code] ?? ERRORS.failed}</Notice>;
 }
+
+// One place for every "it worked" note a form can send back through the address bar.
+const SAVED: Record<string, string> = {
+  live: "Saved and approved. Callers hear this greeting.",
+  draft: "Saved as a draft. Callers do not hear it until you approve it.",
+  voice: "Voice saved. The next call uses it.",
+  persona: "Personality saved. The next call uses it.",
+  about: "Description saved.",
+  timezone: "Time zone saved.",
+  handling: "Call handling saved.",
+};
+
+export function SavedNote({ code }: { code?: string }) {
+  if (!code || !SAVED[code]) return null;
+  return <Notice tone="ok">{SAVED[code]}</Notice>;
+}

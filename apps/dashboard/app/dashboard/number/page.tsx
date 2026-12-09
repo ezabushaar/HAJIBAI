@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { purchaseNumber } from "@/app/actions/number";
+import { SubmitButton } from "@/components/submit-button";
 import { FormError, Notice } from "@/components/notice";
 import { btn, btnQuiet, input, label, link, panel } from "@/components/ui";
 import { canBuyNumber } from "@/lib/core/billing";
@@ -24,7 +25,7 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
   if (setup.number) {
     return (
       <section className="space-y-4">
-        <h1 className="text-xl font-semibold tracking-tight">Phone number</h1>
+        <h1 className="text-2xl font-semibold tracking-[-0.02em]">Phone number</h1>
         {sp.done ? <Notice tone="ok">Your number is connected.</Notice> : null}
         <div className={`${panel} p-5`}>
           <div className="text-xs text-slate">Your receptionist line</div>
@@ -43,7 +44,7 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
     );
   }
 
-  const heading = <h1 className="text-xl font-semibold tracking-tight">Choose your phone number</h1>;
+  const heading = <h1 className="text-2xl font-semibold tracking-[-0.02em]">Choose your phone number</h1>;
 
   if (setup.openOrder) {
     return (
@@ -54,7 +55,7 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
         {manager ? (
           <form action={purchaseNumber}>
             <input type="hidden" name="e164" value={setup.openOrder.e164} />
-            <button className={btn}>Finish connecting this number</button>
+            <SubmitButton className={btn} pendingText="Connecting...">Finish connecting this number</SubmitButton>
           </form>
         ) : null}
       </section>
@@ -109,7 +110,7 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
           <div className="mt-5 flex flex-wrap gap-3">
             <form action={purchaseNumber}>
               <input type="hidden" name="e164" value={confirm} />
-              <button className={btn}>Confirm this number</button>
+              <SubmitButton className={btn} pendingText="Setting up your number...">Confirm this number</SubmitButton>
             </form>
             <Link href="/dashboard/number" className={btnQuiet}>Pick a different one</Link>
           </div>

@@ -4,7 +4,7 @@ import pytest
 
 from hajib_agent.agent import Receptionist, set_voice_language
 from hajib_agent.lang import DECIDE_AFTER_LETTERS, GIVE_UP_AFTER_CHARS, announce_language, count_letters, text_language
-from hajib_agent.voices import SPEAKS, VOICES, speaks
+from hajib_agent.voices import SPEAKS, VOICES, language_code, speaks
 
 
 async def _stream(pieces):
@@ -179,13 +179,30 @@ def test_a_voice_that_cannot_be_told_is_left_alone():
     assert set_voice_language(object(), "ar") is False
 
 
+# Gradium voices are each recorded in one language. Its model lists no Arabic, so the two Arabic
+# voices are never told a language: they speak Arabic because that is the voice.
+ARABIC_RECORDED = {"sumayya", "hamza"}
+
+
 def test_every_voice_on_offer_is_on_a_model_listed_for_english_and_arabic():
     for name, (model, _voice) in VOICES.items():
+        assert model in SPEAKS, name
         assert speaks(model, "en"), name
-        assert speaks(model, "ar"), name
+        assert speaks(model, "ar") is (name not in ARABIC_RECORDED), name
+    assert {VOICES[name][0] for name in ARABIC_RECORDED} == {"gradium/default"}
     assert not speaks(None, "ar")
     assert not speaks("cartesia/sonic-3", "")
-    assert all(set(langs) == {"en", "ar"} for langs in SPEAKS.values())
+    assert all(set(codes) <= {"en", "ar"} for codes in SPEAKS.values())
+
+
+def test_each_model_is_told_the_code_it_lists():
+    assert language_code("cartesia/sonic-3", "ar") == "ar"
+    assert language_code("xai/tts-1", "ar") == "ar-SA"
+    assert language_code("xai/tts-1", "en") == "en"
+    assert language_code("gradium/default", "ar") is None
+    voice = _FakeVoice("xai/tts-1")
+    assert set_voice_language(voice, "ar") is True
+    assert voice.calls == ["ar-SA"]
 
 
 def test_the_real_voice_class_accepts_a_language_change():

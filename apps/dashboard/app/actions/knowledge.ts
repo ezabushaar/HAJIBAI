@@ -8,9 +8,9 @@ import { canManage, requireOrg } from "@/lib/supabase/server";
 
 const PAGE = "/dashboard/knowledge";
 
-async function manager() {
+async function manager(page = PAGE) {
   const ctx = await requireOrg();
-  if (!canManage(ctx.org.role)) redirect(`${PAGE}?error=role`);
+  if (!canManage(ctx.org.role)) redirect(`${page}?error=role`);
   return ctx;
 }
 
@@ -20,13 +20,15 @@ const saveError = (code: string | undefined) => (code === "23514" ? "knowledge_f
 
 // Read the organization's website and store what was found. Everything starts unapproved.
 export async function readSite(formData: FormData) {
-  const { supabase, org } = await manager();
-  if (formData.get("mine") !== "on") redirect(`${PAGE}?error=site_mine`);
+  // Setup starts with the website, so this can be sent from the setup page too. It goes back there.
+  const page = formData.get("from") === "onboarding" ? "/onboarding" : PAGE;
+  const { supabase, org } = await manager(page);
+  if (formData.get("mine") !== "on") redirect(`${page}?error=site_mine`);
   const { data: allowed } = await supabase.rpc("rate_limit_hit", { p_action: "site_read" });
-  if (!allowed) redirect(`${PAGE}?error=rate`);
+  if (!allowed) redirect(`${page}?error=rate`);
 
   const result = await readWebsite(String(formData.get("url") ?? ""));
-  if (!result.ok) redirect(`${PAGE}?error=site_${result.problem}`);
+  if (!result.ok) redirect(`${page}?error=site_${result.problem}`);
 
   const { error } = await supabase.rpc("save_knowledge_source", {
     p_org: org.id,
@@ -36,9 +38,10 @@ export async function readSite(formData: FormData) {
     p_items: result.pieces,
     p_approve: false,
   });
-  if (error) redirect(`${PAGE}?error=${saveError(error.code)}`);
+  if (error) redirect(`${page}?error=${saveError(error.code)}`);
   refresh();
-  redirect(`${PAGE}?read=${result.pages}#website`);
+  if (page === "/onboarding") revalidatePath("/onboarding");
+  redirect(page === PAGE ? `${PAGE}?read=${result.pages}#website` : `/onboarding?read=${result.pages}`);
 }
 
 // A note the owner typed or pasted: a price list, a policy, directions.

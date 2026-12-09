@@ -16,7 +16,7 @@ from livekit import rtc
 from livekit.agents import inference
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from hajib_agent.voices import VOICES  # noqa: E402
+from hajib_agent.voices import VOICES, language_code  # noqa: E402
 
 LINES = {
     "en": "Thank you for calling. I'm the AI receptionist. How can I help you today?",
@@ -25,7 +25,9 @@ LINES = {
 
 
 async def record(session: aiohttp.ClientSession, model: str, voice: str, language: str, text: str) -> bytes:
-    tts = inference.TTS(model=model, voice=voice, language=language, http_session=session)
+    code = language_code(model, language)
+    options = {"language": code} if code else {}  # a model that does not list the language is not told it
+    tts = inference.TTS(model=model, voice=voice, http_session=session, **options)
     frames = []
     async with tts.synthesize(text) as stream:
         async for ev in stream:

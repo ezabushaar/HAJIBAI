@@ -154,6 +154,9 @@ class SupabaseRepository:
             max_call_minutes=int(r.get("max_call_minutes") or 15),
             goodbye=str(r.get("goodbye") or ""),
             after_hours_greeting=str(r.get("after_hours_greeting") or ""),
+            persona=str(r.get("persona") or "front_desk"),
+            speaking_speed=str(r.get("speaking_speed") or "normal"),
+            style_examples=str(r.get("style_examples") or ""),
         )
 
     def hours(self, organization_id: str) -> list[HoursWindow]:

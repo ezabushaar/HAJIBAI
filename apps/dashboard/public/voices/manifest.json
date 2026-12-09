@@ -58,5 +58,75 @@
     "model": "inworld/inworld-tts-2",
     "voice": "Olivia",
     "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
+  },
+  "sumayya-en": {
+    "model": "gradium/default",
+    "voice": "UtUE9ngy90ge8Gh7",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "sumayya-ar": {
+    "model": "gradium/default",
+    "voice": "UtUE9ngy90ge8Gh7",
+    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
+  },
+  "hamza-en": {
+    "model": "gradium/default",
+    "voice": "gYbsUegByIyPiLpG",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "hamza-ar": {
+    "model": "gradium/default",
+    "voice": "gYbsUegByIyPiLpG",
+    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
+  },
+  "ara-en": {
+    "model": "xai/tts-1",
+    "voice": "ara",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "ara-ar": {
+    "model": "xai/tts-1",
+    "voice": "ara",
+    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
+  },
+  "rex-en": {
+    "model": "xai/tts-1",
+    "voice": "rex",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "rex-ar": {
+    "model": "xai/tts-1",
+    "voice": "rex",
+    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
+  },
+  "astra-en": {
+    "model": "rime/coda",
+    "voice": "astra",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "astra-ar": {
+    "model": "rime/coda",
+    "voice": "astra",
+    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
+  },
+  "hannah-en": {
+    "model": "fishaudio/s2.1-pro",
+    "voice": "9a9cf47702da476aa4629e2506d4a857",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "hannah-ar": {
+    "model": "fishaudio/s2.1-pro",
+    "voice": "9a9cf47702da476aa4629e2506d4a857",
+    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
+  },
+  "adrian-en": {
+    "model": "fishaudio/s2.1-pro",
+    "voice": "bf322df2096a46f18c579d0baa36f41d",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "adrian-ar": {
+    "model": "fishaudio/s2.1-pro",
+    "voice": "bf322df2096a46f18c579d0baa36f41d",
+    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
   }
 }
