@@ -4,7 +4,7 @@ import { FormError, SavedNote } from "@/components/notice";
 import { Section } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
 import { btn, btnAccent, btnQuiet, input, panel } from "@/components/ui";
-import { VoicePreview } from "@/components/voice-preview";
+import { VoicePicker } from "@/components/voice-picker";
 import { DEFAULT_PERSONA, PERSONAS, SPEEDS } from "@/lib/core/personas";
 import { DEFAULT_VOICE, VOICES } from "@/lib/core/voices";
 import { canManage, requireOrg } from "@/lib/supabase/server";
@@ -101,22 +101,7 @@ export default async function General({ searchParams }: { searchParams: Promise<
       <Section id="voice" title="Voice" intro="The voice callers hear. Press play to hear a sample in English or Arabic, then save the one you like.">
         {canEdit && cfg ? (
           <form action={setVoice} className="space-y-3">
-            <fieldset className="grid gap-2 sm:grid-cols-2">
-              <legend className="sr-only">Voice</legend>
-              {VOICES.map((v) => (
-                <label
-                  key={v.key}
-                  className={`${panel} flex cursor-pointer items-start gap-3 p-3 hover:border-neutral-400 has-checked:border-carbon has-checked:shadow-[0_0_0_1px_var(--color-carbon)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal-600`}
-                >
-                  <input type="radio" name="voice" value={v.key} defaultChecked={(cfg.voice ?? DEFAULT_VOICE) === v.key} className="mt-1 h-4 w-4 accent-carbon" />
-                  <span className="flex-1">
-                    <span className="block text-sm font-medium">{v.name}</span>
-                    <span className="block text-xs text-slate">{v.note}</span>
-                    <span className="mt-2 block"><VoicePreview voice={v.key} name={v.name} /></span>
-                  </span>
-                </label>
-              ))}
-            </fieldset>
+            <VoicePicker saved={cfg.voice ?? DEFAULT_VOICE} />
             <SubmitButton className={btnQuiet} pendingText="Saving...">Save voice</SubmitButton>
           </form>
         ) : (
