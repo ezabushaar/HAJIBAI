@@ -42,7 +42,7 @@ const length = (s: number | null) => (s == null ? "" : s < 60 ? `${s} sec` : `${
 
 export function callEmail(call: CallForEmail, orgName: string, siteUrl: string) {
   const who = oneLine(call.callerName || call.caller || "Unknown caller", 80);
-  const tags = (call.tags ?? []).map((t) => TAGS[t]).filter(Boolean);
+  const tags = (call.tags ?? []).map((t) => TAGS[t]).filter((t): t is string => !!t);
   const urgent = (call.tags ?? []).includes("urgent");
   const subject = oneLine(`${urgent ? "Urgent: " : ""}New call from ${who}`, 120);
   const link = `${siteUrl.replace(/\/$/, "")}/dashboard/calls?id=${encodeURIComponent(call.id)}`;

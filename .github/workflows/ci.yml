@@ -1,0 +1,61 @@
+name: CI
+
+# Every push and pull request: the TypeScript tests (database tests on in-process Postgres), both
+# type checks, the website's production build, and the voice agent's tests. Nothing is deployed
+# and no secret is used.
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/dashboard/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: apps/dashboard
+      - name: Tests
+        run: npx vitest run test/
+      - name: Type check (root)
+        run: npx tsc --noEmit -p .
+      - name: Type check (website)
+        run: npx tsc --noEmit -p .
+        working-directory: apps/dashboard
+      - name: Build (website)
+        run: npx next build
+        working-directory: apps/dashboard
+        env:
+          # Placeholders: the build only needs the names to exist.
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder
+
+  agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[dev]"
+      - run: python -m pytest -q

@@ -14,7 +14,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const [setup, unread, settings, adminRole] = await Promise.all([
     loadSetup(supabase),
     supabase.from("messages").select("id", { count: "exact", head: true }).eq("status", "new"),
-    publicSettings(supabase),
+    publicSettings(),
     platformAdminRole(user.email),
   ]);
   // The platform owner gets a way into the platform page. Nobody else sees that it exists.

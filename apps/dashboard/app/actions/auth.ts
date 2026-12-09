@@ -14,7 +14,7 @@ export async function sendLink(formData: FormData) {
   const supabase = await supabaseServer();
   // While staff have closed signups, only people who already have an account get a link. The reply
   // stays the same, so it still does not reveal who has an account.
-  const { signupsOpen } = await publicSettings(supabase);
+  const { signupsOpen } = await publicSettings();
   // The link returns to the address the visitor is on, so it works on every domain the site has.
   const site = await requestOrigin();
   const { error } = await supabase.auth.signInWithOtp({

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Feature } from "../core/admin-tools";
 import { supabaseServer } from "../supabase/server";
@@ -7,10 +8,10 @@ export type PublicSettings = { signupsOpen: boolean; announcement: string; tone:
 const OPEN: PublicSettings = { signupsOpen: true, announcement: "", tone: "info" };
 
 // The platform settings every visitor may know. If they cannot be read (for example before the
-// admin tools database update), signups stay open and nothing is announced.
-export async function publicSettings(client?: SupabaseClient): Promise<PublicSettings> {
+// admin tools database update), signups stay open and nothing is announced. Read once per request.
+export const publicSettings = cache(async (): Promise<PublicSettings> => {
   try {
-    const supabase = client ?? (await supabaseServer());
+    const supabase = await supabaseServer();
     const { data, error } = await supabase.rpc("platform_public_settings");
     const row = Array.isArray(data) ? data[0] : data;
     if (error || !row) return OPEN;
@@ -22,7 +23,7 @@ export async function publicSettings(client?: SupabaseClient): Promise<PublicSet
   } catch {
     return OPEN;
   }
-}
+});
 
 // Has staff turned this feature off for the organization? On unless the database says off.
 export async function featureOn(supabase: SupabaseClient, org: string, feature: Feature): Promise<boolean> {
