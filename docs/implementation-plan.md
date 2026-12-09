@@ -147,3 +147,11 @@ Asked for by the owner after the first call. Built without any new paid service.
 - **Ceilings.** 10 sources and 500 pieces per organization, 120 pieces per source, 200 open unanswered questions.
 
 Not verified: the reader has not been run against a real website from production (the build machine cannot reach the open web). Its request code was tested against a real local server, and its decisions against a simulated web. Voices other than the default have not been heard on a call. Arabic search quality is untested with real Arabic content.
+
+### Domain and sign-in email (2026-12-08, 21:30)
+
+- The owner bought hajib.ai at Hostinger. hajib.ai and www.hajib.ai are attached to the website project on Vercel (www redirects to the bare name). DNS is still at Hostinger and has to be pointed by the owner: `A @ 216.198.79.1` and `CNAME www 514399b4b582ef0a.vercel-dns-017.com` (values from Vercel's own recommendation for this project).
+- The site answers on more than one address, so sign-in links and payment returns now go back to whichever of our own addresses the visitor is using (`SITE_HOSTS`). An address that is not ours is never echoed.
+- Supabase allows `https://hajib.ai/auth/callback` as a sign-in return address. The Site URL setting moves to hajib.ai once the domain resolves.
+- Launch blocker found by the owner trying to sign up: Supabase's built-in mailer sends 2 emails an hour for the whole project and only to the project's own team. No customer can sign up until custom SMTP is on. The owner is connecting his Hostinger mailbox (smtp.hostinger.com, port 465).
+- Vercel's login wall does not cover custom domains, so the site is public at hajib.ai as soon as the DNS records exist. The owner was told before pointing it.

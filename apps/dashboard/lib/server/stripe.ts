@@ -1,6 +1,7 @@
 import "server-only";
 import Stripe from "stripe";
 import { config } from "./env";
+import { requestOrigin } from "./origin";
 
 let client: Stripe | null = null;
 
@@ -53,6 +54,7 @@ export async function createCheckoutUrl(input: {
   const s = stripe();
   const c = config();
   if (!s || !c.stripePrice) return null;
+  const origin = await requestOrigin();
   const session = await s.checkout.sessions.create({
     mode: "subscription",
     line_items: [{ price: c.stripePrice, quantity: 1 }],
@@ -60,8 +62,8 @@ export async function createCheckoutUrl(input: {
     ...(input.customerId ? { customer: input.customerId } : input.email ? { customer_email: input.email } : {}),
     subscription_data: { metadata: { organization_id: input.organizationId } },
     allow_promotion_codes: true,
-    success_url: `${c.siteUrl}/onboarding?paid=1`,
-    cancel_url: `${c.siteUrl}/onboarding?paid=0`,
+    success_url: `${origin}/onboarding?paid=1`,
+    cancel_url: `${origin}/onboarding?paid=0`,
   });
   return session.url;
 }
@@ -71,7 +73,7 @@ export async function createPortalUrl(customerId: string): Promise<string | null
   if (!s) return null;
   const session = await s.billingPortal.sessions.create({
     customer: customerId,
-    return_url: `${config().siteUrl}/dashboard/billing`,
+    return_url: `${await requestOrigin()}/dashboard/billing`,
   });
   return session.url;
 }
