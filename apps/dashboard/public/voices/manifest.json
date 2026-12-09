@@ -128,5 +128,25 @@
     "model": "fishaudio/s2.1-pro",
     "voice": "bf322df2096a46f18c579d0baa36f41d",
     "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
+  },
+  "rakan-en": {
+    "model": "gradium/default",
+    "voice": "bhy0BfTf4PCRtyEN",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "rakan-ar": {
+    "model": "gradium/default",
+    "voice": "bhy0BfTf4PCRtyEN",
+    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
+  },
+  "lulwa-en": {
+    "model": "gradium/default",
+    "voice": "DjFqCfJnU00O0JE8",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "lulwa-ar": {
+    "model": "gradium/default",
+    "voice": "DjFqCfJnU00O0JE8",
+    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
   }
 }
