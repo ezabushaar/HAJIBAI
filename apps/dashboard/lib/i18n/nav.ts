@@ -18,6 +18,7 @@ const NAV_KEYS: Record<string, string> = {
   "/dashboard/number": "nav.number",
   "/dashboard/billing": "nav.planBilling",
   "/dashboard/settings/team": "nav.team",
+  "/dashboard/account": "nav.account",
 };
 
 const GROUP_KEYS: Record<string, string> = {

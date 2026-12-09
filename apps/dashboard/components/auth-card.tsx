@@ -1,66 +1,162 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand-mark";
-import { sendLink } from "@/app/actions/auth";
+import { HtmlLang } from "@/components/html-lang";
+import { sendLink, sendPasswordReset, setPassword, signInWithPassword, signUpWithPassword } from "@/app/actions/auth";
+import { PasswordField } from "@/components/password-field";
 import { input, label, link } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
+import { translator, type Locale, type MessageKey } from "@/lib/i18n/messages";
 
-const ERRORS: Record<string, string> = {
-  email: "Enter a valid email address.",
-  rate: "A link was already sent to this address in the last minute. Check your inbox and spam folder. You can ask for a new one in a minute.",
-  failed: "The link could not be sent. Try again in a moment.",
-  link: "That sign-in link has expired or was already used. Request a new one.",
-};
+export type AuthMode = "login" | "signup" | "forgot" | "reset";
 
-// Sign in and sign up: the form on white, the brand's listening rings on the dark side.
-export function AuthCard({ mode, sent, error }: { mode: "login" | "signup"; sent: boolean; error?: string }) {
-  const signup = mode === "signup";
+const primary =
+  "inline-flex h-12 w-full items-center justify-center rounded-full bg-carbon text-[15px] font-medium text-white shadow-[0_8px_20px_-8px_rgba(11,16,21,0.5)] transition-[background-color,transform] hover:bg-graphite active:scale-[0.99] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600";
+
+function Sent({ title, body }: { title: string; body: string }) {
   return (
-    <main className="grid min-h-screen lg:grid-cols-[1fr_1.05fr]">
+    <div role="status" className="hj-pop mt-8 rounded-2xl bg-teal-50 p-5 ring-1 ring-teal-200">
+      <div className="flex items-center gap-2 font-semibold text-teal-900">
+        <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 6h16v12H4zM4 7l8 6 8-6" />
+        </svg>
+        {title}
+      </div>
+      <p className="mt-1 text-sm text-teal-900/80">{body}</p>
+    </div>
+  );
+}
+
+function EmailField({ t }: { t: ReturnType<typeof translator> }) {
+  return (
+    <div>
+      <label htmlFor="email" className={label}>{t("auth.email")}</label>
+      <input id="email" name="email" type="email" required autoComplete="email" placeholder="you@business.com" className={`${input} mt-1.5 h-12`} dir="ltr" />
+    </div>
+  );
+}
+
+// Sign in, create an account, forgot password and set a new password: the form on white, the
+// brand's listening rings on the dark side. Password is the default; an emailed link is the other way.
+export function AuthCard({
+  mode,
+  method = "password",
+  sent,
+  confirm,
+  error,
+  locale = "en",
+}: {
+  mode: AuthMode;
+  method?: "password" | "link";
+  sent?: boolean;
+  confirm?: boolean;
+  error?: string;
+  locale?: Locale;
+}) {
+  const t = translator(locale);
+  const pw = { showLabel: t("auth.show"), hideLabel: t("auth.hide") };
+  const errorText = error ? (t.maybe(`auth.error.${error}` as MessageKey) ?? t("auth.error.failed")) : null;
+  const titles: Record<AuthMode, MessageKey> = { login: "auth.loginTitle", signup: "auth.signupTitle", forgot: "auth.forgotTitle", reset: "auth.resetTitle" };
+  const intros: Record<AuthMode, MessageKey> = {
+    login: method === "link" ? "auth.loginLinkIntro" : "auth.loginIntro",
+    signup: method === "link" ? "auth.signupLinkIntro" : "auth.signupIntro",
+    forgot: "auth.forgotIntro",
+    reset: "auth.resetIntro",
+  };
+  const switchHref = (to: "password" | "link") => `/${mode}${to === "link" ? "?method=link" : ""}`;
+
+  let body: React.ReactNode;
+  if (mode === "signup" && confirm) {
+    body = <Sent title={t("auth.confirmTitle")} body={t("auth.confirmBody")} />;
+  } else if (sent) {
+    body = <Sent title={t("auth.sentTitle")} body={mode === "forgot" ? t("auth.resetSentBody") : t("auth.sentBody")} />;
+  } else if (mode === "reset") {
+    body = (
+      <form action={setPassword} className="mt-8 space-y-4">
+        <input type="hidden" name="from" value="reset" />
+        <PasswordField id="password" name="password" label={t("auth.newPassword")} autoComplete="new-password" rule={t("auth.rule")} ruleMet={t("auth.ruleMet")} {...pw} />
+        <PasswordField id="again" name="again" label={t("auth.again")} autoComplete="new-password" {...pw} />
+        <SubmitButton className={primary} pendingText={t("common.saving")}>{t("auth.savePassword")}</SubmitButton>
+      </form>
+    );
+  } else if (mode === "forgot") {
+    body = (
+      <form action={sendPasswordReset} className="mt-8 space-y-4">
+        <EmailField t={t} />
+        <SubmitButton className={primary} pendingText={t("auth.sending")}>{t("auth.sendReset")}</SubmitButton>
+      </form>
+    );
+  } else if (method === "link") {
+    body = (
+      <form action={sendLink} className="mt-8 space-y-4">
+        <input type="hidden" name="from" value={mode} />
+        <EmailField t={t} />
+        <SubmitButton className={primary} pendingText={t("auth.sending")}>{t("auth.sendLink")}</SubmitButton>
+      </form>
+    );
+  } else {
+    const signup = mode === "signup";
+    body = (
+      <form action={signup ? signUpWithPassword : signInWithPassword} className="mt-8 space-y-4">
+        <EmailField t={t} />
+        <PasswordField
+          id="password"
+          name="password"
+          label={t("auth.password")}
+          autoComplete={signup ? "new-password" : "current-password"}
+          rule={signup ? t("auth.rule") : undefined}
+          ruleMet={signup ? t("auth.ruleMet") : undefined}
+          {...pw}
+        />
+        {!signup ? (
+          <div className="-mt-1 text-end">
+            <Link href="/forgot" className={`${link} text-sm`}>{t("auth.forgotLink")}</Link>
+          </div>
+        ) : null}
+        <SubmitButton className={primary} pendingText={signup ? t("auth.creating") : t("auth.signingIn")}>
+          {signup ? t("auth.create") : t("auth.signIn")}
+        </SubmitButton>
+      </form>
+    );
+  }
+
+  const showSwitch = (mode === "login" || mode === "signup") && !sent && !confirm;
+  return (
+    <main lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className="grid min-h-screen lg:grid-cols-[1fr_1.05fr]">
+      <HtmlLang lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} />
       <div className="flex flex-col px-6 py-8 sm:px-12">
-        <Link href="/" className="w-fit rounded p-1 focus-visible:outline-2 focus-visible:outline-teal-600" aria-label="HAJIB.AI, home">
+        <Link href="/" className="w-fit rounded p-1 focus-visible:outline-2 focus-visible:outline-teal-600" aria-label={t("auth.home")}>
           <Wordmark className="h-[18px] w-auto text-carbon" />
         </Link>
-        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
-          <h1 className="text-[2rem] font-semibold leading-tight tracking-[-0.03em]">{signup ? "Create your account" : "Welcome back"}</h1>
-          <p className="mt-2 text-[15px] leading-relaxed text-neutral-600">
-            {signup
-              ? "Enter your work email. We send a link that signs you in, with no password to remember."
-              : "Enter your email and we send you a sign-in link."}
-          </p>
-          {sent ? (
-            <div role="status" className="mt-8 rounded-2xl bg-teal-50 p-5 ring-1 ring-teal-200">
-              <div className="flex items-center gap-2 font-semibold text-teal-900">
-                <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M4 6h16v12H4zM4 7l8 6 8-6" />
-                </svg>
-                Check your email
+        <div key={`${mode}-${method}`} className="hj-enter mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
+          <h1 className="text-[2rem] font-semibold leading-tight tracking-[-0.03em]">{t(titles[mode])}</h1>
+          <p className="mt-2 text-[15px] leading-relaxed text-neutral-600">{t(intros[mode])}</p>
+          {errorText ? <p role="alert" className="hj-shake mt-6 rounded-xl bg-danger-subtle px-4 py-3 text-sm text-danger-text">{errorText}</p> : null}
+          {body}
+          {showSwitch ? (
+            <div className="mt-6">
+              <div className="flex items-center gap-3 text-xs text-neutral-500">
+                <span className="h-px flex-1 bg-neutral-200" />
+                {t("auth.or")}
+                <span className="h-px flex-1 bg-neutral-200" />
               </div>
-              <p className="mt-1 text-sm text-teal-900/80">The sign-in link is on its way. Open it on this device.</p>
-            </div>
-          ) : (
-            <form action={sendLink} className="mt-8 space-y-4">
-              <input type="hidden" name="from" value={mode} />
-              <div>
-                <label htmlFor="email" className={label}>Work email</label>
-                <input id="email" name="email" type="email" required autoComplete="email" placeholder="you@business.com" className={`${input} mt-1.5 h-12`} />
-              </div>
-              <SubmitButton
-                className="inline-flex h-12 w-full items-center justify-center rounded-full bg-carbon text-[15px] font-medium text-white shadow-[0_8px_20px_-8px_rgba(11,16,21,0.5)] transition-colors hover:bg-graphite active:scale-[0.99] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
-                pendingText="Sending..."
+              <Link
+                href={switchHref(method === "link" ? "password" : "link")}
+                className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-full border border-neutral-300 text-sm font-medium text-carbon transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
               >
-                Email me a sign-in link
-              </SubmitButton>
-            </form>
-          )}
-          {error ? <p role="alert" className="mt-4 rounded-xl bg-danger-subtle px-4 py-3 text-sm text-danger-text">{ERRORS[error] ?? ERRORS.failed}</p> : null}
+                {method === "link" ? t("auth.usePassword") : t("auth.useLink")}
+              </Link>
+            </div>
+          ) : null}
           <p className="mt-8 text-sm text-neutral-600">
-            {signup ? "Already set up? " : "New to HAJIB.AI? "}
-            <Link href={signup ? "/login" : "/signup"} className={link}>{signup ? "Sign in" : "Create an account"}</Link>
+            {mode === "signup" ? t("auth.haveAccount") : mode === "login" ? t("auth.newHere") : null}{" "}
+            <Link href={mode === "login" ? "/signup" : "/login"} className={link}>
+              {mode === "login" ? t("auth.createLink") : mode === "signup" ? t("auth.signIn") : t("auth.backToSignIn")}
+            </Link>
           </p>
         </div>
       </div>
       <aside aria-hidden className="relative hidden overflow-hidden bg-carbon lg:block">
-        <svg viewBox="0 0 600 600" fill="none" className="absolute left-1/2 top-1/2 h-[60rem] w-[60rem] -translate-x-1/2 -translate-y-1/2 text-teal-400/30">
+        <svg viewBox="0 0 600 600" fill="none" className="hj-breathe absolute left-1/2 top-1/2 h-[60rem] w-[60rem] -translate-x-1/2 -translate-y-1/2 text-teal-400/30">
           {[50, 95, 140, 185, 230, 275].map((r, i) => (
             <circle key={r} cx="300" cy="300" r={r} stroke="currentColor" strokeWidth="1" opacity={0.6 - i * 0.08} />
           ))}
@@ -72,7 +168,7 @@ export function AuthCard({ mode, sent, error }: { mode: "login" | "signup"; sent
             ))}
           </div>
         </div>
-        <p className="absolute inset-x-0 bottom-12 px-12 text-center text-lg font-medium text-white/80">Every call deserves an answer.</p>
+        <p className="absolute inset-x-0 bottom-12 px-12 text-center text-lg font-medium text-white/80">{t("auth.tagline")}</p>
       </aside>
     </main>
   );

@@ -1,6 +1,6 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
-import { safeNextPath } from "@/lib/core/invites";
+import { authNextPath } from "@/lib/core/invites";
 import { supabaseServer } from "@/lib/supabase/server";
 
 const OTP_TYPES = new Set(["signup", "invite", "magiclink", "recovery", "email_change", "email"]);
@@ -10,7 +10,7 @@ const OTP_TYPES = new Set(["signup", "invite", "magiclink", "recovery", "email_c
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const supabase = await supabaseServer();
-  const home = `${origin}${safeNextPath(searchParams.get("next")) ?? "/dashboard"}`;
+  const home = `${origin}${authNextPath(searchParams.get("next")) ?? "/dashboard"}`;
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type");

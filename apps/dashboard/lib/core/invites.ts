@@ -41,6 +41,14 @@ export function safeNextPath(next: string | null | undefined): string | null {
   return m ? invitePath(m[1]!) : null;
 }
 
+// Where an emailed sign-in link may lead after signing in: an invitation, or the page that sets a
+// new password after a reset link. Nothing else, so a link can never send someone off the site.
+const AUTH_NEXT = new Set(["/reset-password"]);
+export function authNextPath(next: string | null | undefined): string | null {
+  if (next && AUTH_NEXT.has(next)) return next;
+  return safeNextPath(next);
+}
+
 // The token inside a safe next path, or null.
 export function tokenFromNextPath(next: string | null | undefined): string | null {
   const safe = safeNextPath(next);
