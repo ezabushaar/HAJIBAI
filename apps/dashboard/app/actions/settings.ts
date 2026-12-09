@@ -245,7 +245,14 @@ export async function bulkMessages(formData: FormData) {
   revalidatePath("/dashboard", "layout");
 }
 
-// How calls are handled: transcripts, silence, length, goodbye and the after-hours greeting.
+// The receptionist speaks English, Arabic, or both (following the caller). Anything else means both.
+function parseLanguages(raw: FormDataEntryValue | null): string[] {
+  const value = String(raw ?? "");
+  return value === "en" ? ["en"] : value === "ar" ? ["ar"] : ["en", "ar"];
+}
+
+// How calls are handled: transcripts, silence, length, goodbye, the after-hours greeting, the
+// language choice and the words speech recognition should expect.
 export async function saveCallHandling(formData: FormData) {
   const { supabase, org } = await manager(formData, CALLS);
   const silence = Number(formData.get("silence_seconds"));
@@ -261,6 +268,8 @@ export async function saveCallHandling(formData: FormData) {
       max_call_minutes: minutes,
       goodbye: String(formData.get("goodbye") ?? "").trim().slice(0, 300),
       after_hours_greeting: String(formData.get("after_hours_greeting") ?? "").trim().slice(0, 500),
+      languages: parseLanguages(formData.get("languages")),
+      vocabulary: String(formData.get("vocabulary") ?? "").trim().slice(0, 1000),
       updated_at: new Date().toISOString(),
     })
     .eq("organization_id", org.id);

@@ -46,7 +46,7 @@ export default async function Calls({ searchParams }: { searchParams: Promise<Re
   const { data: open } = openId
     ? await supabase
         .from("calls")
-        .select("id, caller_e164, started_at, duration_seconds, ended_reason, summary, tags, transcript")
+        .select("id, caller_e164, started_at, duration_seconds, ended_reason, summary, tags, transcript, reply_ms")
         .eq("id", openId)
         .maybeSingle()
     : { data: null };

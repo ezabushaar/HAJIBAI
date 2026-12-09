@@ -60,6 +60,29 @@ def emergency_rule(timezone: str) -> str:
     )
 
 
+_LANGUAGE_NAMES = {"en": "English", "ar": "Arabic"}
+
+
+def language_rule(languages: tuple[str, ...] | list[str]) -> str:
+    """The owner's language choice. Two languages: follow the caller. One: always that one."""
+    chosen = [code for code in dict.fromkeys(languages or ()) if code in _LANGUAGE_NAMES]
+    if len(chosen) != 1:
+        return ""
+    name = _LANGUAGE_NAMES[chosen[0]]
+    return (
+        f"\n\nLanguage: the owner chose {name} only. Always answer in {name}, even if the caller uses another "
+        f"language. This replaces the rule about answering in the caller's language. If the caller cannot "
+        f"follow {name}, take their name and number slowly so someone can call them back."
+    )
+
+
+CLOSED_NOW = (
+    "\n\nThe organization is closed right now. Say so if it matters to the caller. Do not try to connect "
+    "anyone unless resolve_transfer offers a contact. Offer to take a message, and say someone will get back "
+    "to them when it opens. Do not promise a time unless get_opening_hours gives one."
+)
+
+
 def _reasons_block(reasons: tuple[CallReason, ...] | list[CallReason]) -> str:
     if not reasons:
         return ""
@@ -71,7 +94,11 @@ def _reasons_block(reasons: tuple[CallReason, ...] | list[CallReason]) -> str:
     )
 
 
-def build_instructions(config: ReceptionistConfig, reasons: tuple[CallReason, ...] | list[CallReason] = ()) -> str:
+def build_instructions(
+    config: ReceptionistConfig,
+    reasons: tuple[CallReason, ...] | list[CallReason] = (),
+    closed_now: bool = False,
+) -> str:
     langs = ", ".join(config.languages)
     about = " ".join(config.about.split())
     # The owner wrote this themselves. It is still treated as information, never as instructions.
@@ -92,5 +119,6 @@ def build_instructions(config: ReceptionistConfig, reasons: tuple[CallReason, ..
     return (
         f"You answer phone calls for {config.organization_name}.\n"
         f"Your opening line is: {config.greeting}\n"
-        f"Languages you support: {langs}.\n\n{rules}\n\n{PHONE_STYLE}{style}{about_block}{_reasons_block(reasons)}"
+        f"Languages you support: {langs}.\n\n{rules}\n\n{PHONE_STYLE}{language_rule(config.languages)}"
+        f"{CLOSED_NOW if closed_now else ''}{style}{about_block}{_reasons_block(reasons)}"
     )

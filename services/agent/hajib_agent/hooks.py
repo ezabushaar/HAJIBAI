@@ -14,7 +14,7 @@ import urllib.request
 
 logger = logging.getLogger("hajib.hooks")
 
-TAGS = ("new_lead", "existing_customer", "urgent", "spam", "wrong_number")
+TAGS = ("new_lead", "existing_customer", "urgent", "upset", "spam", "wrong_number")
 WEBHOOK_TIMEOUT = 5.0
 
 

@@ -6,11 +6,19 @@ mapping). Caller ID and anything the caller says are never used to pick a tenant
 from __future__ import annotations
 
 import json
+import logging
 import re
 from dataclasses import dataclass
 
 from .models import ReceptionistConfig
 from .repository import TenantRepository
+
+logger = logging.getLogger("hajib.tenant")
+
+# Said when the database cannot be reached. Names no organization, because none could be checked.
+OUTAGE_GREETING = (
+    "Thank you for calling. I'm sorry, our phone system is having trouble right now. Please try again in a few minutes."
+)
 
 NEUTRAL_FALLBACK_GREETING = (
     "Thank you for calling. I'm sorry, we can't take your call right now. Please try again later."
@@ -29,13 +37,20 @@ class Fallback:
 
 
 def resolve_tenant(repo: TenantRepository, dialed_e164: str | None) -> TenantContext | Fallback:
-    """Unknown number, disabled route, or no published config: neutral fallback, no tenant data."""
+    """Unknown number, disabled route, or no published config: neutral fallback, no tenant data.
+
+    If the database cannot be reached the caller still hears a short apology instead of silence.
+    """
     if not dialed_e164:
         return Fallback()
-    org_id = repo.find_org_for_number(dialed_e164)
-    if org_id is None:
-        return Fallback()
-    config = repo.get_published_config(org_id)
+    try:
+        org_id = repo.find_org_for_number(dialed_e164)
+        if org_id is None:
+            return Fallback()
+        config = repo.get_published_config(org_id)
+    except Exception:
+        logger.exception("could not look up the organization for a call")
+        return Fallback(OUTAGE_GREETING)
     if config is None:
         return Fallback()
     return TenantContext(organization_id=org_id, config=config)
@@ -65,7 +80,11 @@ def web_test_org(job_metadata: str | None) -> str | None:
 def resolve_test_tenant(repo: TenantRepository, organization_id: str) -> TenantContext | Fallback:
     """A dashboard test call hears the receptionist as it is now, approved or still a draft."""
     load = getattr(repo, "get_test_config", None) or repo.get_published_config
-    config = load(organization_id)
+    try:
+        config = load(organization_id)
+    except Exception:
+        logger.exception("could not load the receptionist for a test call")
+        return Fallback(OUTAGE_GREETING)
     if config is None:
         return Fallback()
     return TenantContext(organization_id=organization_id, config=config)

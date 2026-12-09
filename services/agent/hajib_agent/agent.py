@@ -18,13 +18,14 @@ from datetime import date, datetime, timezone
 from livekit import api, rtc
 from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunContext, cli, function_tool
 
-from .calls import SUMMARY_INSTRUCTIONS, Transcript, choose_greeting, goodbye_for
+from .calls import SUMMARY_INSTRUCTIONS, Transcript, choose_greeting, closed_now, goodbye_for
+from .guards import LoopGuard, ReplyTimer, caller_mood, looks_like_spam, mood_tags
 from .fixtures import DEMO_A_NUMBER, demo_repository
 from .hooks import call_payload, clean_tags, notify_site, send_webhook
 from .lang import announce_language
 from .models import ToolResult
 from .prompt import build_instructions
-from .speech import MIN_UNHEARD_SPEECH, PHONE_TURN_HANDLING, TRANSCRIPTION_TIMEOUT, phrase, stt_keyterms
+from .speech import MIN_UNHEARD_SPEECH, PHONE_TURN_HANDLING, TRANSCRIPTION_TIMEOUT, phrase, vocabulary_terms
 from .repository import TenantRepository
 from .tenant import Fallback, resolve_tenant, resolve_test_tenant, web_test_org
 from .tools import ToolBox
@@ -82,7 +83,7 @@ def tts_for(voice_name: str | None, speed: str | None = None):
     )
 
 
-def session_options(config) -> dict:
+def session_options(config, contact_labels: list[str] | None = None) -> dict:
     """Everything AgentSession is built with for one phone call. Argument names checked against 1.9.1.
 
     Turn-taking is pinned for phone lines (see speech.py). The organization's name is given to the
@@ -97,7 +98,7 @@ def session_options(config) -> dict:
         "user_away_timeout": float(config.silence_seconds) if config else 15.0,
     }
     if config is not None:
-        terms = stt_keyterms(config.organization_name)
+        terms = vocabulary_terms(config.organization_name, contact_labels or [], config.vocabulary)
         if terms:
             options["stt_context_options"] = {"keyterms": terms}
     return options
@@ -260,7 +261,14 @@ async def entrypoint(ctx: JobContext) -> None:
             logger.exception("could not check the blocked list")
 
     config = None if isinstance(resolved, Fallback) else resolved.config
-    session = AgentSession(**session_options(config))
+    # Names of the people and desks a caller may ask for, so speech recognition expects them.
+    contact_labels: list[str] = []
+    if config is not None:
+        try:
+            contact_labels = [c.label for c in await asyncio.to_thread(repo.contacts, resolved.organization_id) if c.enabled and c.approved]
+        except Exception:
+            logger.exception("could not load contact names for speech recognition")
+    session = AgentSession(**session_options(config, contact_labels))
 
     if isinstance(resolved, Fallback):
         await session.start(agent=Agent(instructions="Say the given sentence once, then stop."), room=ctx.room, record=False)
@@ -279,6 +287,18 @@ async def entrypoint(ctx: JobContext) -> None:
     call_id = ""
     ended = {"reason": "caller_hung_up", "done": False}
     transcript = Transcript()
+    auto_tags: list[str] = []
+    caller_lines: list[str] = []
+    loop_guard = LoopGuard()
+    reply_timer = ReplyTimer()
+    # A number that keeps calling and hanging up is marked as spam for the owner. The call still goes ahead.
+    recent_calls = getattr(repo, "recent_calls", None)
+    if caller and recent_calls is not None and not web_test:
+        try:
+            if looks_like_spam(await asyncio.to_thread(recent_calls, org, caller), datetime.now(timezone.utc)):
+                auto_tags.append("spam")
+        except Exception:
+            logger.exception("could not check for repeated short calls")
     record_call = getattr(repo, "record_call", None)
     finish_call = getattr(repo, "finish_call", None)
     save_details = getattr(repo, "save_call_details", None)
@@ -291,14 +311,33 @@ async def entrypoint(ctx: JobContext) -> None:
         except Exception:
             logger.exception("could not record the start of the call")
 
-    if config.transcripts_enabled:
+    @session.on("conversation_item_added")
+    def _keep(ev) -> None:
+        item = ev.item
+        text = getattr(item, "text_content", None)
+        role = getattr(item, "role", "")
+        if not text:
+            return
+        if config.transcripts_enabled:
+            transcript.add(role, text)
+        if role == "user":
+            # Kept in memory for this call only, to mark urgent or upset callers. Never saved unless
+            # the owner turned transcripts on.
+            caller_lines.append(text[:500])
+            del caller_lines[:-40]
+        elif role == "assistant" and loop_guard.add(text) and not ended["done"]:
+            asyncio.create_task(_stuck())
 
-        @session.on("conversation_item_added")
-        def _keep(ev) -> None:
-            item = ev.item
-            text = getattr(item, "text_content", None)
-            if text:
-                transcript.add(getattr(item, "role", ""), text)
+    @session.on("user_state_changed")
+    def _caller_turn(ev) -> None:
+        if getattr(ev, "old_state", None) == "speaking" and getattr(ev, "new_state", None) == "listening":
+            # The SDK backdates speech_timestamp to when the caller really stopped, when it knows.
+            reply_timer.caller_stopped(getattr(ev, "speech_timestamp", None) or getattr(ev, "created_at", None) or time.time())
+
+    @session.on("agent_state_changed")
+    def _receptionist_turn(ev) -> None:
+        if getattr(ev, "new_state", None) == "speaking":
+            reply_timer.receptionist_started(getattr(ev, "created_at", None) or time.time())
 
     agent_ref: dict = {}
 
@@ -317,6 +356,14 @@ async def entrypoint(ctx: JobContext) -> None:
         except Exception:
             logger.exception("could not say goodbye")
         await hang_up()
+
+    async def _stuck() -> None:
+        # The receptionist has said the same thing three times: stop going round in circles.
+        try:
+            await session.say(phrase("loop", _language()), allow_interruptions=False).wait_for_playout()
+        except Exception:
+            logger.exception("could not say the loop line")
+        await end_call("loop")
 
     async def _summary() -> str | None:
         if not transcript.caller_spoke():
@@ -347,11 +394,16 @@ async def entrypoint(ctx: JobContext) -> None:
             if save_details is not None:
                 kept = transcript.turns if config.transcripts_enabled else None
                 summary = await _summary() if config.transcripts_enabled else None
-                tags = clean_tags(agent_ref["agent"].tags) if agent_ref.get("agent") else []
+                chosen = list(agent_ref["agent"].tags) if agent_ref.get("agent") else []
+                tags = clean_tags(chosen + auto_tags + mood_tags(caller_mood(caller_lines)))
+                reply_ms = reply_timer.median_ms()
                 try:
-                    await asyncio.to_thread(save_details, org, call_id, kept, summary, ended["reason"], tags)
+                    await asyncio.to_thread(save_details, org, call_id, kept, summary, ended["reason"], tags, reply_ms)
                 except TypeError:
-                    await asyncio.to_thread(save_details, org, call_id, kept, summary, ended["reason"])
+                    try:
+                        await asyncio.to_thread(save_details, org, call_id, kept, summary, ended["reason"], tags)
+                    except TypeError:
+                        await asyncio.to_thread(save_details, org, call_id, kept, summary, ended["reason"])
                 if config.webhook_url:
                     payload = call_payload(
                         call_id=call_id, organization_name=config.organization_name, caller=caller,
@@ -405,11 +457,14 @@ async def entrypoint(ctx: JobContext) -> None:
     hours_for = getattr(repo, "hours", None)
     exceptions_for = getattr(repo, "exceptions", None)
     greeting = config.greeting
+    is_closed = False
     try:
         if hours_for is not None and exceptions_for is not None:
             windows = await asyncio.to_thread(hours_for, org)
             exceptions = await asyncio.to_thread(exceptions_for, org)
-            greeting = choose_greeting(config, windows, exceptions, datetime.now(timezone.utc))
+            now = datetime.now(timezone.utc)
+            greeting = choose_greeting(config, windows, exceptions, now)
+            is_closed = closed_now(windows, exceptions, now, config.timezone)
     except Exception:
         logger.exception("could not choose the greeting, using the usual one")
     if config.transcripts_enabled:
@@ -434,14 +489,14 @@ async def entrypoint(ctx: JobContext) -> None:
         if caller and remember is not None and not known_name:
             asyncio.get_event_loop().run_in_executor(None, remember, org, caller, name)
 
-    instructions = build_instructions(config, reasons)
+    instructions = build_instructions(config, reasons, closed_now=is_closed)
     if known_name:
         instructions += (
             f"\n\nThis caller has called before and gave the name {' '.join(known_name.split())[:60]}. "
             "Use the name warmly once, for example after they say what they need. If they say it is someone else, drop it."
         )
     instructions += (
-        "\n\nWhen it is clear, call tag_call: new_lead for a possible new customer, existing_customer, urgent, spam or wrong_number."
+        "\n\nWhen it is clear, call tag_call: new_lead for a possible new customer, existing_customer, urgent, upset, spam or wrong_number."
     )
     agent = Receptionist(box, instructions, end_call=end_call, on_name=_remember_name)
     agent_ref["agent"] = agent

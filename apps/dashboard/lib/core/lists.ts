@@ -15,7 +15,7 @@ export const pageRange = (page: number, size: number = PAGE_SIZE): [number, numb
 export const pageCount = (total: number | null | undefined, size: number = PAGE_SIZE) => Math.max(1, Math.ceil((total ?? 0) / size));
 
 // How a call ended, as the agent records it.
-export const ENDED_KEYS = ["caller_hung_up", "receptionist_ended", "silence", "time_limit"] as const;
+export const ENDED_KEYS = ["caller_hung_up", "receptionist_ended", "silence", "time_limit", "loop"] as const;
 
 export type CallFilter = {
   from: string | null;

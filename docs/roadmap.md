@@ -64,20 +64,20 @@ Status: `todo`, `doing`, `done`.
 | # | Item | Tier | Status |
 |---|------|------|--------|
 | 36 | Opt-in call transcripts, off by default, with a caller notice when on | B | todo |
-| 37 | Call summaries written by the model at the end of each call | A | todo |
-| 38 | Sentiment and urgency on each call (calm, upset, urgent) | A | todo |
-| 39 | Better knowledge search: synonyms and Arabic stemming | A | todo |
+| 37 | Call summaries written by the model at the end of each call | A | done |
+| 38 | Sentiment and urgency on each call (calm, upset, urgent) | A | done |
+| 39 | Better knowledge search: synonyms and Arabic stemming | A | done |
 | 40 | Knowledge freshness: re-read the website weekly and show what changed | A | todo |
-| 41 | Per-organization vocabulary (product names, staff names) passed to speech recognition | A | todo |
-| 42 | Spell-back of phone numbers and names before saving a message | A | todo |
+| 41 | Per-organization vocabulary (product names, staff names) passed to speech recognition | A | done |
+| 42 | Spell-back of phone numbers and names before saving a message | A | done |
 | 43 | Holiday calendar presets (US federal, Islamic holidays) as one-tap closures | A | todo |
-| 44 | After-hours mode: different greeting and message-only flow | A | todo |
-| 45 | Language choice: always English, always Arabic, or follow the caller | A | todo |
-| 46 | Agent test suite of scripted conversations run on every change | A | todo |
-| 47 | Latency budget: measure time to first word per call and show it to staff | A | todo |
-| 48 | Graceful fallback greeting when the database cannot be reached | A | todo |
-| 49 | Silence and loop detection: end politely instead of repeating | A | todo |
-| 50 | Spam caller detection from repeated short calls | A | todo |
+| 44 | After-hours mode: different greeting and message-only flow | A | done |
+| 45 | Language choice: always English, always Arabic, or follow the caller | A | done |
+| 46 | Agent test suite of scripted conversations run on every change | A | done |
+| 47 | Latency budget: measure time to first word per call and show it to staff | A | done |
+| 48 | Graceful fallback greeting when the database cannot be reached | A | done |
+| 49 | Silence and loop detection: end politely instead of repeating | A | done |
+| 50 | Spam caller detection from repeated short calls | A | done |
 
 ## 5. Bookings, orders and transfers
 

@@ -10,6 +10,7 @@ export const ENDED: Record<string, string> = {
   receptionist_ended: "Ended by the receptionist",
   silence: "Ended after silence",
   time_limit: "Reached the time limit",
+  loop: "Ended when the receptionist could not help",
 };
 
 export type CallSummary = {
@@ -21,7 +22,10 @@ export type CallSummary = {
   summary: string | null;
   tags?: string[] | null;
 };
-export type CallFull = CallSummary & { transcript: unknown };
+export type CallFull = CallSummary & { transcript: unknown; reply_ms?: number | null };
+
+// How long the caller typically waited for a reply, said the way people say it.
+export const replyTime = (ms: number | null | undefined) => (ms == null ? null : `${(ms / 1000).toFixed(1)} s`);
 type Turn = { role: string; text: string };
 
 export const callerName = (call: Pick<CallSummary, "caller_e164">) => (call.caller_e164 ? formatPhone(call.caller_e164) : "Unknown caller");
@@ -46,6 +50,11 @@ export function CallDetail({ call, headingLevel = 2, name }: { call: CallFull; h
             {call.duration_seconds != null ? <>, <span className="font-mono tabular-nums">{clock(call.duration_seconds)}</span> long</> : ""}
             {call.ended_reason ? `. ${ENDED[call.ended_reason] ?? call.ended_reason}.` : ""}
           </p>
+          {replyTime(call.reply_ms) ? (
+            <p className="mt-1 text-xs text-slate" title="The middle value of how long the caller waited between finishing and hearing the first word back.">
+              Typical wait for a reply: <span className="font-mono tabular-nums">{replyTime(call.reply_ms)}</span>
+            </p>
+          ) : null}
           <div className="mt-2"><TagChips tags={call.tags} /></div>
         </div>
         {call.caller_e164 ? (

@@ -24,6 +24,7 @@ class ReceptionistConfig:
     speaking_speed: str = "normal"  # slow, normal or fast
     style_examples: str = ""  # the owner's own example lines, used as style only
     webhook_url: str = ""  # https address that receives each call's summary
+    vocabulary: str = ""  # the owner's words for speech recognition: product and staff names
 
 
 @dataclass(frozen=True)

@@ -10,6 +10,7 @@ const TAGS: Record<string, string> = {
   new_lead: "New lead",
   existing_customer: "Customer",
   urgent: "Urgent",
+  upset: "Upset",
   spam: "Spam",
   wrong_number: "Wrong number",
 };

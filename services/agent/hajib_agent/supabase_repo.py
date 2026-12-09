@@ -163,6 +163,7 @@ class SupabaseRepository:
             speaking_speed=str(r.get("speaking_speed") or "normal"),
             style_examples=str(r.get("style_examples") or ""),
             webhook_url=str(r.get("webhook_url") or ""),
+            vocabulary=str(r.get("vocabulary") or ""),
         )
 
     def hours(self, organization_id: str) -> list[HoursWindow]:
@@ -297,6 +298,32 @@ class SupabaseRepository:
         created = self._post("calls", row)
         return str(created[0]["id"]) if created else ""
 
+    def recent_calls(self, organization_id: str, caller_e164: str | None, limit: int = 20) -> list[tuple[datetime, int | None]]:
+        """(started_at, duration_seconds) of this number's latest calls, newest first."""
+        if not organization_id:
+            raise ValueError("organization_id is required")
+        if not caller_e164:
+            return []
+        query = urllib.parse.urlencode(
+            {
+                "select": "started_at,duration_seconds",
+                "organization_id": f"eq.{organization_id}",
+                "caller_e164": f"eq.{caller_e164}",
+                "order": "started_at.desc",
+                "limit": str(max(1, min(limit, 50))),
+            }
+        )
+        rows = self._send("GET", f"{self._base}/calls?{query}", self._headers, None) or []
+        out = []
+        for row in rows:
+            try:
+                at = datetime.fromisoformat(str(row["started_at"]).replace("Z", "+00:00"))
+            except (KeyError, ValueError):
+                continue
+            seconds = row.get("duration_seconds")
+            out.append((at, None if seconds is None else int(seconds)))
+        return out
+
     def is_blocked(self, organization_id: str, caller_e164: str | None) -> bool:
         if not caller_e164:
             return False
@@ -330,10 +357,13 @@ class SupabaseRepository:
         summary: str | None,
         ended_reason: str,
         tags: list[str] | None = None,
+        reply_ms: int | None = None,
     ) -> None:
         patch: dict = {"ended_reason": ended_reason[:40]}
         if tags:
             patch["tags"] = tags
+        if reply_ms is not None:
+            patch["reply_ms"] = max(0, min(int(reply_ms), 600000))
         if transcript is not None:
             patch["transcript"] = transcript
         if summary:

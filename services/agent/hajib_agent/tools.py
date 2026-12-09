@@ -10,7 +10,7 @@ from .hours import WEEKDAYS, describe_hours, evaluate_hours
 from .models import Message, ToolResult, TransferAttempt, KnowledgeItem
 from .repository import TenantRepository
 from .search import rank, snippet
-from .speech import ascii_digits, phone_digits, read_back_number
+from .speech import ascii_digits, phone_digits, read_back_number, spell_out
 from .tenant import TenantContext
 
 URGENCIES = {"normal", "urgent"}
@@ -184,7 +184,16 @@ class ToolBox:
         """
         callback = ascii_digits(callback).strip()
         if _EMAIL.match(callback):
-            return ToolResult(ok=True, data={"kind": "email", "callback": callback, "next": "spell it back and ask if it is right"})
+            return ToolResult(
+                ok=True,
+                data={
+                    "kind": "email",
+                    "callback": callback,
+                    "spelled_en": spell_out(callback, "en"),
+                    "spelled_ar": spell_out(callback, "ar"),
+                    "next": "say the spelled version in the caller's language, then ask if it is right",
+                },
+            )
         if not _PHONE.match(callback):
             return ToolResult(ok=False, data={"reason": "invalid_callback", "next": "ask for the number again, a few digits at a time"})
         digits = phone_digits(callback)

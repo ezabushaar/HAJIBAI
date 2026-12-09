@@ -16,7 +16,7 @@ export default async function CallPage({ params }: { params: Promise<{ id: strin
   // Row level security limits this to the signed-in user's own organization.
   const { data: call } = await supabase
     .from("calls")
-    .select("id, caller_e164, started_at, duration_seconds, ended_reason, summary, tags, transcript")
+    .select("id, caller_e164, started_at, duration_seconds, ended_reason, summary, tags, transcript, reply_ms")
     .eq("id", id)
     .maybeSingle();
   if (!call) notFound();
