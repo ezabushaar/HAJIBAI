@@ -12,6 +12,8 @@ export const USAGE_ERRORS: Record<string, string> = {
   input: "That request was not valid. Nothing was changed.",
   not_found: "That organization no longer exists.",
   no_db: "The server database key is not set.",
+  role: "Your staff role does not allow this change. Ask an owner.",
+  rate: "Too many changes in a short time. Wait a minute and try again. Nothing was changed.",
   failed: "That did not save. Nothing was changed. Try again.",
 };
 

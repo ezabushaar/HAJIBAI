@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { actionErrorCode, UUID_RE } from "@/lib/core/admin";
 import { checkPlanMinutesAction, checkUsageAction } from "@/lib/core/usage";
-import { requirePlatformAdmin, serverDbReady } from "@/lib/server/admin";
+import { adminGate, serverDbReady } from "@/lib/server/admin";
 import { adminDb } from "@/lib/server/admin-db";
 
 // Staff controls for included minutes. Same pattern as the other admin actions: check the caller,
@@ -13,11 +13,13 @@ import { adminDb } from "@/lib/server/admin-db";
 
 // Raise (or reset) one organization's cap and choose what happens at the limit.
 export async function adminUsageAction(formData: FormData) {
-  const user = await requirePlatformAdmin();
+  const gate = await adminGate("account");
   const orgId = String(formData.get("org") ?? "");
   if (!UUID_RE.test(orgId)) redirect("/admin/orgs");
   // Own parameter names, so the page's other forms do not show these messages too.
   const back = (q: string) => redirect(`/admin/orgs/${orgId}?${q}#usage`);
+  if (!gate.ok) return back(`usage_error=${gate.code}`);
+  const { user } = gate;
   if (!serverDbReady()) back("usage_error=no_db");
 
   const checked = checkUsageAction({
@@ -43,8 +45,10 @@ export async function adminUsageAction(formData: FormData) {
 
 // Included minutes for a whole plan. Empty means no cap for that plan.
 export async function adminPlanMinutesAction(formData: FormData) {
-  const user = await requirePlatformAdmin();
+  const gate = await adminGate("settings");
   const back = (q: string) => redirect(`/admin/status?${q}#allowances`);
+  if (!gate.ok) return back(`error=${gate.code}`);
+  const { user } = gate;
   if (!serverDbReady()) back("error=no_db");
   const checked = checkPlanMinutesAction({
     plan: formData.get("plan"),
