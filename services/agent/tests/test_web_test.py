@@ -86,3 +86,29 @@ def test_dashboard_test_calls_never_dial_staff():
 
     source = (Path(__file__).resolve().parents[1] / "hajib_agent" / "agent.py").read_text(encoding="utf-8")
     assert "NoCarrierDialer() if web_test else dialer_from_env(" in source
+
+
+def test_phone_test_mode_is_read_from_the_dispatch():
+    from hajib_agent.tenant import test_call
+
+    assert test_call(json.dumps({"mode": "phone_test", "org_id": ORG})) == (ORG, "phone_test")
+    assert test_call(json.dumps({"mode": "web_test", "org_id": ORG})) == (ORG, "web_test")
+    assert test_call(json.dumps({"mode": "outbound_spam", "org_id": ORG})) is None
+
+
+def test_test_call_script_only_accepts_us_and_canada_numbers():
+    import importlib.util
+    import pathlib
+
+    import pytest
+
+    path = pathlib.Path(__file__).resolve().parents[1] / "scripts" / "test_call_me.py"
+    spec = importlib.util.spec_from_file_location("test_call_me", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.clean_number("(317) 555-0101") == "+13175550101"
+    assert mod.clean_number("+1 317 555 0101") == "+13175550101"
+    for bad in ["+966501234567", "+44 20 7946 0958", "911", "+1 900 555 0101x", "+10005550101"]:
+        with pytest.raises(ValueError):
+            mod.clean_number(bad)
+    assert mod.masked("+13175550101") == "+1******0101"

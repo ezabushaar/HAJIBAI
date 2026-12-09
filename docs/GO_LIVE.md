@@ -117,3 +117,10 @@ Each is a paste into a web form. Nothing goes through chat.
 - `SMTP_PASSWORD`: turns on the email after each call, sent from ez@hajib.ai through smtp.hostinger.com:465. Optional overrides: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_FROM`.
 - The voice agent asks `https://hajib.ai/api/calls/notify` to send the email. Set `HAJIB_SITE_URL` on the agent only if the site moves.
 - New keys apply only after a new deploy.
+
+## Outbound calling (set up 2026-12-09)
+
+- Twilio trunk livekit-hajibai: Termination SIP URI hajibai.pstn.twilio.com, credential list livekit-outbound (user hajib-livekit; the password is only in the owner's password manager, Twilio and LiveKit).
+- LiveKit outbound trunk twilio-outbound: ST_FmiHSwLPfKdg (numbers "*"). Override with LIVEKIT_SIP_OUTBOUND_TRUNK_ID.
+- Test: GitHub Actions "Test call me", or Smart features, "Call my phone" in the dashboard.
+- Geo permissions: low-risk countries only (US and Canada, UK, France, Germany, Israel, India, Japan, Australia, Brazil). No high-risk countries.

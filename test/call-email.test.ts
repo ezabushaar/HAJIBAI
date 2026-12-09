@@ -47,3 +47,14 @@ describe("test call allowance", () => {
     expect(testCallsLeft(99)).toBe(0);
   });
 });
+
+describe("test call numbers", () => {
+  it("allows US and Canada numbers only, never premium or service numbers", async () => {
+    const { testCallNumber } = await import("../apps/dashboard/lib/core/call-email.js");
+    expect(testCallNumber("(317) 555-0101")).toBe("+13175550101");
+    expect(testCallNumber("+1 416 555 0101")).toBe("+14165550101");
+    for (const bad of ["+966501234567", "+442079460958", "911", "+19005550101", "+19765550101", "+14115550101", "", "abc"]) {
+      expect(testCallNumber(bad)).toBeNull();
+    }
+  });
+});

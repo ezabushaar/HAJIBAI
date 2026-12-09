@@ -40,7 +40,7 @@ from .models import ToolResult
 from .prompt import build_instructions
 from .speech import MIN_UNHEARD_SPEECH, PHONE_TURN_HANDLING, TRANSCRIPTION_TIMEOUT, phrase, stt_keyterms
 from .repository import TenantRepository
-from .tenant import Fallback, TenantContext, call_test_number, resolve_tenant, resolve_test_tenant, web_test_org
+from .tenant import Fallback, TenantContext, call_test_number, resolve_tenant, resolve_test_tenant, test_call
 from .tools import ToolBox
 from .usage import apply_usage, check_usage
 from .personas import speed_options
@@ -365,22 +365,26 @@ async def entrypoint(ctx: JobContext) -> None:
 
     # Tenant comes from the number the carrier delivered the call to, never from caller ID.
     # A test call from the dashboard names its organization in the dispatch the website created.
-    test_org = None
-    if participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP:
+    test = test_call(getattr(ctx.job, "metadata", None))
+    test_org, test_mode = test if test else (None, "")
+    if test_org:
+        dialed = None
+    elif participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP:
         dialed = participant.attributes.get("sip.trunkPhoneNumber")
     elif os.environ.get("HAJIB_DEMO_MODE") == "1":
         dialed = os.environ.get("HAJIB_DEMO_NUMBER", DEMO_A_NUMBER)  # browser test, demo only
     else:
-        # A test call from the dashboard ("Talk to it now") names its organization in the dispatch
-        # the website created. A scripted test call (scripts/call_test.py) may stand in for a number
-        # the owner listed in HAJIB_TEST_NUMBERS. Nothing else gets a tenant without a carrier.
-        metadata = getattr(ctx.job, "metadata", None)
-        test_org = web_test_org(metadata)
-        dialed = None if test_org else call_test_number(metadata, os.environ.get("HAJIB_TEST_NUMBERS"))
+        # A scripted test call (scripts/call_test.py) may stand in for a number the owner listed in
+        # HAJIB_TEST_NUMBERS. Nothing else gets a tenant without a carrier.
+        dialed = call_test_number(getattr(ctx.job, "metadata", None), os.environ.get("HAJIB_TEST_NUMBERS"))
 
     repo = load_repository()
     resolved = resolve_test_tenant(repo, test_org) if test_org else resolve_tenant(repo, dialed)
-    caller = participant.attributes.get("sip.phoneNumber") if participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP else None
+    caller = (
+        participant.attributes.get("sip.phoneNumber")
+        if participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP and not test_org
+        else None
+    )
 
     async def hang_up() -> None:
         try:
@@ -413,7 +417,7 @@ async def entrypoint(ctx: JobContext) -> None:
     web_test = bool(test_org)
     if web_test:
         # Test calls are short, are not logged as calls and do not count toward the trial.
-        config = dataclasses.replace(config, max_call_minutes=min(config.max_call_minutes, 5), webhook_url="")
+        config = dataclasses.replace(config, max_call_minutes=min(config.max_call_minutes, 5 if test_mode == "web_test" else 3), webhook_url="")
     # Included minutes: checked alongside the other start-up reads, never for longer than a moment.
     # It fails open (see usage.py), so a slow database never leaves a caller unanswered.
     usage_task = asyncio.create_task(check_usage(getattr(repo, "usage_check", None), org))
@@ -548,6 +552,12 @@ async def entrypoint(ctx: JobContext) -> None:
             greeting = choose_greeting(config, windows, exceptions, datetime.now(timezone.utc))
     except Exception:
         logger.exception("could not choose the greeting, using the usual one")
+    # The receptionist is calling the owner's phone for a test: say why, instead of "thanks for calling".
+    if test_mode == "phone_test":
+        greeting = (
+            f"Hi, this is the AI receptionist for {config.organization_name}, calling for the test you asked for. "
+            "Talk to me the way one of your customers would."
+        )
     # Honest from the first sentence: if the owner's greeting does not say it is an AI, add it.
     if not _says_ai(greeting):
         greeting = f"{greeting} {phrase('ai_intro', 'ar' if _is_arabic(greeting) else 'en')}"
