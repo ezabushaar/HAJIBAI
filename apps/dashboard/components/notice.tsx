@@ -66,6 +66,8 @@ const SAVED: Record<string, string> = {
   about: "Description saved.",
   timezone: "Time zone saved.",
   handling: "Call handling saved.",
+  emails_on: "Saved. You get an email after each call.",
+  emails_off: "Saved. Call emails are off.",
 };
 
 export function SavedNote({ code }: { code?: string }) {

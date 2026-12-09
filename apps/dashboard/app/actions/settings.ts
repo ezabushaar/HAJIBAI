@@ -334,3 +334,11 @@ export async function saveWebhook(formData: FormData) {
   redirect(`${CALLS}?saved=webhook#integrations`);
 }
 
+
+export async function saveEmailAlerts(formData: FormData) {
+  const { supabase, org } = await manager(formData, CALLS);
+  const on = formData.get("email_alerts") === "1";
+  const { error } = await supabase.from("receptionist_configs").update({ email_alerts: on, updated_at: new Date().toISOString() }).eq("organization_id", org.id);
+  if (error) redirect(`${CALLS}?error=failed#emails`);
+  redirect(`${CALLS}?saved=${on ? "emails_on" : "emails_off"}#emails`);
+}

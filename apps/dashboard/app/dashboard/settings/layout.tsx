@@ -1,5 +1,6 @@
 import { PageHeader } from "@/components/page";
 import { ReceptionistTabs } from "@/components/receptionist-tabs";
+import { TestCall } from "@/components/test-call";
 import { pill } from "@/components/ui";
 import { integrationStatus } from "@/lib/server/env";
 import { requireOrg } from "@/lib/supabase/server";
@@ -7,13 +8,15 @@ import { requireOrg } from "@/lib/supabase/server";
 
 export default async function SettingsLayout({ children }: { children: React.ReactNode }) {
   const { supabase } = await requireOrg();
-  const { data: cfg } = await supabase.from("receptionist_configs").select("published").maybeSingle();
+  const { data: cfg } = await supabase.from("receptionist_configs").select("published, greeting").maybeSingle();
   // "Live" is only said when the phone service is really answering, not just because it is approved.
-  const answering = integrationStatus().voiceServiceLive;
+  const status = integrationStatus();
+  const answering = status.voiceServiceLive;
   const published = !!cfg?.published;
   return (
     <div>
       <PageHeader
+        actions={status.webTestCalls && cfg?.greeting ? <TestCall label="Test it in your browser" /> : null}
         title={
           <>
             Receptionist

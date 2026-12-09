@@ -17,6 +17,8 @@ export function config() {
   const lkSecret = v("LIVEKIT_API_SECRET");
   const lkTrunk = v("LIVEKIT_INBOUND_TRUNK_ID");
   const max = Number(v("MAX_PLATFORM_NUMBERS") ?? "5");
+  const smtpPass = v("SMTP_PASSWORD");
+  const smtpPort = Number(v("SMTP_PORT") ?? "465");
   return {
     siteUrl: (v("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000").replace(/\/$/, ""),
     supabaseUrl: v("NEXT_PUBLIC_SUPABASE_URL"),
@@ -32,6 +34,19 @@ export function config() {
       lkUrl && lkKey && lkSecret && lkTrunk
         ? { url: lkUrl.replace(/^ws/, "http"), key: lkKey, secret: lkSecret, inboundTrunkId: lkTrunk }
         : null,
+    // Browser test calls need only the LiveKit address and a key, not the phone trunk.
+    livekitWeb: lkUrl && lkKey && lkSecret ? { wsUrl: lkUrl.replace(/^http/, "ws"), httpUrl: lkUrl.replace(/^ws/, "http"), key: lkKey, secret: lkSecret } : null,
+    // Outgoing email (the note to the owner after each call). Host, user and sender have defaults
+    // for the hajib.ai mailbox; only the password is a secret.
+    smtp: smtpPass
+      ? {
+          host: v("SMTP_HOST") ?? "smtp.hostinger.com",
+          port: Number.isFinite(smtpPort) ? smtpPort : 465,
+          user: v("SMTP_USER") ?? "ez@hajib.ai",
+          pass: smtpPass,
+          from: v("SMTP_FROM") ?? "HAJIB.AI <ez@hajib.ai>",
+        }
+      : null,
     // Is the phone service really answering? The owner sets this to 1 after the voice agent is
     // deployed and a real test call was answered. Until then the dashboard says plainly that calls
     // are not answered yet, instead of calling an approved receptionist "live".
@@ -65,6 +80,8 @@ export function integrationStatus() {
     stripeMode,
     carrier: !!c.twilio,
     voicePlatform: !!c.livekit,
+    webTestCalls: !!(c.livekitWeb && c.serviceKey),
+    callEmails: !!(c.smtp && c.serviceKey),
     voiceServiceLive: c.voiceServiceLive,
     provisioningSwitch: c.provisioningEnabled,
     maxPlatformNumbers: c.maxPlatformNumbers,

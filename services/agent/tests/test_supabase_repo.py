@@ -260,3 +260,18 @@ def test_a_trial_with_a_broken_end_date_is_not_answered(repo, api):
     api.tables["organizations"] = [{"id": ORG_A, "status": "active"}]
     api.tables["billing_accounts"] = [{**_trial(5), "trial_ends_at": None}]
     assert repo.find_org_for_number("+15550100001") is None
+
+
+def test_test_config_returns_a_draft_but_only_for_that_organization(repo, api):
+    api.tables["receptionist_configs"] = [
+        {"organization_id": ORG_A, "display_name": "A", "timezone": "America/Indiana/Indianapolis",
+         "greeting": "Hi", "languages": ["en"], "version": 1, "published": False}]
+    cfg = repo.get_test_config(ORG_A)
+    assert cfg is not None and cfg.published is False and cfg.organization_name == "A"
+    assert repo.get_test_config(ORG_B) is None
+
+
+def test_test_config_needs_a_greeting(repo, api):
+    api.tables["receptionist_configs"] = [
+        {"organization_id": ORG_A, "display_name": "A", "timezone": "UTC", "greeting": "", "languages": ["en"], "version": 1}]
+    assert repo.get_test_config(ORG_A) is None
