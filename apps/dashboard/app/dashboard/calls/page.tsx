@@ -18,12 +18,12 @@ export default async function Calls() {
   return (
     <section>
       <h1 className="mb-1 text-xl font-semibold tracking-tight">Calls</h1>
-      <p className="mb-4 text-sm text-ink-soft">A log of answered calls. Calls are not recorded, and caller numbers are not shown here.</p>
-      {!data?.length ? <p className="text-ink-soft">No calls yet.</p> : null}
+      <p className="mb-4 text-sm text-neutral-600">A log of answered calls. Calls are not recorded, and caller numbers are not shown here.</p>
+      {!data?.length ? <p className="text-neutral-600">No calls yet.</p> : null}
       {data?.length ? (
         <div className={`${panel} overflow-x-auto`}>
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-rule text-ink-soft">
+            <thead className="border-b border-neutral-200 bg-cloud text-xs text-slate">
               <tr>
                 <th className="p-3 font-medium">Started</th>
                 <th className="p-3 font-medium">Line</th>
@@ -31,12 +31,12 @@ export default async function Calls() {
                 <th className="p-3 font-medium">Outcome</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-rule">
+            <tbody className="divide-y divide-neutral-200">
               {data.map((c) => (
                 <tr key={c.id}>
                   <td className="p-3">{new Date(c.started_at).toLocaleString("en-US")}</td>
-                  <td className="p-3">{c.dialed_e164 ? formatUs(c.dialed_e164) : ""}</td>
-                  <td className="p-3">{length(c.duration_seconds)}</td>
+                  <td className="p-3 font-mono text-[13px] tabular-nums">{c.dialed_e164 ? formatUs(c.dialed_e164) : ""}</td>
+                  <td className="p-3 font-mono text-[13px] tabular-nums">{length(c.duration_seconds)}</td>
                   <td className="p-3">{c.outcome ?? ""}</td>
                 </tr>
               ))}

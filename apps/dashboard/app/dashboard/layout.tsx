@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CompactMark } from "@/components/brand-mark";
 import { signOut } from "@/app/actions/auth";
 import { requireOrg } from "@/lib/supabase/server";
 
@@ -14,20 +15,25 @@ const NAV: Array<[string, string]> = [
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { org } = await requireOrg();
   return (
-    <div className="mx-auto max-w-5xl px-5 py-6">
-      <header className="mb-8 border-b border-rule pb-4">
+    <div className="mx-auto max-w-5xl px-6 py-6">
+      <header className="mb-8 border-b border-neutral-200 pb-4">
         <div className="flex items-start justify-between gap-4">
-          <div>
-            <div className="text-lg font-semibold tracking-tight">{org.name}</div>
-            <div className="text-sm text-ink-soft">Hajib receptionist</div>
+          <div className="flex items-center gap-4">
+            <Link href="/dashboard" aria-label="HAJIB.AI" className="p-1">
+              <CompactMark className="h-5 w-auto text-carbon" />
+            </Link>
+            <div className="border-s border-neutral-200 ps-4">
+              <div className="font-semibold tracking-[-0.01em]">{org.name}</div>
+              <div className="text-xs text-slate">Voice receptionist</div>
+            </div>
           </div>
           <form action={signOut}>
-            <button className="text-sm text-ink-soft underline-offset-2 hover:text-ink hover:underline">Sign out</button>
+            <button className="text-sm text-neutral-600 underline-offset-2 hover:text-carbon hover:underline">Sign out</button>
           </form>
         </div>
         <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
           {NAV.map(([href, name]) => (
-            <Link key={href} href={href} className="hover:text-pen">{name}</Link>
+            <Link key={href} href={href} className="text-neutral-700 hover:text-carbon">{name}</Link>
           ))}
         </nav>
       </header>

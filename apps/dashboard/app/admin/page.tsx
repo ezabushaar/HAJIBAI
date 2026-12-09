@@ -60,38 +60,38 @@ export default async function Admin() {
     <main className="mx-auto max-w-5xl space-y-10 px-5 py-10">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Platform status</h1>
-        <p className="mt-1 text-sm text-ink-soft">Visible only to platform admins. Settings are shown as present or missing, never their values.</p>
+        <p className="mt-1 text-sm text-neutral-600">Visible only to platform admins. Settings are shown as present or missing, never their values.</p>
       </div>
 
       <section>
         <h2 className="text-lg font-semibold">Integrations</h2>
-        <ul className={`${panel} mt-3 divide-y divide-rule text-sm`}>
+        <ul className={`${panel} mt-3 divide-y divide-neutral-200 text-sm`}>
           {checks.map(([name, ok, help]) => (
             <li key={name} className="grid gap-1 p-3 sm:grid-cols-[14rem_6rem_1fr]">
               <span className="font-medium">{name}</span>
-              <span className={ok ? "text-ok" : "text-bad"}>{ok ? "Set" : "Missing"}</span>
-              <span className="text-ink-soft">{help}</span>
+              <span className={ok ? "text-success-text" : "text-danger-text"}>{ok ? "Set" : "Missing"}</span>
+              <span className="text-neutral-600">{help}</span>
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-sm text-ink-soft">
+        <p className="mt-3 text-sm text-neutral-600">
           Billing is {s.billingReady ? "open" : "closed"}. Automatic number setup is {s.numberSetupReady ? "open" : "closed"}.
         </p>
       </section>
 
       <section>
         <h2 className="text-lg font-semibold">Organizations ({orgs.length})</h2>
-        {loadError ? <p className="mt-2 text-sm text-bad">Could not load: {loadError}</p> : null}
-        {!s.serverDatabase ? <p className="mt-2 text-sm text-ink-soft">Add the server database key to see organizations.</p> : null}
+        {loadError ? <p className="mt-2 text-sm text-danger-text">Could not load: {loadError}</p> : null}
+        {!s.serverDatabase ? <p className="mt-2 text-sm text-neutral-600">Add the server database key to see organizations.</p> : null}
         {orgs.length ? (
           <div className={`${panel} mt-3 overflow-x-auto`}>
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-rule text-ink-soft">
+              <thead className="border-b border-neutral-200 text-neutral-600">
                 <tr>
                   {["Organization", "Created", "Plan", "Subscription", "Number", "Receptionist"].map((h) => <th key={h} className="p-3 font-medium">{h}</th>)}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-rule">
+              <tbody className="divide-y divide-neutral-200">
                 {orgs.map((o) => (
                   <tr key={o.id}>
                     <td className="p-3 font-medium">{o.name}{o.status !== "active" ? " (disabled)" : ""}</td>
@@ -110,14 +110,14 @@ export default async function Admin() {
 
       <section>
         <h2 className="text-lg font-semibold">Number orders to look at</h2>
-        <p className="mt-1 text-sm text-ink-soft">"purchased" means the number is bought on Twilio but not connected yet. The customer can retry from their Phone number page.</p>
-        {!orders.length ? <p className="mt-2 text-sm text-ink-soft">Nothing waiting.</p> : null}
+        <p className="mt-1 text-sm text-neutral-600">"purchased" means the number is bought on Twilio but not connected yet. The customer can retry from their Phone number page.</p>
+        {!orders.length ? <p className="mt-2 text-sm text-neutral-600">Nothing waiting.</p> : null}
         {orders.length ? (
-          <ul className={`${panel} mt-3 divide-y divide-rule text-sm`}>
+          <ul className={`${panel} mt-3 divide-y divide-neutral-200 text-sm`}>
             {orders.map((o) => (
               <li key={o.id} className="p-3">
                 <span className="font-medium">{formatUs(o.e164)}</span> for {orgName.get(o.organization_id) ?? o.organization_id}: {o.status}
-                {o.error ? <span className="text-ink-soft"> ({o.error})</span> : null}
+                {o.error ? <span className="text-neutral-600"> ({o.error})</span> : null}
               </li>
             ))}
           </ul>

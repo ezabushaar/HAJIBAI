@@ -1,241 +1,247 @@
-// Words for the public page, in English and Arabic. Every claim here describes behavior the
-// voice agent is built to have (see services/agent/hajib_agent/prompt.py). No prices live here:
-// the price is read from Stripe.
+// Words for the public site, in English and Arabic, written from the brand book's voice page:
+// clear, calm, courteous, honest. Every line describes something the product is built to do today.
+// It answers from approved information and takes messages. It does not book or transfer yet, so
+// neither is claimed. No prices live here: the price is read from Stripe.
 
 export type Locale = "en" | "ar";
 
 export type ScriptLine = { who: "hajib" | "caller"; text: string; lang: "en" | "ar"; gloss?: string };
 
 export type LandingCopy = {
-  nav: { how: string; pricing: string; questions: string; signIn: string; start: string; startShort: string; other: string };
-  hero: { lines: [string, string]; body: string; cta: string; second: string; status: string };
-  slip: {
-    title: string;
-    to: string; toValue: string;
-    from: string; fromValue: string;
-    phone: string; phoneValue: string;
-    time: string; timeValue: string;
-    checks: [string, string, string];
-    message: string; messageValue: string;
-    signed: string;
-    caption: string;
-  };
-  call: { title: string; intro: string; hajib: string; caller: string; lines: ScriptLine[]; notesTitle: string; notes: string[] };
-  does: { title: string; items: Array<[string, string]> };
-  wont: { title: string; items: string[] };
-  steps: { title: string; items: Array<[string, string]> };
-  pricing: { title: string; per: string; pending: string; includesTitle: string; includes: string[]; cta: string };
-  faq: { title: string; items: Array<[string, string]> };
-  footer: { terms: string; privacy: string; place: string };
+  nav: { how: string; industries: string; pricing: string; questions: string; signIn: string; start: string; other: string };
+  hero: { overline: string; lines: string[]; body: string; cta: string; second: string; note: string };
+  card: { incoming: string; live: string; business: string; caller: string; reply: string; chips: [string, string]; caption: string };
+  how: { overline: string; title: string; steps: Array<[string, string]> };
+  sample: { overline: string; title: string; intro: string; hajib: string; caller: string; lines: ScriptLine[]; notesTitle: string; notes: string[] };
+  industries: { overline: string; title: string; items: Array<[string, string]> };
+  expect: { overline: string; doesTitle: string; does: Array<[string, string]>; wontTitle: string; wont: string[] };
+  setup: { overline: string; title: string; steps: Array<[string, string]> };
+  pricing: { overline: string; title: string; per: string; pending: string; includesTitle: string; includes: string[]; cta: string };
+  faq: { overline: string; title: string; items: Array<[string, string]> };
+  footer: { terms: string; privacy: string };
 };
 
 export const COPY: Record<Locale, LandingCopy> = {
   en: {
-    nav: {
-      how: "How a call goes",
-      pricing: "Pricing",
-      questions: "Questions",
-      signIn: "Sign in",
-      start: "Set up your receptionist",
-      startShort: "Get started",
-      other: "العربية",
-    },
+    nav: { how: "How it works", industries: "Industries", pricing: "Pricing", questions: "Questions", signIn: "Sign in", start: "Get started", other: "العربية" },
     hero: {
-      lines: ["Every call answered.", "Every message written down."],
-      body:
-        "Hajib is an AI receptionist for community organizations and small businesses. It answers your line in Arabic and English, gives callers the answers you approved, and leaves you a clear message for everything else.",
+      overline: "Voice receptionist for business",
+      lines: ["Every call", "deserves", "an answer."],
+      body: "HAJIB.AI is the voice receptionist that answers your calls, understands what people need, and gives them an answer or takes a message for your team.",
       cta: "Set up your receptionist",
-      second: "See how a call goes",
-      status: "In private pilot. Setup is self-serve, and you approve everything before callers hear it.",
+      second: "See a sample call",
+      note: "Private pilot. Callers hear nothing until you approve it.",
     },
-    slip: {
-      title: "While you were out",
-      to: "For", toValue: "Front office",
-      from: "From", fromValue: "Maryam H.",
-      phone: "Phone", phoneValue: "(317) 555-0142",
-      time: "Time", timeValue: "Tue 9:42 pm",
-      checks: ["Called", "Please call back", "Urgent"],
-      message: "Message",
-      messageValue: "Asking about weekend class registration for two children. Mornings are best.",
-      signed: "Taken by Hajib, AI receptionist",
-      caption: "An example of the message Hajib leaves in your inbox after a call.",
+    card: {
+      incoming: "Incoming call",
+      live: "Live",
+      business: "Northside Dental",
+      caller: "Are you open on Saturday?",
+      reply: "Yes. We are open Saturday from 9 a.m. to 1 p.m.",
+      chips: ["Answered", "English"],
+      caption: "Sample call. The business and the caller are invented.",
     },
-    call: {
-      title: "A call, start to finish",
-      intro: "An example call to a community center, after hours.",
+    how: {
+      overline: "How it works",
+      title: "A caller speaks. Hajib listens and answers.",
+      steps: [
+        ["The phone rings", "Hajib answers at once, at any hour."],
+        ["It understands", "It listens and works out what the caller needs, in English or Arabic."],
+        ["It answers, or takes a message", "Callers hear the answers you approved. Anything else becomes a message for your team."],
+      ],
+    },
+    sample: {
+      overline: "A sample call",
+      title: "From hello to a message on your desk.",
+      intro: "An evening call to a restaurant. The names are invented.",
       hajib: "Hajib",
       caller: "Caller",
       lines: [
-        { who: "hajib", lang: "en", text: "Thank you for calling Al Noor Community Center. I am an AI assistant. How can I help you?" },
-        { who: "caller", lang: "en", text: "Hi, what time does the office open on Saturday?" },
-        { who: "hajib", lang: "en", text: "The office is open Saturday from 10 am to 2 pm." },
-        { who: "caller", lang: "ar", text: "ممكن أترك رسالة لمسؤول التسجيل؟", gloss: "Can I leave a message for the registration coordinator?" },
+        { who: "hajib", lang: "en", text: "Thank you for calling Cedar Street Grill. I am an AI assistant. How can I help you?" },
+        { who: "caller", lang: "en", text: "What time do you close tonight?" },
+        { who: "hajib", lang: "en", text: "We are open until 10 p.m. tonight." },
+        { who: "caller", lang: "ar", text: "ممكن أترك رسالة للمدير؟", gloss: "Can I leave a message for the manager?" },
         { who: "hajib", lang: "ar", text: "بالتأكيد. ما اسمك، وعلى أي رقم نعاود الاتصال بك؟", gloss: "Of course. What is your name, and what number should we call back?" },
       ],
       notesTitle: "What to notice",
       notes: [
         "It says it is an AI in its first sentence, on every call.",
-        "The Saturday hours come from the schedule you entered. With no schedule, it says it is not sure instead of guessing.",
+        "Tonight's hours come from the schedule the restaurant entered. With no schedule, it says it is not sure.",
         "The caller switched to Arabic, so Hajib did too.",
-        "The message lands in your inbox with the name, the callback number and a short summary.",
+        "The message reaches the dashboard with the name, the callback number and a short summary.",
       ],
     },
-    does: {
-      title: "What Hajib does",
+    industries: {
+      overline: "Industries",
+      title: "One receptionist. Every kind of business.",
       items: [
-        ["Answers every call", "Day or night, callers reach a voice that greets them with your organization's name."],
-        ["Speaks Arabic and English", "Callers pick the language by speaking it."],
+        ["Clinics", "Opening hours, directions and messages for the front desk."],
+        ["Restaurants", "Hours, location and messages for the manager."],
+        ["Retail and wholesale", "Store hours and messages for sales."],
+        ["Professional services", "New-client messages with a callback number."],
+        ["Nonprofits", "Program information and messages for staff."],
+        ["Community organizations", "Schedules, events and general information."],
+      ],
+    },
+    expect: {
+      overline: "What to expect",
+      doesTitle: "What Hajib does",
+      does: [
+        ["Answers every call", "Day or night, callers reach a voice that greets them with your business name."],
+        ["Speaks English and Arabic", "Callers choose the language by speaking it."],
         ["Gives only approved answers", "You write the answers and approve them. If a question is not covered, Hajib says so and takes a message."],
-        ["Knows your hours", "Your regular week, plus one-off closures and holidays."],
+        ["Knows your hours", "Your regular week, plus closures and holidays."],
         ["Files every message", "Name, callback number and a short summary, with urgent ones marked."],
       ],
-    },
-    wont: {
-      title: "What it will not do",
-      items: [
+      wontTitle: "What it will not do",
+      wont: [
         "Pretend to be a person.",
-        "Guess. No approved answer means no answer, and a message for your staff instead.",
+        "Guess. No approved answer means no answer, and a message for your team instead.",
         "Record your calls. Recording is off.",
-        "Give religious rulings, or medical or legal advice. Those go to your staff as a message.",
+        "Give medical, legal or religious advice. Those go to your team as a message.",
         "Stand in for 911. It tells callers with an emergency to call 911 directly.",
       ],
     },
-    steps: {
-      title: "From sign-up to first call",
-      items: [
+    setup: {
+      overline: "Setup",
+      title: "From sign-up to first call.",
+      steps: [
         ["Create your account", "Sign in with your email. There is no password to remember."],
-        ["Describe your organization", "Your greeting, your hours and the questions callers ask most."],
-        ["Choose your phone number", "Pick a local number. It is connected for you automatically."],
+        ["Describe your business", "Your greeting, your hours and the questions callers ask most."],
+        ["Choose your phone number", "Pick a local number. It is connected for you."],
         ["Approve and go live", "Nothing reaches a caller until you approve it."],
       ],
     },
     pricing: {
-      title: "Pricing",
+      overline: "Pricing",
+      title: "One plan. The price is shown before you pay.",
       per: "per",
-      pending:
-        "Pricing is being set during the pilot. You can create an account and prepare your receptionist now. You will see the price before anything is charged.",
-      includesTitle: "What you get",
-      includes: [
-        "One local phone number",
-        "Calls answered in Arabic and English",
-        "Your own greeting, hours and approved answers",
-        "Messages and a call log in your dashboard",
-      ],
+      pending: "Pricing is being set during the pilot. You can create an account and prepare your receptionist now. You will see the price before anything is charged.",
+      includesTitle: "Included",
+      includes: ["One local phone number", "Calls answered in English and Arabic", "Your greeting, hours and approved answers", "Messages and a call log in your dashboard"],
       cta: "Set up your receptionist",
     },
     faq: {
-      title: "Questions",
+      overline: "Questions",
+      title: "Before you start.",
       items: [
-        ["Can I keep my current phone number?", "Yes. Hajib gives you a new local number, and you forward your current line to it whenever you want Hajib to answer. Moving your existing number onto Hajib is not available yet."],
-        ["What if a caller asks something Hajib has no approved answer for?", "It says it is not sure and offers to take a message. It does not make up an answer."],
+        ["Can I keep my current phone number?", "Yes. HAJIB.AI gives you a new local number, and you forward your current line to it whenever you want Hajib to answer. Moving your existing number onto HAJIB.AI is not available yet."],
+        ["What if a caller asks something that has no approved answer?", "Hajib says it is not sure and offers to take a message. It does not make up an answer."],
         ["Can callers reach a person?", "Not through a live transfer yet. Hajib takes a message with a callback number and marks the urgent ones."],
-        ["Who can see our messages?", "Only people signed in to your organization's account. Each organization's data is kept separate from every other."],
+        ["Who can see our messages?", "Only people signed in to your account. Each business's data is kept separate from every other."],
       ],
     },
-    footer: { terms: "Terms", privacy: "Privacy", place: "Made in Indianapolis" },
+    footer: { terms: "Terms", privacy: "Privacy" },
   },
   ar: {
-    nav: {
-      how: "كيف تجري المكالمة",
-      pricing: "السعر",
-      questions: "أسئلة",
-      signIn: "تسجيل الدخول",
-      start: "أعدّوا موظف الاستقبال",
-      startShort: "ابدؤوا",
-      other: "English",
-    },
+    nav: { how: "كيف يعمل", industries: "القطاعات", pricing: "الأسعار", questions: "أسئلة", signIn: "تسجيل الدخول", start: "ابدأ الآن", other: "English" },
     hero: {
-      lines: ["كل اتصال يُجاب.", "وكل رسالة تُدوَّن."],
-      body:
-        "حاجب موظف استقبال يعمل بالذكاء الاصطناعي للمؤسسات المجتمعية والأعمال الصغيرة. يرد على هاتفكم بالعربية والإنجليزية، ويعطي المتصلين الإجابات التي اعتمدتموها، ويترك لكم رسالة واضحة في كل ما عدا ذلك.",
-      cta: "أعدّوا موظف الاستقبال",
-      second: "شاهدوا كيف تجري المكالمة",
-      status: "في مرحلة تجريبية خاصة. الإعداد ذاتي، ولا يسمع المتصلون شيئًا قبل اعتمادكم.",
+      overline: "موظف استقبال صوتي للأعمال",
+      lines: ["كل مكالمة", "تستحق", "إجابة."],
+      body: "حاجب موظف استقبال صوتي يرد على مكالماتك، ويفهم ما يحتاجه المتصل، ثم يجيبه أو يأخذ رسالة لفريقك.",
+      cta: "ابدأ الآن",
+      second: "شاهد مكالمة تجريبية",
+      note: "مرحلة تجريبية خاصة. لا يسمع المتصلون شيئًا قبل موافقتك.",
     },
-    slip: {
-      title: "رسالة هاتفية في غيابكم",
-      to: "إلى", toValue: "مكتب الاستقبال",
-      from: "من", fromValue: "مريم ح.",
-      phone: "الهاتف", phoneValue: "(317) 555-0142",
-      time: "الوقت", timeValue: "الثلاثاء ٩:٤٢ مساءً",
-      checks: ["اتصل", "يرجى معاودة الاتصال", "عاجل"],
-      message: "الرسالة",
-      messageValue: "تسأل عن التسجيل في حلقات نهاية الأسبوع لطفلين. الصباح أنسب وقت للاتصال.",
-      signed: "دوّنها حاجب، موظف استقبال آلي",
-      caption: "مثال للرسالة التي يتركها حاجب في صندوق رسائلكم بعد المكالمة.",
+    card: {
+      incoming: "مكالمة واردة",
+      live: "مباشر",
+      business: "عيادة الشمال لطب الأسنان",
+      caller: "هل تفتحون يوم السبت؟",
+      reply: "نعم. نفتح يوم السبت من 9 صباحًا إلى 1 ظهرًا.",
+      chips: ["تمت الإجابة", "العربية"],
+      caption: "مكالمة تجريبية. اسم العيادة والمتصل غير حقيقيين.",
     },
-    call: {
-      title: "مكالمة من أولها إلى آخرها",
-      intro: "مثال لاتصال بمركز مجتمعي خارج أوقات الدوام.",
+    how: {
+      overline: "كيف يعمل",
+      title: "يتكلم المتصل. يستمع حاجب ويجيب.",
+      steps: [
+        ["يرن الهاتف", "يرد حاجب فورًا، في أي وقت."],
+        ["يفهم", "يستمع ويعرف ما يحتاجه المتصل، بالعربية أو الإنجليزية."],
+        ["يجيب أو يأخذ رسالة", "يسمع المتصل الإجابات التي اعتمدتها. وما عدا ذلك يصبح رسالة لفريقك."],
+      ],
+    },
+    sample: {
+      overline: "مكالمة تجريبية",
+      title: "من التحية إلى رسالة على مكتبك.",
+      intro: "اتصال مسائي بمطعم. الأسماء غير حقيقية.",
       hajib: "حاجب",
       caller: "المتصل",
       lines: [
-        { who: "hajib", lang: "en", text: "Thank you for calling Al Noor Community Center. I am an AI assistant. How can I help you?", gloss: "شكرًا لاتصالكم بمركز النور المجتمعي. أنا مساعد يعمل بالذكاء الاصطناعي. كيف أساعدكم؟" },
-        { who: "caller", lang: "en", text: "Hi, what time does the office open on Saturday?", gloss: "مرحبًا، متى يفتح المكتب يوم السبت؟" },
-        { who: "hajib", lang: "en", text: "The office is open Saturday from 10 am to 2 pm.", gloss: "المكتب مفتوح يوم السبت من العاشرة صباحًا إلى الثانية ظهرًا." },
-        { who: "caller", lang: "ar", text: "ممكن أترك رسالة لمسؤول التسجيل؟" },
+        { who: "hajib", lang: "en", text: "Thank you for calling Cedar Street Grill. I am an AI assistant. How can I help you?", gloss: "شكرًا لاتصالك بمطعم سيدار ستريت. أنا مساعد يعمل بالذكاء الاصطناعي. كيف أساعدك؟" },
+        { who: "caller", lang: "en", text: "What time do you close tonight?", gloss: "متى تغلقون الليلة؟" },
+        { who: "hajib", lang: "en", text: "We are open until 10 p.m. tonight.", gloss: "نحن مفتوحون حتى الساعة 10 مساءً الليلة." },
+        { who: "caller", lang: "ar", text: "ممكن أترك رسالة للمدير؟" },
         { who: "hajib", lang: "ar", text: "بالتأكيد. ما اسمك، وعلى أي رقم نعاود الاتصال بك؟" },
       ],
       notesTitle: "ما يستحق الانتباه",
       notes: [
         "يذكر أنه ذكاء اصطناعي في أول جملة، في كل مكالمة.",
-        "مواعيد السبت مأخوذة من الجدول الذي أدخلتموه. وإن لم يوجد جدول قال إنه غير متأكد ولم يخمّن.",
+        "مواعيد الليلة مأخوذة من الجدول الذي أدخله المطعم. وإن لم يوجد جدول قال إنه غير متأكد.",
         "انتقل المتصل إلى العربية، فانتقل حاجب معه.",
-        "تصل الرسالة إلى صندوقكم ومعها الاسم ورقم معاودة الاتصال وملخص قصير.",
+        "تصل الرسالة إلى لوحة التحكم ومعها الاسم ورقم معاودة الاتصال وملخص قصير.",
       ],
     },
-    does: {
-      title: "ماذا يفعل حاجب",
+    industries: {
+      overline: "القطاعات",
+      title: "موظف استقبال واحد. لكل أنواع الأعمال.",
       items: [
-        ["يرد على كل اتصال", "ليلًا أو نهارًا، يسمع المتصل صوتًا يحييه باسم مؤسستكم."],
+        ["العيادات", "مواعيد العمل والعنوان ورسائل لمكتب الاستقبال."],
+        ["المطاعم", "مواعيد العمل والموقع ورسائل للمدير."],
+        ["التجزئة والجملة", "مواعيد المتجر ورسائل لقسم المبيعات."],
+        ["الخدمات المهنية", "رسائل العملاء الجدد مع رقم لمعاودة الاتصال."],
+        ["المنظمات غير الربحية", "معلومات عن البرامج ورسائل للموظفين."],
+        ["المؤسسات المجتمعية", "الجداول والفعاليات والمعلومات العامة."],
+      ],
+    },
+    expect: {
+      overline: "ما تتوقعه",
+      doesTitle: "ماذا يفعل حاجب",
+      does: [
+        ["يرد على كل مكالمة", "ليلًا أو نهارًا، يسمع المتصل صوتًا يحييه باسم عملك."],
         ["يتحدث العربية والإنجليزية", "يختار المتصل اللغة بأن يتكلم بها."],
-        ["لا يقول إلا ما اعتمدتموه", "أنتم تكتبون الإجابات وتعتمدونها. وإن لم يجد إجابة معتمدة قال ذلك وأخذ رسالة."],
-        ["يعرف مواعيد دوامكم", "أسبوعكم المعتاد، مع أيام الإغلاق والعطل."],
+        ["لا يقول إلا ما اعتمدته", "أنت تكتب الإجابات وتعتمدها. وإن لم يجد إجابة معتمدة قال ذلك وأخذ رسالة."],
+        ["يعرف مواعيد عملك", "أسبوعك المعتاد، مع أيام الإغلاق والعطل."],
         ["يحفظ كل رسالة", "الاسم ورقم معاودة الاتصال وملخص قصير، مع تمييز العاجل منها."],
       ],
-    },
-    wont: {
-      title: "ما لا يفعله",
-      items: [
+      wontTitle: "ما لا يفعله",
+      wont: [
         "لا يدّعي أنه إنسان.",
-        "لا يخمّن. إن لم توجد إجابة معتمدة فلا إجابة، بل رسالة لموظفيكم.",
-        "لا يسجّل مكالماتكم. التسجيل متوقف.",
-        "لا يفتي ولا يقدّم نصيحة طبية أو قانونية. هذه تصل إلى موظفيكم رسالةً.",
+        "لا يخمّن. إن لم توجد إجابة معتمدة فلا إجابة، بل رسالة لفريقك.",
+        "لا يسجّل مكالماتك. التسجيل متوقف.",
+        "لا يقدّم نصيحة طبية أو قانونية أو دينية. هذه تصل إلى فريقك رسالةً.",
         "ليس بديلًا عن 911. يطلب ممن لديه حالة طارئة أن يتصل بـ 911 مباشرة.",
       ],
     },
-    steps: {
-      title: "من التسجيل إلى أول مكالمة",
-      items: [
-        ["أنشئوا حسابكم", "سجّلوا الدخول ببريدكم الإلكتروني، دون كلمة مرور."],
-        ["عرّفوا بمؤسستكم", "التحية، ومواعيد الدوام، وأكثر ما يسأل عنه المتصلون."],
-        ["اختاروا رقم الهاتف", "اختاروا رقمًا محليًا، ويُربط لكم تلقائيًا."],
-        ["اعتمدوا وابدؤوا", "لا يصل شيء إلى المتصلين قبل اعتمادكم."],
+    setup: {
+      overline: "الإعداد",
+      title: "من التسجيل إلى أول مكالمة.",
+      steps: [
+        ["أنشئ حسابك", "سجّل الدخول ببريدك الإلكتروني، دون كلمة مرور."],
+        ["عرّف بعملك", "التحية، ومواعيد العمل، وأكثر ما يسأل عنه المتصلون."],
+        ["اختر رقم الهاتف", "اختر رقمًا محليًا، ويُربط لك تلقائيًا."],
+        ["اعتمد وابدأ", "لا يصل شيء إلى المتصلين قبل موافقتك."],
       ],
     },
     pricing: {
-      title: "السعر",
+      overline: "الأسعار",
+      title: "خطة واحدة. ترى السعر قبل أن تدفع.",
       per: "لكل",
-      pending:
-        "السعر قيد التحديد خلال المرحلة التجريبية. يمكنكم إنشاء حساب وتجهيز موظف الاستقبال الآن، وسترون السعر قبل أي خصم.",
-      includesTitle: "ما تحصلون عليه",
-      includes: [
-        "رقم هاتف محلي واحد",
-        "الرد على المكالمات بالعربية والإنجليزية",
-        "تحيتكم ومواعيدكم وإجاباتكم المعتمدة",
-        "الرسائل وسجل المكالمات في لوحة التحكم",
-      ],
-      cta: "أعدّوا موظف الاستقبال",
+      pending: "السعر قيد التحديد خلال المرحلة التجريبية. يمكنك إنشاء حساب وتجهيز موظف الاستقبال الآن، وسترى السعر قبل أي خصم.",
+      includesTitle: "ما تحصل عليه",
+      includes: ["رقم هاتف محلي واحد", "الرد على المكالمات بالعربية والإنجليزية", "تحيتك ومواعيدك وإجاباتك المعتمدة", "الرسائل وسجل المكالمات في لوحة التحكم"],
+      cta: "ابدأ الآن",
     },
     faq: {
-      title: "أسئلة",
+      overline: "أسئلة",
+      title: "قبل أن تبدأ.",
       items: [
-        ["هل أحتفظ برقم هاتفي الحالي؟", "نعم. يعطيكم حاجب رقمًا محليًا جديدًا، وتحوّلون خطكم الحالي إليه متى أردتم أن يرد حاجب. نقل رقمكم الحالي إلى حاجب غير متاح بعد."],
-        ["ماذا لو سأل المتصل عن شيء ليست له إجابة معتمدة؟", "يقول إنه غير متأكد ويعرض أخذ رسالة. لا يختلق إجابة."],
+        ["هل أحتفظ برقم هاتفي الحالي؟", "نعم. يعطيك حاجب رقمًا محليًا جديدًا، وتحوّل خطك الحالي إليه متى أردت أن يرد حاجب. نقل رقمك الحالي إلى حاجب غير متاح بعد."],
+        ["ماذا لو سأل المتصل عن شيء ليست له إجابة معتمدة؟", "يقول حاجب إنه غير متأكد ويعرض أخذ رسالة. لا يختلق إجابة."],
         ["هل يستطيع المتصل الوصول إلى موظف؟", "ليس بتحويل مباشر حتى الآن. يأخذ حاجب رسالة مع رقم لمعاودة الاتصال ويميّز العاجل منها."],
-        ["من يرى رسائلنا؟", "من سجّل الدخول إلى حساب مؤسستكم فقط. بيانات كل مؤسسة معزولة عن غيرها."],
+        ["من يرى رسائلنا؟", "من سجّل الدخول إلى حسابك فقط. بيانات كل عمل معزولة عن غيرها."],
       ],
     },
-    footer: { terms: "الشروط", privacy: "الخصوصية", place: "صُنع في إنديانابوليس" },
+    footer: { terms: "الشروط", privacy: "الخصوصية" },
   },
 };

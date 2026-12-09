@@ -37,12 +37,12 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
       ) : (
         <div className={`${panel} space-y-3 p-5`}>
           <div>
-            <div className="text-sm text-ink-soft">Subscription</div>
+            <div className="text-sm text-neutral-600">Subscription</div>
             <div className="mt-1 text-lg font-semibold">{STATUS_TEXT[billing?.status ?? "none"] ?? billing?.status}</div>
           </div>
-          {price ? <p className="text-sm text-ink-soft">{price.productName ?? "Hajib receptionist"}: {price.amountLabel} per {price.interval}.</p> : null}
+          {price ? <p className="text-sm text-neutral-600">{price.productName ?? "HAJIB.AI receptionist"}: {price.amountLabel} per {price.interval}.</p> : null}
           {billing?.current_period_end ? (
-            <p className="text-sm text-ink-soft">
+            <p className="text-sm text-neutral-600">
               {billing.cancel_at_period_end ? "Ends on" : "Renews on"}{" "}
               {new Date(billing.current_period_end).toLocaleDateString("en-US", { dateStyle: "long" })}.
             </p>
@@ -50,7 +50,7 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
           {billing?.status === "past_due" ? (
             <Notice tone="warn">The last payment did not go through. Update your card to keep your line answered.</Notice>
           ) : null}
-          {!manager ? <p className="text-sm text-ink-soft">Only an owner or admin can change billing.</p> : null}
+          {!manager ? <p className="text-sm text-neutral-600">Only an owner or admin can change billing.</p> : null}
           {manager && setup.needsCheckout ? (
             ready ? (
               <form action={startCheckout}>

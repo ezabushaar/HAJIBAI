@@ -16,10 +16,10 @@ export default async function Overview() {
   return (
     <div className="space-y-6">
       {remaining ? (
-        <div className={`${panel} flex flex-wrap items-center justify-between gap-4 border-pen/40 p-5`}>
+        <div className={`${panel} flex flex-wrap items-center justify-between gap-4 border-carbon p-5`}>
           <div>
             <h1 className="font-semibold">Setup is not finished</h1>
-            <p className="mt-1 text-sm text-ink-soft">
+            <p className="mt-1 text-sm text-neutral-600">
               {remaining === 1 ? "One step is left" : `${remaining} steps are left`} before callers can reach your receptionist.
             </p>
           </div>
@@ -38,13 +38,13 @@ export default async function Overview() {
         <Stat
           label="Phone number"
           value={setup.number ? formatUs(setup.number) : "None yet"}
-          note={setup.number ? "your Hajib line" : "choose one to take calls"}
+          note={setup.number ? "your receptionist line" : "choose one to take calls"}
           href="/dashboard/number"
           small
         />
       </section>
       {setup.number ? (
-        <p className="text-sm text-ink-soft">
+        <p className="text-sm text-neutral-600">
           Callers reach Hajib on {formatUs(setup.number)}. To keep your current number, forward it to this line.{" "}
           <Link href="/dashboard/number" className={link}>Phone number details</Link>
         </p>
@@ -55,10 +55,10 @@ export default async function Overview() {
 
 function Stat({ label, value, note, href, small }: { label: string; value: string; note: string; href: string; small?: boolean }) {
   return (
-    <Link href={href} className={`${panel} block p-4 hover:border-ink-soft`}>
-      <div className="text-sm text-ink-soft">{label}</div>
-      <div className={`mt-1 font-semibold tracking-tight ${small ? "text-xl leading-9" : "text-3xl"}`}>{value}</div>
-      <div className="text-xs text-ink-soft">{note}</div>
+    <Link href={href} className={`${panel} block p-4 hover:border-neutral-400`}>
+      <div className="text-xs text-slate">{label}</div>
+      <div className={`mt-1 tracking-[-0.02em] ${/^[\d(+]/.test(value) ? "font-mono font-medium tabular-nums" : "font-semibold"} ${small ? "text-lg leading-9" : "text-3xl"}`}>{value}</div>
+      <div className="text-xs text-slate">{note}</div>
     </Link>
   );
 }

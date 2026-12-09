@@ -13,6 +13,9 @@ export async function registerApp(app: FastifyInstance, opts: { db: Db | null; j
   await app.register(fastifyJwt, { secret: opts.jwtSecret });
 
   app.get("/health", async () => ({ ok: true, db: opts.db !== null }));
+  // This service is the week 1 API. People who land on its address want the website.
+  app.get("/", async (_request, reply) =>
+    reply.redirect(process.env.SITE_URL ?? "https://hajibai-dashboard.vercel.app"));
 
   app.post("/auth/login", async (req, reply) => {
     const db = opts.db;

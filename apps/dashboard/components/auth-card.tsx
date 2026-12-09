@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Wordmark } from "@/components/brand-mark";
 import { sendLink } from "@/app/actions/auth";
 import { btn, input, label, link, panel } from "@/components/ui";
 
@@ -12,20 +13,19 @@ const ERRORS: Record<string, string> = {
 export function AuthCard({ mode, sent, error }: { mode: "login" | "signup"; sent: boolean; error?: string }) {
   const signup = mode === "signup";
   return (
-    <main className="mx-auto max-w-md px-5 py-16">
-      <Link href="/" className="flex items-baseline gap-2">
-        <span className="text-xl font-semibold tracking-tight">Hajib</span>
-        <span className="text-lg text-ink-soft" lang="ar">حاجب</span>
+    <main className="mx-auto max-w-md px-6 py-16">
+      <Link href="/" className="mx-auto block w-fit p-1" aria-label="HAJIB.AI">
+        <Wordmark className="h-5 w-auto text-carbon" />
       </Link>
       <div className={`${panel} mt-8 p-6`}>
-        <h1 className="text-2xl font-semibold tracking-tight">{signup ? "Create your account" : "Sign in"}</h1>
-        <p className="mt-2 text-sm text-ink-soft">
+        <h1 className="text-2xl font-semibold tracking-[-0.02em]">{signup ? "Create your account" : "Sign in"}</h1>
+        <p className="mt-2 text-sm text-neutral-600">
           {signup
             ? "Enter your work email. We send a link that signs you in, with no password to remember."
             : "Enter your email and we send you a sign-in link."}
         </p>
         {sent ? (
-          <p role="status" className="mt-5 rounded-md border border-ok/30 bg-ok/5 p-3 text-sm text-ok">
+          <p role="status" className="mt-5 rounded-md border border-success/30 bg-success-subtle p-3 text-sm text-success-text">
             Check your email for the sign-in link. Open it on this device.
           </p>
         ) : (
@@ -38,10 +38,10 @@ export function AuthCard({ mode, sent, error }: { mode: "login" | "signup"; sent
             <button className={`${btn} w-full`}>Email me a sign-in link</button>
           </form>
         )}
-        {error ? <p role="alert" className="mt-3 text-sm text-bad">{ERRORS[error] ?? ERRORS.failed}</p> : null}
+        {error ? <p role="alert" className="mt-3 text-sm text-danger-text">{ERRORS[error] ?? ERRORS.failed}</p> : null}
       </div>
-      <p className="mt-4 text-sm text-ink-soft">
-        {signup ? "Already set up? " : "New to Hajib? "}
+      <p className="mt-4 text-sm text-neutral-600">
+        {signup ? "Already set up? " : "New to HAJIB.AI? "}
         <Link href={signup ? "/login" : "/signup"} className={link}>{signup ? "Sign in" : "Create an account"}</Link>
       </p>
     </main>

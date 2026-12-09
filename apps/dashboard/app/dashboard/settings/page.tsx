@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { addAnswer, addHours, approveAnswer, removeAnswer, removeHours, saveBasics, setLive } from "@/app/actions/settings";
+import { addAnswer, addHours, approveAnswer, removeAnswer, removeHours, saveBasics } from "@/app/actions/settings";
 import { FormError } from "@/components/notice";
-import { btn, btnQuiet, btnSmall, input, label, panel } from "@/components/ui";
+import { btn, btnAccent, btnQuiet, btnSmall, input, label, panel, pill } from "@/components/ui";
 import { canManage, requireOrg } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Receptionist" };
@@ -23,39 +23,51 @@ export default async function Settings({ searchParams }: { searchParams: Promise
       <FormError code={sp.error} />
 
       <section>
-        <h1 className="text-xl font-semibold tracking-tight">Receptionist</h1>
-        <p className="mt-1 text-sm text-ink-soft">
-          Status: <strong className="text-ink">{cfg.data?.published ? "Live" : "Draft"}</strong>. Callers only ever hear the version you approved.
-          Saving a change returns it to draft until you approve again.
+        <div className="flex items-center gap-3">
+          <h1 className="text-xl font-semibold tracking-[-0.02em]">Receptionist</h1>
+          {cfg.data?.published ? (
+            <span className={pill.live}><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-teal-500" />Live</span>
+          ) : (
+            <span className={pill.idle}>Draft</span>
+          )}
+        </div>
+        <p className="mt-1 text-sm text-neutral-600">
+          Callers only hear what you approved. {cfg.data?.published ? "Your receptionist is answering calls." : "Nothing is answered until you approve and go live."}
         </p>
         {canEdit ? (
           <form action={saveBasics} className="mt-4 space-y-2">
             <label htmlFor="greeting" className={label}>Greeting, spoken at the start of every call</label>
             <textarea id="greeting" name="greeting" defaultValue={cfg.data?.greeting ?? ""} rows={3} maxLength={500} required className={input} />
-            <p className="text-xs text-ink-soft">It must tell callers they are speaking with an AI assistant.</p>
-            <button className={btnQuiet}>Save as draft</button>
+            <p className="text-xs text-neutral-600">It must tell callers they are speaking with an AI assistant.</p>
+            <div className="flex flex-wrap gap-3 pt-2">
+              {cfg.data?.published ? (
+                <>
+                  <button name="intent" value="live" className={btn}>Save and stay live</button>
+                  <button name="intent" value="draft" className={btnQuiet}>Save and take offline</button>
+                </>
+              ) : (
+                <>
+                  <button name="intent" value="live" className={btnAccent}>Approve and go live</button>
+                  <button name="intent" value="draft" className={btnQuiet}>Save as draft</button>
+                </>
+              )}
+            </div>
           </form>
         ) : (
           <p className={`${panel} mt-4 p-3 text-sm`}>{cfg.data?.greeting}</p>
         )}
-        {canEdit ? (
-          <form action={setLive} className="mt-3">
-            <input type="hidden" name="live" value={cfg.data?.published ? "0" : "1"} />
-            <button className={cfg.data?.published ? btnQuiet : btn}>{cfg.data?.published ? "Take offline" : "Approve and go live"}</button>
-          </form>
-        ) : null}
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold tracking-tight">Opening hours</h2>
-        <p className="mt-1 text-sm text-ink-soft">
-          Time zone: {cfg.data?.timezone}. With no hours listed, the receptionist tells callers it is not sure rather than guess.
+        <h2 className="text-lg font-semibold tracking-[-0.01em]">Opening hours</h2>
+        <p className="mt-1 text-sm text-neutral-600">
+          Time zone: {cfg.data?.timezone ?? "not set"}. With no hours listed, the receptionist tells callers it is not sure rather than guess.
         </p>
         {hours.data?.length ? (
-          <ul className={`${panel} mt-3 divide-y divide-rule text-sm`}>
+          <ul className={`${panel} mt-3 divide-y divide-neutral-200 text-sm`}>
             {hours.data.map((h) => (
               <li key={h.id} className="flex items-center justify-between gap-3 p-3">
-                <span>{DAYS[h.weekday]}, {String(h.opens).slice(0, 5)} to {String(h.closes).slice(0, 5)} <span className="text-ink-soft">({h.label})</span></span>
+                <span>{DAYS[h.weekday]}, {String(h.opens).slice(0, 5)} to {String(h.closes).slice(0, 5)} <span className="text-neutral-600">({h.label})</span></span>
                 {canEdit ? (
                   <form action={removeHours}>
                     <input type="hidden" name="id" value={h.id} />
@@ -93,14 +105,14 @@ export default async function Settings({ searchParams }: { searchParams: Promise
 
       <section>
         <h2 className="text-lg font-semibold tracking-tight">Approved answers</h2>
-        <p className="mt-1 text-sm text-ink-soft">The receptionist answers only from this list, and only from the ones marked approved.</p>
+        <p className="mt-1 text-sm text-neutral-600">The receptionist answers only from this list, and only from the ones marked approved.</p>
         <ul className="mt-3 space-y-2">
           {items.data?.map((i) => (
             <li key={i.id} className={`${panel} p-3 text-sm`}>
               <div className="font-medium">{i.question}</div>
-              <div className="mt-1 text-ink-soft">{i.answer}</div>
+              <div className="mt-1 text-neutral-600">{i.answer}</div>
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <span className={i.approved ? "text-ok" : "text-warn"}>{i.approved ? "Approved" : "Waiting for approval"}</span>
+                <span className={i.approved ? "text-success-text" : "text-warning-text"}>{i.approved ? "Approved" : "Waiting for approval"}</span>
                 {canEdit ? (
                   <>
                     <form action={approveAnswer}>
@@ -131,7 +143,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
 
       <section>
         <h2 className="text-lg font-semibold tracking-tight">Reaching your staff</h2>
-        <p className="mt-1 text-sm text-ink-soft">
+        <p className="mt-1 text-sm text-neutral-600">
           Live transfer to a person is not available yet. The receptionist takes a message with a callback number, and you find it under Messages.
         </p>
         {contacts.data?.length ? (

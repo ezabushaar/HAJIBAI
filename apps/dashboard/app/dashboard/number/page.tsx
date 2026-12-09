@@ -26,10 +26,10 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
         <h1 className="text-xl font-semibold tracking-tight">Phone number</h1>
         {sp.done ? <Notice tone="ok">Your number is connected.</Notice> : null}
         <div className={`${panel} p-5`}>
-          <div className="text-sm text-ink-soft">Your Hajib line</div>
-          <div className="mt-1 text-3xl font-semibold tracking-tight">{formatUs(setup.number)}</div>
+          <div className="text-xs text-slate">Your receptionist line</div>
+          <div className="mt-1 font-mono text-3xl font-medium tabular-nums tracking-[-0.02em]">{formatUs(setup.number)}</div>
         </div>
-        <div className="max-w-2xl space-y-2 text-sm text-ink-soft">
+        <div className="max-w-2xl space-y-2 text-sm text-neutral-600">
           <p>Calls to this number are answered by your receptionist once it is live. Until then, callers hear a short message that the line is not set up.</p>
           <p>To keep your current number, turn on call forwarding from it to this line. Your phone company can set that up, often for after-hours calls only.</p>
           {!setup.steps.live ? <p><Link href="/dashboard/settings" className={link}>Approve your receptionist</Link> to start taking calls.</p> : null}
@@ -96,9 +96,9 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
       <section className="space-y-4">
         {heading}
         <div className={`${panel} max-w-xl p-5`}>
-          <div className="text-sm text-ink-soft">You picked</div>
-          <div className="mt-1 text-3xl font-semibold tracking-tight">{formatUs(confirm)}</div>
-          <p className="mt-3 text-sm text-ink-soft">
+          <div className="text-sm text-neutral-600">You picked</div>
+          <div className="mt-1 font-mono text-3xl font-medium tabular-nums tracking-[-0.02em]">{formatUs(confirm)}</div>
+          <p className="mt-3 text-sm text-neutral-600">
             This becomes your organization's line and is included in your subscription. One number per organization, and it cannot be swapped from this page afterwards.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
@@ -138,7 +138,7 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
   return (
     <section className="space-y-5">
       {heading}
-      <p className="max-w-2xl text-sm text-ink-soft">Search for a local number. Callers dial it directly, or you forward your current line to it.</p>
+      <p className="max-w-2xl text-sm text-neutral-600">Search for a local number. Callers dial it directly, or you forward your current line to it.</p>
       <FormError code={sp.error} />
       <form method="get" className="flex flex-wrap items-end gap-3">
         <div>
@@ -159,12 +159,12 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
         <Notice>No numbers are available for that search right now. Try a neighboring area code, or search by state only.</Notice>
       ) : null}
       {results.length ? (
-        <ul className={`${panel} divide-y divide-rule`}>
+        <ul className={`${panel} divide-y divide-neutral-200`}>
           {results.map((n) => (
             <li key={n.e164} className="flex flex-wrap items-center justify-between gap-3 p-3">
               <span>
-                <span className="font-medium">{n.display}</span>
-                <span className="ms-3 text-sm text-ink-soft">{[n.locality, n.region].filter(Boolean).join(", ")}</span>
+                <span className="font-mono font-medium tabular-nums">{n.display}</span>
+                <span className="ms-3 text-sm text-neutral-600">{[n.locality, n.region].filter(Boolean).join(", ")}</span>
               </span>
               <Link href={`/dashboard/number?confirm=${encodeURIComponent(n.e164)}`} className={btnQuiet}>Choose</Link>
             </li>

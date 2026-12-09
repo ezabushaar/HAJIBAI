@@ -38,15 +38,29 @@ export async function createOrg(formData: FormData) {
 
 // Step two of setup: the greeting, and optionally a first set of opening hours.
 export async function saveBasics(formData: FormData) {
-  const { supabase, org } = await manager(formData);
+  const { supabase, user, org } = await manager(formData);
   const greeting = String(formData.get("greeting") ?? "").trim();
   if (greetingProblem(greeting)) redirect(`${where(formData)}?error=greeting`);
-  // Any edit sends the receptionist back to draft until someone approves it again.
-  const { error } = await supabase
+  // "Approve and go live" saves and publishes in one step. Any other save is a draft, and callers
+  // keep hearing nothing new until someone approves it.
+  const now = new Date().toISOString();
+  const changes =
+    formData.get("intent") === "live"
+      ? { greeting, published: true, approved_by: user.id, approved_at: now, updated_at: now }
+      : { greeting, published: false, updated_at: now };
+  const { data: updated, error } = await supabase
     .from("receptionist_configs")
-    .update({ greeting, published: false, updated_at: new Date().toISOString() })
-    .eq("organization_id", org.id);
+    .update(changes)
+    .eq("organization_id", org.id)
+    .select("organization_id");
   if (error) redirect(`${where(formData)}?error=failed`);
+  if (!updated?.length) {
+    // An organization set up by staff may have no settings record yet. Create it on first save.
+    const { error: insertError } = await supabase
+      .from("receptionist_configs")
+      .insert({ organization_id: org.id, display_name: org.name, timezone: "America/New_York", ...changes });
+    if (insertError) redirect(`${where(formData)}?error=failed`);
+  }
 
   const days = [...new Set(formData.getAll("day").map((d) => Number(d)))].filter((d) => Number.isInteger(d) && d >= 0 && d <= 6);
   const opens = String(formData.get("opens") ?? "");

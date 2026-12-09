@@ -109,3 +109,7 @@ Not verified: anything against the real Stripe, Twilio number API or LiveKit SIP
 ### Found while applying it to the live project
 
 Migrations 0003 and 0004 are applied to the Supabase project and checked there. Applying them showed that this project gives the server role (`service_role`) no read or write access to new tables, and gives every API role TRUNCATE, REFERENCES and TRIGGER on them. The voice agent and the website's server code would have been refused on every table. `0004_server_role_grants.sql` grants the server role read access plus the few writes it needs (no deletes), removes the dangerous privileges from every API role, and makes later tables start closed. Checked on the live database: no API role can truncate any table, and anonymous visitors can read none.
+
+### Brand (2026-12-08, 20:30)
+
+The owner supplied the HAJIB.AI brand book (version 1.0). The website and dashboard now follow it: Carbon and Signal Teal tokens, Geist and Geist Mono, Alexandria and IBM Plex Sans Arabic, primary actions in Carbon, teal kept for the dot, the live state, focus and the single "go live" button. The wordmark and compact mark in `apps/dashboard/components/brand-mark.tsx` use the book's own outlined geometry, taken from the supplied file (cap height 700, stem 180, dot equal to the stem). The homepage follows the book's homepage direction, with one difference on purpose: the book's sample copy mentions booking and transfers, which are not built, so the site only claims answering from approved information and taking messages.

@@ -1,8 +1,8 @@
 const TONES = {
-  ok: "border-ok/30 bg-ok/5 text-ok",
-  warn: "border-warn/30 bg-warn/5 text-warn",
-  bad: "border-bad/30 bg-bad/5 text-bad",
-  info: "border-rule bg-sheet text-ink",
+  ok: "border-success/30 bg-success-subtle text-success-text",
+  warn: "border-warning/30 bg-warning-subtle text-warning-text",
+  bad: "border-danger/30 bg-danger-subtle text-danger-text",
+  info: "border-neutral-200 bg-white text-carbon",
 } as const;
 
 export function Notice({ tone = "info", children }: { tone?: keyof typeof TONES; children: React.ReactNode }) {

@@ -5,8 +5,8 @@ import { planPrice } from "@/lib/server/stripe";
 export const revalidate = 600;
 
 export const metadata: Metadata = {
-  title: "حاجب، موظف استقبال بالذكاء الاصطناعي",
-  description: "موظف استقبال يرد على هاتفكم بالعربية والإنجليزية، ويعطي المتصلين الإجابات التي اعتمدتموها، ويدوّن كل رسالة.",
+  title: "حاجب، موظف استقبال صوتي لعملك",
+  description: "حاجب موظف استقبال صوتي يرد على مكالماتك، ويفهم ما يحتاجه المتصل، ثم يجيبه أو يأخذ رسالة لفريقك.",
 };
 
 export default async function HomeArabic() {
