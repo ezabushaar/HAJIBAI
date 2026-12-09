@@ -107,7 +107,7 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
           </nav>
           <div className={`overflow-y-auto p-5 sm:p-7 ${picked ? "" : "hidden lg:block"}`}>
             {picked ? (
-              <Link href="/dashboard/calls" className={`${btnSmall} mb-5 lg:hidden`}>{t("calls.backToAll")}</Link>
+              <Link href={onlyCheck ? "/dashboard/calls?check=1" : "/dashboard/calls"} className={`${btnSmall} mb-5 lg:hidden`}>{onlyCheck ? t("review.backToList") : t("calls.backToAll")}</Link>
             ) : null}
             {open && open.direction !== "outbound" && open.duration_seconds == null && Date.now() - Date.parse(open.started_at) < 90 * 60_000 ? (
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50/60 px-4 py-3">
