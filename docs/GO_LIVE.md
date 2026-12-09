@@ -92,7 +92,9 @@ Each is a paste into a web form. Nothing goes through chat.
 - Arabic has not been heard on a real call. Speech recognition, the model and the voices are all
   listed by their makers as supporting Arabic, and that is all that is known.
 - Staff are not notified of new messages. They see them in the dashboard.
-- No live transfer to a person, no staff invitations (one login per organization), no Arabic dashboard.
+- No live transfer to a person, no Arabic dashboard.
+- Staff invitations are built but not tried on the live project. Migration 0011 and the Supabase
+  email and redirect settings in `docs/staff-invites.md` are owner steps.
 - A canceled customer's number is kept and still costs the monthly fee until released by hand.
 - No usage cap per customer. A flat monthly price with unlimited minutes is an open business risk.
 - Terms and privacy pages are drafts marked as such. Legal review, a human code review of auth,

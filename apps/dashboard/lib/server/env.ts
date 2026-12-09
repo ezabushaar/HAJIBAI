@@ -39,6 +39,9 @@ export function config() {
     // Buying numbers spends the platform owner's money. It stays off until the owner sets this to 1.
     provisioningEnabled: v("PROVISIONING_ENABLED") === "1",
     maxPlatformNumbers: Number.isFinite(max) && max >= 0 ? Math.floor(max) : 5,
+    // Messages to other people (such as staff invitation emails) stay off until the owner sets this
+    // to true. Until then the owner gets a link to pass on by hand.
+    allowRealOutbound: ["true", "1"].includes((v("ALLOW_REAL_OUTBOUND") ?? "").toLowerCase()),
     adminEmails: (v("PLATFORM_ADMIN_EMAILS") ?? "")
       .toLowerCase()
       .split(",")

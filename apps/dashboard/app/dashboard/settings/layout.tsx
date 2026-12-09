@@ -9,6 +9,7 @@ const TABS = [
   { href: "/dashboard/settings/hours", label: "Hours" },
   { href: "/dashboard/settings/calls", label: "Calls" },
   { href: "/dashboard/settings/staff", label: "Staff and knowledge" },
+  { href: "/dashboard/settings/team", label: "Team" },
 ];
 
 export default async function SettingsLayout({ children }: { children: React.ReactNode }) {
