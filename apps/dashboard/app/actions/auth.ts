@@ -116,6 +116,21 @@ export async function setPassword(formData: FormData) {
   redirect("/dashboard/account?saved=password");
 }
 
+// "Continue with Google". Works once the Google provider is switched on in Supabase (Ez's step)
+// and GOOGLE_SIGN_IN=on is set in Vercel; until then the button is not shown.
+export async function signInWithGoogle(formData: FormData) {
+  const from = formData.get("from") === "signup" ? "/signup" : "/login";
+  if (process.env.GOOGLE_SIGN_IN !== "on") redirect(`${from}?error=failed`);
+  const supabase = await supabaseServer();
+  const site = await requestOrigin();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${site}/auth/callback`, queryParams: { prompt: "select_account" } },
+  });
+  if (error || !data.url) redirect(`${from}?error=failed`);
+  redirect(data.url);
+}
+
 export async function signOut() {
   const supabase = await supabaseServer();
   await supabase.auth.signOut();

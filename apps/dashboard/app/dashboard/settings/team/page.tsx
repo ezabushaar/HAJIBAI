@@ -1,9 +1,9 @@
-import { removeMember, revokeInvite } from "@/app/actions/team";
+import { changeRole, removeMember, revokeInvite } from "@/app/actions/team";
 import { Notice } from "@/components/notice";
 import { Section } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
 import { InviteForm, ResendForm } from "@/components/team-forms";
-import { btnSmall, mono, panel, pill } from "@/components/ui";
+import { btnSmall, input, mono, panel, pill } from "@/components/ui";
 import { canManageTeam } from "@/lib/core/invites";
 import { dateLocale, type Locale } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
@@ -26,6 +26,7 @@ const ERRORS: Record<string, string> = {
 const DONE: Record<string, string> = {
   revoked: "Invitation revoked. Its link no longer works.",
   removed: "Removed from the team. They can no longer open this dashboard.",
+  role: "Role changed. It applies the next time they open a page.",
 };
 
 const day = (iso: string, locale: Locale) => new Date(iso).toLocaleDateString(dateLocale(locale), { month: "short", day: "numeric", year: "numeric" });
@@ -66,6 +67,18 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ e
                   <span className={`${pill.idle} ms-2`}>{t.maybe(`team.role.${m.role}`) ?? ROLES[m.role] ?? m.role}</span>
                 </span>
                 {isOwner && !lastOwner ? (
+                  <form action={changeRole} className="flex items-center gap-2 text-sm">
+                    <input type="hidden" name="user_id" value={m.userId} />
+                    <label htmlFor={`role-${m.userId}`} className="sr-only">{t("team.roleLabel")}</label>
+                    <select id={`role-${m.userId}`} name="role" defaultValue={m.role === "member" ? "staff" : m.role} className={`${input} h-9 w-32 py-1`}>
+                      <option value="owner">{t("team.role.owner")}</option>
+                      <option value="admin">{t("team.role.admin")}</option>
+                      <option value="staff">{t("team.role.staff")}</option>
+                    </select>
+                    <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("team.changeRole")}</SubmitButton>
+                  </form>
+                ) : null}
+                {isOwner && !lastOwner ? (
                   <details className="text-sm">
                     <summary className="cursor-pointer text-danger-text">{t("common.remove")}</summary>
                     <form action={removeMember} className="mt-2 flex items-center gap-2">
@@ -78,6 +91,17 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ e
               </li>
             );
           })}
+        </ul>
+      </Section>
+
+      <Section id="roles" title={t("team.rolesTitle")}>
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {(["owner", "admin", "staff"] as const).map((r) => (
+            <li key={r} className={`${panel} p-4`}>
+              <div className="font-semibold">{t(`team.role.${r}`)}</div>
+              <p className="mt-1 text-sm text-neutral-600">{t(`team.can.${r}`)}</p>
+            </li>
+          ))}
         </ul>
       </Section>
 

@@ -76,6 +76,13 @@ export function InviteForm({ locale = "en" }: { locale?: Locale }) {
           <label htmlFor="invite-email" className={label}>{t("notify.email")}</label>
           <input id="invite-email" name="email" type="email" required maxLength={254} autoComplete="off" dir="ltr" placeholder="name@example.com" className={`${input} mt-1`} />
         </div>
+        <div>
+          <label htmlFor="invite-role" className={label}>{t("team.roleLabel")}</label>
+          <select id="invite-role" name="role" defaultValue="staff" className={`${input} mt-1 w-36`}>
+            <option value="staff">{t("team.role.staff")}</option>
+            <option value="admin">{t("team.role.admin")}</option>
+          </select>
+        </div>
         <SubmitButton className={btn} pendingText={t("invite.inviting")}>{t("invite.submit")}</SubmitButton>
       </form>
       <Result state={state} t={t} />
