@@ -315,6 +315,58 @@ class Receptionist(Agent):
             self._on_name(name)
         return _speak(result)
 
+    def _on_phone(self) -> bool:
+        try:
+            p = self.session.room_io.linked_participant
+            return p is not None and p.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP
+        except Exception:  # noqa: BLE001
+            return False
+
+    def _speak_like_caller(self) -> str:
+        return (
+            "Speak only in Arabic, short and polite." if self.language == "ar" else "Speak in English, short and polite."
+        )
+
+    @function_tool
+    async def collect_number_by_keypad(self, context: RunContext, digits: int) -> str:
+        """Use only when a phone number or code was misheard twice: ask the caller to type it on their phone keypad and press the pound key. digits is how many digits to expect, for example 10 for a US number. Afterwards check the number with check_callback."""
+        if not self._on_phone():
+            return _speak(ToolResult(ok=False, data={"reason": "keypad_only_on_phone_calls", "next": "ask again a few digits at a time"}))
+        digits = max(3, min(int(digits or 10), 15))
+        try:
+            from livekit.agents.beta.workflows import GetDtmfTask
+
+            result = await GetDtmfTask(
+                num_digits=digits,
+                dtmf_input_timeout=6.0,
+                chat_ctx=self.chat_ctx,
+                extra_instructions=self._speak_like_caller()
+                + " Ask the caller to type the number on the keypad and press the pound key when done.",
+            )
+        except Exception:  # noqa: BLE001 - a keypad problem must never end the call
+            logger.exception("keypad entry failed")
+            return _speak(ToolResult(ok=False, data={"reason": "keypad_failed", "next": "ask again a few digits at a time"}))
+        typed = "".join(ch for ch in str(result.user_input) if ch.isdigit())
+        return _speak(ToolResult(ok=bool(typed), data={"typed": typed, "next": "check it with check_callback"}))
+
+    @function_tool
+    async def collect_delivery_address(self, context: RunContext) -> str:
+        """For a delivery order only: collect the full street address carefully, confirm it with the caller, and return it. Put the address in take_order notes."""
+        if not (self._config and self._config.orders_enabled):
+            return _speak(ToolResult(ok=False, data={"reason": "orders_not_taken"}))
+        try:
+            from livekit.agents.beta.workflows import GetAddressTask
+
+            result = await GetAddressTask(
+                chat_ctx=self.chat_ctx,
+                require_confirmation=True,
+                extra_instructions=self._speak_like_caller(),
+            )
+        except Exception:  # noqa: BLE001
+            logger.exception("address capture failed")
+            return _speak(ToolResult(ok=False, data={"reason": "address_failed", "next": "ask for the address in parts: street, then city"}))
+        return _speak(ToolResult(ok=True, data={"address": str(result.address), "next": "add it to the order notes"}))
+
     @function_tool
     async def take_order(self, context: RunContext, name: str, callback: str, items: str, notes: str) -> str:
         """Save a phone order after the caller confirmed it. items lists each item with its quantity. notes holds pickup or delivery details and requests, or an empty string."""

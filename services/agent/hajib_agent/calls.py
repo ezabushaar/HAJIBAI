@@ -4,6 +4,8 @@ Kept apart from the LiveKit adapter so every rule here is tested without a phone
 """
 from __future__ import annotations
 
+from .privacy import redact
+
 from dataclasses import dataclass, field
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -55,7 +57,7 @@ class Transcript:
     turns: list[dict] = field(default_factory=list)
 
     def add(self, role: str, text: str) -> None:
-        text = " ".join((text or "").split())
+        text = redact(" ".join((text or "").split()))
         if role not in ("user", "assistant") or not text or len(self.turns) >= MAX_TRANSCRIPT_TURNS:
             return
         self.turns.append({"role": "caller" if role == "user" else "receptionist", "text": text[:MAX_TURN_CHARS]})
