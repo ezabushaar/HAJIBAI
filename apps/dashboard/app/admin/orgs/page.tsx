@@ -5,9 +5,11 @@ import { btn, btnQuiet, input, label, link, mono, panel, pill } from "@/componen
 import { filterOrgs, num, parseOrgFilter, SEGMENTS, segmentOf, type Segment } from "@/lib/core/admin";
 import { trialStatus } from "@/lib/core/billing";
 import { formatPhone } from "@/lib/core/phone";
+import { healthFlags, STAGES, stageLabel } from "@/lib/core/admin-tools";
 import { loadOrgRows, requirePlatformAdmin } from "@/lib/server/admin";
 import { loadUsageRows } from "@/lib/server/admin-usage";
 import type { UsageView } from "@/lib/core/usage";
+import { loadCrmAccounts } from "@/lib/server/admin-tools";
 
 // Used and included minutes this period, colored at 80% and 100%.
 function UsageCell({ usage }: { usage: UsageView | undefined }) {
@@ -32,10 +34,19 @@ export default async function AdminOrgs({ searchParams }: { searchParams: Promis
   const f = parseOrgFilter(params);
   const page = Math.max(1, Math.min(1000, Math.floor(Number(params.page) || 1)));
   const now = Date.now();
-  const [res, usageRes] = await Promise.all([loadOrgRows(30), loadUsageRows()]);
+  const [res, usageRes, crmRes] = await Promise.all([loadOrgRows(30), loadUsageRows(), loadCrmAccounts()]);
   const usage = usageRes.ok ? usageRes.data : new Map<string, UsageView>();
+  const crm = crmRes.ok ? crmRes.data : new Map();
   const all = res.ok ? res.data : [];
-  const matched = filterOrgs(all, f, now);
+  const stageParam = typeof params.stage === "string" ? params.stage : "all";
+  const stage = stageParam === "none" || STAGES.some(([k]) => k === stageParam) ? stageParam : "all";
+  const attention = params.attention === "1";
+  const matched = filterOrgs(all, f, now).filter((r) => {
+    const c = crm.get(r.organization_id);
+    if (stage === "none" && c) return false;
+    if (stage !== "all" && stage !== "none" && c?.stage !== stage) return false;
+    return !attention || healthFlags(r, now).length > 0;
+  });
   const shown = matched.slice((page - 1) * PAGE, page * PAGE);
   const pages = Math.max(1, Math.ceil(matched.length / PAGE));
   const qs = (p: number) => {
@@ -44,6 +55,8 @@ export default async function AdminOrgs({ searchParams }: { searchParams: Promis
     if (f.segment !== "all") u.set("segment", f.segment);
     if (f.state !== "all") u.set("state", f.state);
     if (f.live !== "all") u.set("live", f.live);
+    if (stage !== "all") u.set("stage", stage);
+    if (attention) u.set("attention", "1");
     if (p > 1) u.set("page", String(p));
     const s = u.toString();
     return s ? `?${s}` : "";
@@ -51,12 +64,15 @@ export default async function AdminOrgs({ searchParams }: { searchParams: Promis
 
   return (
     <main className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Organizations</h1>
-        <p className="mt-1 text-sm text-neutral-600">Search by name, slug, id or phone number. Call numbers cover the last 30 days.</p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Organizations</h1>
+          <p className="mt-1 text-sm text-neutral-600">Search by name, slug, id or phone number. Call numbers cover the last 30 days.</p>
+        </div>
+        <a href="/admin/export/orgs" className={btnQuiet} download>Export CSV</a>
       </div>
 
-      <form method="get" className={`${panel} grid gap-3 p-4 sm:grid-cols-[1fr_10rem_10rem_10rem_auto]`} role="search">
+      <form method="get" className={`${panel} grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1fr_9rem_9rem_9rem_9rem_auto]`} role="search">
         <div>
           <label htmlFor="q" className={label}>Search</label>
           <input id="q" name="q" defaultValue={f.q} maxLength={100} className={`${input} mt-1`} placeholder="Name, slug, id or number" />
@@ -84,7 +100,19 @@ export default async function AdminOrgs({ searchParams }: { searchParams: Promis
             <option value="draft">Draft</option>
           </select>
         </div>
-        <div className="flex items-end gap-2">
+        <div>
+          <label htmlFor="stage" className={label}>Sales stage</label>
+          <select id="stage" name="stage" defaultValue={stage} className={`${input} mt-1`}>
+            <option value="all">All</option>
+            <option value="none">Not set</option>
+            {STAGES.map(([k, name]) => <option key={k} value={k}>{name}</option>)}
+          </select>
+        </div>
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="flex h-10 items-center gap-2 text-sm">
+            <input type="checkbox" name="attention" value="1" defaultChecked={attention} className="size-4" />
+            Needs attention
+          </label>
           <button className={btn}>Filter</button>
           <Link href="/admin/orgs" className={btnQuiet}>Clear</Link>
         </div>
@@ -92,6 +120,7 @@ export default async function AdminOrgs({ searchParams }: { searchParams: Promis
 
       {!res.ok ? <Notice tone="bad">Organizations could not be loaded: {res.reason}</Notice> : null}
       {res.ok && !usageRes.ok ? <Notice tone="warn">Minutes this period could not be loaded: {usageRes.reason}</Notice> : null}
+      {!crmRes.ok ? <Notice tone="warn">CRM data could not be loaded: {crmRes.reason}</Notice> : null}
       {res.ok ? (
         <p className="text-sm text-neutral-600" aria-live="polite">
           {matched.length} of {all.length} organization{all.length === 1 ? "" : "s"}
@@ -104,7 +133,7 @@ export default async function AdminOrgs({ searchParams }: { searchParams: Promis
           <table className="w-full text-left text-sm">
             <thead className="border-b border-neutral-200 bg-cloud text-xs text-slate">
               <tr>
-                {["Organization", "Billing", "Trial", "Number", "Receptionist", "Calls (30 days)", "Minutes (30 days)", "Minutes this period", "Last call", "Created"].map((h) => (
+                {["Organization", "Billing", "Stage", "Health", "Trial", "Number", "Receptionist", "Calls (30 days)", "Minutes (30 days)", "Minutes this period", "Last call", "Created"].map((h) => (
                   <th key={h} scope="col" className="p-3 font-medium whitespace-nowrap">{h}</th>
                 ))}
               </tr>
@@ -126,6 +155,18 @@ export default async function AdminOrgs({ searchParams }: { searchParams: Promis
                     <td className="p-3 whitespace-nowrap">
                       <span className={SEGMENT_PILL[seg]}>{SEGMENTS.find(([s]) => s === seg)?.[1]}</span>
                       <div className="mt-1 text-xs text-neutral-600">{r.plan ?? "no billing row"}, {r.billing_status ?? "none"}</div>
+                    </td>
+                    <td className="p-3 whitespace-nowrap">
+                      {stageLabel(crm.get(r.organization_id)?.stage)}
+                      {crm.get(r.organization_id)?.owner_email ? <div className="text-xs text-neutral-600">{crm.get(r.organization_id)?.owner_email}</div> : null}
+                    </td>
+                    <td className="p-3">
+                      <div className="flex flex-wrap gap-1">
+                        {healthFlags(r, now).map((h) => (
+                          <span key={h.key} title={h.detail} className={h.tone === "danger" ? pill.danger : pill.warning}>{h.label}</span>
+                        ))}
+                        {!healthFlags(r, now).length ? <span className="text-xs text-neutral-600">OK</span> : null}
+                      </div>
                     </td>
                     <td className={`${mono} p-3 whitespace-nowrap text-xs`}>
                       {trial ? `${trial.daysLeft} days, ${trial.callsLeft} of ${trial.callLimit} calls left` : "n/a"}

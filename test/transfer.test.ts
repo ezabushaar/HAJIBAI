@@ -2,7 +2,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
 import { asRole, asServer, makeDb } from "./pg.js";
 
-// Live transfer settings (migration 0013): which staff may receive a transferred call, and when.
+// Live transfer settings (migration 0019): which staff may receive a transferred call, and when.
 const ORG_A = "aaaaaaaa-0000-0000-0000-000000000001";
 const ORG_B = "bbbbbbbb-0000-0000-0000-000000000002";
 const A_OWNER = "a1111111-0000-0000-0000-000000000001";

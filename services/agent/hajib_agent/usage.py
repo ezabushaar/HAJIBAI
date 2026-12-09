@@ -1,6 +1,6 @@
 """Included minutes at the start of a call. Plain Python: nothing here imports LiveKit.
 
-The database works out the minutes used this period and the allowance (migration 0012). Here the
+The database works out the minutes used this period and the allowance (migration 0018). Here the
 agent reads that once per call and, when the allowance is used up and the organization's setting
 is "limited", still answers: it greets as usual, says the line is limited, offers to take a
 message and keeps the call short. A caller is never left in silence.

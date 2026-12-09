@@ -6,7 +6,9 @@ import {
   invitePath,
   newInviteToken,
   normalizeEmail,
+  mayCreateAccount,
   safeNextPath,
+  tokenFromNextPath,
 } from "../apps/dashboard/lib/core/invites.js";
 
 describe("invite tokens", () => {
@@ -64,5 +66,26 @@ describe("where a sign-in link may send someone next", () => {
 
   it("builds the copyable link on our own address", () => {
     expect(inviteLink("https://hajib.ai", token)).toBe(`https://hajib.ai/invite?token=${token}`);
+  });
+});
+
+describe("closed signups and invitations", () => {
+  const token = newInviteToken().token;
+
+  it("reads the token back out of a safe next path only", () => {
+    expect(tokenFromNextPath(invitePath(token))).toBe(token);
+    expect(tokenFromNextPath("/dashboard")).toBeNull();
+    expect(tokenFromNextPath(null)).toBeNull();
+  });
+
+  it("creates accounts freely while signups are open", () => {
+    expect(mayCreateAccount(true, null)).toBe(true);
+  });
+
+  it("while closed, creates an account only for an open invitation made out to that email", () => {
+    expect(mayCreateAccount(false, null)).toBe(false);
+    expect(mayCreateAccount(false, { state: "invalid" })).toBe(false);
+    expect(mayCreateAccount(false, { state: "open", forThisUser: false })).toBe(false);
+    expect(mayCreateAccount(false, { state: "open", forThisUser: true })).toBe(true);
   });
 });

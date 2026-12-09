@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { adminAction } from "@/app/actions/admin";
+import { saveFeatures } from "@/app/actions/admin-tools";
+import { CrmPanel } from "@/components/admin/crm-panel";
+import { Confirm as ConfirmBox, ResultNotice } from "@/components/admin/form-bits";
 import { BarChart } from "@/components/admin/bar-chart";
 import { Notice } from "@/components/notice";
 import { SubmitButton } from "@/components/submit-button";
@@ -10,9 +13,11 @@ import { dailyTotals, HANG_UP_SECONDS, num, SEGMENTS, segmentOf, subscriptionInF
 import { clock } from "@/lib/core/analytics";
 import { trialStatus } from "@/lib/core/billing";
 import { formatPhone } from "@/lib/core/phone";
+import { actionLabel, FEATURES, healthFlags } from "@/lib/core/admin-tools";
 import { loadDaily, loadOrgDetail, requirePlatformAdmin } from "@/lib/server/admin";
 import { OrgUsageSection } from "@/components/admin/org-usage";
 import { loadOrgUsage } from "@/lib/server/admin-usage";
+import { loadCrmAccount, loadCrmNotes, loadDisabledFeatures } from "@/lib/server/admin-tools";
 
 export const metadata: Metadata = { title: "Organization" };
 export const dynamic = "force-dynamic";
@@ -40,17 +45,6 @@ const ERRORS: Record<string, string> = {
 const when = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString("en-US", { timeZone: "UTC", dateStyle: "medium", timeStyle: "short" }) + " UTC" : "none";
 
-const ACTIONS: Record<string, string> = {
-  "organization.created": "Organization created",
-  "receptionist.published": "Receptionist went live",
-  "receptionist.unpublished": "Receptionist taken offline",
-  "billing.subscription_synced": "Subscription updated from Stripe",
-  "admin.trial_extended": "Trial extended by staff",
-  "admin.plan_changed": "Plan changed by staff",
-  "admin.organization_suspended": "Suspended by staff",
-  "admin.organization_reactivated": "Reactivated by staff",
-  "admin.usage_changed": "Minute cap changed by staff",
-};
 
 function Change({ detail }: { detail: Record<string, unknown> }) {
   const before = detail.before as Record<string, unknown> | undefined;
@@ -101,8 +95,11 @@ export default async function AdminOrg({
   const sp = await searchParams;
   const done = typeof sp.done === "string" ? DONE[sp.done] : undefined;
   const error = typeof sp.error === "string" ? (ERRORS[sp.error] ?? ERRORS.failed) : undefined;
+  const sec = sp.sec === "crm" || sp.sec === "features" ? sp.sec : null;
 
-  const [res, dailyRes, usageRes] = await Promise.all([loadOrgDetail(id), loadDaily(30, id), loadOrgUsage(id)]);
+  const [res, dailyRes, usageRes, crmRes, notesRes, featRes] = await Promise.all([
+    loadOrgDetail(id), loadDaily(30, id), loadOrgUsage(id), loadCrmAccount(id), loadCrmNotes(id), loadDisabledFeatures(id),
+  ]);
   if (!res.ok) {
     return (
       <main className="space-y-4">
@@ -132,6 +129,8 @@ export default async function AdminOrg({
   const days = dailyRes.ok ? dailyRes.data : [];
   const t = dailyTotals(days);
   const suspended = d.org.status !== "active";
+  const flags = healthFlags(asRow, now);
+  const off = new Set(featRes.ok ? featRes.data : []);
   const who = (uid: string | null) => (uid ? (d.actorEmails.get(uid) ?? uid) : "System");
 
   return (
@@ -143,13 +142,14 @@ export default async function AdminOrg({
           <span className={seg === "paying" ? pill.success : seg === "trial" ? pill.live : seg === "pilot" ? pill.idle : pill.warning}>
             {SEGMENTS.find(([s]) => s === seg)?.[1]}
           </span>
-          {suspended ? <span className={pill.danger}>Suspended</span> : null}
+          {flags.map((f) => <span key={f.key} title={f.detail} className={f.tone === "danger" ? pill.danger : pill.warning}>{f.label}</span>)}
         </div>
+        {flags.length ? <p className="mt-1 text-sm text-neutral-600">{flags.map((f) => `${f.label}: ${f.detail}`).join(" ")}</p> : null}
         <p className={`${mono} mt-1 text-xs text-neutral-600`}>{d.org.slug} · {d.org.id}</p>
       </div>
 
-      {done ? <Notice tone="ok">{done}</Notice> : null}
-      {error ? <Notice tone="bad">{error}</Notice> : null}
+      {!sec && done ? <Notice tone="ok">{done}</Notice> : null}
+      {!sec && error ? <Notice tone="bad">{error}</Notice> : null}
 
       <section className="grid gap-4 lg:grid-cols-3">
         <div className={`${panel} p-4`}>
@@ -190,6 +190,16 @@ export default async function AdminOrg({
             ))}
             {!d.members.length ? <li className="text-neutral-600">No members.</li> : null}
           </ul>
+        </div>
+      </section>
+
+      <section id="crm" className="scroll-mt-6">
+        <h2 className="text-lg font-semibold">Sales and customer success</h2>
+        <div className="mt-3 space-y-3">
+          {sec === "crm" ? <ResultNotice sp={sp} /> : null}
+          {!crmRes.ok ? <Notice tone="bad">The CRM could not be loaded: {crmRes.reason}</Notice> : (
+            <CrmPanel org={d.org.id} account={crmRes.data} notes={notesRes.ok ? notesRes.data : []} now={now} />
+          )}
         </div>
       </section>
 
@@ -332,6 +342,35 @@ export default async function AdminOrg({
         </div>
       </section>
 
+      <section id="features" className="scroll-mt-6">
+        <h2 className="text-lg font-semibold">Features</h2>
+        <p className="mt-1 text-sm text-neutral-600">Turn single features off for this customer. Everything is on unless turned off here.</p>
+        {sec === "features" ? <div className="mt-3"><ResultNotice sp={sp} /></div> : null}
+        {!featRes.ok ? <div className="mt-3"><Notice tone="bad">Features could not be loaded: {featRes.reason}</Notice></div> : (
+          <form action={saveFeatures} className={`${panel} mt-3 space-y-3 p-4`}>
+            <input type="hidden" name="org" value={d.org.id} />
+            <ul className="space-y-2">
+              {FEATURES.map(([key, name, help]) => (
+                <li key={key}>
+                  <label className="flex items-start gap-2 text-sm">
+                    <input type="checkbox" name="on" value={key} defaultChecked={!off.has(key)} className="mt-0.5 size-4" />
+                    <span><span className="font-medium">{name}</span> <span className="text-neutral-600">{help}</span></span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+              <div>
+                <label htmlFor="feat-note" className={label}>Reason (kept in the audit trail)</label>
+                <input id="feat-note" name="note" required minLength={3} maxLength={500} className={`${input} mt-1`} />
+              </div>
+              <SubmitButton className={btn} pendingText="Saving...">Save features</SubmitButton>
+            </div>
+            <ConfirmBox text={`I want to change the features of ${d.org.name}.`} />
+          </form>
+        )}
+      </section>
+
       <section>
         <h2 className="text-lg font-semibold">Audit trail</h2>
         {d.audit.length ? (
@@ -340,14 +379,14 @@ export default async function AdminOrg({
               <li key={a.id} className="grid gap-1 p-3 sm:grid-cols-[13rem_1fr]">
                 <span className="text-neutral-600">{when(a.created_at)}</span>
                 <div>
-                  <div><span className="font-medium">{ACTIONS[a.action] ?? a.action}</span> <span className="text-neutral-600">by {who(a.actor_user_id)}</span></div>
+                  <div><span className="font-medium">{actionLabel(a.action)}</span> <span className="text-neutral-600">by {who(a.actor_user_id)}</span></div>
                   <Change detail={a.detail ?? {}} />
                 </div>
               </li>
             ))}
           </ul>
         ) : <p className="mt-2 text-sm text-neutral-600">No events yet.</p>}
-        <p className="mt-2 text-xs text-neutral-600">The 50 most recent events.</p>
+        <p className="mt-2 text-xs text-neutral-600">The 50 most recent events. <Link className={link} href={`/admin/activity?org=${d.org.id}`}>See all</Link></p>
       </section>
     </main>
   );

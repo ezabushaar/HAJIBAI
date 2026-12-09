@@ -17,9 +17,9 @@ export function config() {
   const lkSecret = v("LIVEKIT_API_SECRET");
   const lkTrunk = v("LIVEKIT_INBOUND_TRUNK_ID");
   const max = Number(v("MAX_PLATFORM_NUMBERS") ?? "5");
-  const smtpHost = v("SMTP_HOST");
-  const smtpUser = v("SMTP_USER");
-  const smtpPass = v("SMTP_PASS");
+  // SMTP_PASSWORD is the name on the live site. SMTP_PASS, the name staff notifications first used,
+  // is still read so either works.
+  const smtpPass = v("SMTP_PASSWORD") ?? v("SMTP_PASS");
   const smtpPort = Number(v("SMTP_PORT") ?? "465");
   const smsFrom = v("TWILIO_SMS_FROM");
   return {
@@ -37,6 +37,20 @@ export function config() {
       lkUrl && lkKey && lkSecret && lkTrunk
         ? { url: lkUrl.replace(/^ws/, "http"), key: lkKey, secret: lkSecret, inboundTrunkId: lkTrunk }
         : null,
+    // Browser test calls need only the LiveKit address and a key, not the phone trunk.
+    livekitWeb: lkUrl && lkKey && lkSecret ? { wsUrl: lkUrl.replace(/^http/, "ws"), httpUrl: lkUrl.replace(/^ws/, "http"), key: lkKey, secret: lkSecret } : null,
+    // Outgoing email: the note to the owner after each call and staff notifications. Host, user and
+    // sender have defaults for the hajib.ai mailbox (the one that already sends sign-in links); only
+    // the password is a secret.
+    smtp: smtpPass
+      ? {
+          host: v("SMTP_HOST") ?? "smtp.hostinger.com",
+          port: Number.isFinite(smtpPort) && smtpPort > 0 ? smtpPort : 465,
+          user: v("SMTP_USER") ?? "ez@hajib.ai",
+          pass: smtpPass,
+          from: v("SMTP_FROM") ?? v("NOTIFY_EMAIL_FROM") ?? "HAJIB.AI <ez@hajib.ai>",
+        }
+      : null,
     // Is the phone service really answering? The owner sets this to 1 after the voice agent is
     // deployed and a real test call was answered. Until then the dashboard says plainly that calls
     // are not answered yet, instead of calling an approved receptionist "live".
@@ -54,17 +68,6 @@ export function config() {
     allowRealOutbound: ["true", "1"].includes((v("ALLOW_REAL_OUTBOUND") ?? "").toLowerCase()),
     // Shared secret for the notification sender route. Vercel Cron sends it as a bearer token.
     cronSecret: v("CRON_SECRET"),
-    // The mailbox that already sends sign-in links (set in Supabase SMTP settings), reused here.
-    smtp:
-      smtpHost && smtpUser && smtpPass
-        ? {
-            host: smtpHost,
-            port: Number.isFinite(smtpPort) && smtpPort > 0 ? smtpPort : 465,
-            user: smtpUser,
-            pass: smtpPass,
-            from: v("NOTIFY_EMAIL_FROM") ?? smtpUser,
-          }
-        : null,
     // Text messages go through the same Twilio account. Needs a number or messaging service.
     sms:
       twilioAccount && twilioUser && twilioSecret && smsFrom
@@ -96,6 +99,8 @@ export function integrationStatus() {
     stripeMode,
     carrier: !!c.twilio,
     voicePlatform: !!c.livekit,
+    webTestCalls: !!(c.livekitWeb && c.serviceKey),
+    callEmails: !!(c.smtp && c.serviceKey),
     voiceServiceLive: c.voiceServiceLive,
     transferLive: c.transferLive,
     provisioningSwitch: c.provisioningEnabled,

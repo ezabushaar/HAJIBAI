@@ -40,3 +40,16 @@ export function safeNextPath(next: string | null | undefined): string | null {
   const m = /^\/invite\?token=([A-Za-z0-9_-]{43})$/.exec(next);
   return m ? invitePath(m[1]!) : null;
 }
+
+// The token inside a safe next path, or null.
+export function tokenFromNextPath(next: string | null | undefined): string | null {
+  const safe = safeNextPath(next);
+  return safe ? safe.slice("/invite?token=".length) : null;
+}
+
+// While signups are closed, a sign-in link may still create an account for someone holding an open
+// invitation made out to that exact email address. Everyone else needs an account already.
+export function mayCreateAccount(signupsOpen: boolean, invite: { state: string; forThisUser?: boolean } | null): boolean {
+  if (signupsOpen) return true;
+  return !!invite && invite.state === "open" && invite.forThisUser === true;
+}

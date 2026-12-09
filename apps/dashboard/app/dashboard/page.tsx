@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { endedText, lengthOf, when, type CallSummary } from "@/components/call-detail";
+import { TestCall } from "@/components/test-call";
 import { btn, link, panel, pill, segment, segmentItem } from "@/components/ui";
 import { callBuckets, callStats, clock, parsePeriod, periodStart, PERIODS, type CallRow } from "@/lib/core/analytics";
 import { formatPhone } from "@/lib/core/phone";
@@ -46,7 +47,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const timeZone = setup.config?.timezone || "UTC";
   const buckets = callBuckets(rows, period, Date.now(), timeZone, dateLocale(locale));
   const peak = Math.max(1, ...buckets.map((b) => b.count));
-  const answering = integrationStatus().voiceServiceLive;
+  const status = integrationStatus();
+  const answering = status.voiceServiceLive;
+  const canTest = status.webTestCalls && setup.steps.basics;
   const published = !!setup.config?.published;
   const calls = (latest.data ?? []) as CallSummary[];
   const numbers = [...new Set(calls.map((c) => c.caller_e164).filter(Boolean))] as string[];
@@ -87,6 +90,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               {setup.number ? formatPhone(setup.number) : <span dir={locale === "ar" ? "rtl" : "ltr"} className="font-sans">{t("home.noNumber")}</span>}
             </div>
             <div className="mt-5 flex flex-wrap gap-2">
+              {canTest ? <TestCall tone="dark" locale={locale} /> : null}
               {setup.number && published ? (
                 <a
                   href={`tel:${setup.number}`}
@@ -95,7 +99,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
                   <PhoneGlyph />
                   {t("home.callToTest")}
                 </a>
-              ) : next ? (
+              ) : next && !canTest ? (
                 <Link
                   href={next.href}
                   className="inline-flex h-10 items-center rounded-lg bg-teal-500 px-4 text-sm font-medium text-carbon hover:bg-teal-400 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300"

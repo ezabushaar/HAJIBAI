@@ -1,16 +1,21 @@
 import Link from "next/link";
 import { CompactMark } from "@/components/brand-mark";
-import { requirePlatformAdmin } from "@/lib/server/admin";
+import { requireAdmin } from "@/lib/server/admin";
 
 const NAV: Array<[string, string]> = [
   ["/admin", "Overview"],
   ["/admin/orgs", "Organizations"],
+  ["/admin/crm", "CRM"],
+  ["/admin/health", "Health"],
+  ["/admin/users", "Users"],
+  ["/admin/activity", "Activity"],
+  ["/admin/settings", "Settings"],
   ["/admin/status", "Platform status"],
 ];
 
 // Platform admins only. Each page and action checks again: a layout alone is not a guard.
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const user = await requirePlatformAdmin();
+  const { user, role } = await requireAdmin();
   return (
     <div className="mx-auto max-w-6xl px-5 py-6">
       <header className="mb-8 border-b border-neutral-200 pb-4">
@@ -21,7 +26,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             </Link>
             <div className="border-s border-neutral-200 ps-4">
               <div className="font-semibold tracking-[-0.01em]">Platform admin</div>
-              <div className="text-xs text-slate">Signed in as {user.email}</div>
+              <div className="text-xs text-slate">Signed in as {user.email} ({role === "owner" ? "owner" : "staff"})</div>
             </div>
           </div>
           <Link href="/dashboard" className="text-sm text-neutral-600 underline-offset-2 hover:text-carbon hover:underline">Back to my dashboard</Link>

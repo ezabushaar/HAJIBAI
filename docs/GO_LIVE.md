@@ -93,13 +93,20 @@ Each is a paste into a web form. Nothing goes through chat.
   listed by their makers as supporting Arabic, and that is all that is known.
 - Staff notifications for new messages are built but off until set up (see `docs/staff-notifications.md`).
   No real email or text has been sent yet.
-- Staff invitations are built but not tried on the live project. Migration 0011 and the Supabase
+- Staff invitations are built but not tried on the live project. Migration 0017 and the Supabase
   email and redirect settings in `docs/staff-invites.md` are owner steps.
 - Live transfer to a person is built but off until set up (see `docs/live-transfer.md`). No real
   transfer has run yet.
-- No Arabic dashboard.
+- The Arabic dashboard is built (see `docs/arabic-dashboard.md`) but not yet reviewed by a native speaker.
 - A canceled customer's number is kept and still costs the monthly fee until released by hand.
 - Usage cap per customer is built (docs/usage-cap.md) but caps nothing until the owner sets the
-  included minutes per plan in the admin panel, after migration 0012 is applied.
+  included minutes per plan in the admin panel, after migration 0018 is applied.
 - Terms and privacy pages are drafts marked as such. Legal review, a human code review of auth,
   payment and telephony code, and written customer approval of content are still required gates.
+
+## Test calls in the browser and call emails (Vercel, Production)
+
+- `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`: turn on "Talk to it now". 20 test calls per organization per day, 5 minutes each, not logged.
+- `SMTP_PASSWORD`: turns on the email after each call, sent from ez@hajib.ai through smtp.hostinger.com:465. Optional overrides: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_FROM`.
+- The voice agent asks `https://hajib.ai/api/calls/notify` to send the email. Set `HAJIB_SITE_URL` on the agent only if the site moves.
+- New keys apply only after a new deploy.

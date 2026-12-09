@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import { callEmail, TEST_CALLS_PER_DAY, testCallsLeft } from "../apps/dashboard/lib/core/call-email.js";
+
+const call = {
+  id: "11111111-2222-3333-4444-555555555555",
+  caller: "(317) 555-0101",
+  callerName: "Sara",
+  startedAt: "2026-12-08T20:00:00Z",
+  seconds: 95,
+  summary: "Wants a table for 6 on Friday <b>evening</b>.",
+  tags: ["new_lead"],
+  timeZone: "America/Indiana/Indianapolis",
+};
+
+describe("call email", () => {
+  it("names the caller, links the call and shows the summary", () => {
+    const m = callEmail(call, "Shawarma House", "https://hajib.ai/");
+    expect(m.subject).toBe("New call from Sara");
+    expect(m.text).toContain("https://hajib.ai/dashboard/calls?id=11111111-2222-3333-4444-555555555555");
+    expect(m.text).toContain("1 min 35 sec");
+    expect(m.text).toContain("Tags: New lead");
+    expect(m.text).toContain("Dec 8, 2026");
+  });
+  it("escapes what callers said so it cannot become markup", () => {
+    const m = callEmail(call, "A & B <x>", "https://hajib.ai");
+    expect(m.html).not.toContain("<b>evening</b>");
+    expect(m.html).toContain("&lt;b&gt;evening");
+    expect(m.html).toContain("A &amp; B &lt;x&gt;");
+  });
+  it("keeps the subject on one line and flags urgent calls", () => {
+    const m = callEmail({ ...call, callerName: "Eve\r\nBcc: x@y.z", tags: ["urgent"] }, "Org", "https://hajib.ai");
+    expect(m.subject).toBe("Urgent: New call from Eve Bcc: x@y.z");
+    expect(m.subject).not.toMatch(/[\r\n]/);
+  });
+  it("works without a caller, summary or known time zone", () => {
+    const m = callEmail({ ...call, caller: null, callerName: null, summary: null, tags: null, timeZone: "Bad/Zone" }, "Org", "https://hajib.ai");
+    expect(m.subject).toBe("New call from Unknown caller");
+    expect(m.text).toContain("No summary");
+    expect(m.text).not.toContain("Call back:");
+  });
+});
+
+describe("test call allowance", () => {
+  it("counts down and never goes below zero", () => {
+    expect(testCallsLeft(0)).toBe(TEST_CALLS_PER_DAY);
+    expect(testCallsLeft(TEST_CALLS_PER_DAY)).toBe(0);
+    expect(testCallsLeft(99)).toBe(0);
+  });
+});

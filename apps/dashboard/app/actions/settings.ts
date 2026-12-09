@@ -45,7 +45,7 @@ export async function createOrg(formData: FormData) {
     p_timezone: String(formData.get("timezone") ?? ""),
   });
   if (error) {
-    const code = error.code === "23505" ? "exists" : error.code === "22023" || error.code === "23514" ? "input" : "failed";
+    const code = error.code === "55000" ? "signups_closed" : error.code === "23505" ? "exists" : error.code === "22023" || error.code === "23514" ? "input" : "failed";
     redirect(`/onboarding?error=${code}`);
   }
   refresh();
@@ -330,7 +330,15 @@ export async function saveWebhook(formData: FormData) {
   }
   if (!ok) redirect(`${CALLS}?error=webhook#integrations`);
   const { error } = await supabase.from("receptionist_configs").update({ webhook_url: url, updated_at: new Date().toISOString() }).eq("organization_id", org.id);
-  if (error) redirect(`${CALLS}?error=failed#integrations`);
+  if (error) redirect(`${CALLS}?error=${error.code === "42501" ? "feature_off" : "failed"}#integrations`);
   redirect(`${CALLS}?saved=webhook#integrations`);
 }
 
+
+export async function saveEmailAlerts(formData: FormData) {
+  const { supabase, org } = await manager(formData, CALLS);
+  const on = formData.get("email_alerts") === "1";
+  const { error } = await supabase.from("receptionist_configs").update({ email_alerts: on, updated_at: new Date().toISOString() }).eq("organization_id", org.id);
+  if (error) redirect(`${CALLS}?error=failed#emails`);
+  redirect(`${CALLS}?saved=${on ? "emails_on" : "emails_off"}#emails`);
+}

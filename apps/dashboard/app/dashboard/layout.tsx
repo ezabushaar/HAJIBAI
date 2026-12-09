@@ -4,21 +4,26 @@ import { AppNav, type LineStatus, type NavGroup } from "@/components/app-nav";
 import { Avatar } from "@/components/avatar";
 import { HtmlLang } from "@/components/html-lang";
 import { TrialCard } from "@/components/trial-card";
+import { Notice } from "@/components/notice";
 import { groupLabel, navLabel } from "@/lib/i18n/nav";
 import { getT } from "@/lib/i18n/server";
-import { integrationStatus, isPlatformAdmin } from "@/lib/server/env";
+import { platformAdminRole } from "@/lib/server/admin";
+import { integrationStatus } from "@/lib/server/env";
+import { publicSettings } from "@/lib/server/platform";
 import { loadSetup } from "@/lib/setup";
 import { requireOrg } from "@/lib/supabase/server";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { org, user, supabase } = await requireOrg();
   const { t, locale, dir } = await getT();
-  const [setup, unread] = await Promise.all([
+  const [setup, unread, settings, adminRole] = await Promise.all([
     loadSetup(supabase),
     supabase.from("messages").select("id", { count: "exact", head: true }).eq("status", "new"),
+    publicSettings(supabase),
+    platformAdminRole(user.email),
   ]);
   // The platform owner gets a way into the platform page. Nobody else sees that it exists.
-  const platformAdmin = isPlatformAdmin(user.email);
+  const platformAdmin = !!adminRole;
   // "Live" is only said when the phone service is really answering, not just because it is approved.
   const status: LineStatus = !setup.config?.published ? "draft" : integrationStatus().voiceServiceLive ? "live" : "pending";
   const english: NavGroup[] = [
@@ -113,6 +118,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
       />
       <main id="main" className="min-w-0 pb-24 lg:ps-[17rem] lg:pb-0">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+          {settings.announcement ? (
+            <div className="mb-6" dir="auto"><Notice tone={settings.tone === "warning" ? "warn" : "info"}>{settings.announcement}</Notice></div>
+          ) : null}
           {trialEnded ? <TrialCard trial={setup.trial} locale={locale} /> : null}
           {children}
         </div>

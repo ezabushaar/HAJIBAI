@@ -7,6 +7,7 @@ docs/implementation-plan.md). Treat it as unverified until `lk agent dev` runs a
 from __future__ import annotations
 
 import copy
+import dataclasses
 import json
 import logging
 import asyncio
@@ -20,13 +21,13 @@ from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunCont
 from .calls import SUMMARY_INSTRUCTIONS, Transcript, choose_greeting, goodbye_for
 from .dialer import NoCarrierDialer, dialer_from_env
 from .fixtures import DEMO_A_NUMBER, demo_repository
-from .hooks import call_payload, clean_tags, send_webhook
+from .hooks import call_payload, clean_tags, notify_site, send_webhook
 from .lang import announce_language, text_language
 from .models import ToolResult
 from .prompt import build_instructions
 from .speech import MIN_UNHEARD_SPEECH, PHONE_TURN_HANDLING, TRANSCRIPTION_TIMEOUT, phrase, stt_keyterms
 from .repository import TenantRepository
-from .tenant import Fallback, call_test_number, resolve_tenant
+from .tenant import Fallback, call_test_number, resolve_tenant, resolve_test_tenant, web_test_org
 from .tools import ToolBox
 from .usage import apply_usage, check_usage
 from .personas import speed_options
@@ -248,17 +249,22 @@ async def entrypoint(ctx: JobContext) -> None:
     participant = await ctx.wait_for_participant()
 
     # Tenant comes from the number the carrier delivered the call to, never from caller ID.
+    # A test call from the dashboard names its organization in the dispatch the website created.
+    test_org = None
     if participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP:
         dialed = participant.attributes.get("sip.trunkPhoneNumber")
     elif os.environ.get("HAJIB_DEMO_MODE") == "1":
         dialed = os.environ.get("HAJIB_DEMO_NUMBER", DEMO_A_NUMBER)  # browser test, demo only
     else:
-        # A scripted test call (scripts/call_test.py) may stand in for a number the owner listed
-        # in HAJIB_TEST_NUMBERS. Nothing else gets a tenant without a carrier.
-        dialed = call_test_number(ctx.job.metadata, os.environ.get("HAJIB_TEST_NUMBERS"))
+        # A test call from the dashboard ("Talk to it now") names its organization in the dispatch
+        # the website created. A scripted test call (scripts/call_test.py) may stand in for a number
+        # the owner listed in HAJIB_TEST_NUMBERS. Nothing else gets a tenant without a carrier.
+        metadata = getattr(ctx.job, "metadata", None)
+        test_org = web_test_org(metadata)
+        dialed = None if test_org else call_test_number(metadata, os.environ.get("HAJIB_TEST_NUMBERS"))
 
     repo = load_repository()
-    resolved = resolve_tenant(repo, dialed)
+    resolved = resolve_test_tenant(repo, test_org) if test_org else resolve_tenant(repo, dialed)
     caller = participant.attributes.get("sip.phoneNumber") if participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP else None
 
     async def hang_up() -> None:
@@ -289,6 +295,10 @@ async def entrypoint(ctx: JobContext) -> None:
         return
 
     org = resolved.organization_id
+    web_test = bool(test_org)
+    if web_test:
+        # Test calls are short, are not logged as calls and do not count toward the trial.
+        config = dataclasses.replace(config, max_call_minutes=min(config.max_call_minutes, 5), webhook_url="")
     # Included minutes: checked alongside the other start-up reads, never for longer than a moment.
     # It fails open (see usage.py), so a slow database never leaves a caller unanswered.
     usage_task = asyncio.create_task(check_usage(getattr(repo, "usage_check", None), org))
@@ -303,7 +313,7 @@ async def entrypoint(ctx: JobContext) -> None:
     finish_call = getattr(repo, "finish_call", None)
     save_details = getattr(repo, "save_call_details", None)
     # Call log: best effort. A database hiccup must never break a live call.
-    if record_call is not None:
+    if record_call is not None and not web_test:
         try:
             call_id = await asyncio.to_thread(record_call, org, ctx.room.name, dialed, None, caller)
         except TypeError:
@@ -379,6 +389,8 @@ async def entrypoint(ctx: JobContext) -> None:
                         tags=tags, ended_reason=ended["reason"],
                     )
                     await asyncio.to_thread(send_webhook, config.webhook_url, payload)
+                # The owner's email about this call. The site checks the setting and sends it once.
+                await asyncio.to_thread(notify_site, call_id)
         except Exception:
             logger.exception("could not record the end of the call")
 
@@ -413,8 +425,9 @@ async def entrypoint(ctx: JobContext) -> None:
         await end_call("time_limit")
 
     # Live transfer dials only with ALLOW_REAL_OUTBOUND=true and an outbound trunk. See dialer.py.
+    # A test call from the dashboard never rings a real staff phone: transfer reports "not connected".
     try:
-        dialer = dialer_from_env(ctx.api.sip, ctx.room.name)
+        dialer = NoCarrierDialer() if web_test else dialer_from_env(ctx.api.sip, ctx.room.name)
     except Exception:
         logger.exception("transfer set-up failed, transfer stays off for this call")
         dialer = NoCarrierDialer()
