@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { when } from "@/components/admin/form-bits";
 import { Notice } from "@/components/notice";
-import { link, panel, segment, segmentItem } from "@/components/ui";
+import { link, segment, segmentItem } from "@/components/ui";
 import { UUID_RE } from "@/lib/core/admin";
 import { actionLabel, parseActivityFilter } from "@/lib/core/admin-tools";
 import { requirePlatformAdmin } from "@/lib/server/admin";
 import { ACTIVITY_PAGE, loadActivity } from "@/lib/server/admin-tools";
+import { card } from "@/components/admin/kit";
 
 export const metadata: Metadata = { title: "Activity" };
 export const dynamic = "force-dynamic";
@@ -47,7 +48,7 @@ export default async function AdminActivity({ searchParams }: { searchParams: Pr
     <main className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Activity</h1>
+          <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.025em]">Activity</h1>
           <p className="mt-1 text-sm text-neutral-600">Everything recorded in the audit trail, newest first. Times are UTC.</p>
         </div>
         <nav className={segment} aria-label="Who">
@@ -58,7 +59,7 @@ export default async function AdminActivity({ searchParams }: { searchParams: Pr
       </div>
       {f.org ? <p className="text-sm">One organization only. <Link className={link} href={href(f.who, 1, null)}>Show all</Link></p> : null}
       {!res.ok ? <Notice tone="bad">Activity could not be loaded: {res.reason}</Notice> : res.data.rows.length ? (
-        <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>
+        <ul className={`${card} divide-y divide-neutral-100 text-sm`}>
           {res.data.rows.map((a) => (
             <li key={a.id} className="grid gap-1 p-3 sm:grid-cols-[12rem_1fr]">
               <span className="text-neutral-600">{when(a.created_at)}</span>

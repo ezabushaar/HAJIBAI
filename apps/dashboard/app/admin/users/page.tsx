@@ -3,11 +3,12 @@ import { isStaffRole, roleLabel, type AdminRole } from "@/lib/core/admin-tools";
 import Link from "next/link";
 import { when } from "@/components/admin/form-bits";
 import { Notice } from "@/components/notice";
-import { btn, btnQuiet, input, label, link, panel, pill } from "@/components/ui";
+import { btn, btnQuiet, input, label, link, pill } from "@/components/ui";
 import { isLoginDisabled } from "@/lib/core/admin-tools";
 import { requirePlatformAdmin } from "@/lib/server/admin";
 import { loadStaffAdmins, loadUsers, MAX_USERS } from "@/lib/server/admin-tools";
 import { config } from "@/lib/server/env";
+import { card } from "@/components/admin/kit";
 
 export const metadata: Metadata = { title: "Users" };
 export const dynamic = "force-dynamic";
@@ -38,10 +39,10 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
   return (
     <main className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Users</h1>
+        <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.025em]">Users</h1>
         <p className="mt-1 text-sm text-neutral-600">Everyone who can sign in, with the organizations they belong to.</p>
       </div>
-      <form method="get" role="search" className={`${panel} grid gap-3 p-4 sm:grid-cols-[1fr_12rem_auto]`}>
+      <form method="get" role="search" className={`${card} grid gap-3 p-4 sm:grid-cols-[1fr_12rem_auto]`}>
         <div>
           <label htmlFor="q" className={label}>Search</label>
           <input id="q" name="q" defaultValue={q} maxLength={100} placeholder="Email, id or organization" className={`${input} mt-1`} />
@@ -68,12 +69,12 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
       )}
 
       {shown.length ? (
-        <div className={`${panel} overflow-x-auto`}>
+        <div className={`${card} overflow-x-auto`}>
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-neutral-200 bg-cloud text-xs text-slate">
+            <thead className="border-b border-neutral-200 bg-neutral-25 text-[11px] uppercase tracking-[0.06em] text-neutral-500">
               <tr>{["Email", "Organizations", "Signed up", "Last sign-in", "Login"].map((h) => <th key={h} scope="col" className="p-3 font-medium whitespace-nowrap">{h}</th>)}</tr>
             </thead>
-            <tbody className="divide-y divide-neutral-200">
+            <tbody className="divide-y divide-neutral-100">
               {shown.map((u) => {
                 const role = roles.get(u.id);
                 return (

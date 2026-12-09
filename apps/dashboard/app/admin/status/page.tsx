@@ -6,6 +6,7 @@ import { formatPhone } from "@/lib/core/phone";
 import { requirePlatformAdmin } from "@/lib/server/admin";
 import { adminDb } from "@/lib/server/admin-db";
 import { integrationStatus } from "@/lib/server/env";
+import { card } from "@/components/admin/kit";
 
 export const metadata: Metadata = { title: "Platform status" };
 export const dynamic = "force-dynamic";
@@ -75,13 +76,13 @@ export default async function PlatformStatus() {
   return (
     <main className="space-y-10">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Platform status</h1>
+        <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.025em]">Platform status</h1>
         <p className="mt-1 text-sm text-neutral-600">Settings are shown as present or missing, never their values.</p>
       </div>
 
       <section>
-        <h2 className="text-lg font-semibold">Integrations</h2>
-        <ul className={`${panel} mt-3 divide-y divide-neutral-200 text-sm`}>
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Integrations</h2>
+        <ul className={`${card} mt-3 divide-y divide-neutral-100 text-sm`}>
           {checks.map(([name, ok, help]) => (
             <li key={name} className="grid gap-1 p-3 sm:grid-cols-[14rem_6rem_1fr]">
               <span className="font-medium">{name}</span>
@@ -97,8 +98,8 @@ export default async function PlatformStatus() {
 
       {seen.length ? (
         <section>
-          <h2 className="text-lg font-semibold">Last seen working</h2>
-          <ul className={`${panel} mt-3 divide-y divide-neutral-200 text-sm`}>
+          <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Last seen working</h2>
+          <ul className={`${card} mt-3 divide-y divide-neutral-100 text-sm`}>
             {seen.map((x) => {
               const state = beatState(x.okAt, x.failAt);
               return (
@@ -119,13 +120,13 @@ export default async function PlatformStatus() {
       ) : null}
 
       <section>
-        <h2 className="text-lg font-semibold">Number orders to look at</h2>
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Number orders to look at</h2>
         <p className="mt-1 text-sm text-neutral-600">&quot;purchased&quot; means the number is bought on Twilio but not connected yet. The customer can retry from their Phone number page.</p>
         {loadError ? <p className="mt-2 text-sm text-danger-text">Could not load: {loadError}</p> : null}
         {!s.serverDatabase ? <p className="mt-2 text-sm text-neutral-600">Add the server database key to see number orders.</p> : null}
         {s.serverDatabase && !loadError && !orders.length ? <p className="mt-2 text-sm text-neutral-600">Nothing waiting.</p> : null}
         {orders.length ? (
-          <ul className={`${panel} mt-3 divide-y divide-neutral-200 text-sm`}>
+          <ul className={`${card} mt-3 divide-y divide-neutral-100 text-sm`}>
             {orders.map((o) => (
               <li key={o.id} className="p-3">
                 <span className="font-medium">{formatPhone(o.e164)}</span> for{" "}

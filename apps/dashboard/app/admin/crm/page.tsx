@@ -3,11 +3,12 @@ import Link from "next/link";
 import { DUE_PILL, DUE_TEXT, TaskLine } from "@/components/admin/crm-panel";
 import { day, ResultNotice } from "@/components/admin/form-bits";
 import { Notice } from "@/components/notice";
-import { link, overline, panel, pill, segment, segmentItem } from "@/components/ui";
+import { link, overline, pill, segment, segmentItem } from "@/components/ui";
 import { SEGMENTS, segmentOf, type AdminOrgRow } from "@/lib/core/admin";
 import { dueState, healthFlags, STAGES, type CrmAccount, type Stage } from "@/lib/core/admin-tools";
 import { loadOrgRows, requirePlatformAdmin } from "@/lib/server/admin";
 import { loadCrmAccounts, loadOpenTasks } from "@/lib/server/admin-tools";
+import { card } from "@/components/admin/kit";
 
 export const metadata: Metadata = { title: "CRM" };
 export const dynamic = "force-dynamic";
@@ -50,7 +51,7 @@ export default async function AdminCrm({ searchParams }: { searchParams: Promise
     <main className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">CRM</h1>
+          <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.025em]">CRM</h1>
           <p className="mt-1 text-sm text-neutral-600">Sales stage, follow-ups and tasks for every customer. Edit a card on the customer&apos;s page.</p>
         </div>
         <nav className={segment} aria-label="View">
@@ -74,10 +75,10 @@ export default async function AdminCrm({ searchParams }: { searchParams: Promise
 
       {view === "today" ? (
         <div className="grid gap-4 lg:grid-cols-2">
-          <section className={`${panel} p-4`}>
+          <section className={`${card} p-4`}>
             <h2 className={overline}>Follow-ups due ({follow.length})</h2>
             {follow.length ? (
-              <ul className="mt-2 divide-y divide-neutral-200">
+              <ul className="mt-2 divide-y divide-neutral-100">
                 {follow.map(({ row, c }) => {
                   const due = dueState(c.next_follow_up, now);
                   return (
@@ -95,7 +96,7 @@ export default async function AdminCrm({ searchParams }: { searchParams: Promise
               </ul>
             ) : <p className="mt-2 text-sm text-neutral-600">No follow-up due in the next 7 days.</p>}
           </section>
-          <section className={`${panel} p-4`}>
+          <section className={`${card} p-4`}>
             <h2 className={overline}>Tasks due this week ({dueTasks.length})</h2>
             {dueTasks.length ? (
               <ul className="mt-2 space-y-3">
@@ -129,7 +130,7 @@ export default async function AdminCrm({ searchParams }: { searchParams: Promise
                     const flags = healthFlags(r, now);
                     const due = dueState(c?.next_follow_up, now);
                     return (
-                      <li key={r.organization_id} className={`${panel} p-3 text-sm`}>
+                      <li key={r.organization_id} className={`${card} p-3 text-sm`}>
                         <Link className="font-medium hover:underline" href={`/admin/orgs/${r.organization_id}#crm`}>{r.name}</Link>
                         <div className="mt-1 flex flex-wrap gap-1">
                           <span className={pill.idle}>{SEGMENTS.find(([s]) => s === seg)?.[1]}</span>

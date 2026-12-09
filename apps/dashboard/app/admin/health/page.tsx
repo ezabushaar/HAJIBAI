@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Notice } from "@/components/notice";
-import { link, panel, pill } from "@/components/ui";
+import { link, pill } from "@/components/ui";
 import { HEALTH_RULES, healthGroups, stageLabel } from "@/lib/core/admin-tools";
 import { loadOrgRows, requirePlatformAdmin } from "@/lib/server/admin";
 import { loadCrmAccounts } from "@/lib/server/admin-tools";
+import { card } from "@/components/admin/kit";
 
 export const metadata: Metadata = { title: "Health" };
 export const dynamic = "force-dynamic";
@@ -20,7 +21,7 @@ export default async function AdminHealth() {
   return (
     <main className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Health</h1>
+        <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.025em]">Health</h1>
         <p className="mt-1 text-sm text-neutral-600">
           Customers who may need a person to look at them, most urgent first. Worked out from billing, the trial, the phone line and calls.
         </p>
@@ -33,8 +34,8 @@ export default async function AdminHealth() {
 
       {groups.map((g) => (
         <section key={g.key}>
-          <h2 className="text-lg font-semibold">{g.label} <span className="text-sm font-normal text-neutral-600">({g.items.length})</span></h2>
-          <ul className={`${panel} mt-2 divide-y divide-neutral-200 text-sm`}>
+          <h2 className="text-[15px] font-semibold tracking-[-0.01em]">{g.label} <span className="text-sm font-normal text-neutral-600">({g.items.length})</span></h2>
+          <ul className={`${card} mt-2 divide-y divide-neutral-100 text-sm`}>
             {g.items.map(({ row, flag }) => (
               <li key={row.organization_id} className="flex flex-wrap items-center justify-between gap-2 p-3">
                 <div>
@@ -51,7 +52,7 @@ export default async function AdminHealth() {
         </section>
       ))}
 
-      <section className={`${panel} p-4 text-sm text-neutral-700`}>
+      <section className={`${card} p-4 text-sm text-neutral-700`}>
         <h2 className="font-medium text-carbon">What the flags mean</h2>
         <ul className="mt-2 list-disc space-y-1 ps-5">
           <li>Payment problem: the Stripe subscription is past due, unpaid or incomplete.</li>

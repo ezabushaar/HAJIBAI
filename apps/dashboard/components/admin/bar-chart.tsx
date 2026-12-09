@@ -21,7 +21,7 @@ const dayLabel = (iso: string) =>
 const monthLabel = (iso: string) =>
   new Date(`${iso.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
-export function BarChart({ title, points, series, by = "day", unit = "" }: { title: string; points: Point[]; series: Series[]; by?: "day" | "month"; unit?: string }) {
+export function BarChart({ title, points, series, by = "day", unit = "", bare = false }: { title: string; points: Point[]; series: Series[]; by?: "day" | "month"; unit?: string; bare?: boolean }) {
   const shortDay = by === "month" ? monthLabel : dayLabel;
   const totals = points.map((p) => series.reduce((a, s) => a + (p.values[s.key] ?? 0), 0));
   const max = niceMax(Math.max(0, ...totals));
@@ -39,7 +39,7 @@ export function BarChart({ title, points, series, by = "day", unit = "" }: { tit
   return (
     <figure>
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-sm font-medium">{title}</span>
+        {bare ? <span className="sr-only">{title}</span> : <span className="text-sm font-medium">{title}</span>}
         {series.length > 1 ? (
           <span className="flex flex-wrap gap-3 text-xs text-neutral-600">
             {series.map((s) => (
@@ -54,8 +54,8 @@ export function BarChart({ title, points, series, by = "day", unit = "" }: { tit
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary} className="mt-2 h-auto w-full">
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} className="stroke-neutral-200" strokeWidth={1} />
-            <text x={PAD.left - 6} y={y(t) + 4} textAnchor="end" className="fill-neutral-500 font-mono text-[10px]">{unit}{t}</text>
+            <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} className="stroke-neutral-100" strokeWidth={1} />
+            <text x={PAD.left - 6} y={y(t) + 4} textAnchor="end" className="fill-neutral-400 text-[10px] tabular-nums">{unit}{t}</text>
           </g>
         ))}
         {points.map((p, i) => {

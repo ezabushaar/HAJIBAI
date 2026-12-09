@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Notice } from "@/components/notice";
-import { link, overline, panel, pill } from "@/components/ui";
+import { link, overline, pill } from "@/components/ui";
 import { UUID_RE } from "@/lib/core/admin";
 import { adminCan } from "@/lib/core/admin-tools";
 import { dayName, maskPhone, shouldLogView, webhookHost } from "@/lib/core/support-view";
 import { requireAdmin } from "@/lib/server/admin";
 import { adminDb } from "@/lib/server/admin-db";
+import { card } from "@/components/admin/kit";
 
 export const metadata: Metadata = { title: "Settings (read only)" };
 export const dynamic = "force-dynamic";
@@ -33,7 +34,7 @@ export default async function SupportView({ params }: { params: Promise<{ id: st
   if (!adminCan(role, "support")) {
     return (
       <main className="space-y-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Settings (read only)</h1>
+        <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.025em]">Settings (read only)</h1>
         <Notice tone="bad">Your staff role does not include support. Ask an owner.</Notice>
       </main>
     );
@@ -52,7 +53,7 @@ export default async function SupportView({ params }: { params: Promise<{ id: st
     if (error) {
       return (
         <main className="space-y-4">
-          <h1 className="text-2xl font-semibold tracking-tight">Settings (read only)</h1>
+          <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.025em]">Settings (read only)</h1>
           <Notice tone="bad">The view could not be logged, so it is not shown. Run migration 0022, then try again.</Notice>
         </main>
       );
@@ -75,13 +76,13 @@ export default async function SupportView({ params }: { params: Promise<{ id: st
     <main className="space-y-10">
       <div>
         <Link href={`/admin/orgs/${id}`} className={`${link} text-sm`}>Back to {org.name as string}</Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Settings (read only)</h1>
+        <h1 className="mt-2 text-[26px] font-semibold leading-tight tracking-[-0.025em]">Settings (read only)</h1>
         <p className="mt-1 text-sm text-neutral-600">What {org.name as string} set up, as they see it. Nothing here can be changed. The customer sees in their activity log that staff viewed their settings.</p>
       </div>
 
       <section>
         <h2 className={overline}>Receptionist</h2>
-        <dl className={`${panel} mt-2 divide-y divide-neutral-100`}>
+        <dl className={`${card} mt-2 divide-y divide-neutral-100`}>
           <Field name="Status"><span className={c.published ? pill.live : pill.idle}>{c.published ? "Live" : "Not approved yet"}</span></Field>
           <Field name="Business name">{str(c.display_name) || "not set"}</Field>
           <Field name="Time zone">{str(c.timezone) || "not set"}</Field>
@@ -100,7 +101,7 @@ export default async function SupportView({ params }: { params: Promise<{ id: st
 
       <section>
         <h2 className={overline}>Opening hours</h2>
-        <dl className={`${panel} mt-2 divide-y divide-neutral-100`}>
+        <dl className={`${card} mt-2 divide-y divide-neutral-100`}>
           {(hours.data ?? []).length ? (hours.data ?? []).map((h, i) => (
             <Field key={i} name={dayName(h.weekday as number)}>{`${str(h.opens).slice(0, 5)} to ${str(h.closes).slice(0, 5)}${h.label ? ` (${str(h.label)})` : ""}`}</Field>
           )) : <Field name="Hours">None set</Field>}
@@ -112,7 +113,7 @@ export default async function SupportView({ params }: { params: Promise<{ id: st
 
       <section>
         <h2 className={overline}>Answers ({approved} approved of {(knowledge.data ?? []).length}{(knowledge.data ?? []).length === 200 ? ", newest 200 shown" : ""})</h2>
-        <dl className={`${panel} mt-2 divide-y divide-neutral-100`}>
+        <dl className={`${card} mt-2 divide-y divide-neutral-100`}>
           {(knowledge.data ?? []).length ? (knowledge.data ?? []).map((k) => (
             <Field key={k.id as string} name={k.approved ? "Approved" : "Waiting"}>
               <span className="font-medium">{str(k.question)}</span>{"\n"}{str(k.answer)}
@@ -123,7 +124,7 @@ export default async function SupportView({ params }: { params: Promise<{ id: st
 
       <section>
         <h2 className={overline}>Services and prices</h2>
-        <dl className={`${panel} mt-2 divide-y divide-neutral-100`}>
+        <dl className={`${card} mt-2 divide-y divide-neutral-100`}>
           {(services.data ?? []).length ? (services.data ?? []).map((s) => (
             <Field key={s.id as string} name={str(s.name)}>{str(s.price) || "no price given"}{s.active ? "" : " (hidden)"}</Field>
           )) : <Field name="Services">None</Field>}
@@ -132,7 +133,7 @@ export default async function SupportView({ params }: { params: Promise<{ id: st
 
       <section>
         <h2 className={overline}>Staff and transfer rules</h2>
-        <dl className={`${panel} mt-2 divide-y divide-neutral-100`}>
+        <dl className={`${card} mt-2 divide-y divide-neutral-100`}>
           {(staff.data ?? []).map((p) => (
             <Field key={p.id as string} name={str(p.display_name)}>{[str(p.role_label), maskPhone(p.phone_e164 as string | null), p.active ? "" : "inactive"].filter(Boolean).join(", ")}</Field>
           ))}

@@ -6,9 +6,11 @@ import { saveFeatures } from "@/app/actions/admin-tools";
 import { CrmPanel } from "@/components/admin/crm-panel";
 import { Confirm as ConfirmBox, ResultNotice } from "@/components/admin/form-bits";
 import { BarChart } from "@/components/admin/bar-chart";
+import { AdminIcon } from "@/components/admin/icons";
+import { Badge, Card, card, Monogram, type Tone } from "@/components/admin/kit";
 import { Notice } from "@/components/notice";
 import { SubmitButton } from "@/components/submit-button";
-import { btn, btnDanger, input, label, link, mono, overline, panel, pill } from "@/components/ui";
+import { btn, btnDanger, input, label, link, mono, overline, pill } from "@/components/ui";
 import { dailyTotals, HANG_UP_SECONDS, num, SEGMENTS, segmentOf, subscriptionInForce, UUID_RE, type AdminOrgRow } from "@/lib/core/admin";
 import { clock } from "@/lib/core/analytics";
 import { trialStatus } from "@/lib/core/billing";
@@ -134,73 +136,117 @@ export default async function AdminOrg({
   const off = new Set(featRes.ok ? featRes.data : []);
   const who = (uid: string | null) => (uid ? (d.actorEmails.get(uid) ?? uid) : "System");
 
+  const tone = (seg === "paying" ? "success" : seg === "trial" ? "teal" : seg === "pilot" ? "info" : "warning") as Tone;
+  const Row = ({ k, children }: { k: string; children: React.ReactNode }) => (
+    <div className="flex items-start justify-between gap-4 py-2 text-[13px]">
+      <dt className="shrink-0 text-neutral-500">{k}</dt>
+      <dd className="min-w-0 text-right text-carbon">{children}</dd>
+    </div>
+  );
+  const quiet = "inline-flex h-9 items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 text-[13px] font-medium text-carbon shadow-[0_1px_2px_rgba(11,16,21,0.04)] transition-colors hover:bg-neutral-50";
+
   return (
-    <main className="space-y-8">
-      <div>
-        <Link className={link} href="/admin/orgs">All organizations</Link>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">{d.org.name}</h1>
-          <span className={seg === "paying" ? pill.success : seg === "trial" ? pill.live : seg === "pilot" ? pill.idle : pill.warning}>
-            {SEGMENTS.find(([s]) => s === seg)?.[1]}
-          </span>
-          {flags.map((f) => <span key={f.key} title={f.detail} className={f.tone === "danger" ? pill.danger : pill.warning}>{f.label}</span>)}
+    <main className="space-y-6">
+      <Link href="/admin/orgs" className="inline-flex items-center gap-1 text-[13px] text-neutral-500 transition-colors hover:text-carbon">
+        <AdminIcon name="back" className="h-3.5 w-3.5" />
+        Organizations
+      </Link>
+
+      <div className={`${card} overflow-hidden`}>
+        <div className="flex flex-wrap items-start justify-between gap-5 bg-gradient-to-b from-neutral-25 to-white p-6">
+          <div className="flex min-w-0 items-start gap-4">
+            <Monogram name={d.org.name} className="h-14 w-14 rounded-2xl text-[18px]" />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.025em]">{d.org.name}</h1>
+                <Badge tone={tone}>{SEGMENTS.find(([s]) => s === seg)?.[1]}</Badge>
+                {suspended ? <Badge tone="danger">Suspended</Badge> : null}
+                <Badge tone={d.config?.published ? "teal" : "neutral"}>{d.config?.published ? "Live" : "Draft"}</Badge>
+              </div>
+              <p className="mt-1 text-[13px] text-neutral-500">
+                {d.org.business_type} · joined {when(d.org.created_at)}
+              </p>
+              <p className="mt-1 font-mono text-[11px] text-neutral-400">{d.org.slug} · {d.org.id}</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href={`/admin/orgs/${d.org.id}/settings`} className={quiet}>
+              View settings
+              <AdminIcon name="external" className="h-3.5 w-3.5" />
+            </Link>
+            <a href="#crm" className={quiet}>CRM</a>
+            <a href="#actions" className="inline-flex h-9 items-center rounded-lg bg-carbon px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-graphite">Staff actions</a>
+          </div>
         </div>
-        {flags.length ? <p className="mt-1 text-sm text-neutral-600">{flags.map((f) => `${f.label}: ${f.detail}`).join(" ")}</p> : null}
-        <p className={`${mono} mt-1 text-xs text-neutral-600`}>{d.org.slug} · {d.org.id}</p>
+        {flags.length ? (
+          <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-warning/20 bg-warning-subtle/50 px-6 py-3 text-[13px] text-warning-text">
+            {flags.map((f) => (
+              <span key={f.key} className="inline-flex items-center gap-2">
+                <AdminIcon name="alert" className="h-3.5 w-3.5" />
+                <span className="font-medium">{f.label}:</span> {f.detail}
+              </span>
+            ))}
+          </div>
+        ) : null}
+        <dl className="grid grid-cols-2 divide-neutral-100 border-t border-neutral-100 sm:grid-cols-4 sm:divide-x">
+          {[
+            ["Calls since signup", d.callsTotal.toLocaleString("en-US")],
+            ["Calls, 30 days", dailyRes.ok ? t.calls.toLocaleString("en-US") : "?"],
+            ["Minutes, 30 days", dailyRes.ok ? t.minutes.toLocaleString("en-US") : "?"],
+            ["Trial", trial ? `${trial.daysLeft} days, ${trial.callsLeft} calls left` : inForce ? "Paying" : "None"],
+          ].map(([k, v]) => (
+            <div key={k} className="px-6 py-4">
+              <dt className="text-[12px] text-neutral-500">{k}</dt>
+              <dd className="mt-1 text-[18px] font-semibold tabular-nums tracking-[-0.02em]">{v}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
       {!sec && done ? <Notice tone="ok">{done}</Notice> : null}
       {!sec && error ? <Notice tone="bad">{error}</Notice> : null}
 
-      <section className="grid gap-4 lg:grid-cols-3">
-        <div className={`${panel} p-4`}>
-          <h2 className={overline}>Account</h2>
-          <dl className="mt-2 grid grid-cols-[8rem_1fr] gap-y-1 text-sm">
-            <dt className="text-neutral-600">Type</dt><dd>{d.org.business_type}</dd>
-            <dt className="text-neutral-600">Created</dt><dd>{when(d.org.created_at)}</dd>
-            <dt className="text-neutral-600">Status</dt><dd>{suspended ? "Suspended" : "Active"}</dd>
-            <dt className="text-neutral-600">Receptionist</dt>
-            <dd>{d.config ? `${d.config.published ? "Live" : "Draft"}, voice ${d.config.voice}, ${d.config.timezone}` : "Not set up"}</dd>
-            <dt className="text-neutral-600">Number</dt>
-            <dd>{d.numbers.length ? d.numbers.map((n) => `${formatPhone(n.e164)} (${n.source})`).join(", ") : "none"}</dd>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card title="Account">
+          <dl className="-my-2 divide-y divide-neutral-100">
+            <Row k="Type">{d.org.business_type}</Row>
+            <Row k="Status">{suspended ? "Suspended" : "Active"}</Row>
+            <Row k="Receptionist">{d.config ? `${d.config.published ? "Live" : "Draft"}, voice ${d.config.voice}` : "Not set up"}</Row>
+            <Row k="Time zone">{d.config?.timezone ?? "Not set"}</Row>
+            <Row k="Number">{d.numbers.length ? d.numbers.map((n) => `${formatPhone(n.e164)} (${n.source})`).join(", ") : "None"}</Row>
           </dl>
-        </div>
-        <div className={`${panel} p-4`}>
-          <h2 className={overline}>Billing</h2>
+        </Card>
+        <Card title="Billing">
           {b ? (
-            <dl className="mt-2 grid grid-cols-[8rem_1fr] gap-y-1 text-sm">
-              <dt className="text-neutral-600">Plan</dt><dd>{b.plan}</dd>
-              <dt className="text-neutral-600">Subscription</dt><dd>{b.status}{b.cancel_at_period_end ? ", cancels at period end" : ""}</dd>
-              {b.current_period_end ? (<><dt className="text-neutral-600">Period ends</dt><dd>{when(b.current_period_end)}</dd></>) : null}
-              {trial ? (
-                <>
-                  <dt className="text-neutral-600">Trial ends</dt><dd>{when(b.trial_ends_at)}</dd>
-                  <dt className="text-neutral-600">Trial calls</dt><dd>{trial.callsUsed} of {trial.callLimit} used</dd>
-                </>
-              ) : null}
-              <dt className="text-neutral-600">Stripe</dt><dd className={`${mono} text-xs`}>{b.stripe_customer_id ?? "no customer"}</dd>
-              <dt className="text-neutral-600">Updated</dt><dd>{when(b.updated_at)}</dd>
+            <dl className="-my-2 divide-y divide-neutral-100">
+              <Row k="Plan">{b.plan}</Row>
+              <Row k="Subscription">{b.status}{b.cancel_at_period_end ? ", cancels at period end" : ""}</Row>
+              {b.current_period_end ? <Row k="Period ends">{when(b.current_period_end)}</Row> : null}
+              {trial ? <Row k="Trial ends">{when(b.trial_ends_at)}</Row> : null}
+              {trial ? <Row k="Trial calls">{trial.callsUsed} of {trial.callLimit} used</Row> : null}
+              <Row k="Stripe"><span className="font-mono text-[11px]">{b.stripe_customer_id ?? "no customer"}</span></Row>
+              <Row k="Updated">{when(b.updated_at)}</Row>
             </dl>
-          ) : <p className="mt-2 text-sm text-danger-text">No billing row. This organization cannot take calls.</p>}
-        </div>
-        <div className={`${panel} p-4`}>
-          <h2 className={overline}>People</h2>
-          <ul className="mt-2 space-y-1 text-sm">
+          ) : <p className="text-[13px] text-danger-text">No billing row. This organization cannot take calls.</p>}
+        </Card>
+        <Card title="People" description={`${d.members.length} member${d.members.length === 1 ? "" : "s"}`}>
+          <ul className="-my-1 space-y-2.5">
             {d.members.map((m) => (
-              <li key={m.user_id}><span className="font-medium">{m.role}</span>: {m.email ?? <span className={`${mono} text-xs`}>{m.user_id}</span>}</li>
+              <li key={m.user_id} className="flex items-center gap-3">
+                <Monogram name={m.email ?? m.user_id} className="h-8 w-8 rounded-full text-[11px]" />
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-[13px] text-carbon">{m.email ?? <span className="font-mono text-[11px]">{m.user_id}</span>}</div>
+                </div>
+                <Badge tone={m.role === "owner" ? "teal" : "neutral"} dot={false}>{m.role}</Badge>
+              </li>
             ))}
-            {!d.members.length ? <li className="text-neutral-600">No members.</li> : null}
+            {!d.members.length ? <li className="text-[13px] text-neutral-500">No members.</li> : null}
           </ul>
-        </div>
-      </section>
-
-      <p className="text-sm">
-        <Link href={`/admin/orgs/${d.org.id}/settings`} className={link}>See their settings, read only</Link>
-        <span className="text-neutral-600"> (greeting, hours, answers, services, staff). The customer sees that staff looked.</span>
-      </p>
+        </Card>
+      </div>
 
       <section id="crm" className="scroll-mt-6">
-        <h2 className="text-lg font-semibold">Sales and customer success</h2>
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Sales and customer success</h2>
         <div className="mt-3 space-y-3">
           {sec === "crm" ? <ResultNotice sp={sp} /> : null}
           {!crmRes.ok ? <Notice tone="bad">The CRM could not be loaded: {crmRes.reason}</Notice> : (
@@ -210,15 +256,16 @@ export default async function AdminOrg({
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold">Calls, last 30 days</h2>
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Calls, last 30 days</h2>
         {!dailyRes.ok ? <Notice tone="bad">Daily numbers could not be loaded: {dailyRes.reason}</Notice> : (
           <>
-            <p className="mt-1 text-sm text-neutral-600">
+            <p className="mt-1 text-[13px] text-neutral-500">
               {t.calls} calls, {t.minutes} minutes, {t.answered} answered, {t.hangUps} hang-ups (under {HANG_UP_SECONDS} seconds)
               {t.unfinished ? `, ${t.unfinished} with no recorded length` : ""}. {d.callsTotal} calls in total since signup.
             </p>
-            <div className={`${panel} mt-3 p-4`}>
+            <div className={`${card} mt-3 p-5`}>
               <BarChart
+                bare
                 title="Calls per day"
                 points={days.map((x) => ({ label: String(x.day).slice(0, 10), values: { answered: num(x.answered), hang_ups: num(x.hang_ups), unfinished: num(x.unfinished) } }))}
                 series={[
@@ -231,7 +278,7 @@ export default async function AdminOrg({
           </>
         )}
         {d.recentCalls.length ? (
-          <ul className={`${panel} mt-3 divide-y divide-neutral-200 text-sm`}>
+          <ul className={`${card} mt-3 divide-y divide-neutral-100 text-[13px]`}>
             {d.recentCalls.map((c) => (
               <li key={c.id} className="flex flex-wrap justify-between gap-2 p-3">
                 <span>{when(c.started_at)}</span>
@@ -246,8 +293,8 @@ export default async function AdminOrg({
 
       {d.orders.length ? (
         <section>
-          <h2 className="text-lg font-semibold">Number orders</h2>
-          <ul className={`${panel} mt-3 divide-y divide-neutral-200 text-sm`}>
+          <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Number orders</h2>
+          <ul className={`${card} mt-3 divide-y divide-neutral-100 text-[13px]`}>
             {d.orders.map((o) => (
               <li key={o.id} className="p-3">
                 {formatPhone(o.e164)}: {o.status}, {when(o.updated_at)}{o.error ? <span className="text-neutral-600"> ({o.error})</span> : null}
@@ -258,12 +305,12 @@ export default async function AdminOrg({
       ) : null}
 
       <section id="actions" className="scroll-mt-6">
-        <h2 className="text-lg font-semibold">Staff actions</h2>
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Staff actions</h2>
         <p className="mt-1 text-sm text-neutral-600">
           Each action asks for a reason and a confirmation, and is written to the audit trail with your account. None of them touches Stripe or charges anyone.
         </p>
         <div className="mt-3 grid gap-4 lg:grid-cols-3">
-          <form action={adminAction} className={`${panel} space-y-3 p-4`}>
+          <form action={adminAction} className={`${card} space-y-3 p-4`}>
             <h3 className="font-medium">Extend trial</h3>
             <input type="hidden" name="org" value={d.org.id} />
             <input type="hidden" name="kind" value="extend_trial" />
@@ -293,7 +340,7 @@ export default async function AdminOrg({
             ) : <p className="text-sm text-neutral-600">Only for an organization on a free trial that does not pay through Stripe.</p>}
           </form>
 
-          <form action={adminAction} className={`${panel} space-y-3 p-4`}>
+          <form action={adminAction} className={`${card} space-y-3 p-4`}>
             <h3 className="font-medium">Pilot or trial</h3>
             <input type="hidden" name="org" value={d.org.id} />
             <input type="hidden" name="kind" value="set_plan" />
@@ -322,7 +369,7 @@ export default async function AdminOrg({
             )}
           </form>
 
-          <form action={adminAction} className={`${panel} space-y-3 p-4 ${suspended ? "" : "border-danger/40"}`}>
+          <form action={adminAction} className={`${card} space-y-3 p-4 ${suspended ? "" : "border-danger/40"}`}>
             <h3 className="font-medium">{suspended ? "Reactivate" : "Suspend"}</h3>
             <input type="hidden" name="org" value={d.org.id} />
             <input type="hidden" name="kind" value="set_status" />
@@ -359,11 +406,11 @@ export default async function AdminOrg({
       </section>
 
       <section id="features" className="scroll-mt-6">
-        <h2 className="text-lg font-semibold">Features</h2>
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Features</h2>
         <p className="mt-1 text-sm text-neutral-600">Turn single features off for this customer. Everything is on unless turned off here.</p>
         {sec === "features" ? <div className="mt-3"><ResultNotice sp={sp} /></div> : null}
         {!featRes.ok ? <div className="mt-3"><Notice tone="bad">Features could not be loaded: {featRes.reason}</Notice></div> : (
-          <form action={saveFeatures} className={`${panel} mt-3 space-y-3 p-4`}>
+          <form action={saveFeatures} className={`${card} mt-3 space-y-3 p-4`}>
             <input type="hidden" name="org" value={d.org.id} />
             <ul className="space-y-2">
               {FEATURES.map(([key, name, help]) => (
@@ -394,9 +441,9 @@ export default async function AdminOrg({
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold">Audit trail</h2>
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Audit trail</h2>
         {d.audit.length ? (
-          <ul className={`${panel} mt-3 divide-y divide-neutral-200 text-sm`}>
+          <ul className={`${card} mt-3 divide-y divide-neutral-100 text-[13px]`}>
             {d.audit.map((a) => (
               <li key={a.id} className="grid gap-1 p-3 sm:grid-cols-[13rem_1fr]">
                 <span className="text-neutral-600">{when(a.created_at)}</span>

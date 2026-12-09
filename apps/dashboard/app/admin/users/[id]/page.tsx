@@ -6,11 +6,12 @@ import { Confirm, Reason, ResultNotice, when } from "@/components/admin/form-bit
 import { SignInLinkForm } from "@/components/admin/sign-in-link";
 import { Notice } from "@/components/notice";
 import { SubmitButton } from "@/components/submit-button";
-import { btn, btnDanger, input, label, link, mono, overline, panel, pill } from "@/components/ui";
+import { btn, btnDanger, input, label, link, mono, overline, pill } from "@/components/ui";
 import { UUID_RE } from "@/lib/core/admin";
 import { isLoginDisabled, roleLabel } from "@/lib/core/admin-tools";
 import { platformAdminRole, requireAdmin } from "@/lib/server/admin";
 import { loadUser, loadUserNotes } from "@/lib/server/admin-tools";
+import { card } from "@/components/admin/kit";
 
 export const metadata: Metadata = { title: "User" };
 export const dynamic = "force-dynamic";
@@ -46,7 +47,7 @@ export default async function AdminUser({
       <div>
         <Link className={link} href="/admin/users">All users</Link>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">{u.email ?? "No email"}</h1>
+          <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.025em]">{u.email ?? "No email"}</h1>
           {role ? <span className={pill.live}>{role === "owner" ? "Owner" : `${roleLabel(role)} admin`}</span> : null}
           {disabled ? <span className={pill.danger}>Login disabled</span> : null}
         </div>
@@ -54,7 +55,7 @@ export default async function AdminUser({
       </div>
       <ResultNotice sp={sp} />
 
-      <section className={`${panel} p-4`}>
+      <section className={`${card} p-4`}>
         <h2 className={overline}>Account</h2>
         <dl className="mt-2 grid grid-cols-[9rem_1fr] gap-y-1 text-sm">
           <dt className="text-neutral-600">Signed up</dt><dd>{when(u.created_at)}</dd>
@@ -70,7 +71,7 @@ export default async function AdminUser({
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
-        <form action={setUserLogin} className={`${panel} space-y-3 p-4`}>
+        <form action={setUserLogin} className={`${card} space-y-3 p-4`}>
           <h2 className="font-medium">{disabled ? "Enable login" : "Disable login"}</h2>
           <input type="hidden" name="user" value={u.id} />
           <input type="hidden" name="login" value={disabled ? "on" : "off"} />
@@ -89,7 +90,7 @@ export default async function AdminUser({
             </>
           )}
         </form>
-        <div className={`${panel} space-y-3 p-4`}>
+        <div className={`${card} space-y-3 p-4`}>
           <h2 className="font-medium">Sign-in link</h2>
           <p className="text-sm text-neutral-600">
             For someone whose sign-in email does not arrive. Nothing is sent: you get a one-time link to give them yourself. Do not open it: it signs in as them.
@@ -101,7 +102,7 @@ export default async function AdminUser({
       <section id="notes" className="scroll-mt-6 space-y-3">
         <h2 className="font-medium">Staff notes</h2>
         <p className="text-sm text-neutral-600">Every platform admin sees these. The person does not.</p>
-        <form action={addUserNote} className={`${panel} space-y-3 p-4`}>
+        <form action={addUserNote} className={`${card} space-y-3 p-4`}>
           <input type="hidden" name="user" value={u.id} />
           <label htmlFor="user-note" className={label}>Add a note</label>
           <textarea id="user-note" name="body" required maxLength={2000} rows={3} dir="auto" className={input} />
@@ -110,7 +111,7 @@ export default async function AdminUser({
         {!notes.ok ? (
           <Notice tone="warn">Notes could not be loaded: {notes.reason}</Notice>
         ) : notes.data.length ? (
-          <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>
+          <ul className={`${card} divide-y divide-neutral-100 text-sm`}>
             {notes.data.map((n) => (
               <li key={n.id} className="p-3">
                 <p className="whitespace-pre-wrap" dir="auto">{n.body}</p>
