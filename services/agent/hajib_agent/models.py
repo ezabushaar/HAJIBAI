@@ -24,6 +24,11 @@ class ReceptionistConfig:
     speaking_speed: str = "normal"  # slow, normal or fast
     style_examples: str = ""  # the owner's own example lines, used as style only
     webhook_url: str = ""  # https address that receives each call's summary
+    live_listen: bool = False  # the owner may listen in and take over; callers hear a monitoring notice
+    orders_enabled: bool = False  # the receptionist may take phone orders
+    order_instructions: str = ""  # the owner's notes on taking orders (pickup only, lead time, ...)
+    prayer_city: str = ""  # for masjids: city used to calculate daily prayer times
+    prayer_country: str = ""
 
 
 @dataclass(frozen=True)
@@ -92,6 +97,7 @@ class Message:
     summary: str
     urgency: str
     state: str = "new"
+    kind: str = "message"  # "message" or "order"
 
 
 @dataclass(frozen=True)

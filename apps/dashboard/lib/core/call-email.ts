@@ -10,6 +10,8 @@ const TAGS: Record<string, string> = {
   new_lead: "New lead",
   existing_customer: "Customer",
   urgent: "Urgent",
+  complaint: "Upset caller",
+  order: "Order",
   spam: "Spam",
   wrong_number: "Wrong number",
 };
@@ -43,8 +45,9 @@ const length = (s: number | null) => (s == null ? "" : s < 60 ? `${s} sec` : `${
 export function callEmail(call: CallForEmail, orgName: string, siteUrl: string) {
   const who = oneLine(call.callerName || call.caller || "Unknown caller", 80);
   const tags = (call.tags ?? []).map((t) => TAGS[t]).filter(Boolean);
-  const urgent = (call.tags ?? []).includes("urgent");
-  const subject = oneLine(`${urgent ? "Urgent: " : ""}New call from ${who}`, 120);
+  const upset = (call.tags ?? []).includes("complaint");
+  const urgent = upset || (call.tags ?? []).includes("urgent");
+  const subject = oneLine(`${upset ? "Upset caller: " : urgent ? "Urgent: " : ""}New call from ${who}`, 120);
   const link = `${siteUrl.replace(/\/$/, "")}/dashboard/calls?id=${encodeURIComponent(call.id)}`;
   const when = at(call.startedAt, call.timeZone);
   const summary = call.summary?.trim() || "No summary for this call. Turn on transcripts to get one.";

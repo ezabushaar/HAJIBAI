@@ -5,6 +5,7 @@ import { Avatar } from "@/components/avatar";
 import { EmptyState, PageHeader } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
 import { btn, btnSmall, link, panel, pill, segment, segmentItem } from "@/components/ui";
+import { isOverdue } from "@/lib/core/insights";
 import { formatPhone } from "@/lib/core/phone";
 import { requireOrg } from "@/lib/supabase/server";
 
@@ -20,7 +21,7 @@ export default async function Messages({ searchParams }: { searchParams: Promise
   const { supabase } = await requireOrg();
   const base = supabase
     .from("messages")
-    .select("id, caller_name, callback_phone, callback_email, body, urgency, status, created_at")
+    .select("id, caller_name, callback_phone, callback_email, body, urgency, status, created_at, kind")
     .order("created_at", { ascending: false })
     .limit(100);
   const { data } = await (view === "done" ? base.eq("status", "done") : base.neq("status", "done"));
@@ -63,7 +64,9 @@ export default async function Messages({ searchParams }: { searchParams: Promise
                       <div className="flex items-center gap-2">
                         <span className="font-semibold" dir="auto">{m.caller_name || "Unknown caller"}</span>
                         {m.status === "new" ? <span className={pill.live}>New</span> : null}
+                        {m.kind === "order" ? <span className={pill.live}>Order</span> : null}
                         {m.urgency === "urgent" ? <span className={pill.danger}>Urgent</span> : null}
+                        {isOverdue(m) ? <span className={pill.warning}>Waiting over a day</span> : null}
                       </div>
                       <time className="text-xs text-neutral-600" dateTime={m.created_at}>
                         {new Date(m.created_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}

@@ -10,6 +10,7 @@ export const ENDED: Record<string, string> = {
   receptionist_ended: "Ended by the receptionist",
   silence: "Ended after silence",
   time_limit: "Reached the time limit",
+  taken_over: "Taken over by your team",
 };
 
 export type CallSummary = {
@@ -98,7 +99,7 @@ export function TagChips({ tags }: { tags?: string[] | null }) {
         <span
           key={t}
           className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${
-            t === "urgent" ? "border-transparent bg-danger-subtle text-danger-text" : t === "new_lead" ? "border-transparent bg-success-subtle text-success-text" : t === "spam" || t === "wrong_number" ? "border-transparent bg-neutral-100 text-neutral-600" : "border-transparent bg-info-subtle text-info-text"
+            t === "urgent" || t === "complaint" ? "border-transparent bg-danger-subtle text-danger-text" : t === "order" ? "border-transparent bg-teal-50 text-teal-800" : t === "new_lead" ? "border-transparent bg-success-subtle text-success-text" : t === "spam" || t === "wrong_number" ? "border-transparent bg-neutral-100 text-neutral-600" : "border-transparent bg-info-subtle text-info-text"
           }`}
         >
           {TAG_LABELS[t] ?? t}

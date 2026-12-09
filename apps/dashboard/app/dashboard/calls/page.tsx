@@ -5,7 +5,8 @@ import { CallDetail, callerName, ENDED, lengthOf, TagChips, when, type CallFull,
 import { EmptyState, PageHeader } from "@/components/page";
 import { btnSmall } from "@/components/ui";
 import { formatPhone } from "@/lib/core/phone";
-import { requireOrg } from "@/lib/supabase/server";
+import { canManage, requireOrg } from "@/lib/supabase/server";
+import { LiveCall } from "@/components/live-call";
 
 export const metadata: Metadata = { title: "Calls" };
 
@@ -16,7 +17,7 @@ const ID = /^[0-9a-f-]{36}$/i;
 export default async function Calls({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
   const sp = await searchParams;
   const picked = sp.id && ID.test(sp.id) ? sp.id : null;
-  const { supabase } = await requireOrg();
+  const { supabase, org } = await requireOrg();
   const { data } = await supabase
     .from("calls")
     .select("id, caller_e164, started_at, duration_seconds, ended_reason, summary, tags")
@@ -86,6 +87,15 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
           <div className={`overflow-y-auto p-5 sm:p-7 ${picked ? "" : "hidden lg:block"}`}>
             {picked ? (
               <Link href="/dashboard/calls" className={`${btnSmall} mb-5 lg:hidden`}>Back to all calls</Link>
+            ) : null}
+            {open && open.duration_seconds == null && Date.now() - Date.parse(open.started_at) < 90 * 60_000 ? (
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50/60 px-4 py-3">
+                <span className="flex items-center gap-2 text-sm font-medium text-teal-800">
+                  <span aria-hidden className="hj-pulse h-2 w-2 rounded-full bg-teal-500" />
+                  This call is happening now
+                </span>
+                <LiveCall callId={open.id} canTakeOver={canManage(org.role)} />
+              </div>
             ) : null}
             {open ? (
               <CallDetail call={open as CallFull} name={open.caller_e164 ? names.get(open.caller_e164) : undefined} />

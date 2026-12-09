@@ -150,6 +150,21 @@ PHRASES: dict[str, dict[str, str]] = {
         "en": "We are near the time limit for this call.",
         "ar": "اقتربنا من نهاية الوقت المسموح لهذه المكالمة.",
     },
+    # Added to the greeting when the owner's greeting does not already say it is an AI.
+    "ai_intro": {
+        "en": "I'm the AI assistant.",
+        "ar": "معك المساعد الآلي.",
+    },
+    # Added to the greeting when the owner may listen in.
+    "monitored": {
+        "en": "This call may be monitored.",
+        "ar": "قد تتم متابعة هذه المكالمة.",
+    },
+    # Said when the owner takes over the call from the dashboard.
+    "handover": {
+        "en": "One moment, I'm connecting you with a member of our team now.",
+        "ar": "لحظة من فضلك، أحوّلك الآن لأحد أعضاء الفريق.",
+    },
     "goodbye": {
         "en": "Thank you for calling. Goodbye.",
         "ar": "شكراً لاتصالك. مع السلامة.",
