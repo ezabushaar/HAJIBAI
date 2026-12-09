@@ -25,6 +25,34 @@ function Card({ id, title, status, children, intro }: { id: string; title: strin
   );
 }
 
+function hourName(h: number) {
+  if (h === 0 || h === 24) return "midnight";
+  if (h === 12) return "noon";
+  return h < 12 ? `${h} am` : `${h - 12} pm`;
+}
+
+function HourRange({ label: text, fromName, untilName, from, until, min, max }: { label: string; fromName: string; untilName: string; from: number; until: number; min: number; max: number }) {
+  const starts = Array.from({ length: max - min }, (_, i) => min + i);
+  const ends = Array.from({ length: max - min }, (_, i) => min + i + 1);
+  return (
+    <fieldset className="flex flex-wrap items-end gap-3">
+      <legend className="mb-1 w-full text-sm font-medium text-carbon">{text}</legend>
+      <label className="text-sm text-neutral-600">
+        From
+        <select name={fromName} defaultValue={from} className={`${input} mt-1 w-36`}>
+          {starts.map((h) => <option key={h} value={h}>{hourName(h)}</option>)}
+        </select>
+      </label>
+      <label className="text-sm text-neutral-600">
+        Until
+        <select name={untilName} defaultValue={until} className={`${input} mt-1 w-36`}>
+          {ends.map((h) => <option key={h} value={h}>{h === 24 ? "midnight (any time)" : hourName(h)}</option>)}
+        </select>
+      </label>
+    </fieldset>
+  );
+}
+
 const On = ({ on, locale }: { on: boolean; locale: Locale }) => {
   const t = translator(locale);
   return <span className={on ? pill.success : pill.idle}>{on ? t("smart.on") : t("smart.off")}</span>;
@@ -50,7 +78,7 @@ export default async function SmartFeatures({ searchParams }: { searchParams: Pr
   const canEdit = canManage(org.role);
   const { data: c } = await supabase
     .from("receptionist_configs")
-    .select("live_listen, morning_briefing, orders_enabled, order_instructions, prayer_city, prayer_country, job_value_cents, close_rate, persona")
+    .select("team_call_from, team_call_until, ai_call_from, ai_call_until, live_listen, morning_briefing, orders_enabled, order_instructions, prayer_city, prayer_country, job_value_cents, close_rate, persona")
     .maybeSingle();
   const emails = integrationStatus().callEmails;
   if (!c) return <p className="text-sm text-neutral-600">{t("smart.setupFirst")}</p>;
@@ -67,9 +95,25 @@ export default async function SmartFeatures({ searchParams }: { searchParams: Pr
       <Card
         id="callme"
         title="Have your receptionist call you"
-        intro="Hear exactly what a caller hears. Your receptionist rings your phone from your business number and talks to you like a customer. Up to 5 test calls a day, 3 minutes each, not added to your calls."
+        intro="Hear exactly what a caller hears. Your receptionist rings your phone from your business number and talks to you like a customer. Test calls are not added to your calls."
       >
         {canEdit ? <CallMe /> : <p className="text-sm text-neutral-600">Ask an owner or admin to run a test call.</p>}
+      </Card>
+
+      <Card
+        id="hours"
+        title="Calling hours"
+        status={<span className={pill.idle}>{c.team_call_from === 0 && c.team_call_until === 24 ? "Your calls: any time" : `Your calls: ${hourName(c.team_call_from)} to ${hourName(c.team_call_until)}`}</span>}
+        intro="When calls may go out, in your time zone. Your own calls from the Dialer can be any time you choose. Calls Hajib makes for you stay between 8 am and 9 pm, the hours US law allows for automated calls."
+      >
+        {canEdit ? (
+          <form action={saveSmart} className="space-y-4">
+            <input type="hidden" name="card" value="hours" />
+            <HourRange label="Your calls (Dialer)" fromName="team_call_from" untilName="team_call_until" from={c.team_call_from ?? 0} until={c.team_call_until ?? 24} min={0} max={24} />
+            <HourRange label="Hajib's calls (Have Hajib call)" fromName="ai_call_from" untilName="ai_call_until" from={c.ai_call_from ?? 9} until={c.ai_call_until ?? 20} min={8} max={21} />
+            <SubmitButton className={btnQuiet} pendingText="Saving...">Save hours</SubmitButton>
+          </form>
+        ) : null}
       </Card>
 
       <Card

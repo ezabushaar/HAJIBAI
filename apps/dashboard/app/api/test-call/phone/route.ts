@@ -8,7 +8,7 @@ import { canManage, currentOrg } from "@/lib/supabase/server";
 export const maxDuration = 60;
 
 // "Call my phone": the receptionist rings the owner's own phone as a test. Owners and admins
-// only, from the organization's own number, US and Canada numbers only, 5 a day, 3 minutes each,
+// only, from the organization's own number, US and Canada numbers only, no daily cap for now (plan limits come later),
 // nothing logged as a call. The dispatch names the organization and test mode; only this server
 // (with the platform key) can create it.
 export async function POST(req: Request) {
@@ -62,5 +62,5 @@ export async function POST(req: Request) {
     console.error("phone test failed", e instanceof Error ? e.message : "unknown error");
     return Response.json({ error: "call_failed" }, { status: 502 });
   }
-  return Response.json({ ok: true, left: PHONE_TESTS_PER_DAY - (count ?? 0) - 1 });
+  return Response.json({ ok: true });
 }

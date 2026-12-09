@@ -62,10 +62,9 @@ Checked on the server before anything is dialed (`apps/dashboard/lib/core/outbou
 | The organization has a phone number | required | required | `no_number` |
 | Number is on the blocked (do-not-call) list | refused | refused | `blocked` |
 | Included minutes used up and set to "limited" | refused | refused | `usage_limit` |
-| 09:00 to 20:00 in the organization's time zone | required | required | `outside_hours` |
+| Inside the owner's calling hours (Smart features), organization's time zone. Team default: any time. AI default 09:00 to 20:00, always inside 08:00 to 21:00 | required | required | `outside_hours` |
 | Time zone unknown | allowed | refused | `no_timezone` |
-| Team calls per organization per day | 100 | | `daily_limit` |
-| AI calls per organization per day | | 20 | `daily_limit` |
+| Calls per organization per day | no cap for now (limits will be set per plan) | no cap for now | `daily_limit` |
 | AI call already running to this number | | refused | `already_calling` |
 | AI attempts per number per day | | 2 | `number_limit` |
 | Number called this business before, or marked "OK for AI calls" | not needed | required | `no_consent` |

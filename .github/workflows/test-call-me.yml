@@ -1,7 +1,7 @@
 name: Test call me
 
 # The receptionist calls YOUR phone so you can hear outbound calling work. Started by hand only:
-# Actions, "Test call me", Run workflow, enter your number. US and Canada numbers only, 3 minutes max,
+# Actions, "Test call me", Run workflow, enter your number. US and Canada numbers only,
 # nothing is logged in the dashboard.
 
 on:

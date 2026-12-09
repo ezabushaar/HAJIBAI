@@ -11,11 +11,29 @@ export type OutboundKind = "staff" | "ai";
 
 // Limits per organization. "Per day" means the last 24 hours. Attempts that were never dialed (for
 // example while outbound is switched off) do not count.
-export const STAFF_CALLS_PER_DAY = 100;
-export const AI_CALLS_PER_DAY = 20;
+// No platform-wide daily caps for now. Limits will come per plan later; set a number here to cap.
+export const STAFF_CALLS_PER_DAY = Number.POSITIVE_INFINITY;
+export const AI_CALLS_PER_DAY = Number.POSITIVE_INFINITY;
 export const AI_ATTEMPTS_PER_NUMBER_PER_DAY = 2;
-// Calls are placed only between these hours in the organization's own time zone (09:00 to 20:00).
-export const CALL_HOURS = { from: 9, until: 20 } as const;
+// Calling hours, in the organization's own time zone. The owner chooses them (Smart features).
+// Team calls default to any time. AI calls default to 9 to 20 and may never go outside 8 to 21,
+// the hours US law allows for automated calls.
+export type CallWindow = { from: number; until: number };
+export const CALL_HOURS: CallWindow = { from: 9, until: 20 };
+export const ANY_TIME: CallWindow = { from: 0, until: 24 };
+export const AI_HOURS_LIMIT: CallWindow = { from: 8, until: 21 };
+
+// Keeps a window sensible: whole hours, from before until, AI windows inside the legal hours.
+export function cleanWindow(w: Partial<CallWindow> | null | undefined, kind: OutboundKind): CallWindow {
+  const fallback = kind === "ai" ? CALL_HOURS : ANY_TIME;
+  const limit = kind === "ai" ? AI_HOURS_LIMIT : ANY_TIME;
+  const from = Math.round(Number(w?.from));
+  const until = Math.round(Number(w?.until));
+  if (!Number.isFinite(from) || !Number.isFinite(until)) return fallback;
+  const f = Math.max(limit.from, Math.min(from, limit.until - 1));
+  const u = Math.min(limit.until, Math.max(until, f + 1));
+  return { from: f, until: u };
+}
 export const NOTE_MAX = 300;
 // How long the person's phone rings before we give up.
 export const RING_SECONDS = 30;
@@ -88,11 +106,13 @@ export function localTime(now: Date, timeZone: string | null | undefined): { hou
   }
 }
 
-// true inside 09:00 to 20:00 local time, false outside, null when the time zone is unknown.
-export function withinCallingHours(now: Date, timeZone: string | null | undefined): boolean | null {
+// true inside the window in local time, false outside, null when the time zone is unknown.
+// A window of 0 to 24 is always open, even without a time zone.
+export function withinCallingHours(now: Date, timeZone: string | null | undefined, window: CallWindow = CALL_HOURS): boolean | null {
+  if (window.from <= 0 && window.until >= 24) return true;
   const t = localTime(now, timeZone);
   if (!t) return null;
-  return t.hour >= CALL_HOURS.from && t.hour < CALL_HOURS.until;
+  return t.hour >= window.from && t.hour < window.until;
 }
 
 // One row of outbound_facts(org, number).
@@ -109,6 +129,9 @@ export type OutboundFacts = {
   ai_active_to_number: boolean;
   usage_limited: boolean;
   disabled: string[] | null;
+  // The owner's calling hours. Missing means the defaults: team any time, AI 9 to 20.
+  team_window?: CallWindow | null;
+  ai_window?: CallWindow | null;
 };
 
 export type Decision = { ok: true; from: string } | { ok: false; reason: Refusal };
@@ -122,7 +145,8 @@ export function decideOutbound(kind: OutboundKind, to: string, f: OutboundFacts,
   if (f.from_e164 === to) return { ok: false, reason: "own_number" };
   if (f.blocked) return { ok: false, reason: "blocked" };
   if (f.usage_limited) return { ok: false, reason: "usage_limit" };
-  const hours = withinCallingHours(now, f.timezone);
+  const window = kind === "ai" ? cleanWindow(f.ai_window ?? CALL_HOURS, "ai") : cleanWindow(f.team_window ?? ANY_TIME, "staff");
+  const hours = withinCallingHours(now, f.timezone, window);
   if (hours === null && kind === "ai") return { ok: false, reason: "no_timezone" };
   if (hours === false) return { ok: false, reason: "outside_hours" };
   if (kind === "staff") {

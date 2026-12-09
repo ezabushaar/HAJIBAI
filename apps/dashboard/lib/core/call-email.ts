@@ -1,7 +1,8 @@
 // The email an owner gets after each call, and the daily allowance of dashboard test calls.
 // Pure: no network, no secrets. The server fills these in and sends them.
 
-export const TEST_CALLS_PER_DAY = 20;
+// No platform-wide caps on test calls for now; limits will come per plan later.
+export const TEST_CALLS_PER_DAY = Number.POSITIVE_INFINITY;
 export const TEST_CALL_MINUTES = 5;
 
 export const testCallsLeft = (usedToday: number) => Math.max(0, TEST_CALLS_PER_DAY - Math.max(0, usedToday));
@@ -82,7 +83,7 @@ ${tags.length ? `<tr><td style="padding:10px 24px 0">${tags.map((t) => `<span st
   return { subject, text: lines.join("\n"), html };
 }
 
-export const PHONE_TESTS_PER_DAY = 5;
+export const PHONE_TESTS_PER_DAY = Number.POSITIVE_INFINITY;
 
 // A number the receptionist may call for an owner's test: US or Canada only, never premium (900,
 // 976) or service (N11) numbers. Returns +1XXXXXXXXXX or null.

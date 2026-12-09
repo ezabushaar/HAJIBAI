@@ -6,7 +6,7 @@ const ERRORS: Record<string, string> = {
   bad_number: "Enter a US or Canada number, like (317) 555-0101.",
   no_greeting: "Write a greeting first.",
   no_number: "Get a phone number first. Test calls come from your own number.",
-  limit: "You have used today's 5 test calls. Try again tomorrow.",
+  limit: "You have reached the test call limit for now. Try again later.",
   role: "Only owners and admins can do this.",
   not_configured: "Calling out is not switched on yet.",
   call_failed: "The call did not go through. Try again in a minute.",

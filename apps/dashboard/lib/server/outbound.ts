@@ -30,7 +30,20 @@ export function outboundDeps(): OutboundDeps | null {
       const { data, error } = await db.rpc("outbound_facts", { p_org: orgId, p_to: to });
       if (error) throw new Error("outbound facts not read");
       const row = (Array.isArray(data) ? data[0] : data) as OutboundFacts | undefined;
-      return row ?? null;
+      if (!row) return null;
+      // The owner's calling hours (Smart features). Read here so outbound_facts stays as it is.
+      const { data: hours } = await db
+        .from("receptionist_configs")
+        .select("team_call_from, team_call_until, ai_call_from, ai_call_until")
+        .eq("organization_id", orgId)
+        .maybeSingle();
+      return hours
+        ? {
+            ...row,
+            team_window: { from: hours.team_call_from as number, until: hours.team_call_until as number },
+            ai_window: { from: hours.ai_call_from as number, until: hours.ai_call_until as number },
+          }
+        : row;
     },
     async messagePhone(orgId, messageId) {
       const { data } = await db.from("messages").select("callback_phone").eq("organization_id", orgId).eq("id", messageId).maybeSingle();

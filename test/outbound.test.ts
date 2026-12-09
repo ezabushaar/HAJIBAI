@@ -12,6 +12,7 @@ import {
   STAFF_CALLS_PER_DAY,
   staffEndOutcome,
   withinCallingHours,
+  cleanWindow,
   type OutboundFacts,
 } from "../apps/dashboard/lib/core/outbound.js";
 import {
@@ -97,23 +98,37 @@ describe("decideOutbound", () => {
     expect(decideOutbound("staff", A_NUM, facts(), OPEN)).toEqual({ ok: false, reason: "own_number" });
   });
 
+  it("team calls follow the owner's hours: any time by default, or the window they set", () => {
+    expect(decideOutbound("staff", PERSON, facts(), NIGHT)).toEqual({ ok: true, from: A_NUM });
+    expect(decideOutbound("staff", PERSON, facts({ team_window: { from: 9, until: 20 } }), NIGHT)).toEqual({ ok: false, reason: "outside_hours" });
+    expect(decideOutbound("staff", PERSON, facts({ team_window: { from: 9, until: 20 } }), OPEN).ok).toBe(true);
+  });
+
+  it("AI calls follow the owner's hours but never outside 8 to 21", () => {
+    expect(cleanWindow({ from: 0, until: 24 }, "ai")).toEqual({ from: 8, until: 21 });
+    expect(cleanWindow({ from: 10, until: 12 }, "ai")).toEqual({ from: 10, until: 12 });
+    expect(cleanWindow({ from: 15, until: 3 }, "staff")).toEqual({ from: 15, until: 16 });
+    expect(cleanWindow(null, "staff")).toEqual({ from: 0, until: 24 });
+    expect(decideOutbound("ai", PERSON, facts({ ai_window: { from: 0, until: 24 } }), NIGHT)).toEqual({ ok: false, reason: "outside_hours" });
+  });
+
   it("keeps to calling hours; AI calls need a known time zone, team calls do not", () => {
-    expect(decideOutbound("staff", PERSON, facts(), NIGHT)).toEqual({ ok: false, reason: "outside_hours" });
+    expect(decideOutbound("staff", PERSON, facts({ team_window: { from: 9, until: 20 } }), NIGHT)).toEqual({ ok: false, reason: "outside_hours" });
     expect(decideOutbound("ai", PERSON, facts(), NIGHT)).toEqual({ ok: false, reason: "outside_hours" });
     expect(decideOutbound("ai", PERSON, facts({ timezone: null }), OPEN)).toEqual({ ok: false, reason: "no_timezone" });
     expect(decideOutbound("staff", PERSON, facts({ timezone: null }), OPEN)).toEqual({ ok: true, from: A_NUM });
   });
 
   it("applies the daily limits", () => {
-    expect(decideOutbound("staff", PERSON, facts({ staff_today: STAFF_CALLS_PER_DAY - 1 }), OPEN).ok).toBe(true);
-    expect(decideOutbound("staff", PERSON, facts({ staff_today: STAFF_CALLS_PER_DAY }), OPEN)).toEqual({ ok: false, reason: "daily_limit" });
-    expect(decideOutbound("ai", PERSON, facts({ ai_today: AI_CALLS_PER_DAY }), OPEN)).toEqual({ ok: false, reason: "daily_limit" });
+    // No platform-wide daily caps: plan limits come later.
+    expect(decideOutbound("staff", PERSON, facts({ staff_today: 5000 }), OPEN).ok).toBe(true);
+    expect(decideOutbound("ai", PERSON, facts({ ai_today: 5000, ai_consent: true }), OPEN).ok).toBe(true);
     expect(decideOutbound("ai", PERSON, facts({ ai_active_to_number: true }), OPEN)).toEqual({ ok: false, reason: "already_calling" });
     expect(decideOutbound("ai", PERSON, facts({ ai_to_number_today: AI_ATTEMPTS_PER_NUMBER_PER_DAY }), OPEN)).toEqual({ ok: false, reason: "number_limit" });
     // The AI limits do not apply to team calls.
     expect(decideOutbound("staff", PERSON, facts({ ai_today: 99, ai_to_number_today: 9, ai_active_to_number: true }), OPEN).ok).toBe(true);
-    expect(STAFF_CALLS_PER_DAY).toBe(100);
-    expect(AI_CALLS_PER_DAY).toBe(20);
+    expect(STAFF_CALLS_PER_DAY).toBe(Number.POSITIVE_INFINITY);
+    expect(AI_CALLS_PER_DAY).toBe(Number.POSITIVE_INFINITY);
     expect(AI_ATTEMPTS_PER_NUMBER_PER_DAY).toBe(2);
   });
 
@@ -251,7 +266,6 @@ describe("team call", () => {
     for (const [over, reason] of [
       [{ blocked: true }, "blocked"],
       [{ usage_limited: true }, "usage_limit"],
-      [{ staff_today: 100 }, "daily_limit"],
       [{ from_e164: null }, "no_number"],
     ] as const) {
       const f = fakeDeps({ facts: { [ORG_A]: facts(over) } });
@@ -331,7 +345,6 @@ describe("AI call", () => {
     const cases: Array<[Partial<OutboundFacts>, string]> = [
       [{ known_caller: false }, "no_consent"],
       [{ timezone: null }, "no_timezone"],
-      [{ ai_today: 20 }, "daily_limit"],
       [{ ai_to_number_today: 2 }, "number_limit"],
       [{ ai_active_to_number: true }, "already_calling"],
       [{ blocked: true }, "blocked"],

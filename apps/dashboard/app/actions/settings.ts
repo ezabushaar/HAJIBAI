@@ -354,6 +354,14 @@ export async function saveSmart(formData: FormData) {
   let changes: Record<string, unknown> | null = null;
   if (card === "listen") changes = { live_listen: on("live_listen") };
   if (card === "briefing") changes = { morning_briefing: on("morning_briefing") };
+  if (card === "hours") {
+    const n = (name: string) => Math.round(Number(formData.get(name)));
+    const tf = n("team_call_from"), tu = n("team_call_until"), af = n("ai_call_from"), au = n("ai_call_until");
+    const ok =
+      [tf, tu, af, au].every(Number.isFinite) && tf >= 0 && tu <= 24 && tf < tu && af >= 8 && au <= 21 && af < au;
+    if (!ok) redirect(`${SMART}?error=call_hours#hours`);
+    changes = { team_call_from: tf, team_call_until: tu, ai_call_from: af, ai_call_until: au };
+  }
   if (card === "orders") changes = { orders_enabled: on("orders_enabled"), order_instructions: String(formData.get("order_instructions") ?? "").trim().slice(0, 1500) };
   if (card === "prayer") changes = { prayer_city: text("prayer_city", 80), prayer_country: text("prayer_country", 80) };
   if (card === "revenue") {

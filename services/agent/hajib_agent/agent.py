@@ -417,7 +417,8 @@ async def entrypoint(ctx: JobContext) -> None:
     web_test = bool(test_org)
     if web_test:
         # Test calls are short, are not logged as calls and do not count toward the trial.
-        config = dataclasses.replace(config, max_call_minutes=min(config.max_call_minutes, 5 if test_mode == "web_test" else 3), webhook_url="")
+        # Test calls are not logged and send nothing to the webhook. Their length follows the owner's own limit.
+        config = dataclasses.replace(config, webhook_url="")
     # Included minutes: checked alongside the other start-up reads, never for longer than a moment.
     # It fails open (see usage.py), so a slow database never leaves a caller unanswered.
     usage_task = asyncio.create_task(check_usage(getattr(repo, "usage_check", None), org))

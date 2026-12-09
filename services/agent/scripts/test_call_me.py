@@ -2,7 +2,7 @@
 
 Run by the "Test call me" GitHub workflow, which the owner starts by hand with their number. It
 creates a private room, sends the receptionist into it for the chosen organization (in test mode,
-so nothing is logged and the call stops after 3 minutes), then dials the number through the
+so nothing is logged), then dials the number through the
 outbound trunk. US and Canada numbers only.
 
     python services/agent/scripts/test_call_me.py --to +13175550101 --org <uuid> --from +16292967244
@@ -83,7 +83,7 @@ async def main() -> int:
                 wait_until_answered=True,
             )
         )
-        print("Answered. The receptionist is talking to you now. The call ends by itself after 3 minutes.")
+        print("Answered. The receptionist is talking to you now. It ends at the receptionist's usual call length limit.")
         return 0
     except Exception as e:  # report the reason in plain words, never a key
         message = str(e)

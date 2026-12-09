@@ -51,7 +51,7 @@ export async function POST() {
   });
   token.addGrant({ room, roomJoin: true, canPublish: true, canSubscribe: true, canPublishData: false, canUpdateOwnMetadata: false });
   return Response.json(
-    { url: lk.wsUrl, token: await token.toJwt(), minutes: TEST_CALL_MINUTES, left: testCallsLeft((count ?? 0) + 1) },
+    { url: lk.wsUrl, token: await token.toJwt(), minutes: TEST_CALL_MINUTES },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

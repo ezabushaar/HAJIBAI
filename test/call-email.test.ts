@@ -42,9 +42,9 @@ describe("call email", () => {
 
 describe("test call allowance", () => {
   it("counts down and never goes below zero", () => {
-    expect(testCallsLeft(0)).toBe(TEST_CALLS_PER_DAY);
-    expect(testCallsLeft(TEST_CALLS_PER_DAY)).toBe(0);
-    expect(testCallsLeft(99)).toBe(0);
+    // No cap for now: always calls left.
+    expect(TEST_CALLS_PER_DAY).toBe(Number.POSITIVE_INFINITY);
+    expect(testCallsLeft(1000)).toBeGreaterThan(0);
   });
 });
 
