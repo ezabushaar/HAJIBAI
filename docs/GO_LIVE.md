@@ -26,6 +26,10 @@ Written 2026-12-08. Nothing here has been proven on a real phone call or a real 
   then an approved receptionist shows as "Approved, not answering yet". It was set on 2026-12-08
   after LiveKit's session list showed the agent on two real calls for about two minutes each.
   What was said on them is not recorded anywhere.
+- Outbound calls (the Dialer page and "Have Hajib call") dial nothing until both
+  `ALLOW_REAL_OUTBOUND=true` and `LIVEKIT_SIP_OUTBOUND_TRUNK_ID` are set, on Vercel for team calls
+  and on the voice agent for AI calls. Until then each try is recorded as not dialed and the
+  Dialer page says outbound calling is switched off. See `docs/outbound-calls.md`.
 - Billing pages say "not open yet" until the three Stripe settings and the server database key exist.
 - The website is public at https://hajib.ai. Vercel login protection still covers the hosting
   address, which only forwards.
@@ -97,6 +101,9 @@ Each is a paste into a web form. Nothing goes through chat.
   email and redirect settings in `docs/staff-invites.md` are owner steps.
 - Live transfer to a person is built but off until set up (see `docs/live-transfer.md`). No real
   transfer has run yet.
+- Outbound calls (team dialer and "Have Hajib call") are built but off until set up (see
+  `docs/outbound-calls.md`). Migration 0025, the Twilio termination settings, the LiveKit outbound
+  trunk and a test call to the owner's own phone are owner steps. No real outbound call has run yet.
 - The Arabic dashboard is built (see `docs/arabic-dashboard.md`) but not yet reviewed by a native speaker.
 - A canceled customer's number is kept and still costs the monthly fee until released by hand.
 - Usage cap per customer is built (docs/usage-cap.md) but caps nothing until the owner sets the
