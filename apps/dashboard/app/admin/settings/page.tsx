@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { addAdmin, removeAdmin, saveSettings } from "@/app/actions/admin-tools";
+import { addAdmin, removeAdmin, saveSettings, setAdminRole } from "@/app/actions/admin-tools";
+import { isStaffRole, roleLabel, STAFF_ROLES } from "@/lib/core/admin-tools";
 import { Confirm, Reason, ResultNotice, when } from "@/components/admin/form-bits";
 import { Notice } from "@/components/notice";
 import { SubmitButton } from "@/components/submit-button";
@@ -77,7 +78,8 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
       <section id="admins" className="scroll-mt-6 space-y-3">
         <h2 className="text-lg font-semibold">Platform admins</h2>
         <p className="text-sm text-neutral-600">
-          Owners are named in the PLATFORM_ADMIN_EMAILS setting on the server and can only be changed there. Owners can add staff admins here. Staff admins see the whole panel and can use every tool except managing admins.
+          Owners are named in the PLATFORM_ADMIN_EMAILS setting on the server and can only be changed there. Owners add staff here and give each one a role:
+          {STAFF_ROLES.map(([key, name, what]) => <span key={key}> <strong className="font-medium text-carbon">{name}</strong>: {what.toLowerCase()}.</span>)}
         </p>
         <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>
           {owners.map((e) => (
@@ -86,9 +88,24 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
           {adminsRes.ok ? adminsRes.data.map((a) => (
             <li key={a.email} className="flex flex-wrap items-center justify-between gap-2 p-3">
               <div>
-                <div>{a.email} <span className={`${pill.idle} ms-1`}>Staff</span></div>
+                <div>{a.email} <span className={`${pill.idle} ms-1`}>{roleLabel(isStaffRole(a.role) ? a.role : "staff")}</span></div>
                 <div className="text-xs text-neutral-600">Added by {a.added_by}, {when(a.created_at)}{a.note ? `. ${a.note}` : ""}</div>
               </div>
+              {role === "owner" ? (
+                <details className="w-full sm:w-auto">
+                  <summary className="cursor-pointer text-sm">Change role</summary>
+                  <form action={setAdminRole} className="mt-2 space-y-2">
+                    <input type="hidden" name="email" value={a.email} />
+                    <label htmlFor={`role-${a.email}`} className={label}>Role</label>
+                    <select id={`role-${a.email}`} name="role" defaultValue={isStaffRole(a.role) ? a.role : "staff"} className={input}>
+                      {STAFF_ROLES.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+                    </select>
+                    <Reason id={`ro-${a.email}`} />
+                    <Confirm text={`I want to change what ${a.email} may do.`} />
+                    <SubmitButton className={btn} pendingText="Saving...">Save role</SubmitButton>
+                  </form>
+                </details>
+              ) : null}
               {role === "owner" ? (
                 <details className="w-full sm:w-auto">
                   <summary className="cursor-pointer text-sm text-danger-text">Remove</summary>

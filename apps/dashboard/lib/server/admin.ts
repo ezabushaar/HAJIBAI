@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import type { User } from "@supabase/supabase-js";
 import { HANG_UP_SECONDS, mrr, type AdminOrgRow, type DailyRow, type Mrr, type SubscriptionForMrr } from "../core/admin";
-import type { AdminRole } from "../core/admin-tools";
+import { adminCan, isStaffRole, RATE_LIMITS, type AdminCap, type AdminRole } from "../core/admin-tools";
 import { supabaseServer } from "../supabase/server";
 import { adminDb } from "./admin-db";
 import { integrationStatus, isPlatformAdmin } from "./env";
@@ -16,12 +16,50 @@ export const platformAdminRole = cache(async (email: string | null | undefined):
   if (isPlatformAdmin(email)) return "owner";
   if (!integrationStatus().serverDatabase) return null;
   try {
-    const { data, error } = await adminDb().from("platform_admins").select("email").eq("email", email.toLowerCase()).maybeSingle();
-    return !error && data ? "staff" : null;
+    const db = adminDb();
+    const { data, error } = await db.from("platform_admins").select("email, role").eq("email", email.toLowerCase()).maybeSingle();
+    if (!error) return data ? (isStaffRole(data.role) ? data.role : "readonly") : null;
+    // Before migration 0015 there is no role column: everyone in the table is full staff.
+    if (!/role/.test(error.message)) return null;
+    const old = await db.from("platform_admins").select("email").eq("email", email.toLowerCase()).maybeSingle();
+    return !old.error && old.data ? "staff" : null;
   } catch {
     return null;
   }
 });
+
+export type Gate = { ok: true; user: User; role: AdminRole } | { ok: false; code: "role" | "rate"; user: User; role: AdminRole };
+
+// For actions: the caller's role must allow this kind of change, and they must not be over the
+// rate limit. Pages only need requireAdmin. The caller sends the person back with ?error=role or
+// ?error=rate when this says no.
+export async function adminGate(cap: AdminCap): Promise<Gate> {
+  const ctx = await requireAdmin();
+  if (!adminCan(ctx.role, cap)) return { ok: false, code: "role", ...ctx };
+  if (await overRate(ctx.user.id, cap === "export")) return { ok: false, code: "rate", ...ctx };
+  return { ok: true, ...ctx };
+}
+
+export const GATE_TEXT = {
+  role: "Your staff role does not allow this change. Ask an owner.",
+  rate: `Too many changes in a short time. At most ${RATE_LIMITS.actionsPerMinute} a minute and ${RATE_LIMITS.exportsPerHour} downloads an hour.`,
+} as const;
+
+// Counts the caller's own audit events. Fails open if the log cannot be read, since the database
+// functions still check every change.
+async function overRate(userId: string, exporting: boolean): Promise<boolean> {
+  if (!serverDbReady()) return false;
+  const windowMs = exporting ? 3_600_000 : 60_000;
+  const limit = exporting ? RATE_LIMITS.exportsPerHour : RATE_LIMITS.actionsPerMinute;
+  let query = adminDb()
+    .from("audit_events")
+    .select("id", { count: "exact", head: true })
+    .eq("actor_user_id", userId)
+    .gte("created_at", new Date(Date.now() - windowMs).toISOString());
+  query = exporting ? query.in("action", ["admin.orgs_exported", "admin.usage_exported"]) : query.like("action", "admin.%");
+  const { count, error } = await query;
+  return !error && (count ?? 0) >= limit;
+}
 
 // Every admin page and action starts here. Anyone who is not a platform admin gets a plain
 // "not found", so the panel does not admit it exists.

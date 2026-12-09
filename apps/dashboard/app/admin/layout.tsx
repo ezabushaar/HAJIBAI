@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { roleLabel } from "@/lib/core/admin-tools";
 import { CompactMark } from "@/components/brand-mark";
 import { requireAdmin } from "@/lib/server/admin";
 
@@ -26,7 +27,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             </Link>
             <div className="border-s border-neutral-200 ps-4">
               <div className="font-semibold tracking-[-0.01em]">Platform admin</div>
-              <div className="text-xs text-slate">Signed in as {user.email} ({role === "owner" ? "owner" : "staff"})</div>
+              <div className="text-xs text-slate">Signed in as {user.email} ({roleLabel(role).toLowerCase()})</div>
             </div>
           </div>
           <Link href="/dashboard" className="text-sm text-neutral-600 underline-offset-2 hover:text-carbon hover:underline">Back to my dashboard</Link>
@@ -37,6 +38,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           ))}
         </nav>
       </header>
+      {role === "readonly" || role === "support" ? (
+        <p className="mb-6 rounded-lg bg-neutral-100 px-4 py-3 text-sm text-neutral-700">
+          {role === "readonly"
+            ? "You have read-only access. You can look at everything here, but forms will not save."
+            : "You have support access: CRM, notes and sign-in help. Account, billing and platform changes need staff or an owner."}
+        </p>
+      ) : null}
       {children}
     </div>
   );

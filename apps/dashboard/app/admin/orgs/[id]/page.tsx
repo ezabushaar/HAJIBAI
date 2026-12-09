@@ -28,8 +28,11 @@ const DONE: Record<string, string> = {
   reactivated: "Organization reactivated.",
 };
 const ERRORS: Record<string, string> = {
+  role: "Your staff role does not allow this change. Ask an owner. Nothing was changed.",
+  rate: "Too many changes in a short time. Wait a minute and try again. Nothing was changed.",
   confirm: "Tick the confirmation box first. Nothing was changed.",
   confirm_name: "Type the organization's name exactly to suspend it. Nothing was changed.",
+  confirm_name_paying: "This is a paying customer: type the organization's name exactly. Nothing was changed.",
   note: "Give a reason of 3 to 500 characters. It is kept in the audit trail. Nothing was changed.",
   extend: "Give 1 to 90 days, 1 to 1000 more calls, or both. Nothing was changed.",
   trial_days: "A trial needs 1 to 90 days. Nothing was changed.",
@@ -273,6 +276,12 @@ export default async function AdminOrg({
                   </div>
                 </div>
                 <Reason id="ext-note" />
+                {inForce ? (
+                  <div>
+                    <label htmlFor="extend-name" className={label}>Paying customer. Type the name to confirm: {d.org.name}</label>
+                    <input id="extend-name" name="confirm_name" required autoComplete="off" className={`${input} mt-1`} />
+                  </div>
+                ) : null}
                 <Confirm text={`I want to extend the trial of ${d.org.name}.`} />
                 <SubmitButton className={btn} pendingText="Saving...">Extend trial</SubmitButton>
               </>
@@ -317,6 +326,12 @@ export default async function AdminOrg({
               <>
                 <p className="text-sm text-neutral-600">Calls are answered again, if the billing state allows it.</p>
                 <Reason id="status-note" />
+                {inForce ? (
+                  <div>
+                    <label htmlFor="reactivate-name" className={label}>Paying customer. Type the name to confirm: {d.org.name}</label>
+                    <input id="reactivate-name" name="confirm_name" required autoComplete="off" className={`${input} mt-1`} />
+                  </div>
+                ) : null}
                 <Confirm text={`I want to reactivate ${d.org.name}.`} />
                 <SubmitButton className={btn} pendingText="Saving...">Reactivate</SubmitButton>
               </>
@@ -362,6 +377,12 @@ export default async function AdminOrg({
               </div>
               <SubmitButton className={btn} pendingText="Saving...">Save features</SubmitButton>
             </div>
+            {inForce ? (
+              <div>
+                <label htmlFor="features-name" className={label}>Paying customer. Type the name to confirm: {d.org.name}</label>
+                <input id="features-name" name="confirm_name" required autoComplete="off" className={`${input} mt-1`} />
+              </div>
+            ) : null}
             <ConfirmBox text={`I want to change the features of ${d.org.name}.`} />
           </form>
         )}

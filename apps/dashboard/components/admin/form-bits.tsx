@@ -11,12 +11,21 @@ const DONE: Record<string, string> = {
   settings: "Settings saved. The change is in the activity feed.",
   admin_added: "Admin added. They can open the panel the next time they load a page.",
   admin_removed: "Admin removed.",
+  role_changed: "Role changed. It applies from their next page load.",
+  bulk: "Organizations updated. Each change is in its audit trail.",
+  user_note: "Note added.",
   disabled: "Login disabled and signed out everywhere. The account and its data are kept.",
   enabled: "Login enabled again.",
 };
 
 const ERRORS: Record<string, string> = {
+  role: "Your staff role does not allow this change. Ask an owner. Nothing was changed.",
+  rate: "Too many changes in a short time. Wait a minute and try again. Nothing was changed.",
   confirm: "Tick the confirmation box first. Nothing was changed.",
+  confirm_name_paying: "This is a paying customer: type the organization's name exactly. Nothing was changed.",
+  none_picked: "Tick at least one organization first.",
+  too_many: "Pick at most 200 organizations at a time.",
+  bulk_input: "Pick a stage, a sales owner email, or clear the owner. Nothing was changed.",
   note: "Give a reason of 3 to 500 characters. It is kept in the audit trail. Nothing was changed.",
   stage: "Pick a sales stage.",
   owner: "The sales owner must be an email address.",

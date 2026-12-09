@@ -71,7 +71,7 @@ export async function loadDisabledFeatures(org: string): Promise<Loaded<Feature[
   return { ok: true, data: ((data?.disabled as Feature[] | undefined) ?? []) };
 }
 
-export type StaffAdmin = { email: string; added_by: string; note: string; created_at: string };
+export type StaffAdmin = { email: string; added_by: string; note: string; created_at: string; role?: string };
 
 export async function loadStaffAdmins(): Promise<Loaded<StaffAdmin[]>> {
   if (!serverDbReady()) return noDb();
@@ -81,6 +81,20 @@ export async function loadStaffAdmins(): Promise<Loaded<StaffAdmin[]>> {
 }
 
 // ---- Users ---------------------------------------------------------------------------------------
+
+export type UserNote = { id: number; author_email: string; body: string; created_at: string };
+
+export async function loadUserNotes(userId: string): Promise<Loaded<UserNote[]>> {
+  if (!serverDbReady()) return noDb();
+  const { data, error } = await adminDb()
+    .from("admin_user_notes")
+    .select("id, author_email, body, created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) return fail(why(error.message));
+  return { ok: true, data: (data ?? []) as UserNote[] };
+}
 
 export type AdminUser = {
   id: string;

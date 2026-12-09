@@ -4,7 +4,7 @@ import { BarChart } from "@/components/admin/bar-chart";
 import { Notice } from "@/components/notice";
 import { link, mono, overline, panel } from "@/components/ui";
 import { dailyTotals, HANG_UP_SECONDS, kpis, money, num, parseRange, RANGES, SEGMENTS, segmentOf } from "@/lib/core/admin";
-import { dueState, healthFlags } from "@/lib/core/admin-tools";
+import { cohorts, dueState, healthFlags } from "@/lib/core/admin-tools";
 import { loadDaily, loadMrr, loadOrgRows, requirePlatformAdmin, stripeMode } from "@/lib/server/admin";
 import { loadCrmAccounts, loadOpenTasks } from "@/lib/server/admin-tools";
 
@@ -176,6 +176,34 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
           </div>
         ) : null}
       </section>
+
+      {orgRes.ok && rows.length ? (
+        <section aria-labelledby="cohort-h">
+          <h2 id="cohort-h" className="text-lg font-semibold">Signups by week</h2>
+          <p className="mt-1 text-sm text-neutral-600">
+            Organizations created each week (weeks start Monday, UTC), and how many of them are live and paying today. Only today&apos;s state is stored, so these are not the figures at the time.
+          </p>
+          <div className={`${panel} mt-3 overflow-x-auto`}>
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-neutral-200 bg-cloud text-xs text-slate">
+                <tr>
+                  {["Week of", "Signups", "Live now", "Paying now"].map((h) => <th key={h} scope="col" className="p-3 font-medium">{h}</th>)}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-neutral-200">
+                {cohorts(rows, 12, now).reverse().map((c) => (
+                  <tr key={c.week}>
+                    <td className="p-3 whitespace-nowrap">{new Date(`${c.week}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" })}</td>
+                    <td className={`${mono} p-3`}>{c.signups}</td>
+                    <td className={`${mono} p-3`}>{c.signups ? `${c.liveNow} (${Math.round((c.liveNow / c.signups) * 100)}%)` : "0"}</td>
+                    <td className={`${mono} p-3`}>{c.signups ? `${c.payingNow} (${Math.round((c.payingNow / c.signups) * 100)}%)` : "0"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
 
       {orgRes.ok && rows.length ? (
         <section aria-labelledby="new-h">

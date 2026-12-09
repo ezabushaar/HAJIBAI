@@ -16,7 +16,7 @@ Status: `todo`, `doing`, `done`.
 | 1 | Load each admin page's data in one round trip where possible; drop repeated auth lookups | A | todo |
 | 2 | Cache the public settings read (announcement, signups) per request with React `cache` | A | done |
 | 3 | Paginate the calls page and the messages page on the server (today they load a fixed batch) | A | done |
-| 4 | Database indexes for every list the dashboard sorts (migrations 0013_list_indexes.sql and 0014_contact_tags.sql, owner runs them) | A | done |
+| 4 | Database indexes for every list the dashboard sorts (migrations 0013, 0014 and 0015, owner runs them) | A | done |
 | 5 | Loading skeletons for every dashboard and admin route (`loading.tsx`) | A | done |
 | 6 | Error pages for the admin panel that say what failed without leaking details | A | done |
 | 7 | Health endpoint `/api/health` that checks the database and returns only ok or not ok | A | done |
@@ -28,10 +28,10 @@ Status: `todo`, `doing`, `done`.
 
 | # | Item | Tier | Status |
 |---|------|------|--------|
-| 11 | Rate limits on every staff action and on the admin CSV export | A | todo |
+| 11 | Rate limits on every staff action and on the admin CSV export | A | done |
 | 12 | Content Security Policy with nonces for the dashboard | A | todo |
 | 13 | Session timeout setting for platform admins (sign out after a set idle time) | A | todo |
-| 14 | Two-step confirmation for staff actions on paying customers | A | todo |
+| 14 | Two-step confirmation for staff actions on paying customers | A | done |
 | 15 | Customer data export (everything an organization holds, as a zip of CSV files) | A | todo |
 | 16 | Organization deletion requested by the owner, with a 7 day undo window | A | todo |
 | 17 | Data retention setting per organization: delete calls and messages older than N days | A | todo |
@@ -111,18 +111,18 @@ Status: `todo`, `doing`, `done`.
 
 | # | Item | Tier | Status |
 |---|------|------|--------|
-| 69 | Saved filters and views on Organizations | A | todo |
-| 70 | Bulk CRM edits (stage, owner) on many organizations | A | todo |
+| 69 | Saved filters and views on Organizations | A | done |
+| 70 | Bulk CRM edits (stage, owner) on many organizations | A | done |
 | 71 | Revenue chart over time from Stripe invoices | A | todo |
-| 72 | Cohort table: signups per week and how many are live and paying after 1, 2, 4 weeks | A | todo |
-| 73 | Usage per organization: minutes and estimated voice cost | A | todo |
-| 74 | Internal notes visible to all staff on the user page | A | todo |
+| 72 | Cohort table: signups per week and how many are live and paying now (history is not stored, so not after 1, 2, 4 weeks) | A | done |
+| 73 | Usage per organization: minutes and estimated voice cost (cost shows only once the owner sets VOICE_COST_PER_MINUTE_USD) | A | done |
+| 74 | Internal notes visible to all staff on the user page | A | done |
 | 75 | Impersonation-free support view: see a customer's settings read-only | A | todo |
 | 76 | Email templates for staff (trial ending, not live yet) drafted, sent by a person | A | todo |
 | 77 | Alert to staff when an organization gets a payment problem | B | todo |
 | 78 | Platform status history: when each integration was last seen working | A | todo |
-| 79 | Staff roles: read-only staff, support, owner | A | todo |
-| 80 | Admin CSV export for calls per organization (counts only, no caller data) | A | todo |
+| 79 | Staff roles: read-only staff, support, owner | A | done |
+| 80 | Admin CSV export for calls per organization (counts only, no caller data) | A | done |
 
 ## 8. Growth and billing
 

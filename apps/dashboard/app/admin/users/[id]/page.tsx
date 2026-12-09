@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { setUserLogin } from "@/app/actions/admin-tools";
+import { addUserNote, setUserLogin } from "@/app/actions/admin-tools";
 import { Confirm, Reason, ResultNotice, when } from "@/components/admin/form-bits";
 import { SignInLinkForm } from "@/components/admin/sign-in-link";
 import { Notice } from "@/components/notice";
 import { SubmitButton } from "@/components/submit-button";
-import { btn, btnDanger, link, mono, overline, panel, pill } from "@/components/ui";
+import { btn, btnDanger, input, label, link, mono, overline, panel, pill } from "@/components/ui";
 import { UUID_RE } from "@/lib/core/admin";
-import { isLoginDisabled } from "@/lib/core/admin-tools";
+import { isLoginDisabled, roleLabel } from "@/lib/core/admin-tools";
 import { platformAdminRole, requireAdmin } from "@/lib/server/admin";
-import { loadUser } from "@/lib/server/admin-tools";
+import { loadUser, loadUserNotes } from "@/lib/server/admin-tools";
 
 export const metadata: Metadata = { title: "User" };
 export const dynamic = "force-dynamic";
@@ -37,7 +37,7 @@ export default async function AdminUser({
   }
   if (!res.data) notFound();
   const u = res.data;
-  const role = await platformAdminRole(u.email);
+  const [role, notes] = await Promise.all([platformAdminRole(u.email), loadUserNotes(u.id)]);
   const disabled = isLoginDisabled(u.banned_until);
   const self = u.id === me.id;
 
@@ -47,7 +47,7 @@ export default async function AdminUser({
         <Link className={link} href="/admin/users">All users</Link>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">{u.email ?? "No email"}</h1>
-          {role ? <span className={pill.live}>{role === "owner" ? "Owner" : "Staff admin"}</span> : null}
+          {role ? <span className={pill.live}>{role === "owner" ? "Owner" : `${roleLabel(role)} admin`}</span> : null}
           {disabled ? <span className={pill.danger}>Login disabled</span> : null}
         </div>
         <p className={`${mono} mt-1 text-xs text-neutral-600`}>{u.id}</p>
@@ -96,6 +96,31 @@ export default async function AdminUser({
           </p>
           {disabled ? <p className="text-sm text-neutral-600">Enable the login first.</p> : <SignInLinkForm user={u.id} email={u.email ?? "this user"} />}
         </div>
+      </section>
+
+      <section id="notes" className="scroll-mt-6 space-y-3">
+        <h2 className="font-medium">Staff notes</h2>
+        <p className="text-sm text-neutral-600">Every platform admin sees these. The person does not.</p>
+        <form action={addUserNote} className={`${panel} space-y-3 p-4`}>
+          <input type="hidden" name="user" value={u.id} />
+          <label htmlFor="user-note" className={label}>Add a note</label>
+          <textarea id="user-note" name="body" required maxLength={2000} rows={3} dir="auto" className={input} />
+          <SubmitButton className={btn} pendingText="Saving...">Add note</SubmitButton>
+        </form>
+        {!notes.ok ? (
+          <Notice tone="warn">Notes could not be loaded: {notes.reason}</Notice>
+        ) : notes.data.length ? (
+          <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>
+            {notes.data.map((n) => (
+              <li key={n.id} className="p-3">
+                <p className="whitespace-pre-wrap" dir="auto">{n.body}</p>
+                <p className="mt-1 text-xs text-neutral-600">{n.author_email}, {when(n.created_at)}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-neutral-600">No notes yet.</p>
+        )}
       </section>
     </main>
   );

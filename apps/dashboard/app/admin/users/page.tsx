@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isStaffRole, roleLabel, type AdminRole } from "@/lib/core/admin-tools";
 import Link from "next/link";
 import { when } from "@/components/admin/form-bits";
 import { Notice } from "@/components/notice";
@@ -20,10 +21,10 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
   const [res, staffRes] = await Promise.all([loadUsers(), loadStaffAdmins()]);
   const users = res.ok ? res.data.users : [];
   const ownerEmails = new Set(config().adminEmails);
-  const staffEmails = new Set((staffRes.ok ? staffRes.data : []).map((a) => a.email));
+  const staffRoles = new Map((staffRes.ok ? staffRes.data : []).map((a): [string, AdminRole] => [a.email, isStaffRole(a.role) ? a.role : "staff"]));
   const roleOf = (email: string | null) => {
     const e = (email ?? "").toLowerCase();
-    return ownerEmails.has(e) ? "owner" : staffEmails.has(e) ? "staff" : null;
+    return ownerEmails.has(e) ? "owner" : (staffRoles.get(e) ?? null);
   };
   const roles = new Map(users.map((u) => [u.id, roleOf(u.email)]));
   const shown = users.filter((u) => {
@@ -79,7 +80,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
                   <tr key={u.id} className="align-top">
                     <td className="p-3">
                       <Link className={`${link} font-medium`} href={`/admin/users/${u.id}`}>{u.email ?? u.id}</Link>
-                      {role ? <span className={`${pill.live} ms-2`}>{role === "owner" ? "Owner" : "Staff admin"}</span> : null}
+                      {role ? <span className={`${pill.live} ms-2`}>{role === "owner" ? "Owner" : `${roleLabel(role)} admin`}</span> : null}
                     </td>
                     <td className="p-3">
                       {u.orgs.length ? u.orgs.map((o) => (

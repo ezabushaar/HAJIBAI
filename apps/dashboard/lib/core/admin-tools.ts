@@ -272,7 +272,38 @@ export function checkSettingsForm(
 export const isLoginDisabled = (bannedUntil: string | null | undefined, now: number = Date.now()) =>
   !!bannedUntil && Date.parse(bannedUntil) > now;
 
-export type AdminRole = "owner" | "staff";
+export type AdminRole = "owner" | "staff" | "support" | "readonly";
+export type StaffRole = Exclude<AdminRole, "owner">;
+
+export const STAFF_ROLES: Array<[StaffRole, string, string]> = [
+  ["staff", "Staff", "Everything except adding or removing admins"],
+  ["support", "Support", "CRM, notes and sign-in help; no account, billing or platform changes"],
+  ["readonly", "Read only", "Sees the panel, changes nothing"],
+];
+export const isStaffRole = (v: unknown): v is StaffRole => STAFF_ROLES.some(([key]) => key === v);
+export const roleLabel = (role: AdminRole) => (role === "owner" ? "Owner" : STAFF_ROLES.find(([k]) => k === role)?.[1] ?? role);
+
+// What each role may change. Everyone with a role may look.
+//   crm       CRM cards, notes, tasks and notes on users
+//   support   disable a login, make a sign-in link
+//   account   trial, plan, status and feature switches on an organization
+//   settings  platform settings
+//   export    CSV downloads
+//   admins    add, remove and change staff (owners only)
+export type AdminCap = "crm" | "support" | "account" | "settings" | "export" | "admins";
+const CAPS: Record<AdminRole, AdminCap[]> = {
+  owner: ["crm", "support", "account", "settings", "export", "admins"],
+  staff: ["crm", "support", "account", "settings", "export"],
+  support: ["crm", "support"],
+  readonly: [],
+};
+export const adminCan = (role: AdminRole, cap: AdminCap) => CAPS[role].includes(cap);
+
+// Rate limits on staff actions, counted from the audit log.
+export const RATE_LIMITS = {
+  actionsPerMinute: 30,
+  exportsPerHour: 10,
+} as const;
 
 // ---- Activity feed --------------------------------------------------------------------------------
 
@@ -335,4 +366,58 @@ export function orgCsvRows(
       c?.contact_name ?? "", c?.contact_phone ?? "", c?.source ?? "", ownerEmails.get(r.organization_id) ?? [],
     ];
   });
+}
+
+// ---- Usage and cohorts -----------------------------------------------------------------------------
+
+// Voice cost is only shown when the owner sets a per-minute rate (VOICE_COST_PER_MINUTE_USD), so
+// the panel never prints a cost nobody measured.
+export function parseRate(raw: string | undefined): number | null {
+  if (!raw || !/^\d+(\.\d+)?$/.test(raw.trim())) return null;
+  const n = Number(raw);
+  return n > 0 && n < 100 ? n : null;
+}
+
+export const minutesOf = (seconds: number) => Math.round((seconds / 60) * 10) / 10;
+export const costOf = (seconds: number, rate: number | null) => (rate == null ? null : Math.round((seconds / 60) * rate * 100) / 100);
+
+export const USAGE_CSV_HEADER = ["Organization", "Id", "Calls total", "Calls last 30 days", "Minutes last 30 days", "Estimated voice cost last 30 days (USD)", "Last call"];
+
+// Counts only: no caller numbers, names or transcripts.
+export function usageCsvRows(rows: AdminOrgRow[], rate: number | null): unknown[][] {
+  return [...rows]
+    .sort((a, b) => num(b.seconds_period) - num(a.seconds_period))
+    .map((r) => {
+      const seconds = num(r.seconds_period);
+      const cost = costOf(seconds, rate);
+      return [r.name, r.organization_id, num(r.calls_total), num(r.calls_period), minutesOf(seconds), cost == null ? "" : cost.toFixed(2), r.last_call_at ?? ""];
+    });
+}
+
+export type Cohort = { week: string; signups: number; liveNow: number; payingNow: number };
+
+// Monday of the UTC week a moment falls in, as YYYY-MM-DD.
+export function weekOf(iso: string): string {
+  const d = new Date(iso);
+  const day = (d.getUTCDay() + 6) % 7;
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day)).toISOString().slice(0, 10);
+}
+
+// Signups per week, with how many of them are live and paying today. The database keeps the
+// current state only, so this says "now" rather than "after N weeks".
+export function cohorts(rows: AdminOrgRow[], weeks = 12, now: number = Date.now()): Cohort[] {
+  const out: Cohort[] = [];
+  const thisWeek = weekOf(new Date(now).toISOString());
+  for (let i = weeks - 1; i >= 0; i--) {
+    out.push({ week: new Date(Date.parse(`${thisWeek}T00:00:00Z`) - i * 7 * 86_400_000).toISOString().slice(0, 10), signups: 0, liveNow: 0, payingNow: 0 });
+  }
+  const byWeek = new Map(out.map((c) => [c.week, c]));
+  for (const r of rows) {
+    const c = byWeek.get(weekOf(r.created_at));
+    if (!c) continue;
+    c.signups++;
+    if (r.published) c.liveNow++;
+    if (segmentOf(r, now) === "paying") c.payingNow++;
+  }
+  return out;
 }

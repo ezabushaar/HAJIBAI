@@ -243,10 +243,14 @@ export function checkAdminAction(form: {
   confirm: unknown;
   confirm_name?: unknown;
   org_name: string;
+  paying?: boolean;
 }): Checked<ActionInput & { note: string }> {
   if (form.confirm !== "yes") return { ok: false, error: "confirm" };
   const note = String(form.note ?? "").trim();
   if (note.length < 3 || note.length > 500) return { ok: false, error: "note" };
+  // A paying customer gets a second step on every change: the name is typed out.
+  const nameTyped = String(form.confirm_name ?? "").trim() === form.org_name.trim();
+  if (form.paying && !nameTyped) return { ok: false, error: "confirm_name_paying" };
   if (form.kind === "extend_trial") {
     const days = int(form.days);
     const extraCalls = int(form.extra_calls);
