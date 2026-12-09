@@ -51,6 +51,12 @@ class ToolBox:
         self.call_id = ""  # set by the agent once the call is recorded
         self._knowledge: list[KnowledgeItem] | None = None  # read once per call, on first use
         self._reported: set[str] = set()
+        # Team lines (team.py). The agent sets ringer for live calls: an async function that rings a
+        # line and returns "browser", "cell" or "no_answer". Without it nobody is rung.
+        self._lines: list | None = None
+        self.ringer: Callable | None = None
+        self.for_line = ""  # set when a caller asked for someone who did not answer
+        self._team_rings = 0
 
     def _usable_knowledge(self) -> list[KnowledgeItem]:
         """Approved and in date. Read once per call: a call is short, and every lookup costs the caller time."""
@@ -286,5 +292,53 @@ class ToolBox:
         if urgency not in URGENCIES:
             return ToolResult(ok=False, data={"reason": "invalid_urgency"})
         msg = Message(id="", organization_id=self._org, caller_name=name, callback=callback, summary=summary, urgency=urgency,
-                      kind=kind if kind in ("message", "order") else "message")
+                      kind=kind if kind in ("message", "order") else "message", line_id=self.for_line)
         return ToolResult(ok=True, data={"message_id": self._repo.save_message(msg)})
+
+
+    # -- team lines -------------------------------------------------------------------------
+    def team(self) -> list:
+        if self._lines is None:
+            reader = getattr(self._repo, "team_lines", None)
+            try:
+                self._lines = list(reader(self._org)) if reader is not None else []
+            except Exception:  # noqa: BLE001 - no team is better than a broken call
+                logger.exception("could not read the team")
+                self._lines = []
+        return self._lines
+
+    def team_directory(self) -> ToolResult:
+        from .team import directory
+
+        people = directory(self.team())
+        if not people:
+            return ToolResult(ok=False, data={"reason": "no_team", "next": "use resolve_transfer or take a message"})
+        return ToolResult(ok=True, data={"team": people, "can_connect": self.ringer is not None})
+
+    async def connect_to_team(self, who: str, while_ringing: Callable[[], AsyncContextManager] | None = None) -> ToolResult:
+        """Ring the person the caller asked for, by extension or name. Reports what really happened."""
+        from .team import find_line
+
+        line = find_line(self.team(), who)
+        if line is None:
+            return ToolResult(ok=False, data={"reason": "not_found", "next": "say who is on the team (team_directory) or take a message"})
+        self.for_line = line.id
+        if self.ringer is None or not line.reachable:
+            return ToolResult(ok=False, data={"outcome": "not_attempted", "person": line.name, "next": "take_message",
+                                              "say": f"{line.name} cannot be reached right now. Offer to take a message for them."})
+        if self._team_rings >= MAX_TRANSFER_ATTEMPTS:
+            return ToolResult(ok=False, data={"reason": "too_many_attempts", "next": "take_message"})
+        self._team_rings += 1
+        try:
+            if while_ringing is None:
+                outcome = await self.ringer(line)
+            else:
+                async with while_ringing():
+                    outcome = await self.ringer(line)
+        except Exception:  # noqa: BLE001 - a ringing problem must never end the caller's call
+            logger.exception("team ring failed")
+            outcome = "no_answer"
+        if outcome in ("browser", "cell"):
+            return ToolResult(ok=True, data={"outcome": "connected", "person": line.name})
+        return ToolResult(ok=False, data={"outcome": "no_answer", "person": line.name, "next": "take_message",
+                                          "say": f"{line.name} did not pick up. Say so plainly and offer to take a message for them."})

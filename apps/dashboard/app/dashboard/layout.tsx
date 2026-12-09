@@ -12,6 +12,7 @@ import { integrationStatus } from "@/lib/server/env";
 import { publicSettings } from "@/lib/server/platform";
 import { loadSetup } from "@/lib/setup";
 import { requireOrg } from "@/lib/supabase/server";
+import { PhoneBar } from "@/components/phone-bar";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { org, user, supabase } = await requireOrg();
@@ -36,7 +37,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         { href: "/dashboard/calls", label: "Calls", icon: "phone", badge: toCheck.error ? 0 : (toCheck.count ?? 0), badgeLabel: t("review.toCheck"), badgeTone: "warning" },
         { href: "/dashboard/messages", label: "Messages", icon: "inbox", badge: unread.count ?? 0 },
         { href: "/dashboard/contacts", label: "Contacts", icon: "people" },
-        { href: "/dashboard/dialer", label: "Dialer", icon: "dialpad" },
+        { href: "/dashboard/dialer", label: "Team phone", icon: "dialpad" },
       ],
     },
     {
@@ -57,6 +58,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         { href: "/dashboard/number", label: "Phone number", icon: "hash" },
         { href: "/dashboard/billing", label: "Plan and billing", icon: "card" },
         { href: "/dashboard/settings/team", label: "Team", icon: "people" },
+        { href: "/dashboard/settings/phone", label: "Team phone settings", icon: "hash" },
         { href: "/dashboard/integrations", label: "API and integrations", icon: "plug" },
         { href: "/dashboard/account", label: "Your account", icon: "key" },
       ],
@@ -131,6 +133,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           {children}
         </div>
       </main>
+      <PhoneBar locale={locale} orgId={org.id} userId={user.id} />
     </div>
   );
 }

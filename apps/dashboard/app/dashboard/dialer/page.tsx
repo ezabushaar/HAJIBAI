@@ -1,17 +1,15 @@
 import { AiCallButton } from "@/components/ai-call";
-import { Dialer } from "@/components/dialer";
-import { Notice } from "@/components/notice";
+import { TeamPhone } from "@/components/team-phone";
 import { PageHeader } from "@/components/page";
 import { panel, pill } from "@/components/ui";
-import { normalizeNumber, outboundSwitch } from "@/lib/core/outbound";
+import { normalizeNumber } from "@/lib/core/outbound";
 import { formatPhone } from "@/lib/core/phone";
 import { dateLocale, ltr } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
-import { config } from "@/lib/server/env";
 import { requireOrg } from "@/lib/supabase/server";
 
 export async function generateMetadata() {
-  return { title: (await getT()).t("dialer.title") };
+  return { title: (await getT()).t("phone.title") };
 }
 
 const TONE: Record<string, string> = {
@@ -30,10 +28,8 @@ const TONE: Record<string, string> = {
 // Outbound calls: the team dials from the business number, or asks Hajib to call someone back.
 export default async function DialerPage({ searchParams }: { searchParams: Promise<{ to?: string }> }) {
   const to = normalizeNumber((await searchParams).to ?? "") ?? "";
-  const { supabase } = await requireOrg();
+  const { supabase, org } = await requireOrg();
   const { t, locale } = await getT();
-  const c = config();
-  const on = !!c.livekitWeb && outboundSwitch({ allowRealOutbound: c.allowRealOutbound, outboundTrunkId: c.outboundTrunkId }).on;
   const [{ data: numbers }, { data: people }, { data: recent }] = await Promise.all([
     supabase.from("phone_numbers").select("e164").order("created_at").limit(1),
     supabase.from("callers").select("e164, name").order("last_call_at", { ascending: false, nullsFirst: false }).limit(200),
@@ -48,15 +44,12 @@ export default async function DialerPage({ searchParams }: { searchParams: Promi
 
   return (
     <section className="space-y-6">
-      <PageHeader title={t("dialer.title")}>
-        {business ? t("dialer.intro", { number: ltr(formatPhone(business)) }) : t("dialer.noNumber")}
+      <PageHeader title={t("phone.title")}>
+        {t("phone.intro")} {business ? t("dialer.intro", { number: ltr(formatPhone(business)) }) : t("dialer.noNumber")}
       </PageHeader>
-      {!on ? <Notice tone="info">{t("dialer.off")}</Notice> : null}
+      <TeamPhone locale={locale} orgId={org.id} initialTo={to} contacts={(people ?? []).map((p) => ({ e164: p.e164 as string, name: (p.name as string) ?? "" }))} />
+      <p className="text-xs leading-relaxed text-neutral-600">{t("dialer.rules")}</p>
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className={`${panel} p-5`}>
-          <Dialer locale={locale} initialTo={to} contacts={(people ?? []).map((p) => ({ e164: p.e164 as string, name: (p.name as string) ?? "" }))} />
-          <p className="mt-4 text-xs leading-relaxed text-neutral-600">{t("dialer.rules")}</p>
-        </div>
         <div className={`${panel} p-5`}>
           <h2 className="font-semibold">{t("dialer.aiTitle")}</h2>
           <p className="mt-1 text-sm leading-relaxed text-neutral-600">{t("dialer.aiIntro")}</p>

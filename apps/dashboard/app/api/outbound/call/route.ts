@@ -1,20 +1,6 @@
-import { startStaffCall } from "@/lib/core/outbound-flow";
-import { outboundDeps } from "@/lib/server/outbound";
-import { currentOrg } from "@/lib/supabase/server";
+import { placePhoneCall } from "@/lib/core/phone-flow";
+import { phoneRoute } from "@/lib/server/phone-route";
 
-// Outbound calling, see docs/outbound-calls.md. Who is signed in and their organization come from
-// the session; the request body is only read by the flow, which never takes a caller ID from it.
-export async function POST(req: Request) {
-  const ctx = await currentOrg();
-  if (!ctx?.org) return Response.json({ error: "signed_out" }, { status: 401 });
-  const deps = outboundDeps();
-  if (!deps) return Response.json({ error: "not_configured" }, { status: 503 });
-  const body = await req.json().catch(() => null);
-  try {
-    const out = await startStaffCall(deps, { orgId: ctx.org.id, userId: ctx.user.id, role: ctx.org.role }, body);
-    return Response.json(out.body, { status: out.status, headers: { "Cache-Control": "no-store" } });
-  } catch (e) {
-    console.error("outbound call failed", e instanceof Error ? e.message : "unknown error");
-    return Response.json({ error: "voice_unavailable" }, { status: 502 });
-  }
-}
+// The older team dialer now goes through the phone system too, so 911 works from it and outside
+// calls wait until the line's 911 address is set. See docs/phone-system.md.
+export const POST = (req: Request) => phoneRoute(req, placePhoneCall);

@@ -138,3 +138,50 @@ export async function sendSms(
   if (!/^(SM|MM)/.test(sid)) throw new CarrierError("carrier did not return a message id", 502, null);
   return sid;
 }
+
+// 911 addresses (Emergency Calling for SIP Trunking). Read on 2026-12-09:
+// https://www.twilio.com/docs/sip-trunking/api/emergency-calling (Address with EmergencyEnabled,
+// then EmergencyAddressSid on the IncomingPhoneNumber; to change it, clear it, wait for
+// "unregistered", then set the new one). Registering an address costs money per number per month,
+// so callers of these only run with E911_PROVISIONING=1.
+export type EmergencyNumber = { sid: string; addressSid: string | null; status: string | null };
+
+export async function emergencyState(creds: TwilioCreds, fetchImpl: FetchLike, e164: string): Promise<EmergencyNumber | null> {
+  const json = await call(creds, fetchImpl, "GET", "/IncomingPhoneNumbers.json", { PhoneNumber: e164 });
+  const list = Array.isArray(json.incoming_phone_numbers) ? json.incoming_phone_numbers : [];
+  for (const raw of list as Array<Record<string, unknown>>) {
+    if (raw.phone_number === e164 && typeof raw.sid === "string") {
+      return {
+        sid: raw.sid,
+        addressSid: typeof raw.emergency_address_sid === "string" && raw.emergency_address_sid ? raw.emergency_address_sid : null,
+        status: typeof raw.emergency_address_status === "string" ? raw.emergency_address_status : null,
+      };
+    }
+  }
+  return null;
+}
+
+export async function createEmergencyAddress(
+  creds: TwilioCreds,
+  fetchImpl: FetchLike,
+  a: { customerName: string; friendlyName: string; street: string; detail: string; city: string; region: string; postal: string },
+): Promise<string> {
+  const params: Record<string, string> = {
+    CustomerName: a.customerName.slice(0, 100),
+    FriendlyName: a.friendlyName.slice(0, 60),
+    Street: a.street,
+    City: a.city,
+    Region: a.region,
+    PostalCode: a.postal,
+    IsoCountry: "US",
+    EmergencyEnabled: "true",
+  };
+  if (a.detail.trim()) params.StreetSecondary = a.detail.trim();
+  const json = await call(creds, fetchImpl, "POST", "/Addresses.json", params);
+  if (typeof json.sid !== "string") throw new CarrierError("no address id returned", 502, null);
+  return json.sid;
+}
+
+export async function setEmergencyAddress(creds: TwilioCreds, fetchImpl: FetchLike, numberSid: string, addressSid: string): Promise<void> {
+  await call(creds, fetchImpl, "POST", `/IncomingPhoneNumbers/${encodeURIComponent(numberSid)}.json`, { EmergencyAddressSid: addressSid });
+}

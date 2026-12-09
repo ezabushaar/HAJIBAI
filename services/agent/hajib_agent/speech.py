@@ -190,6 +190,26 @@ PHRASES: dict[str, dict[str, str]] = {
 }
 
 
+PHRASES.update({
+    "team_connecting": {
+        "en": "Thanks for calling {business}. I'm the AI assistant. Connecting you to {name} now, one moment.",
+        "ar": "شكرًا لاتصالك بـ{business}. أنا المساعد الذكي. أوصلك الآن بـ{name}، لحظة من فضلك.",
+    },
+    "team_ringing": {
+        "en": "Connecting you to {name}, one moment.",
+        "ar": "أوصلك بـ{name}، لحظة من فضلك.",
+    },
+    "team_still_ringing": {
+        "en": "Still ringing, thanks for waiting.",
+        "ar": "ما زال يرن، شكرًا على انتظارك.",
+    },
+    "team_no_answer": {
+        "en": "{name} isn't available right now. I can take a message for them, or help with something else.",
+        "ar": "{name} غير متاح الآن. أقدر آخذ رسالة له، أو أساعدك بشيء آخر.",
+    },
+})
+
+
 def phrase(name: str, language: str | None) -> str:
     """A system line in the caller's language. English when the language is unknown or unlisted."""
     lines = PHRASES[name]

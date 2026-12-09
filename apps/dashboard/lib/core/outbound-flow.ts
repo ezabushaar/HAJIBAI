@@ -23,6 +23,7 @@ export type Who = { orgId: string; userId: string; role: string };
 
 export type AttemptInsert = {
   id: string;
+  line_id?: string;
   organization_id: string;
   kind: "staff" | "ai";
   placed_by: string;
@@ -85,17 +86,27 @@ const field = (body: unknown, key: string): unknown =>
 
 // Team call from the dashboard. Only "to" is read from the request. The caller ID comes from the
 // organization's own number in the facts, never from the request.
-export async function startStaffCall(deps: OutboundDeps, who: Who, body: unknown): Promise<FlowResult> {
+// The phone system (phone-flow.ts) passes the caller ID the person chose (their direct number or the
+// business number, both already checked to be this organization's) and their line.
+export async function startStaffCall(
+  deps: OutboundDeps,
+  who: Who,
+  body: unknown,
+  line?: { from: string; lineId: string },
+): Promise<FlowResult> {
   if (!ROLES.has(who.role)) return refuse("not_allowed", 403);
   const to = normalizeNumber(field(body, "to"));
   if (!to) return refuse("invalid_number", 400);
   const facts = await deps.facts(who.orgId, to);
   if (!facts) return refuse("no_number");
-  const decision = decideOutbound("staff", to, facts, deps.now());
-  if (!decision.ok) return refuse(decision.reason);
+  const checked = decideOutbound("staff", to, facts, deps.now());
+  if (!checked.ok) return refuse(checked.reason);
+  if (line && line.from === to) return refuse("own_number");
+  const decision = { ok: true as const, from: line?.from ?? checked.from };
 
   const id = deps.newId();
   const base: AttemptInsert = {
+    ...(line ? { line_id: line.lineId } : {}),
     id, organization_id: who.orgId, kind: "staff", placed_by: who.userId, to_e164: to, from_e164: decision.from,
     room: null, purpose: null, note: "", message_id: null, status: "not_attempted", detail: "outbound_off",
   };
@@ -113,6 +124,7 @@ export async function startStaffCall(deps: OutboundDeps, who: Who, body: unknown
     return refuse("voice_unavailable", 502);
   }
   const callId = await deps.insertCall({
+    ...(line ? { line_id: line.lineId } : {}),
     organization_id: who.orgId, direction: "outbound", placed_by: who.userId, room_name: room,
     caller_e164: to, dialed_e164: decision.from, started_at: deps.now().toISOString(),
   });

@@ -99,6 +99,7 @@ class Message:
     urgency: str
     state: str = "new"
     kind: str = "message"  # "message" or "order"
+    line_id: str = ""  # the team member it is for, when the caller asked for someone
 
 
 @dataclass(frozen=True)

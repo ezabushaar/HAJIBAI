@@ -7,7 +7,7 @@ const NAV_KEYS: Record<string, string> = {
   "/dashboard/calls": "nav.calls",
   "/dashboard/messages": "nav.messages",
   "/dashboard/contacts": "nav.contacts",
-  "/dashboard/dialer": "nav.dialer",
+  "/dashboard/dialer": "nav.phone",
   "/dashboard/settings": "nav.greeting",
   "/dashboard/knowledge": "nav.knowledge",
   "/dashboard/settings/hours": "nav.hours",
@@ -19,6 +19,7 @@ const NAV_KEYS: Record<string, string> = {
   "/dashboard/billing": "nav.planBilling",
   "/dashboard/settings/team": "nav.team",
   "/dashboard/account": "nav.account",
+  "/dashboard/settings/phone": "phoneSet.title",
   "/dashboard/integrations": "nav.integrations",
 };
 

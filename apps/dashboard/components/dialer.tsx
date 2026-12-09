@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { normalizeNumber, phaseFromSipStatus, type CallPhase } from "@/lib/core/outbound";
 import { formatPhone } from "@/lib/core/phone";
+import { emergencyNumber, extensionNumber } from "@/lib/core/phone-system";
 import { translator, type Locale } from "@/lib/i18n/messages";
 import { btn, btnQuiet, btnSmall, input, label } from "@/components/ui";
 
@@ -19,7 +20,25 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 // The team dialer. The browser joins a private room on the server's pass; the server rings the
 // number into that room from the business number. Ringing and answering are read from the phone
 // participant's sip.callStatus attribute. Nothing here chooses the caller ID.
-export function Dialer({ locale = "en", contacts, initialTo = "" }: { locale?: Locale; contacts: Contact[]; initialTo?: string }) {
+// The team phone uses the same dialer: an extension rings a colleague, 911 always goes through, and
+// the person picks which number customers see. Which numbers are allowed is decided on the server.
+type CallerIds = { company: string | null; direct: string | null; preferred: "company" | "direct" };
+const FAR_END = ["callee-", "psap-", "cell-", "line-"];
+
+export function Dialer({
+  locale = "en",
+  contacts,
+  initialTo = "",
+  callerIds,
+  dialRef,
+}: {
+  locale?: Locale;
+  contacts: Contact[];
+  initialTo?: string;
+  callerIds?: CallerIds;
+  // Lets the team list start a call ("Call Sara").
+  dialRef?: React.MutableRefObject<((to: string) => void) | null>;
+}) {
   const t = translator(locale);
   const router = useRouter();
   const [number, setNumber] = useState(initialTo);
@@ -34,6 +53,10 @@ export function Dialer({ locale = "en", contacts, initialTo = "" }: { locale?: L
   const talkSeconds = useRef(0);
   const ending = useRef(false);
   const audio = useRef<HTMLDivElement>(null);
+  const [callerId, setCallerId] = useState<"company" | "direct">(callerIds?.preferred ?? "company");
+  const [emergency, setEmergency] = useState<{ dialed: string; location: string } | null>(null);
+  const [callLabel, setCallLabel] = useState("");
+  const kind = useRef<"outside" | "other">("outside");
 
   const finish = useCallback(
     async (outcome: "connected" | "no_answer" | "failed") => {
@@ -42,7 +65,7 @@ export function Dialer({ locale = "en", contacts, initialTo = "" }: { locale?: L
       const name = roomName.current;
       const spoken = talkSeconds.current;
       try {
-        await fetch("/api/outbound/hangup", {
+        if (kind.current === "outside") await fetch("/api/outbound/hangup", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ room: name, outcome, seconds: spoken }),
@@ -61,10 +84,14 @@ export function Dialer({ locale = "en", contacts, initialTo = "" }: { locale?: L
     [router, t],
   );
 
+  useEffect(() => {
+    if (dialRef) dialRef.current = (to: string) => void call(to);
+  });
+
   // Closing the tab still ends the call.
   useEffect(() => {
     const leave = () => {
-      if (!roomName.current || ending.current) return;
+      if (!roomName.current || ending.current || kind.current !== "outside") return;
       navigator.sendBeacon(
         "/api/outbound/hangup",
         new Blob([JSON.stringify({ room: roomName.current, outcome: answered.current ? "connected" : "no_answer", seconds: talkSeconds.current })], { type: "application/json" }),
@@ -87,16 +114,21 @@ export function Dialer({ locale = "en", contacts, initialTo = "" }: { locale?: L
   }, [phase]);
 
   function follow(p: Participant) {
-    if (!p.identity.startsWith("callee-")) return;
-    const next = phaseFromSipStatus(p.attributes["sip.callStatus"]);
+    if (!FAR_END.some((x) => p.identity.startsWith(x))) return;
+    // A colleague answering in the browser has no phone status: joining is answering.
+    const next = p.identity.startsWith("line-") ? "connected" : phaseFromSipStatus(p.attributes["sip.callStatus"]);
     if (next === "connected") answered.current = true;
     if (next === "ended") void finish(answered.current ? "connected" : "no_answer");
     else if (next) setPhase(next);
   }
 
-  async function call() {
-    const to = normalizeNumber(number);
+  async function call(typed = number) {
+    const sos = emergencyNumber(typed);
+    const ext = extensionNumber(typed);
+    const to = sos ?? (ext && !normalizeNumber(typed) ? ext : normalizeNumber(typed));
     setNote(null);
+    setEmergency(null);
+    if (typed !== number) setNumber(typed);
     if (!to) {
       setNote({ tone: "bad", text: t("outbound.error.invalid_number") });
       return;
@@ -112,13 +144,21 @@ export function Dialer({ locale = "en", contacts, initialTo = "" }: { locale?: L
       if (!probe) throw new Error("mic");
       probe.getTracks().forEach((track) => track.stop());
 
-      const res = await fetch("/api/outbound/call", {
+      const res = await fetch("/api/phone/call", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ to }),
+        body: JSON.stringify({ to, callerId }),
       });
       const body = await res.json().catch(() => ({}));
+      if (body.status === "emergency_unavailable" || body.error === "emergency_failed") {
+        setPhase("idle");
+        setNote({ tone: "bad", text: t("phone.emergency.unavailable") });
+        return;
+      }
       if (!res.ok) throw new Error(body.error || "voice_unavailable");
+      kind.current = body.emergency || body.internal ? "other" : "outside";
+      if (body.emergency) setEmergency({ dialed: body.emergency, location: body.location ?? "" });
+      setCallLabel(body.internal ? t("phone.internal", { name: body.to }) : "");
       if (body.status === "not_attempted") {
         setPhase("idle");
         setNote({ tone: "bad", text: t("dialer.notDialed") });
@@ -135,10 +175,10 @@ export function Dialer({ locale = "en", contacts, initialTo = "" }: { locale?: L
       r.on(RoomEvent.ParticipantConnected, follow);
       r.on(RoomEvent.ParticipantAttributesChanged, (_changed: Record<string, string>, p: Participant) => follow(p));
       r.on(RoomEvent.ParticipantDisconnected, (p: Participant) => {
-        if (p.identity.startsWith("callee-")) void finish(answered.current ? "connected" : "no_answer");
+        if (FAR_END.some((x) => p.identity.startsWith(x))) void finish(answered.current ? "connected" : "no_answer");
       });
       r.on(RoomEvent.Disconnected, () => void finish(answered.current ? "connected" : "no_answer"));
-      setPhase("dialing");
+      setPhase(body.internal ? "ringing" : "dialing");
       await r.connect(body.url, body.token);
       await r.startAudio();
       await r.localParticipant.setMicrophoneEnabled(true);
@@ -189,6 +229,15 @@ export function Dialer({ locale = "en", contacts, initialTo = "" }: { locale?: L
             placeholder={t("dialer.placeholder")}
             className={`${input} mt-1 font-mono text-lg tabular-nums`}
           />
+          {callerIds?.direct && callerIds.company ? (
+            <div className="mt-3">
+              <label htmlFor="dial-from" className={label}>{t("phone.callerId")}</label>
+              <select id="dial-from" value={callerId} onChange={(e) => setCallerId(e.target.value as "company" | "direct")} className={`${input} mt-1`}>
+                <option value="company">{t("phone.callerCompany", { number: formatPhone(callerIds.company) })}</option>
+                <option value="direct">{t("phone.callerDirect", { number: formatPhone(callerIds.direct) })}</option>
+              </select>
+            </div>
+          ) : null}
           {contacts.length ? (
             <div className="mt-3">
               <label htmlFor="dial-pick" className={label}>{t("dialer.pick")}</label>
@@ -202,8 +251,17 @@ export function Dialer({ locale = "en", contacts, initialTo = "" }: { locale?: L
           ) : null}
         </>
       ) : (
-        <div className="rounded-2xl bg-carbon px-5 py-6 text-center text-white" role="status" aria-live="polite">
-          <div className="font-mono text-xl tabular-nums" dir="ltr">{formatPhone(normalizeNumber(number) ?? number)}</div>
+        <div className={`rounded-2xl px-5 py-6 text-center text-white ${emergency ? "bg-red-700" : "bg-carbon"}`} role="status" aria-live="assertive">
+          {emergency ? (
+            <>
+              <div className="text-2xl font-bold">{t(emergency.dialed === "933" ? "phone.emergency.test" : "phone.emergency.calling")}</div>
+              <p className="mt-2 text-sm">{emergency.location ? t("phone.emergency.say", { location: emergency.location }) : t("phone.emergency.noLocation")}</p>
+            </>
+          ) : callLabel ? (
+            <div className="text-lg font-semibold" dir="auto">{callLabel}</div>
+          ) : (
+            <div className="font-mono text-xl tabular-nums" dir="ltr">{formatPhone(normalizeNumber(number) ?? number)}</div>
+          )}
           <div className="mt-1 flex items-center justify-center gap-2 text-sm text-white/75">
             <span aria-hidden className={`h-2 w-2 rounded-full ${phase === "connected" ? "hj-pulse bg-teal-400" : "bg-white/40"}`} />
             {status}
@@ -225,7 +283,7 @@ export function Dialer({ locale = "en", contacts, initialTo = "" }: { locale?: L
       <div className="mt-4 flex flex-wrap gap-2">
         {!live ? (
           <>
-            <button type="button" onClick={call} className={btn} disabled={!number.trim()}>
+            <button type="button" onClick={() => void call()} className={btn} disabled={!number.trim()}>
               {t("dialer.call")}
             </button>
             <button type="button" onClick={() => setNumber(number.slice(0, -1))} className={`${btnSmall} h-10`} aria-label={t("dialer.delete")}>

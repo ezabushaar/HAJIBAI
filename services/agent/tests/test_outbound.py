@@ -219,6 +219,12 @@ def fake_ctx(metadata: str, sip) -> SimpleNamespace:
 class TestRunOutbound:
     """The agent's real outbound path, up to the point a call is answered."""
 
+    @pytest.fixture(autouse=True)
+    def _fixed_clock(self, monkeypatch):
+        # The rows are made at NOW; check them at NOW too, so these tests do not age out.
+        real = agent_module.prepare_outbound
+        monkeypatch.setattr(agent_module, "prepare_outbound", lambda repo, job, env, now: real(repo, job, env, NOW))
+
     def test_nothing_dials_when_switched_off(self, monkeypatch):
         repo = FakeRepo()
         monkeypatch.setattr(agent_module, "load_repository", lambda: repo)

@@ -20,9 +20,10 @@ from livekit import api, rtc
 from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunContext, StopResponse, cli, function_tool
 
 from .ambience import start_room_sound
-from .demos import demo_call, demo_org_id, demo_repository
+from .demos import demo_call, demo_org_id, demo_repository as industry_demo_repository
 from .audio_in import room_options
 from .calls import SUMMARY_INSTRUCTIONS, Transcript, choose_greeting, goodbye_for
+from .team import directory, line_for_direct_number, ring_line
 from .dialer import NoCarrierDialer, dialer_from_env
 from .outbound import (
     OutboundJob,
@@ -304,6 +305,26 @@ class Receptionist(Agent):
         return _speak(result)
 
     @function_tool
+    async def team_directory(self, context: RunContext) -> str:
+        """Who on the team callers can be put through to: names and extensions. Never read out phone numbers."""
+        return _speak(self._box.team_directory())
+
+    @function_tool
+    async def connect_to_team_member(self, context: RunContext, who: str) -> str:
+        """Put the caller through to a team member the caller asked for, by extension (digits) or name. Rings them; reports the real outcome. If they do not pick up, offer to take a message for them."""
+        await context.wait_for_playout()
+        language = self.language
+
+        def hold_line(step: int) -> str:
+            return phrase("transfer_hold" if step == 0 else "team_still_ringing", language)
+
+        result = await self._box.connect_to_team(who, while_ringing=lambda: context.with_filler(hold_line, interval=10.0, max_steps=2))
+        if result.ok and result.data.get("outcome") == "connected" and self._hand_over is not None:
+            self._hand_over()
+            raise StopResponse()
+        return _speak(result)
+
+    @function_tool
     async def end_call(self, context: RunContext) -> str:
         """End the call after the goodbye. Use only when the caller has what they need or said goodbye."""
         if self._end_call is None:
@@ -430,6 +451,8 @@ class OutboundCaller(Receptionist):
 
     resolve_transfer = None  # type: ignore[assignment]
     transfer_to_contact = None  # type: ignore[assignment]
+    connect_to_team_member = None  # type: ignore[assignment]
+    team_directory = None  # type: ignore[assignment]
 
     def __init__(self, box: ToolBox, instructions: str, end_call, on_voicemail, on_opt_out, on_name=None, config=None) -> None:
         super().__init__(box, instructions, end_call=end_call, on_name=on_name, hand_over=None, config=config)
@@ -495,7 +518,7 @@ async def entrypoint(ctx: JobContext) -> None:
         # HAJIB_TEST_NUMBERS. Nothing else gets a tenant without a carrier.
         dialed = call_test_number(getattr(ctx.job, "metadata", None), os.environ.get("HAJIB_TEST_NUMBERS"))
 
-    repo = demo_repository(*demo) if demo else load_repository()
+    repo = industry_demo_repository(*demo) if demo else load_repository()
     resolved = resolve_test_tenant(repo, test_org) if test_org else resolve_tenant(repo, dialed)
     caller = (
         participant.attributes.get("sip.phoneNumber")
@@ -667,6 +690,59 @@ async def entrypoint(ctx: JobContext) -> None:
         dialer = NoCarrierDialer()
     box = ToolBox(repo, resolved, dialer=dialer)
     box.call_id = call_id
+
+    # Team lines (team.py): ring a person's browser and cell at once. Test calls never ring anyone.
+    lines = await asyncio.to_thread(box.team) if not web_test else []
+    line_joined = asyncio.Event()
+
+    @ctx.room.on("participant_connected")
+    def _line_joined(p: rtc.RemoteParticipant) -> None:
+        if p.identity.startswith("line-"):
+            line_joined.set()
+
+    async def _person_joined(timeout: float) -> bool:
+        if any(p.identity.startswith("line-") for p in ctx.room.remote_participants.values()):
+            return True
+        try:
+            await asyncio.wait_for(line_joined.wait(), timeout)
+            return True
+        except asyncio.TimeoutError:
+            return False
+
+    ring_secs = 25
+    if lines and getattr(repo, "ring_seconds", None) is not None:
+        try:
+            ring_secs = await asyncio.to_thread(repo.ring_seconds, org)
+        except Exception:
+            logger.exception("could not read the ring time")
+
+    async def _ring(line) -> str:
+        cell_identity = f"cell-{line.id[:8]}"
+        label = (known_name or "Caller") if caller else "Caller"
+
+        async def _drop_cell() -> None:
+            await ctx.api.room.remove_participant(api.RoomParticipantIdentity(room=ctx.room.name, identity=cell_identity))
+
+        outcome = await ring_line(
+            line,
+            ring_seconds=ring_secs,
+            start_ring=lambda: repo.start_ring(org, line.id, ctx.room.name, label, caller, ring_secs + 5),
+            finish_ring=lambda ring_id, status, via: repo.finish_ring(org, ring_id, status, via),
+            person_joined=_person_joined,
+            dial_cell=(lambda phone: dialer.dial(org, phone, identity=cell_identity)) if dialer.live else None,
+            drop_cell=_drop_cell,
+        )
+        if outcome in ("browser", "cell"):
+            for step in (lambda: repo.set_call_line(org, call_id, line.id), lambda: repo.remember_caller_line(org, caller, line.id)):
+                try:
+                    await asyncio.to_thread(step)
+                except Exception:
+                    logger.exception("could not note who took the call")
+        return outcome
+
+    if lines and hasattr(repo, "start_ring"):
+        box.ringer = _ring
+    direct_line = line_for_direct_number(lines, dialed)
     reasons_for = getattr(repo, "call_reasons", None)
     reasons = []
     if reasons_for is not None:
@@ -735,6 +811,31 @@ async def entrypoint(ctx: JobContext) -> None:
         "\n\nWhen it is clear, call tag_call: new_lead for a possible new customer, existing_customer, urgent, complaint for an upset caller, spam or wrong_number."
     )
 
+    if box.ringer is not None and directory(lines):
+        instructions += (
+            "\n\nTeam members can be reached by name or extension: use team_directory to see who, and "
+            "connect_to_team_member to put the caller through. If the caller wants to dial an extension "
+            "on the keypad, use collect_number_by_keypad, then connect_to_team_member with the digits."
+        )
+        last_line = ""
+        if caller and getattr(repo, "last_line_for_caller", None) is not None:
+            try:
+                last_line = await asyncio.to_thread(repo.last_line_for_caller, org, caller)
+            except Exception:
+                logger.exception("could not look up who the caller last spoke with")
+        last = next((l for l in lines if l.id == last_line and l.enabled and l.take_calls), None)
+        if last is not None:
+            instructions += (
+                f"\n\nThis caller last spoke with {last.name} (extension {last.extension}). If they are calling "
+                f"back or ask for the person they talked to, offer to connect them to {last.name}."
+            )
+    if direct_line is not None:
+        box.for_line = direct_line.id
+        instructions += (
+            f"\n\nThe caller dialed {direct_line.name}'s direct number. {direct_line.name} did not pick up. "
+            f"Offer to take a message for {direct_line.name}, or help with anything else."
+        )
+
     async def _leave_for_staff() -> None:
         try:
             handle = session.say(phrase("transfer_connected", _language()), allow_interruptions=False)
@@ -802,6 +903,31 @@ async def entrypoint(ctx: JobContext) -> None:
     limit_task = asyncio.create_task(_limit())
     limit_ref["task"] = limit_task
     ctx.add_shutdown_callback(lambda: limit_task.cancel())
+    if direct_line is not None and box.ringer is not None and direct_line.reachable:
+        lang = text_language(greeting)
+        opener = phrase("team_connecting", lang).format(business=config.organization_name, name=direct_line.name)
+        # The same notices the usual greeting carries.
+        if config.live_listen:
+            opener = f"{opener} {phrase('monitored', lang)}"
+        if config.transcripts_enabled:
+            opener = f"{opener} This call is transcribed."
+        await session.say(opener, allow_interruptions=False).wait_for_playout()
+
+        async def _nudge() -> None:
+            await asyncio.sleep(12)
+            if not ended["done"]:
+                session.say(phrase("team_still_ringing", lang), allow_interruptions=False)
+
+        nudge = asyncio.create_task(_nudge())
+        try:
+            outcome = await _ring(direct_line)
+        finally:
+            nudge.cancel()
+        if outcome in ("browser", "cell"):
+            hand_over()
+            return
+        await session.say(phrase("team_no_answer", lang).format(name=direct_line.name))
+        return
     await session.say(greeting)
 
 

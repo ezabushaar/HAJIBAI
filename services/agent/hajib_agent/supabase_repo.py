@@ -258,6 +258,8 @@ class SupabaseRepository:
         }
         if message.kind != "message":
             row["kind"] = message.kind
+        if message.line_id:
+            row["line_id"] = message.line_id  # a message for one person (migration 0033)
         created = self._post("messages", row)
         message.id = str(created[0]["id"]) if created else message.id
         if self._on_message_saved is not None:
@@ -318,6 +320,62 @@ class SupabaseRepository:
             self._headers,
             json.dumps({"p_org": organization_id, "p_question": question[:200]}).encode(),
         )
+
+    # -- team lines (migration 0033). Each fails soft before the migration: no lines, no rings. ----
+    def team_lines(self, organization_id: str) -> list:
+        from .team import parse_line
+
+        try:
+            return [parse_line(r) for r in self._get("team_lines", organization_id)]
+        except Exception:  # noqa: BLE001 - before 0033 there is no table
+            return []
+
+    def last_line_for_caller(self, organization_id: str, caller_e164: str | None) -> str:
+        if not caller_e164:
+            return ""
+        try:
+            rows = self._get("callers", organization_id, e164=caller_e164)
+        except Exception:  # noqa: BLE001
+            return ""
+        return str(rows[0].get("last_line_id") or "") if rows else ""
+
+    def remember_caller_line(self, organization_id: str, caller_e164: str | None, line_id: str) -> None:
+        if not caller_e164 or not line_id:
+            return
+        params = urllib.parse.urlencode({"organization_id": f"eq.{organization_id}", "e164": f"eq.{caller_e164[:32]}"})
+        self._send("PATCH", f"{self._base}/callers?{params}", self._headers, json.dumps({"last_line_id": line_id}).encode())
+
+    def start_ring(self, organization_id: str, line_id: str, room: str, label: str, caller_e164: str | None, seconds: int) -> str:
+        from datetime import datetime, timedelta, timezone
+
+        row = {
+            "organization_id": organization_id,
+            "line_id": line_id,
+            "room": room[:100],
+            "kind": "inbound",
+            "from_label": label[:80],
+            "expires_at": (datetime.now(timezone.utc) + timedelta(seconds=seconds)).isoformat(),
+        }
+        if caller_e164:
+            row["from_e164"] = caller_e164[:32]
+        created = self._post("rings", row)
+        return str(created[0]["id"]) if created else ""
+
+    def finish_ring(self, organization_id: str, ring_id: str, status: str, via: str | None) -> None:
+        params = urllib.parse.urlencode({"id": f"eq.{ring_id}", "organization_id": f"eq.{organization_id}", "status": "eq.ringing"})
+        body = {"status": status, **({"answered_via": via} if via else {})}
+        self._send("PATCH", f"{self._base}/rings?{params}", self._headers, json.dumps(body).encode())
+
+    def set_call_line(self, organization_id: str, call_id: str, line_id: str) -> None:
+        if call_id and line_id:
+            self._patch("calls", organization_id, call_id, {"line_id": line_id})
+
+    def ring_seconds(self, organization_id: str) -> int:
+        try:
+            rows = self._get("phone_settings", organization_id)
+        except Exception:  # noqa: BLE001
+            return 25
+        return int(rows[0].get("ring_seconds") or 25) if rows else 25
 
     def record_call(
         self,

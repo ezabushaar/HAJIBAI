@@ -1,0 +1,204 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import { after } from "next/server";
+import { AccessToken } from "livekit-server-sdk";
+import type { PhoneContext, PhoneDeps } from "@/lib/core/phone-flow";
+import { companyNumber, E911_NOTICE_VERSION, e911Status, nextCarrierStep, type Line, type Location, type NumberRow } from "@/lib/core/phone-system";
+import { createEmergencyAddress, emergencyState, setEmergencyAddress, type FetchLike } from "@/lib/core/twilio";
+import { adminDb } from "./admin-db";
+import { config } from "./env";
+import { sendMail } from "./mailer";
+import { outboundDeps } from "./outbound";
+
+const LINE_COLS =
+  "id, user_id, extension, display_name, direct_e164, cell_e164, ring_browser, ring_cell, take_calls, caller_id, enabled, location_id, location_confirmed_at, location_ip_hash";
+const LOC_COLS = "id, label, street, detail, city, state, postal, owned_by, carrier_address_sid, carrier_status";
+
+// A salted hash of the visitor's address: only used to notice that someone's connection changed,
+// so the phone asks them to confirm where they are before the next outside call.
+export function ipHash(req: Request): string | null {
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0]!.trim();
+  const salt = config().serviceKey?.slice(-12);
+  if (!ip || !salt) return null;
+  return createHash("sha256").update(`${salt}:line:${ip}`).digest("hex");
+}
+
+export async function loadPhoneContext(orgId: string, userId: string): Promise<PhoneContext> {
+  const db = adminDb();
+  const [org, cfg, lines, notice, locs, nums, members, settings] = await Promise.all([
+    db.from("organizations").select("name").eq("id", orgId).maybeSingle(),
+    db.from("receptionist_configs").select("display_name").eq("organization_id", orgId).maybeSingle(),
+    db.from("team_lines").select(LINE_COLS).eq("organization_id", orgId),
+    db.from("e911_notices").select("version").eq("organization_id", orgId).eq("user_id", userId).eq("version", E911_NOTICE_VERSION).maybeSingle(),
+    db.from("emergency_locations").select(LOC_COLS).eq("organization_id", orgId),
+    db.from("phone_numbers").select("e164, created_at, e911_location_id, e911_status").eq("organization_id", orgId),
+    db.from("memberships").select("user_id, role").eq("organization_id", orgId).in("role", ["owner", "admin"]),
+    db.from("phone_settings").select("e911_notify_emails, ring_seconds").eq("organization_id", orgId).maybeSingle(),
+  ]);
+  const allLines = (lines.data ?? []) as Line[];
+  const numbers = (nums.data ?? []) as Array<NumberRow & { created_at: string }>;
+  const emails: string[] = [];
+  for (const m of (members.data ?? []).slice(0, 10)) {
+    try {
+      const { data } = await db.auth.admin.getUserById(m.user_id as string);
+      if (data?.user?.email) emails.push(data.user.email);
+    } catch {
+      // The dashboard alert still reaches them.
+    }
+  }
+  return {
+    business: ((cfg.data?.display_name as string) || (org.data?.name as string) || "your business").trim(),
+    line: allLines.find((l) => l.user_id === userId) ?? null,
+    lines: allLines,
+    noticeAccepted: Boolean(notice.data),
+    // A person sees business locations and their own; everyone else's home stays private.
+    locations: ((locs.data ?? []) as Location[]).filter((l) => !l.owned_by || l.owned_by === userId),
+    numbers,
+    company: companyNumber(numbers, allLines),
+    adminEmails: emails,
+    extraEmails: (settings.data?.e911_notify_emails as string[] | undefined) ?? [],
+    ringSeconds: (settings.data?.ring_seconds as number | undefined) ?? 25,
+  };
+}
+
+export function phoneDeps(): PhoneDeps | null {
+  const base = outboundDeps();
+  if (!base) return null;
+  const db = adminDb();
+  const c = config();
+  return {
+    ...base,
+    phoneContext: loadPhoneContext,
+    async insertEmergency(row) {
+      const { error } = await db.from("emergency_calls").insert(row);
+      if (error) throw new Error("emergency call not recorded");
+    },
+    async updateEmergency(orgId, id, patch) {
+      await db.from("emergency_calls").update(patch).eq("organization_id", orgId).eq("id", id);
+    },
+    sendMail: (to, mail) => sendMail(to, { ...mail, html: `<pre style="font:15px/1.5 system-ui">${escapeHtml(mail.text)}</pre>` }),
+    background(work) {
+      // Started now, so it runs alongside the call; after() keeps the function alive until it ends.
+      const running = work().catch((e) => console.error("background step failed", e instanceof Error ? e.message : "unknown"));
+      after(() => running);
+    },
+    async insertRing(row) {
+      const { data, error } = await db.from("rings").insert(row).select("id").single();
+      if (error) throw new Error("ring not saved");
+      return data.id as string;
+    },
+    async claimRing(orgId, userId, ringId, now) {
+      const { data: line } = await db.from("team_lines").select("id").eq("organization_id", orgId).eq("user_id", userId).maybeSingle();
+      if (!line) return null;
+      // One update decides it: only a ringing, unexpired ring on this person's own line.
+      const { data } = await db
+        .from("rings")
+        .update({ status: "answered", answered_via: "browser" })
+        .eq("id", ringId)
+        .eq("organization_id", orgId)
+        .eq("line_id", line.id)
+        .eq("status", "ringing")
+        .gt("expires_at", now.toISOString())
+        .select("room, line_id")
+        .maybeSingle();
+      return (data as { room: string; line_id: string } | null) ?? null;
+    },
+    async setRing(orgId, userId, ringId, status) {
+      const { data: line } = await db.from("team_lines").select("id").eq("organization_id", orgId).eq("user_id", userId).maybeSingle();
+      if (!line) return;
+      await db.from("rings").update({ status }).eq("id", ringId).eq("line_id", line.id).eq("status", "ringing");
+    },
+    async lineToken(room, identity, name) {
+      if (!c.livekitWeb) throw new Error("LiveKit is not configured");
+      const lk = c.livekitWeb;
+      const token = new AccessToken(lk.key, lk.secret, { identity, name, ttl: "4h" });
+      token.addGrant({ room, roomJoin: true, canPublish: true, canSubscribe: true, canPublishData: true, canUpdateOwnMetadata: false });
+      return { url: lk.wsUrl, token: await token.toJwt() };
+    },
+  };
+}
+
+const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
+
+// ---- 911 addresses at the carrier ----------------------------------------------------------
+
+// Registering 911 addresses costs money per number per month, so it waits for the owner's switch.
+export const e911ProvisioningOn = () => process.env.E911_PROVISIONING?.trim() === "1" && config().twilio !== null;
+
+const carrierFetch: FetchLike = (url, init) => fetch(url, { ...init, cache: "no-store", signal: AbortSignal.timeout(12_000) });
+
+// One step toward the number carrying the address it should. Safe to run again at any time.
+export async function syncNumberE911(orgId: string, e164: string): Promise<string> {
+  const db = adminDb();
+  const tw = config().twilio;
+  if (!e911ProvisioningOn() || !tw) return "off";
+  const creds = { accountSid: tw.accountSid, user: tw.user, secret: tw.secret };
+  const { data: num } = await db
+    .from("phone_numbers")
+    .select("e164, e911_location_id, e911_status")
+    .eq("organization_id", orgId)
+    .eq("e164", e164)
+    .maybeSingle();
+  if (!num) return "no_number";
+  const { data: loc } = num.e911_location_id
+    ? await db.from("emergency_locations").select(LOC_COLS).eq("id", num.e911_location_id).eq("organization_id", orgId).maybeSingle()
+    : { data: null };
+  const save = (patch: Record<string, unknown>) =>
+    db.from("phone_numbers").update({ ...patch, e911_checked_at: new Date().toISOString() }).eq("organization_id", orgId).eq("e164", e164);
+  try {
+    const pn = await emergencyState(creds, carrierFetch, e164);
+    if (!pn) {
+      await save({ e911_status: "failed", e911_detail: "number not found at the carrier" });
+      return "not_found";
+    }
+    const step = nextCarrierStep(
+      { ...(num as NumberRow), carrierAddressSid: pn.addressSid, carrierStatus: pn.status },
+      loc ? { id: loc.id as string, carrier_address_sid: (loc.carrier_address_sid as string | null) ?? null } : null,
+    );
+    if (step.do === "create_address" && loc) {
+      const { data: org } = await db.from("organizations").select("name").eq("id", orgId).maybeSingle();
+      const sid = await createEmergencyAddress(creds, carrierFetch, {
+        customerName: (org?.name as string) || "Business",
+        friendlyName: loc.label as string,
+        street: loc.street as string,
+        detail: loc.detail as string,
+        city: loc.city as string,
+        region: loc.state as string,
+        postal: loc.postal as string,
+      });
+      await db.from("emergency_locations").update({ carrier_address_sid: sid, carrier_status: "registered", carrier_detail: null }).eq("id", loc.id);
+      await setEmergencyAddress(creds, carrierFetch, pn.sid, sid);
+    } else if (step.do === "remove") {
+      await setEmergencyAddress(creds, carrierFetch, pn.sid, "");
+    } else if (step.do === "assign") {
+      await setEmergencyAddress(creds, carrierFetch, pn.sid, step.addressSid);
+    }
+    const after = step.do === "nothing" || step.do === "check" ? pn : await emergencyState(creds, carrierFetch, e164);
+    const holdsWanted = Boolean(loc?.carrier_address_sid && after?.addressSid === loc.carrier_address_sid) || step.do === "create_address";
+    await save({ e911_status: e911Status(after?.status, holdsWanted), e911_detail: null });
+    return step.do;
+  } catch (e) {
+    const message = e instanceof Error ? e.message.slice(0, 120) : "carrier error";
+    if (loc && !loc.carrier_address_sid) {
+      await db.from("emergency_locations").update({ carrier_status: "failed", carrier_detail: message }).eq("id", loc.id);
+    }
+    await save({ e911_status: "failed", e911_detail: message });
+    return "failed";
+  }
+}
+
+// After someone confirms where they are: a direct number follows them to the new address.
+export async function followLine(orgId: string, userId: string): Promise<void> {
+  const db = adminDb();
+  const { data: line } = await db.from("team_lines").select("direct_e164, location_id").eq("organization_id", orgId).eq("user_id", userId).maybeSingle();
+  if (!line?.direct_e164 || !line.location_id) return;
+  const { data: num } = await db.from("phone_numbers").select("e911_location_id, e911_status").eq("organization_id", orgId).eq("e164", line.direct_e164).maybeSingle();
+  if (num && num.e911_location_id !== line.location_id) {
+    await db
+      .from("phone_numbers")
+      .update({ e911_location_id: line.location_id, e911_status: num.e911_status === "none" ? "none" : "removing" })
+      .eq("organization_id", orgId)
+      .eq("e164", line.direct_e164);
+  }
+  await syncNumberE911(orgId, line.direct_e164);
+}

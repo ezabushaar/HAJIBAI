@@ -49,7 +49,7 @@ class NoCarrierDialer:
 
     live = False
 
-    async def dial(self, organization_id: str, phone_e164: str) -> DialResult:
+    async def dial(self, organization_id: str, phone_e164: str, identity: str | None = None) -> DialResult:
         return DialResult("not_attempted", "transfer switched off")
 
 
@@ -96,10 +96,10 @@ class LiveKitDialer:
         self._monotonic = monotonic
         self.participant_identity = ""  # set once a staff member answered
 
-    async def dial(self, organization_id: str, phone_e164: str) -> DialResult:
+    async def dial(self, organization_id: str, phone_e164: str, identity: str | None = None) -> DialResult:
         from livekit import api
 
-        identity = f"staff-{uuid.uuid4().hex[:12]}"
+        identity = identity or f"staff-{uuid.uuid4().hex[:12]}"
         request = api.CreateSIPParticipantRequest(
             sip_trunk_id=self._trunk,
             sip_call_to=phone_e164,
