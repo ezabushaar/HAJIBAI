@@ -177,3 +177,18 @@ The owner asked for a Saudi number to test with. Nothing was bought.
 - The old address https://hajibai.vercel.app now forwards to https://hajib.ai.
 - 21:58: the owner dropped the Saudi number. No route is being pursued and nothing was bought. The changes made alongside it stay, because none of them is about Saudi Arabia: the voice following the language helps every Arabic caller, the emergency rule and the number display apply to any organization outside North America.
 
+
+## Super admin panel (2026-12-09, branch agent/admin-panel)
+
+- `/admin` is now a panel for platform admins (`PLATFORM_ADMIN_EMAILS`), with Overview, Organizations and Platform status. Anyone else still gets "not found", and every page and action checks again on its own.
+- Overview: organizations on trial, paying, pilot and ended, plus suspended; signups, calls, minutes, answered and hang-ups per day as SVG bar charts (7, 30 or 90 days, UTC); MRR read from Stripe; trial-to-paid conversion. Every number is counted from the database or Stripe. When a source is missing or fails, the page says "Not available" and why.
+  - Paying: a Stripe subscription that is active, trialing or past due. Ended: a trial out of days or calls, or a subscription that ended.
+  - Answered and hang-ups use the same 15 second rule as the customer overview.
+  - MRR: active and past-due subscriptions in Stripe whose id belongs to one of our organizations, list price times quantity, made monthly, one total per currency. Discounts and tax are not applied, and the page says so.
+  - Trial to paid: of the organizations that signed up on the free trial and whose trial is over, the share that now pays. Running trials are not counted.
+- Organizations: search by name, slug, id or phone number; filter by billing state, suspended or active, live or draft.
+- Organization page: account, billing, people (emails from the auth service), 30 day call chart, recent calls (no transcripts or caller numbers), number orders, audit trail, and four staff actions: extend trial (days and or calls), pilot or trial switch, suspend, reactivate. Each needs a reason and a ticked confirmation; suspend also needs the name typed out. None of them touches Stripe.
+- `supabase/migrations/0008_admin_panel.sql`: `admin_org_rows`, `admin_daily`, and the three action functions. Each action locks the row, checks the current state, changes it and writes an `audit_events` row with the admin's user id, the reason, and the values before and after, in one transaction. Plan changes are refused while a Stripe subscription is in force. Server role only: browsers cannot call any of it (tested).
+- Suspending sets the organization's status to disabled. The voice agent already refuses organizations that are not active, so their calls get the neutral fallback.
+- NOT applied to the live Supabase project yet; needs the owner's OK. Until it is, the admin pages show the database error instead of numbers.
+- NOT verified against live data or by signing in as an admin: the pages are covered by type checks and a production build, the SQL and the number rules by tests.

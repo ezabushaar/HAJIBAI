@@ -7,6 +7,8 @@ export const btn = `${base} bg-carbon text-white hover:bg-graphite`;
 export const btnQuiet = `${base} border border-neutral-300 bg-white text-carbon hover:bg-neutral-50`;
 // "Go live" and nothing else: the one teal button. Carbon text, because white on teal fails contrast.
 export const btnAccent = `${base} bg-teal-500 text-carbon hover:bg-teal-400`;
+// Destructive staff actions only (the admin panel's Suspend). White on danger-text passes contrast.
+export const btnDanger = `${base} bg-danger-text text-white hover:bg-danger`;
 export const btnSmall = `inline-flex h-8 items-center justify-center rounded-md border border-neutral-300 bg-white px-2.5 text-[13px] font-medium text-carbon hover:bg-neutral-50 ${focus}`;
 export const input =
   "w-full rounded-md border border-neutral-500 bg-white px-3 py-2 text-[15px] text-carbon placeholder:text-neutral-400 focus:border-carbon focus:outline-2 focus:outline-offset-2 focus:outline-teal-600";
