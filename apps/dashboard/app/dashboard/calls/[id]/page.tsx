@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CallDetail, type CallFull } from "@/components/call-detail";
+import { PrintButton } from "@/components/print-button";
 import { link } from "@/components/ui";
 import { requireOrg } from "@/lib/supabase/server";
 
@@ -15,13 +16,16 @@ export default async function CallPage({ params }: { params: Promise<{ id: strin
   // Row level security limits this to the signed-in user's own organization.
   const { data: call } = await supabase
     .from("calls")
-    .select("id, caller_e164, started_at, duration_seconds, ended_reason, summary, transcript")
+    .select("id, caller_e164, started_at, duration_seconds, ended_reason, summary, tags, transcript")
     .eq("id", id)
     .maybeSingle();
   if (!call) notFound();
   return (
     <div className="max-w-3xl">
-      <Link href="/dashboard/calls" className={`${link} mb-4 inline-block text-sm`}>All calls</Link>
+      <div className="mb-4 flex items-center justify-between gap-3 print:hidden">
+        <Link href="/dashboard/calls" className={`${link} text-sm`}>All calls</Link>
+        <PrintButton label="Print or save as PDF" />
+      </div>
       <CallDetail call={call as CallFull} headingLevel={1} />
     </div>
   );

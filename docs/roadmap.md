@@ -56,8 +56,8 @@ Status: `todo`, `doing`, `done`.
 | 31 | Staff page: invite a teammate by email (owner, admin, member) | B | todo |
 | 32 | Notification settings per person: email after each call, daily digest, urgent only | A | todo |
 | 33 | Dark mode | A | todo |
-| 34 | Keyboard shortcuts on the inbox (j and k to move, e to mark done) | A | todo |
-| 35 | Print-friendly call summary | A | todo |
+| 34 | Keyboard shortcuts on the inbox (j and k to move, e to mark done) | A | done |
+| 35 | Print-friendly call summary | A | done |
 
 ## 4. Receptionist quality (voice agent)
 

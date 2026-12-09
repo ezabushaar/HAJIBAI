@@ -3,6 +3,7 @@ import Link from "next/link";
 import { bulkMessages, setMessageStatus } from "@/app/actions/settings";
 import { Avatar } from "@/components/avatar";
 import { EmptyState, PageHeader } from "@/components/page";
+import { InboxKeys } from "@/components/inbox-keys";
 import { Pager } from "@/components/pager";
 import { SubmitButton } from "@/components/submit-button";
 import { btn, btnSmall, link, panel, pill, segment, segmentItem } from "@/components/ui";
@@ -79,7 +80,7 @@ export default async function Messages({ searchParams }: { searchParams: Promise
           {data.map((m) => {
             const phone = m.callback_phone ? formatPhone(m.callback_phone) : null;
             return (
-              <li key={m.id} className={`${panel} p-4 sm:p-5 ${m.status === "new" ? "border-s-4 border-s-teal-500" : ""}`}>
+              <li key={m.id} data-inbox-item tabIndex={-1} className={`${panel} p-4 outline-none focus-visible:ring-2 focus-visible:ring-teal-600 sm:p-5 ${m.status === "new" ? "border-s-4 border-s-teal-500" : ""}`}>
                 <div className="flex items-start gap-3">
                   <input type="checkbox" form="bulk" name="id" value={m.id} aria-label={`Select message from ${m.caller_name || "unknown caller"}`} className="mt-3 h-4 w-4 accent-teal-600" />
                   <Avatar name={m.caller_name} seed={m.callback_phone ?? m.id} />
@@ -123,6 +124,7 @@ export default async function Messages({ searchParams }: { searchParams: Promise
             );
           })}
         </ul>
+        <InboxKeys />
         <Pager page={page} pages={pages} href={pageHref} label={`${count ?? 0} messages`} />
         </>
       )}

@@ -78,7 +78,7 @@ export function AppNav({
   return (
     <>
       {/* Phone and tablet top bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-neutral-200 bg-white/90 px-4 backdrop-blur-md lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 print:hidden items-center gap-3 border-b border-neutral-200 bg-white/90 px-4 backdrop-blur-md lg:hidden">
         <Link href="/dashboard" aria-label="HAJIB.AI, home" className={`rounded p-1 ${focus}`}>
           <CompactMark className="h-4 w-auto text-carbon" />
         </Link>
@@ -94,7 +94,7 @@ export function AppNav({
       <aside
         id="app-sidebar"
         aria-label="Menu"
-        className={`fixed inset-y-0 start-0 z-50 flex w-[17rem] flex-col border-e border-neutral-200 bg-white transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.2,0,0,1)] lg:z-20 lg:translate-x-0 ${
+        className={`fixed inset-y-0 start-0 z-50 flex w-[17rem] flex-col print:hidden border-e border-neutral-200 bg-white transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.2,0,0,1)] lg:z-20 lg:translate-x-0 ${
           open ? "translate-x-0 shadow-2xl" : "-translate-x-full max-lg:invisible rtl:translate-x-full lg:rtl:translate-x-0"
         }`}
       >
@@ -170,7 +170,7 @@ export function AppNav({
       {/* Phone and tablet tab bar */}
       <nav
         aria-label="Quick"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 print:hidden border-t border-neutral-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
       >
         <ul className="mx-auto grid max-w-lg grid-cols-5">
           {tabs.map((t) => (

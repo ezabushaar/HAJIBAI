@@ -77,7 +77,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </form>
         }
       />
-      <main id="main" className="min-w-0 pb-24 lg:ps-[17rem] lg:pb-0">
+      <main id="main" className="min-w-0 pb-24 lg:ps-[17rem] lg:pb-0 print:ps-0 print:pb-0">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
           {settings.announcement ? (
             <div className="mb-6"><Notice tone={settings.tone === "warning" ? "warn" : "info"}>{settings.announcement}</Notice></div>

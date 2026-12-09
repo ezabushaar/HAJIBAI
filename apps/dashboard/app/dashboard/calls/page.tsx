@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { CallDetail, callerName, ENDED, lengthOf, TagChips, when, type CallFull, type CallSummary } from "@/components/call-detail";
 import { EmptyState, PageHeader } from "@/components/page";
+import { InboxKeys } from "@/components/inbox-keys";
 import { Pager } from "@/components/pager";
 import { btnQuiet, btnSmall, input, label } from "@/components/ui";
 import { TAG_LABELS } from "@/lib/core/csv";
@@ -108,6 +109,7 @@ export default async function Calls({ searchParams }: { searchParams: Promise<Re
                 return (
                   <li key={c.id}>
                     <Link
+                      data-inbox-item
                       href={callFilterHref(filter, { id: c.id })}
                       aria-current={on ? "true" : undefined}
                       className={`flex gap-3 rounded-lg px-3 py-3 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-600 ${
@@ -134,6 +136,7 @@ export default async function Calls({ searchParams }: { searchParams: Promise<Re
                 );
               })}
             </ul>
+            <div className="px-3"><InboxKeys /></div>
             <Pager page={filter.page} pages={pages} href={(page) => callFilterHref(filter, { page })} label={`${count ?? 0} calls, ${PAGE_SIZE} per page`} />
           </nav>
           <div className={`overflow-y-auto p-5 sm:p-7 ${picked ? "" : "hidden lg:block"}`}>
@@ -141,7 +144,12 @@ export default async function Calls({ searchParams }: { searchParams: Promise<Re
               <Link href={callFilterHref(filter, {})} className={`${btnSmall} mb-5 lg:hidden`}>Back to all calls</Link>
             ) : null}
             {open ? (
-              <CallDetail call={open as CallFull} name={open.caller_e164 ? names.get(open.caller_e164) : undefined} />
+              <>
+                <div className="mb-4 flex justify-end gap-2 print:hidden">
+                  <Link href={`/dashboard/calls/${open.id}`} className={btnSmall}>Open on its own page</Link>
+                </div>
+                <CallDetail call={open as CallFull} name={open.caller_e164 ? names.get(open.caller_e164) : undefined} />
+              </>
             ) : (
               <p className="text-sm text-neutral-600">That call was not found. Pick one from the list.</p>
             )}
