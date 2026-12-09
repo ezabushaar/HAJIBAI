@@ -1,1 +1,62 @@
-{}
+{
+  "jacqueline-en": {
+    "model": "cartesia/sonic-3",
+    "voice": "9626c31c-bec5-4cca-baa8-f8ba9e84c8bc",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "jacqueline-ar": {
+    "model": "cartesia/sonic-3",
+    "voice": "9626c31c-bec5-4cca-baa8-f8ba9e84c8bc",
+    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
+  },
+  "blake-en": {
+    "model": "cartesia/sonic-3",
+    "voice": "a167e0f3-df7e-4d52-a9c3-f949145efdab",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "blake-ar": {
+    "model": "cartesia/sonic-3",
+    "voice": "a167e0f3-df7e-4d52-a9c3-f949145efdab",
+    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
+  },
+  "robyn-en": {
+    "model": "cartesia/sonic-3",
+    "voice": "f31cc6a7-c1e8-4764-980c-60a361443dd1",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "robyn-ar": {
+    "model": "cartesia/sonic-3",
+    "voice": "f31cc6a7-c1e8-4764-980c-60a361443dd1",
+    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
+  },
+  "ashley-en": {
+    "model": "inworld/inworld-tts-2",
+    "voice": "Ashley",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "ashley-ar": {
+    "model": "inworld/inworld-tts-2",
+    "voice": "Ashley",
+    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
+  },
+  "edward-en": {
+    "model": "inworld/inworld-tts-2",
+    "voice": "Edward",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "edward-ar": {
+    "model": "inworld/inworld-tts-2",
+    "voice": "Edward",
+    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
+  },
+  "olivia-en": {
+    "model": "inworld/inworld-tts-2",
+    "voice": "Olivia",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "olivia-ar": {
+    "model": "inworld/inworld-tts-2",
+    "voice": "Olivia",
+    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
+  }
+}
