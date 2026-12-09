@@ -105,3 +105,7 @@ Built and tested locally. See `docs/GO_LIVE.md` for the switches and the owner s
 - Tests: 113 TypeScript tests (root `npm test`) and 46 Python tests. Signed-in pages were rendered against a local stand-in for Supabase and reviewed by screenshot.
 
 Not verified: anything against the real Stripe, Twilio number API or LiveKit SIP API, and no live call.
+
+### Found while applying it to the live project
+
+Migrations 0003 and 0004 are applied to the Supabase project and checked there. Applying them showed that this project gives the server role (`service_role`) no read or write access to new tables, and gives every API role TRUNCATE, REFERENCES and TRIGGER on them. The voice agent and the website's server code would have been refused on every table. `0004_server_role_grants.sql` grants the server role read access plus the few writes it needs (no deletes), removes the dangerous privileges from every API role, and makes later tables start closed. Checked on the live database: no API role can truncate any table, and anonymous visitors can read none.

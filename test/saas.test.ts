@@ -1,6 +1,6 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
-import { asRole, makeDb } from "./pg.js";
+import { asRole, asServer, makeDb } from "./pg.js";
 
 const ORG_A = "aaaaaaaa-0000-0000-0000-000000000001";
 const ORG_B = "bbbbbbbb-0000-0000-0000-000000000002";
@@ -170,5 +170,73 @@ describe("audit trail", () => {
         { action: "receptionist.unpublished", actor_user_id: USER_A_OWNER },
       ]);
     });
+  });
+});
+
+describe("server role (voice agent and website server code)", () => {
+  it.each([
+    `insert into number_orders (organization_id, e164, status) values ('${ORG_A}', '+15550100009', 'failed')`,
+    `update number_orders set status = 'failed' where organization_id = '${ORG_A}'`,
+    `update billing_accounts set status = 'past_due' where organization_id = '${ORG_A}'`,
+    `insert into stripe_events (id, type) values ('evt_2', 'x') on conflict (id) do nothing`,
+    `insert into audit_events (organization_id, action) values ('${ORG_A}', 'number.activated')`,
+    `insert into phone_numbers (organization_id, e164, twilio_sid, source) values ('${ORG_A}', '+15550100009', 'PN1', 'self_serve')`,
+    `insert into messages (organization_id, body) values ('${ORG_A}', 'call me back')`,
+    `insert into transfer_attempts (organization_id, status) values ('${ORG_A}', 'not_attempted')`,
+    `insert into calls (organization_id) values ('${ORG_A}')`,
+    `update calls set outcome = 'completed' where organization_id = '${ORG_A}'`,
+    `select * from organizations, memberships, receptionist_configs, knowledge_items, hours_windows, contacts, routing_rules, schedule_exceptions limit 1`,
+  ])("can %s", async (sql) => {
+    await asServer(db, () => q(sql));
+  });
+
+  it("reads across organizations, which is why every server query names its organization", async () => {
+    expect(await asServer(db, () => q("select organization_id from billing_accounts"))).toHaveLength(2);
+  });
+
+  it.each([
+    "delete from organizations",
+    `update organizations set status = 'disabled'`,
+    `insert into memberships values ('${ORG_B}', '${USER_A_OWNER}', 'owner')`,
+    "delete from memberships",
+    `update knowledge_items set approved = true`,
+    `update receptionist_configs set published = true`,
+    "delete from phone_numbers",
+    "delete from audit_events",
+    "truncate messages",
+  ])("cannot %s", async (sql) => {
+    await expect(asServer(db, () => q(sql))).rejects.toThrow(/permission denied/);
+  });
+});
+
+describe("no role but the owner can truncate or attach triggers", () => {
+  it("holds for every table and every API role", async () => {
+    const rows = await q(
+      `select r.rolname, c.relname, p.priv
+       from pg_class c join pg_namespace n on n.oid = c.relnamespace,
+            (values ('anon'), ('authenticated'), ('service_role')) as r(rolname),
+            (values ('truncate'), ('references'), ('trigger')) as p(priv)
+       where n.nspname = 'public' and c.relkind = 'r' and has_table_privilege(r.rolname, c.oid, p.priv)`);
+    expect(rows).toEqual([]);
+  });
+
+  it("a signed-in user cannot empty a table", async () => {
+    await expect(asRole(db, USER_A_OWNER, () => q("truncate routing_rules"))).rejects.toThrow(/permission denied/);
+  });
+
+  it("tables created later start closed to browser roles and read-only for the server", async () => {
+    await db.exec("begin");
+    try {
+      await db.exec("create table later_table (id int)");
+      const [row] = await q<Record<string, boolean>>(
+        `select has_table_privilege('authenticated', 'later_table', 'truncate') as user_truncate,
+                has_table_privilege('anon', 'later_table', 'select') as anon_select,
+                has_table_privilege('service_role', 'later_table', 'select') as server_select,
+                has_table_privilege('service_role', 'later_table', 'insert') as server_insert,
+                has_table_privilege('service_role', 'later_table', 'truncate') as server_truncate`);
+      expect(row).toEqual({ user_truncate: false, anon_select: false, server_select: true, server_insert: false, server_truncate: false });
+    } finally {
+      await db.exec("rollback");
+    }
   });
 });
