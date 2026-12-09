@@ -71,6 +71,7 @@ export function FormError({ code, locale = "en" }: { code?: string; locale?: Loc
 // One place for every "it worked" note a form can send back through the address bar.
 const SAVED: Record<string, string> = {
   password: "Password saved. Use it next time you sign in.",
+  contact: "Contact saved.",
   live: "Saved and approved. Callers hear this greeting.",
   draft: "Saved as a draft. Callers do not hear it until you approve it.",
   voice: "Voice saved. The next call uses it.",

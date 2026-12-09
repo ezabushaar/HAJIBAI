@@ -19,7 +19,7 @@ export const link = `text-teal-700 underline underline-offset-2 hover:text-teal-
 export const overline = "text-xs font-medium text-slate";
 export const mono = "font-mono tabular-nums";
 
-const pillBase = "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium";
+const pillBase = "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium";
 export const pill = {
   live: `${pillBase} bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-200`,
   success: `${pillBase} bg-success-subtle text-success-text`,
@@ -31,4 +31,4 @@ export const pill = {
 // A segmented switch made of links (period pickers, To do / Done).
 export const segment = "flex w-fit gap-1 rounded-full bg-neutral-100 p-1 text-sm";
 export const segmentItem = (on: boolean) =>
-  `rounded-full px-3.5 py-1.5 transition-colors ${focus} ${on ? "bg-white font-medium text-carbon shadow-[0_1px_2px_rgba(11,16,21,0.08)]" : "text-neutral-600 hover:text-carbon"}`;
+  `shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 transition-colors ${focus} ${on ? "bg-white font-medium text-carbon shadow-[0_1px_2px_rgba(11,16,21,0.08)]" : "text-neutral-600 hover:text-carbon"}`;
