@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CompactMark } from "@/components/brand-mark";
 
-export type NavItem = { href: string; label: string; icon: IconName; badge?: number; also?: string[] };
+export type NavItem = { href: string; label: string; icon: IconName; badge?: number; badgeLabel?: string; badgeTone?: "warning"; also?: string[] };
 export type NavGroup = { label?: string; items: NavItem[] };
 export type LineStatus = "live" | "draft" | "pending";
 type IconName = keyof typeof ICONS;
@@ -89,12 +89,13 @@ export function AppNav({
   const exact = all.find((i) => i.href === pathname)?.href;
   const active = (item: NavItem) => (exact ? item.href === exact : matches(item.href) || !!item.also?.some(matches));
   const messages = all.find((i) => i.href === "/dashboard/messages");
+  const callsItem = all.find((i) => i.href === "/dashboard/calls");
   const s = { dot: STATUS[status].dot, text: labels.status[status] };
   const tab = (href: string, english: string) => labels.tabs[href] ?? english;
 
-  const tabs: Array<{ href: string; label: string; icon: IconName; on: boolean; badge?: number }> = [
+  const tabs: Array<{ href: string; label: string; icon: IconName; on: boolean; badge?: number; badgeLabel?: string; badgeTone?: "warning" }> = [
     { href: "/dashboard", label: tab("/dashboard", "Home"), icon: "home", on: pathname === "/dashboard" },
-    { href: "/dashboard/calls", label: tab("/dashboard/calls", "Calls"), icon: "phone", on: matches("/dashboard/calls") },
+    { href: "/dashboard/calls", label: tab("/dashboard/calls", "Calls"), icon: "phone", on: matches("/dashboard/calls"), badge: callsItem?.badge, badgeLabel: callsItem?.badgeLabel, badgeTone: callsItem?.badgeTone },
     { href: "/dashboard/messages", label: tab("/dashboard/messages", "Messages"), icon: "inbox", on: matches("/dashboard/messages"), badge: messages?.badge },
     {
       href: "/dashboard/settings",
@@ -168,9 +169,9 @@ export function AppNav({
                         <Icon name={item.icon} className={on ? "text-carbon" : "text-neutral-500 group-hover:text-neutral-700"} />
                         <span className="flex-1 truncate">{item.label}</span>
                         {item.badge ? (
-                          <span className="min-w-5 rounded-full bg-teal-500 px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-carbon">
+                          <span className={`min-w-5 rounded-full px-1.5 py-px text-center text-[11px] font-semibold tabular-nums ${item.badgeTone === "warning" ? "bg-warning-subtle text-warning-text" : "bg-teal-500 text-carbon"}`}>
                             {item.badge > 99 ? "99+" : item.badge}
-                            <span className="sr-only"> {labels.new}</span>
+                            <span className="sr-only"> {item.badgeLabel ?? labels.new}</span>
                           </span>
                         ) : null}
                       </Link>
@@ -214,9 +215,9 @@ export function AppNav({
                 </span>
                 {t.label}
                 {t.badge ? (
-                  <span className="absolute end-[calc(50%-1.4rem)] top-2 min-w-4 rounded-full bg-teal-500 px-1 text-center text-[10px] font-semibold leading-4 text-carbon">
+                  <span className={`absolute end-[calc(50%-1.4rem)] top-2 min-w-4 rounded-full px-1 text-center text-[10px] font-semibold leading-4 ${t.badgeTone === "warning" ? "bg-warning-subtle text-warning-text ring-1 ring-white" : "bg-teal-500 text-carbon"}`}>
                     {t.badge > 9 ? "9+" : t.badge}
-                    <span className="sr-only"> {labels.new}</span>
+                    <span className="sr-only"> {t.badgeLabel ?? labels.new}</span>
                   </span>
                 ) : null}
               </Link>

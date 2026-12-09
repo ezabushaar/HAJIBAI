@@ -16,11 +16,13 @@ import { requireOrg } from "@/lib/supabase/server";
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { org, user, supabase } = await requireOrg();
   const { t, locale, dir } = await getT();
-  const [setup, unread, settings, adminRole] = await Promise.all([
+  const [setup, unread, settings, adminRole, toCheck] = await Promise.all([
     loadSetup(supabase),
     supabase.from("messages").select("id", { count: "exact", head: true }).eq("status", "new"),
     publicSettings(supabase),
     platformAdminRole(user.email),
+    // Calls the receptionist asked the owner to check. An error (no column yet) just means no badge.
+    supabase.from("calls").select("id", { count: "exact", head: true }).not("review_reason", "is", null).is("reviewed_at", null),
   ]);
   // The platform owner gets a way into the platform page. Nobody else sees that it exists.
   const platformAdmin = !!adminRole;
@@ -31,7 +33,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     {
       label: "Inbox",
       items: [
-        { href: "/dashboard/calls", label: "Calls", icon: "phone" },
+        { href: "/dashboard/calls", label: "Calls", icon: "phone", badge: toCheck.error ? 0 : (toCheck.count ?? 0), badgeLabel: t("review.toCheck"), badgeTone: "warning" },
         { href: "/dashboard/messages", label: "Messages", icon: "inbox", badge: unread.count ?? 0 },
         { href: "/dashboard/contacts", label: "Contacts", icon: "people" },
         { href: "/dashboard/dialer", label: "Dialer", icon: "dialpad" },
