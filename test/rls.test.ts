@@ -194,4 +194,47 @@ describe("row level security, two tenants", () => {
        values ('${ORG_A}', 'x', array['b0000000-0000-0000-0000-0000000000c2']::uuid[])`)))
       .rejects.toThrow();
   });
+
+  // Closures and special days, and the time zone: both entered from the dashboard settings page.
+  it("an owner can add and remove a closure for their own org, and only their own", async () => {
+    await asUser(USER_A_OWNER, async () => {
+      await db.query(
+        `insert into schedule_exceptions (organization_id, on_date, label, closed, note)
+         values ('${ORG_A}', '2026-12-25', '', true, 'Holiday')`);
+      const mine = await db.query<{ note: string }>("select note from schedule_exceptions");
+      expect(mine.rows).toEqual([{ note: "Holiday" }]);
+      const gone = await db.query("delete from schedule_exceptions where on_date = '2026-12-25'");
+      expect(gone.affectedRows).toBe(1);
+    });
+    await expect(asUser(USER_A_OWNER, () => db.query(
+      `insert into schedule_exceptions (organization_id, on_date, closed) values ('${ORG_B}', '2026-12-25', true)`)))
+      .rejects.toThrow();
+  });
+
+  it("a plain member cannot add a closure, and another tenant never sees it", async () => {
+    await expect(asUser(USER_A_MEMBER, () => db.query(
+      `insert into schedule_exceptions (organization_id, on_date, closed) values ('${ORG_A}', '2026-12-25', true)`)))
+      .rejects.toThrow();
+    await db.exec(`insert into schedule_exceptions (organization_id, on_date, closed, note) values ('${ORG_A}', '2026-12-26', true, 'A only')`);
+    try {
+      const seenByB = await asUser(USER_B_OWNER, () => db.query("select * from schedule_exceptions"));
+      expect(seenByB.rows).toEqual([]);
+      const seenByMember = await asUser(USER_A_MEMBER, () => db.query("select * from schedule_exceptions"));
+      expect(seenByMember.rows).toHaveLength(1);
+    } finally {
+      await db.exec("delete from schedule_exceptions");
+    }
+  });
+
+  it("an owner can change their own time zone and nobody else's", async () => {
+    await asUser(USER_A_OWNER, async () => {
+      const own = await db.query(`update receptionist_configs set timezone = 'America/Chicago' where organization_id = '${ORG_A}'`);
+      expect(own.affectedRows).toBe(1);
+      const other = await db.query(`update receptionist_configs set timezone = 'America/Chicago' where organization_id = '${ORG_B}'`);
+      expect(other.affectedRows).toBe(0);
+    });
+    const member = await asUser(USER_A_MEMBER, () =>
+      db.query(`update receptionist_configs set timezone = 'America/Chicago' where organization_id = '${ORG_A}'`));
+    expect(member.affectedRows).toBe(0);
+  });
 });

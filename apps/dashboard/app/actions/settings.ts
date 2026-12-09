@@ -3,9 +3,17 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { greetingProblem } from "@/lib/core/greeting";
+import { isTimeZone } from "@/lib/core/timezone";
 import { canManage, requireOrg, supabaseServer } from "@/lib/supabase/server";
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+// A real calendar date: "2026-02-31" has the right shape and is still refused.
+const isRealDate = (value: string) => {
+  if (!DATE.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+};
 const where = (formData: FormData) => (formData.get("from") === "onboarding" ? "/onboarding" : "/dashboard/settings");
 
 async function manager(formData: FormData) {
@@ -134,6 +142,53 @@ export async function addHours(formData: FormData) {
 export async function removeHours(formData: FormData) {
   const { supabase } = await manager(formData);
   await supabase.from("hours_windows").delete().eq("id", String(formData.get("id")));
+  refresh();
+}
+
+// A dated change to the regular week: closed all day, or open for special hours. An empty label
+// means it covers every schedule the organization has.
+export async function addClosure(formData: FormData) {
+  const { supabase, org } = await manager(formData);
+  const on_date = String(formData.get("on_date") ?? "");
+  const label = String(formData.get("label") ?? "").trim().slice(0, 40);
+  const note = String(formData.get("note") ?? "").trim().slice(0, 120);
+  const special = formData.get("kind") === "special";
+  const opens = String(formData.get("opens") ?? "");
+  const closes = String(formData.get("closes") ?? "");
+  if (!isRealDate(on_date) || (special && !(TIME.test(opens) && TIME.test(closes) && opens < closes))) {
+    redirect("/dashboard/settings?error=date");
+  }
+  // One entry per schedule per day, so a new one replaces the old instead of arguing with it.
+  await supabase.from("schedule_exceptions").delete().eq("organization_id", org.id).eq("on_date", on_date).eq("label", label);
+  const { error } = await supabase.from("schedule_exceptions").insert({
+    organization_id: org.id,
+    on_date,
+    label,
+    note,
+    closed: !special,
+    opens: special ? opens : null,
+    closes: special ? closes : null,
+  });
+  if (error) redirect("/dashboard/settings?error=failed");
+  refresh();
+}
+
+export async function removeClosure(formData: FormData) {
+  const { supabase } = await manager(formData);
+  await supabase.from("schedule_exceptions").delete().eq("id", String(formData.get("id")));
+  refresh();
+}
+
+// Opening hours and "today" are read in this time zone, so a wrong one gives callers wrong answers.
+export async function setTimezone(formData: FormData) {
+  const { supabase, org } = await manager(formData);
+  const timezone = String(formData.get("timezone") ?? "");
+  if (!isTimeZone(timezone)) redirect("/dashboard/settings?error=timezone");
+  const { error } = await supabase
+    .from("receptionist_configs")
+    .update({ timezone, updated_at: new Date().toISOString() })
+    .eq("organization_id", org.id);
+  if (error) redirect("/dashboard/settings?error=failed");
   refresh();
 }
 

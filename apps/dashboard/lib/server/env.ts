@@ -32,6 +32,10 @@ export function config() {
       lkUrl && lkKey && lkSecret && lkTrunk
         ? { url: lkUrl.replace(/^ws/, "http"), key: lkKey, secret: lkSecret, inboundTrunkId: lkTrunk }
         : null,
+    // Is the phone service really answering? The owner sets this to 1 after the voice agent is
+    // deployed and a real test call was answered. Until then the dashboard says plainly that calls
+    // are not answered yet, instead of calling an approved receptionist "live".
+    voiceServiceLive: v("VOICE_SERVICE_LIVE") === "1",
     // Buying numbers spends the platform owner's money. It stays off until the owner sets this to 1.
     provisioningEnabled: v("PROVISIONING_ENABLED") === "1",
     maxPlatformNumbers: Number.isFinite(max) && max >= 0 ? Math.floor(max) : 5,
@@ -61,6 +65,7 @@ export function integrationStatus() {
     stripeMode,
     carrier: !!c.twilio,
     voicePlatform: !!c.livekit,
+    voiceServiceLive: c.voiceServiceLive,
     provisioningSwitch: c.provisioningEnabled,
     maxPlatformNumbers: c.maxPlatformNumbers,
     billingReady: !!(c.stripeSecret && c.stripePrice && c.stripeWebhookSecret && c.serviceKey),

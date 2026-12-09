@@ -6,6 +6,7 @@ import { btn, btnQuiet, input, label, link, panel } from "@/components/ui";
 import { canBuyNumber } from "@/lib/core/billing";
 import { formatUs, isUsLocalE164, parseAreaCode, parseState, US_STATES } from "@/lib/core/phone";
 import type { AvailableNumber } from "@/lib/core/twilio";
+import { integrationStatus } from "@/lib/server/env";
 import { numberSearchReady, numberSetupReady, searchNumbers } from "@/lib/server/provisioning";
 import { loadSetup } from "@/lib/setup";
 import { canManage, requireOrg } from "@/lib/supabase/server";
@@ -30,7 +31,11 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
           <div className="mt-1 font-mono text-3xl font-medium tabular-nums tracking-[-0.02em]">{formatUs(setup.number)}</div>
         </div>
         <div className="max-w-2xl space-y-2 text-sm text-neutral-600">
-          <p>Calls to this number are answered by your receptionist once it is live. Until then, callers hear a short message that the line is not set up.</p>
+          {integrationStatus().voiceServiceLive ? (
+            <p>Calls to this number are answered by your receptionist once it is live. Until then, callers hear a short message that the line is not set up.</p>
+          ) : (
+            <p>The phone service is not switched on yet, so calls to this number are not answered. Nothing else is needed from you for that.</p>
+          )}
           <p>To keep your current number, turn on call forwarding from it to this line. Your phone company can set that up, often for after-hours calls only.</p>
           {!setup.steps.live ? <p><Link href="/dashboard/settings" className={link}>Approve your receptionist</Link> to start taking calls.</p> : null}
         </div>

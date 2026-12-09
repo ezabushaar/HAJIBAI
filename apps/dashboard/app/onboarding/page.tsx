@@ -142,7 +142,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
           <Link href="/dashboard/number" className={`${btn} mt-4`}>Choose your number</Link>
         </Step>
 
-        <Step n={4} title="Approve and go live" done={steps.live} open={current === "live"} summary="Live">
+        <Step n={4} title="Approve and go live" done={steps.live} open={current === "live"} summary={status.voiceServiceLive ? "Live" : "Approved"}>
           <p className="text-neutral-600">
             Before you approve, add the answers callers ask for most. You can do it now or after going live, and only approved answers are ever used.
           </p>
@@ -159,7 +159,13 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
 
       {current === "done" ? (
         <div className="mt-8 space-y-3">
-          <Notice tone="ok">Setup is complete. Calls to {setup.number ? formatUs(setup.number) : "your number"} are answered by your receptionist.</Notice>
+          {status.voiceServiceLive ? (
+            <Notice tone="ok">Setup is complete. Calls to {setup.number ? formatUs(setup.number) : "your number"} are answered by your receptionist.</Notice>
+          ) : (
+            <Notice tone="warn">
+              Your side of setup is complete. Calls to {setup.number ? formatUs(setup.number) : "your number"} are not answered yet, because the phone service is not switched on.
+            </Notice>
+          )}
           <Link href="/dashboard" className={btn}>Open your dashboard</Link>
         </div>
       ) : (

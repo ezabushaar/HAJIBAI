@@ -22,6 +22,8 @@ const ERRORS: Record<string, string> = {
   failed: "That did not save. Try again.",
   greeting: "The greeting must be a full sentence and tell callers they are speaking with an AI assistant.",
   hours: "Check the day and times. Opening must be before closing.",
+  date: "Check the date. For special hours, opening must be before closing.",
+  timezone: "Pick a time zone from the list.",
   billing_closed: "Billing is not open yet. You have not been charged.",
   disabled: "Number setup is not open yet. Please check back soon.",
   invalid_number: "That is not a US local number we can set up.",

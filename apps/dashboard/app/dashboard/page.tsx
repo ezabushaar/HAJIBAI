@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { btn, link, panel } from "@/components/ui";
 import { formatUs } from "@/lib/core/phone";
+import { integrationStatus } from "@/lib/server/env";
 import { loadSetup } from "@/lib/setup";
 import { requireOrg } from "@/lib/supabase/server";
 
@@ -12,6 +13,9 @@ export default async function Overview() {
     supabase.from("calls").select("id", { count: "exact", head: true }),
   ]);
   const urgent = (msgs.data ?? []).filter((m) => m.urgency === "urgent").length;
+  // "Live" is only said when the phone service is really answering, not just because it is approved.
+  const answering = integrationStatus().voiceServiceLive;
+  const published = !!setup.config?.published;
   const remaining = Object.values(setup.steps).filter((done) => !done).length;
   return (
     <div className="space-y-6">
@@ -31,8 +35,8 @@ export default async function Overview() {
         <Stat label="Calls answered" value={String(calls.count ?? 0)} note="all time" href="/dashboard/calls" />
         <Stat
           label="Receptionist"
-          value={setup.config?.published ? "Live" : "Draft"}
-          note={setup.config?.published ? "callers hear the approved version" : "callers hear nothing yet"}
+          value={!published ? "Draft" : answering ? "Live" : "Approved"}
+          note={!published ? "callers hear nothing yet" : answering ? "callers hear the approved version" : "phone service not switched on yet"}
           href="/dashboard/settings"
         />
         <Stat
@@ -45,7 +49,9 @@ export default async function Overview() {
       </section>
       {setup.number ? (
         <p className="text-sm text-neutral-600">
-          Callers reach Hajib on {formatUs(setup.number)}. To keep your current number, forward it to this line.{" "}
+          {answering
+            ? `Callers reach Hajib on ${formatUs(setup.number)}. To keep your current number, forward it to this line.`
+            : `Your number is ${formatUs(setup.number)}. Calls to it are not answered yet, because the phone service is not switched on.`}{" "}
           <Link href="/dashboard/number" className={link}>Phone number details</Link>
         </p>
       ) : null}

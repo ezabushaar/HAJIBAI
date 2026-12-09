@@ -113,3 +113,15 @@ Migrations 0003 and 0004 are applied to the Supabase project and checked there. 
 ### Brand (2026-12-08, 20:30)
 
 The owner supplied the HAJIB.AI brand book (version 1.0). The website and dashboard now follow it: Carbon and Signal Teal tokens, Geist and Geist Mono, Alexandria and IBM Plex Sans Arabic, primary actions in Carbon, teal kept for the dot, the live state, focus and the single "go live" button. The wordmark and compact mark in `apps/dashboard/components/brand-mark.tsx` use the book's own outlined geometry, taken from the supplied file (cap height 700, stem 180, dot equal to the stem). The homepage follows the book's homepage direction, with one difference on purpose: the book's sample copy mentions booking and transfers, which are not built, so the site only claims answering from approved information and taking messages.
+
+### Claims check against the code (2026-12-08, 21:00)
+
+Every promise on the website was checked against what the voice agent can actually do. Three gaps were found and closed:
+
+1. Opening hours. The site and dashboard said the receptionist answers "are you open" questions, but the agent had no tool that read the hours. Added `get_opening_hours` (open now, today, the regular week, dated changes in the next two weeks), read only from what the organization entered, in its own time zone. With no hours listed it says it is not sure.
+2. Closures and holidays. The site promised them, the database and agent supported them, the dashboard had no way to enter one. Added "Closures and special days" to the receptionist page. An entry with no schedule name covers every schedule.
+3. Time zone. It could only be set during sign-up. It can now be changed on the receptionist page. Browsers and servers spell some zones differently ("Asia/Kolkata" and "Asia/Calcutta"), which made sign-up fall back to New York for those visitors. Both spellings are accepted now.
+
+Also added the `VOICE_SERVICE_LIVE` switch. An approved receptionist is only called "Live" in the dashboard once the owner has confirmed a real answered test call. Before that it reads "Approved, not answering yet".
+
+Still unverified: none of this has run on a real call.
