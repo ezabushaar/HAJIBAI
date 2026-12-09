@@ -179,9 +179,9 @@ def test_a_voice_that_cannot_be_told_is_left_alone():
     assert set_voice_language(object(), "ar") is False
 
 
-# Gradium voices are each recorded in one language. Its model lists no Arabic, so the two Arabic
+# Gradium voices are each recorded in one language. Its model lists no Arabic, so the Arabic
 # voices are never told a language: they speak Arabic because that is the voice.
-ARABIC_RECORDED = {"sumayya", "hamza"}
+ARABIC_RECORDED = {"sumayya", "hamza", "rakan", "lulwa"}
 
 
 def test_every_voice_on_offer_is_on_a_model_listed_for_english_and_arabic():

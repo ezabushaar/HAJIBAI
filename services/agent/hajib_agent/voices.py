@@ -1,7 +1,8 @@
 """The voices a customer can pick, by the short name stored in their settings.
 
 The ids are the voice provider's own, copied from LiveKit's suggested voices for LiveKit Inference
-on docs.livekit.io (read 2026-12-09; sources in docs/voices.md). A name that is not in this list
+on docs.livekit.io, and for rakan and lulwa from Gradium's flagship voice list, which LiveKit says
+it serves in full (read 2026-12-09; sources in docs/voices.md). A name that is not in this list
 falls back to the default, so nothing stored in a customer's settings can point a call at an
 arbitrary model.
 """
@@ -19,6 +20,8 @@ VOICES: dict[str, tuple[str, str]] = {
     "olivia": ("inworld/inworld-tts-2", "Olivia"),
     "sumayya": ("gradium/default", "UtUE9ngy90ge8Gh7"),
     "hamza": ("gradium/default", "gYbsUegByIyPiLpG"),
+    "rakan": ("gradium/default", "bhy0BfTf4PCRtyEN"),
+    "lulwa": ("gradium/default", "DjFqCfJnU00O0JE8"),
     "ara": ("xai/tts-1", "ara"),
     "rex": ("xai/tts-1", "rex"),
     "astra": ("rime/coda", "astra"),
