@@ -99,6 +99,7 @@ Each is a paste into a web form. Nothing goes through chat.
   transfer has run yet.
 - No Arabic dashboard.
 - A canceled customer's number is kept and still costs the monthly fee until released by hand.
-- No usage cap per customer. A flat monthly price with unlimited minutes is an open business risk.
+- Usage cap per customer is built (docs/usage-cap.md) but caps nothing until the owner sets the
+  included minutes per plan in the admin panel, after migration 0012 is applied.
 - Terms and privacy pages are drafts marked as such. Legal review, a human code review of auth,
   payment and telephony code, and written customer approval of content are still required gates.

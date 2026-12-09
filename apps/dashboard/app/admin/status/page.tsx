@@ -5,14 +5,18 @@ import { formatPhone } from "@/lib/core/phone";
 import { requirePlatformAdmin } from "@/lib/server/admin";
 import { adminDb } from "@/lib/server/admin-db";
 import { integrationStatus } from "@/lib/server/env";
+import { PlanAllowances } from "@/components/admin/plan-allowances";
+import { loadPlanAllowances } from "@/lib/server/admin-usage";
 
 export const metadata: Metadata = { title: "Platform status" };
 export const dynamic = "force-dynamic";
 
 // Which integrations are configured (yes or no, never a value) and number orders that need a look.
-export default async function PlatformStatus() {
+export default async function PlatformStatus({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requirePlatformAdmin();
+  const sp = await searchParams;
   const s = integrationStatus();
+  const allowances = await loadPlanAllowances();
   const checks: Array<[string, boolean, string]> = [
     ["Server database key", s.serverDatabase, "SUPABASE_SERVICE_ROLE_KEY. Needed by billing, number setup and the admin panel."],
     ["Stripe secret key", s.stripeKey, `STRIPE_SECRET_KEY. Also used to read MRR.${s.stripeMode ? ` Current mode: ${s.stripeMode}.` : ""}`],
@@ -67,6 +71,8 @@ export default async function PlatformStatus() {
           Billing is {s.billingReady ? "open" : "closed"}. Automatic number setup is {s.numberSetupReady ? "open" : "closed"}.
         </p>
       </section>
+
+      <PlanAllowances res={allowances} done={sp.done} error={sp.error} />
 
       <section>
         <h2 className="text-lg font-semibold">Number orders to look at</h2>

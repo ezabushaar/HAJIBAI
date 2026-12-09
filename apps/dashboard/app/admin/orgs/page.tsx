@@ -6,6 +6,17 @@ import { filterOrgs, num, parseOrgFilter, SEGMENTS, segmentOf, type Segment } fr
 import { trialStatus } from "@/lib/core/billing";
 import { formatPhone } from "@/lib/core/phone";
 import { loadOrgRows, requirePlatformAdmin } from "@/lib/server/admin";
+import { loadUsageRows } from "@/lib/server/admin-usage";
+import type { UsageView } from "@/lib/core/usage";
+
+// Used and included minutes this period, colored at 80% and 100%.
+function UsageCell({ usage }: { usage: UsageView | undefined }) {
+  if (!usage) return <>n/a</>;
+  if (usage.allowanceMinutes == null) return <>{usage.usedMinutes}, no cap</>;
+  const tone = usage.state === "over" ? pill.danger : usage.state === "warning" ? pill.warning : null;
+  const text = `${usage.usedMinutes} of ${usage.allowanceMinutes}`;
+  return tone ? <span className={tone}>{text} ({usage.percent}%)</span> : <>{text}</>;
+}
 
 export const metadata: Metadata = { title: "Organizations" };
 export const dynamic = "force-dynamic";
@@ -21,7 +32,8 @@ export default async function AdminOrgs({ searchParams }: { searchParams: Promis
   const f = parseOrgFilter(params);
   const page = Math.max(1, Math.min(1000, Math.floor(Number(params.page) || 1)));
   const now = Date.now();
-  const res = await loadOrgRows(30);
+  const [res, usageRes] = await Promise.all([loadOrgRows(30), loadUsageRows()]);
+  const usage = usageRes.ok ? usageRes.data : new Map<string, UsageView>();
   const all = res.ok ? res.data : [];
   const matched = filterOrgs(all, f, now);
   const shown = matched.slice((page - 1) * PAGE, page * PAGE);
@@ -79,6 +91,7 @@ export default async function AdminOrgs({ searchParams }: { searchParams: Promis
       </form>
 
       {!res.ok ? <Notice tone="bad">Organizations could not be loaded: {res.reason}</Notice> : null}
+      {res.ok && !usageRes.ok ? <Notice tone="warn">Minutes this period could not be loaded: {usageRes.reason}</Notice> : null}
       {res.ok ? (
         <p className="text-sm text-neutral-600" aria-live="polite">
           {matched.length} of {all.length} organization{all.length === 1 ? "" : "s"}
@@ -91,7 +104,7 @@ export default async function AdminOrgs({ searchParams }: { searchParams: Promis
           <table className="w-full text-left text-sm">
             <thead className="border-b border-neutral-200 bg-cloud text-xs text-slate">
               <tr>
-                {["Organization", "Billing", "Trial", "Number", "Receptionist", "Calls (30 days)", "Minutes (30 days)", "Last call", "Created"].map((h) => (
+                {["Organization", "Billing", "Trial", "Number", "Receptionist", "Calls (30 days)", "Minutes (30 days)", "Minutes this period", "Last call", "Created"].map((h) => (
                   <th key={h} scope="col" className="p-3 font-medium whitespace-nowrap">{h}</th>
                 ))}
               </tr>
@@ -121,6 +134,7 @@ export default async function AdminOrgs({ searchParams }: { searchParams: Promis
                     <td className="p-3">{r.published ? "Live" : "Draft"}</td>
                     <td className={`${mono} p-3`}>{num(r.calls_period)}</td>
                     <td className={`${mono} p-3`}>{Math.ceil(num(r.seconds_period) / 60)}</td>
+                    <td className={`${mono} p-3 whitespace-nowrap`}><UsageCell usage={usage.get(r.organization_id)} /></td>
                     <td className="p-3 whitespace-nowrap">{date(r.last_call_at)}</td>
                     <td className="p-3 whitespace-nowrap">{date(r.created_at)}</td>
                   </tr>

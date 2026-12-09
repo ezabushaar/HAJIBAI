@@ -21,13 +21,14 @@ from .calls import SUMMARY_INSTRUCTIONS, Transcript, choose_greeting, goodbye_fo
 from .dialer import NoCarrierDialer, dialer_from_env
 from .fixtures import DEMO_A_NUMBER, demo_repository
 from .hooks import call_payload, clean_tags, send_webhook
-from .lang import announce_language
+from .lang import announce_language, text_language
 from .models import ToolResult
 from .prompt import build_instructions
 from .speech import MIN_UNHEARD_SPEECH, PHONE_TURN_HANDLING, TRANSCRIPTION_TIMEOUT, phrase, stt_keyterms
 from .repository import TenantRepository
 from .tenant import Fallback, call_test_number, resolve_tenant
 from .tools import ToolBox
+from .usage import apply_usage, check_usage
 from .personas import speed_options
 from .voices import is_default, language_code, voice_for
 
@@ -288,6 +289,10 @@ async def entrypoint(ctx: JobContext) -> None:
         return
 
     org = resolved.organization_id
+    # Included minutes: checked alongside the other start-up reads, never for longer than a moment.
+    # It fails open (see usage.py), so a slow database never leaves a caller unanswered.
+    usage_task = asyncio.create_task(check_usage(getattr(repo, "usage_check", None), org))
+    call_limit = {"minutes": config.max_call_minutes}
     started = time.monotonic()
     started_at = datetime.now(timezone.utc).isoformat()
     agent_ref: dict = {}
@@ -397,7 +402,7 @@ async def entrypoint(ctx: JobContext) -> None:
 
     # Length limit: warn a minute before, then end.
     async def _limit() -> None:
-        total = config.max_call_minutes * 60
+        total = call_limit["minutes"] * 60
         await asyncio.sleep(max(0, total - 60))
         if not ended["done"]:
             try:
@@ -454,7 +459,15 @@ async def entrypoint(ctx: JobContext) -> None:
         if caller and remember is not None and not known_name:
             asyncio.get_event_loop().run_in_executor(None, remember, org, caller, name)
 
-    instructions = build_instructions(config, reasons)
+    # At the limit (and set to "limited"), the call is still answered: the greeting is followed by
+    # a line saying the line is limited, the receptionist offers to take a message, and the call
+    # is kept short.
+    usage = await usage_task
+    instructions, greeting, call_limit["minutes"] = apply_usage(
+        usage, build_instructions(config, reasons), greeting, config.max_call_minutes, text_language(greeting)
+    )
+    if usage.limited:
+        logger.info("included minutes used up: answering as a limited call")
     if known_name:
         instructions += (
             f"\n\nThis caller has called before and gave the name {' '.join(known_name.split())[:60]}. "

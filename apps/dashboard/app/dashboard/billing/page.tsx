@@ -7,6 +7,8 @@ import { integrationStatus } from "@/lib/server/env";
 import { planPrice } from "@/lib/server/stripe";
 import { loadSetup } from "@/lib/setup";
 import { canManage, requireOrg } from "@/lib/supabase/server";
+import { UsagePanel } from "@/components/usage";
+import { loadUsage } from "@/lib/usage";
 
 export const metadata: Metadata = { title: "Billing" };
 
@@ -25,7 +27,7 @@ const STATUS_TEXT: Record<string, string> = {
 export default async function Billing({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const sp = await searchParams;
   const { supabase, org } = await requireOrg();
-  const [setup, price] = await Promise.all([loadSetup(supabase), planPrice()]);
+  const [setup, price, usage] = await Promise.all([loadSetup(supabase), planPrice(), loadUsage(supabase, org.id)]);
   const billing = setup.billing;
   const manager = canManage(org.role);
   const ready = integrationStatus().billingReady;
@@ -88,6 +90,7 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
           ) : null}
         </div>
       )}
+      <UsagePanel usage={usage} />
     </section>
   );
 }

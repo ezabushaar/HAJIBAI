@@ -150,6 +150,11 @@ PHRASES: dict[str, dict[str, str]] = {
         "en": "We are near the time limit for this call.",
         "ar": "اقتربنا من نهاية الوقت المسموح لهذه المكالمة.",
     },
+    # Said after the greeting when the organization's included minutes are used up (see usage.py).
+    "limited": {
+        "en": "Our line is limited right now, but I can take a message for the team.",
+        "ar": "خطنا محدود حالياً، لكن أقدر آخذ رسالة للفريق.",
+    },
     "goodbye": {
         "en": "Thank you for calling. Goodbye.",
         "ar": "شكراً لاتصالك. مع السلامة.",

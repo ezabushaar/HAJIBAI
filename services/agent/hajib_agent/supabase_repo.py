@@ -24,6 +24,7 @@ from .models import (
     ScheduleException,
     TransferAttempt,
 )
+from .usage import UsageCheck, parse_usage
 
 # Subscription states in which calls are still answered. past_due is a grace period while the
 # payment provider retries the card.
@@ -317,6 +318,15 @@ class SupabaseRepository:
             row["caller_e164"] = caller_e164[:32]
         created = self._post("calls", row)
         return str(created[0]["id"]) if created else ""
+
+    def usage_check(self, organization_id: str) -> UsageCheck:
+        """Minutes used this period against the allowance, worked out by the database for one organization."""
+        if not organization_id:
+            raise ValueError("organization_id is required")
+        rows = self._send(
+            "POST", f"{self._base}/rpc/usage_check", self._headers, json.dumps({"p_org": organization_id}).encode()
+        )
+        return parse_usage(rows)
 
     def is_blocked(self, organization_id: str, caller_e164: str | None) -> bool:
         if not caller_e164:
