@@ -29,10 +29,37 @@ Written 2026-12-08. Nothing here has been proven on a real phone call or a real 
 
 ## Sign-in email (launch blocker)
 
-Sign-in links are sent by Supabase's built-in mailer until a real sender is connected. That mailer
-sends 2 emails an hour for the whole project and only to addresses on the project's own team, so
-no customer can sign up through it. Connect a sender under Supabase, Authentication, SMTP settings
-before inviting anyone.
+Sign-in links are sent through the owner's own mailbox, ez@hajib.ai at Hostinger, set under
+Supabase, Authentication, SMTP settings. Supabase's built-in mailer is no longer used: it sent 2
+emails an hour and only to the project's own team. The limit is now 30 an hour (seen on the Rate
+Limits page and in the auth log on 2026-12-08).
+
+Still open on 2026-12-08: the domain has no mail records. Public DNS shows no MX, no SPF, no DKIM
+and no DMARC for hajib.ai. Until they exist, mail from ez@hajib.ai can be refused or filed as spam
+by the receiving side, and ez@hajib.ai cannot receive anything. The fix is one button at
+Hostinger: Emails, Mailboxes next to hajib.ai, Domain settings, Connect automatically. Check the
+result with a DNS lookup before telling anyone that sign-up works.
+
+## Numbers outside the United States
+
+Self-serve number buying is for US local numbers only. A number from another country is attached
+by hand: bought from a carrier that sells it, pointed at the LiveKit SIP address, added to the
+LiveKit inbound trunk, and stored in `phone_numbers`. The database accepts any international
+number and every screen shows it in its own country's grouping.
+
+Saudi Arabia, as checked on 2026-12-08:
+
+- Twilio sells this account no Saudi number of any type. The number search offers Local and
+  Toll-free for the US and nothing for Saudi Arabia. Twilio's own guidelines list only toll-free
+  800 numbers for Saudi Arabia, with a business registration and a signed letter of authorization.
+- Telnyx lists Saudi numbers. Its requirements page asks for a Saudi address with proof for a
+  local number, a company registration certificate and an ID for toll-free, and its terms set a
+  12 month minimum for Saudi numbers. Not bought, not tested.
+- No price is recorded here. None was seen on a checkout page.
+
+What the receptionist does differently for an organization outside North America: it does not
+name 911, it tells the caller to call the local emergency number. The voice is told the language
+of each reply, English or Arabic, before it speaks. Neither has been heard on a real call yet.
 
 ## Owner steps
 
@@ -57,8 +84,10 @@ Each is a paste into a web form. Nothing goes through chat.
 - No live call has been made. The agent, its models and Arabic quality are unverified.
 - No end-to-end payment or number purchase has been run. The Stripe, Twilio and LiveKit calls are
   tested against stand-ins, not the real services.
-- Sign-in emails use Supabase's built-in sender, which allows only a few emails per hour. A real
-  sender (custom SMTP) is needed before public signups.
+- Sign-in emails go out through the owner's mailbox, but the domain has no mail records yet, so
+  delivery to customers is not dependable. See "Sign-in email" above.
+- Arabic has not been heard on a real call. Speech recognition, the model and the voices are all
+  listed by their makers as supporting Arabic, and that is all that is known.
 - Staff are not notified of new messages. They see them in the dashboard.
 - No live transfer to a person, no staff invitations (one login per organization), no Arabic dashboard.
 - A canceled customer's number is kept and still costs the monthly fee until released by hand.

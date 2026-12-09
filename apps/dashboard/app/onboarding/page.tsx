@@ -9,7 +9,7 @@ import { FormError, Notice } from "@/components/notice";
 import { TimezoneSelect } from "@/components/timezone-select";
 import { btn, btnAccent, btnQuiet, input, label, panel } from "@/components/ui";
 import { defaultGreeting } from "@/lib/core/greeting";
-import { formatUs } from "@/lib/core/phone";
+import { formatPhone } from "@/lib/core/phone";
 import { integrationStatus } from "@/lib/server/env";
 import { planPrice } from "@/lib/server/stripe";
 import { loadSetup } from "@/lib/setup";
@@ -137,7 +137,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
           )}
         </Step>
 
-        <Step n={3} title="Phone number" done={steps.number} open={current === "number"} summary={setup.number ? formatUs(setup.number) : ""}>
+        <Step n={3} title="Phone number" done={steps.number} open={current === "number"} summary={setup.number ? formatPhone(setup.number) : ""}>
           <p className="text-neutral-600">Pick a local number for callers to reach your receptionist. It is connected automatically.</p>
           <Link href="/dashboard/number" className={`${btn} mt-4`}>Choose your number</Link>
         </Step>
@@ -160,10 +160,10 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
       {current === "done" ? (
         <div className="mt-8 space-y-3">
           {status.voiceServiceLive ? (
-            <Notice tone="ok">Setup is complete. Calls to {setup.number ? formatUs(setup.number) : "your number"} are answered by your receptionist.</Notice>
+            <Notice tone="ok">Setup is complete. Calls to {setup.number ? formatPhone(setup.number) : "your number"} are answered by your receptionist.</Notice>
           ) : (
             <Notice tone="warn">
-              Your side of setup is complete. Calls to {setup.number ? formatUs(setup.number) : "your number"} are not answered yet, because the phone service is not switched on.
+              Your side of setup is complete. Calls to {setup.number ? formatPhone(setup.number) : "your number"} are not answered yet, because the phone service is not switched on.
             </Notice>
           )}
           <Link href="/dashboard" className={btn}>Open your dashboard</Link>

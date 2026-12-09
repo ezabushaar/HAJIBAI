@@ -17,12 +17,13 @@ from livekit import rtc
 from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunContext, cli, function_tool
 
 from .fixtures import DEMO_A_NUMBER, demo_repository
+from .lang import announce_language
 from .models import ToolResult
 from .prompt import build_instructions
 from .repository import TenantRepository
 from .tenant import Fallback, resolve_tenant
 from .tools import ToolBox
-from .voices import is_default, voice_for
+from .voices import is_default, speaks, voice_for
 
 logger = logging.getLogger("hajib.agent")
 server = AgentServer()
@@ -80,10 +81,39 @@ def _speak(result: ToolResult) -> str:
     return json.dumps({"ok": result.ok, **result.data, "offer_human": result.offer_human}, default=str)
 
 
+def set_voice_language(tts: object, language: str) -> bool:
+    """Tell the voice which language it is about to speak. True when it was told.
+
+    Only a language its model is listed for is ever passed on, so a voice is never asked for
+    something it cannot do.
+    """
+    update = getattr(tts, "update_options", None)
+    if update is None or not speaks(getattr(tts, "model", None), language):
+        return False
+    update(language=language)
+    return True
+
+
 class Receptionist(Agent):
     def __init__(self, box: ToolBox, instructions: str) -> None:
         super().__init__(instructions=instructions)
         self._box = box
+        self._voice_language: str | None = None
+
+    def tts_node(self, text, model_settings):
+        """Everything spoken passes through here: the greeting and every reply.
+
+        The voice is told the language of each thing it is about to say, English or Arabic, so
+        Arabic is read as Arabic. The words themselves are passed on untouched. Same shape as the
+        SDK's own tts_node, which also hands back the default node.
+        """
+        return Agent.default.tts_node(self, announce_language(text, self._follow_language), model_settings)
+
+    def _follow_language(self, language: str) -> None:
+        if language == self._voice_language:
+            return
+        if set_voice_language(self.session.tts, language):
+            self._voice_language = language
 
     @function_tool
     async def get_opening_hours(self, context: RunContext, schedule: str) -> str:

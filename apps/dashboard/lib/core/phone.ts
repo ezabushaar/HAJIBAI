@@ -1,4 +1,5 @@
 // Phone number helpers. Self-serve numbers are US local numbers only: a fixed, known monthly cost.
+// Numbers from other countries are attached by hand and only need to be shown correctly.
 
 const TOLL_FREE = new Set(["800", "822", "833", "844", "855", "866", "877", "888"]);
 
@@ -15,6 +16,22 @@ export function isUsLocalE164(e164: string): boolean {
 export function formatUs(e164: string): string {
   const m = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(e164);
   return m ? `(${m[1]}) ${m[2]}-${m[3]}` : e164;
+}
+
+// A number the way people in its country write it. Numbers can also be attached by hand from
+// outside the US (a Saudi line, for one), so every screen that shows a number uses this.
+// A country we have no pattern for is shown in its plain international form, never reshaped.
+export function formatPhone(e164: string): string {
+  if (e164.startsWith("+1")) return formatUs(e164);
+  // Saudi Arabia: toll-free 800 and seven digits, unified 9200 and five, otherwise an area code
+  // or mobile prefix of two digits and seven more.
+  const free = /^\+966(800)(\d{3})(\d{4})$/.exec(e164);
+  if (free) return `+966 ${free[1]} ${free[2]} ${free[3]}`;
+  const unified = /^\+966(9200)(\d{5})$/.exec(e164);
+  if (unified) return `+966 ${unified[1]} ${unified[2]}`;
+  const sa = /^\+966(\d{2})(\d{3})(\d{4})$/.exec(e164);
+  if (sa) return `+966 ${sa[1]} ${sa[2]} ${sa[3]}`;
+  return e164;
 }
 
 export function parseAreaCode(input: string): string | null {

@@ -26,3 +26,17 @@ def voice_for(name: str | None) -> tuple[str, str]:
 
 def is_default(name: str | None) -> bool:
     return voice_for(name) == VOICES[DEFAULT_VOICE]
+
+
+# Languages each voice model can speak, as LiveKit lists them (read 2026-12-08). The voice is only
+# ever told a language its model is listed for. A voice on a model missing from here keeps
+# whatever language it starts in.
+SPEAKS = {
+    "cartesia/sonic-3": ("en", "ar"),
+    "inworld/inworld-tts-2": ("en", "ar"),
+}
+
+
+def speaks(model: str | None, language: str) -> bool:
+    """True when this voice model is listed as speaking this language."""
+    return language in SPEAKS.get((model or "").strip().lower(), ())

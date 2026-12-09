@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { panel } from "@/components/ui";
-import { formatUs } from "@/lib/core/phone";
+import { formatPhone } from "@/lib/core/phone";
 import { requireOrg } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Calls" };
@@ -35,7 +35,7 @@ export default async function Calls() {
               {data.map((c) => (
                 <tr key={c.id}>
                   <td className="p-3">{new Date(c.started_at).toLocaleString("en-US")}</td>
-                  <td className="p-3 font-mono text-[13px] tabular-nums">{c.dialed_e164 ? formatUs(c.dialed_e164) : ""}</td>
+                  <td className="p-3 font-mono text-[13px] tabular-nums">{c.dialed_e164 ? formatPhone(c.dialed_e164) : ""}</td>
                   <td className="p-3 font-mono text-[13px] tabular-nums">{length(c.duration_seconds)}</td>
                   <td className="p-3">{c.outcome ?? ""}</td>
                 </tr>

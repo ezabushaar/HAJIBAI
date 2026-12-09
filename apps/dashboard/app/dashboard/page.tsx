@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { btn, link, panel } from "@/components/ui";
-import { formatUs } from "@/lib/core/phone";
+import { formatPhone } from "@/lib/core/phone";
 import { integrationStatus } from "@/lib/server/env";
 import { loadSetup } from "@/lib/setup";
 import { requireOrg } from "@/lib/supabase/server";
@@ -41,7 +41,7 @@ export default async function Overview() {
         />
         <Stat
           label="Phone number"
-          value={setup.number ? formatUs(setup.number) : "None yet"}
+          value={setup.number ? formatPhone(setup.number) : "None yet"}
           note={setup.number ? "your receptionist line" : "choose one to take calls"}
           href="/dashboard/number"
           small
@@ -50,8 +50,8 @@ export default async function Overview() {
       {setup.number ? (
         <p className="text-sm text-neutral-600">
           {answering
-            ? `Callers reach Hajib on ${formatUs(setup.number)}. To keep your current number, forward it to this line.`
-            : `Your number is ${formatUs(setup.number)}. Calls to it are not answered yet, because the phone service is not switched on.`}{" "}
+            ? `Callers reach Hajib on ${formatPhone(setup.number)}. To keep your current number, forward it to this line.`
+            : `Your number is ${formatPhone(setup.number)}. Calls to it are not answered yet, because the phone service is not switched on.`}{" "}
           <Link href="/dashboard/number" className={link}>Phone number details</Link>
         </p>
       ) : null}

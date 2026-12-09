@@ -4,7 +4,7 @@ import { purchaseNumber } from "@/app/actions/number";
 import { FormError, Notice } from "@/components/notice";
 import { btn, btnQuiet, input, label, link, panel } from "@/components/ui";
 import { canBuyNumber } from "@/lib/core/billing";
-import { formatUs, isUsLocalE164, parseAreaCode, parseState, US_STATES } from "@/lib/core/phone";
+import { formatPhone, isUsLocalE164, parseAreaCode, parseState, US_STATES } from "@/lib/core/phone";
 import type { AvailableNumber } from "@/lib/core/twilio";
 import { integrationStatus } from "@/lib/server/env";
 import { numberSearchReady, numberSetupReady, searchNumbers } from "@/lib/server/provisioning";
@@ -28,7 +28,7 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
         {sp.done ? <Notice tone="ok">Your number is connected.</Notice> : null}
         <div className={`${panel} p-5`}>
           <div className="text-xs text-slate">Your receptionist line</div>
-          <div className="mt-1 font-mono text-3xl font-medium tabular-nums tracking-[-0.02em]">{formatUs(setup.number)}</div>
+          <div className="mt-1 font-mono text-3xl font-medium tabular-nums tracking-[-0.02em]">{formatPhone(setup.number)}</div>
         </div>
         <div className="max-w-2xl space-y-2 text-sm text-neutral-600">
           {integrationStatus().voiceServiceLive ? (
@@ -50,7 +50,7 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
       <section className="space-y-4">
         {heading}
         <FormError code={sp.error} />
-        <Notice tone="warn">{formatUs(setup.openOrder.e164)} is reserved for you and we are finishing the connection.</Notice>
+        <Notice tone="warn">{formatPhone(setup.openOrder.e164)} is reserved for you and we are finishing the connection.</Notice>
         {manager ? (
           <form action={purchaseNumber}>
             <input type="hidden" name="e164" value={setup.openOrder.e164} />
@@ -102,7 +102,7 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
         {heading}
         <div className={`${panel} max-w-xl p-5`}>
           <div className="text-sm text-neutral-600">You picked</div>
-          <div className="mt-1 font-mono text-3xl font-medium tabular-nums tracking-[-0.02em]">{formatUs(confirm)}</div>
+          <div className="mt-1 font-mono text-3xl font-medium tabular-nums tracking-[-0.02em]">{formatPhone(confirm)}</div>
           <p className="mt-3 text-sm text-neutral-600">
             This becomes your organization's line and is included in your subscription. One number per organization, and it cannot be swapped from this page afterwards.
           </p>

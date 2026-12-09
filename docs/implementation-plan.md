@@ -157,3 +157,18 @@ Not verified: the reader has not been run against a real website from production
 - Vercel's login wall does not cover custom domains, so the site is public at hajib.ai as soon as the DNS records exist. The owner was told before pointing it.
 
 - 21:35: the owner added the DNS records and turned on custom SMTP. VERIFIED: Vercel reports both names correctly configured, and https://hajib.ai serves the home page to an outside reader with no login wall. Supabase Site URL and the site's own address setting now say https://hajib.ai. Custom SMTP is on with sender ez@hajib.ai. Not yet verified: that a sign-in email actually arrives.
+
+- 21:40: sign-in tested from https://hajib.ai/login with the owner's own account. VERIFIED in the Supabase auth log: POST /otp answered 200 after 1.6 seconds, action user_recovery_requested, return address https://hajib.ai/auth/callback. The email limit shows 30 an hour (was 2). NOT verified: that the email reached the inbox. The mail connector needed a new sign-in, so the inbox could not be read.
+- 21:45: public DNS for hajib.ai has no mail records at all: no MX, no SPF, no DKIM, no DMARC (Google Public DNS, with a control lookup that did return records). The website records are correct. So ez@hajib.ai cannot receive, and mail sent from it is unauthenticated. Hostinger adds the records with one button when it runs the name servers, which it does here. Owner step.
+
+## Saudi number and Arabic readiness (2026-12-08, late)
+
+The owner asked for a Saudi number to test with. Nothing was bought.
+
+- VERIFIED in the owner's Twilio console: the number search offers no number type for Saudi Arabia, with or without the Voice filter. The same screen offers Local and Toll-free for the United States, so the empty list is the answer and not a broken page.
+- Twilio's guidelines page lists only toll-free 800 numbers for Saudi Arabia and asks for a business registration and a signed letter of authorization. Telnyx lists Saudi numbers: a local one needs a Saudi address with proof, toll-free needs a company registration certificate and an ID, and its terms set a 12 month minimum. No price was seen at a checkout. OPEN QUESTION: which legal entity would hold the number, and whether a toll-free 800 can be reached from outside Saudi Arabia.
+- Speech recognition is `deepgram/nova-3:multi`. Deepgram's language page lists Arabic in the multilingual set and Saudi Arabic as its own code. Left unchanged until an Arabic call is heard.
+- The voice was never told a language. LiveKit's pages say the model default applies when it is not set. Both voice models on offer are listed for English and Arabic. The receptionist now tells the voice the language of each thing it is about to say, by the alphabet of the words: `hajib_agent/lang.py`, used from `Receptionist.tts_node`, which is the one place the greeting and every reply pass through. The words are passed on untouched, the voice is only ever told a language its model is listed for, and a refusal never costs the caller the reply. Tested against the SDK's real default speaking step with a stand-in voice. NOT verified on a call.
+- The emergency rule named 911 for every organization. It now names 911 only for time zones in North America and says "the local emergency number" everywhere else. No other country's number is named, because a wrong emergency number is worse than none.
+- Numbers are shown in their own country's grouping (`formatPhone`). The database already accepted any international number.
+- One login still means one organization, so a second test organization needs a second email address.

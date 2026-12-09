@@ -124,3 +124,21 @@ def test_every_voice_has_a_model_and_an_id():
     for name, (model, voice) in VOICES.items():
         assert name == name.lower() and "/" in model and voice and ":" not in model
     assert voice_for(" Blake ") == VOICES["blake"]
+
+
+def test_the_emergency_number_is_only_named_where_it_is_right():
+    from dataclasses import replace
+
+    from hajib_agent.prompt import emergency_rule
+
+    ctx = resolve_tenant(demo_repository(), DEMO_A_NUMBER)
+    assert isinstance(ctx, TenantContext)
+    for zone in ["America/Indiana/Indianapolis", "America/New_York", "America/Los_Angeles", "US/Eastern", "Pacific/Honolulu", "Canada/Eastern"]:
+        assert "call 911 directly" in build_instructions(replace(ctx.config, timezone=zone)), zone
+    for zone in ["Asia/Riyadh", "Asia/Dubai", "Europe/London", "Africa/Cairo", "Asia/Aden", "Pacific/Auckland", ""]:
+        text = build_instructions(replace(ctx.config, timezone=zone))
+        assert "911" not in text, zone
+        assert "call the local emergency number directly" in text, zone
+    # The rest of the rule is the same everywhere, and no template marker is ever left behind.
+    assert "You are not an emergency service" in emergency_rule("Asia/Riyadh")
+    assert "{" not in build_instructions(replace(ctx.config, timezone="Asia/Riyadh", about=""))

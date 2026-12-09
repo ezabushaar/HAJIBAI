@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { panel } from "@/components/ui";
-import { formatUs } from "@/lib/core/phone";
+import { formatPhone } from "@/lib/core/phone";
 import { adminDb } from "@/lib/server/admin-db";
 import { integrationStatus, isPlatformAdmin } from "@/lib/server/env";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -99,7 +99,7 @@ export default async function Admin() {
                     <td className="p-3">{new Date(o.created_at).toLocaleDateString("en-US")}</td>
                     <td className="p-3">{billing.get(o.id)?.plan ?? "none"}</td>
                     <td className="p-3">{billing.get(o.id)?.status ?? "none"}</td>
-                    <td className="p-3">{numbers.has(o.id) ? formatUs(numbers.get(o.id) as string) : "none"}</td>
+                    <td className="p-3">{numbers.has(o.id) ? formatPhone(numbers.get(o.id) as string) : "none"}</td>
                     <td className="p-3">{live.has(o.id) ? "Live" : "Draft"}</td>
                   </tr>
                 ))}
@@ -117,7 +117,7 @@ export default async function Admin() {
           <ul className={`${panel} mt-3 divide-y divide-neutral-200 text-sm`}>
             {orders.map((o) => (
               <li key={o.id} className="p-3">
-                <span className="font-medium">{formatUs(o.e164)}</span> for {orgName.get(o.organization_id) ?? o.organization_id}: {o.status}
+                <span className="font-medium">{formatPhone(o.e164)}</span> for {orgName.get(o.organization_id) ?? o.organization_id}: {o.status}
                 {o.error ? <span className="text-neutral-600"> ({o.error})</span> : null}
               </li>
             ))}
