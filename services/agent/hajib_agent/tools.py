@@ -209,7 +209,9 @@ class ToolBox:
             },
         )
 
-    def create_message(self, name: str, callback: str, summary: str, urgency: str = "normal") -> ToolResult:
+    def create_message(
+        self, name: str, callback: str, summary: str, urgency: str = "normal", kind: str = "message", details: dict | None = None
+    ) -> ToolResult:
         name, callback, summary = name.strip(), ascii_digits(callback).strip(), summary.strip()
         if not name or not summary or len(name) > 200 or len(summary) > MAX_TEXT:
             return ToolResult(ok=False, data={"reason": "invalid"})
@@ -217,5 +219,65 @@ class ToolBox:
             return ToolResult(ok=False, data={"reason": "invalid_callback"})
         if urgency not in URGENCIES:
             return ToolResult(ok=False, data={"reason": "invalid_urgency"})
-        msg = Message(id="", organization_id=self._org, caller_name=name, callback=callback, summary=summary, urgency=urgency)
+        msg = Message(
+            id="", organization_id=self._org, caller_name=name, callback=callback, summary=summary, urgency=urgency,
+            kind=kind, details=dict(details or {}),
+        )
         return ToolResult(ok=True, data={"message_id": self._repo.save_message(msg)})
+
+    def get_services(self) -> ToolResult:
+        """The organization's services and prices, exactly as the owner wrote them."""
+        load = getattr(self._repo, "services", None)
+        rows = sorted((s for s in (load(self._org) if load else []) if s.active), key=lambda s: (s.position, s.name.lower()))
+        if not rows:
+            return ToolResult(ok=False, data={"reason": "no_menu", "next": "say you are not sure of prices and offer to take a message"})
+        return ToolResult(
+            ok=True,
+            data={
+                "services": [{"name": s.name, "price": s.price or "not listed", "about": s.description} for s in rows[:60]],
+                "next": "quote only a price listed here, in the owner's words. If it says not listed, say so and offer a message",
+            },
+        )
+
+    def request_appointment(self, name: str, callback: str, preferred_time: str, reason: str, service: str = "") -> ToolResult:
+        """An appointment request. Nothing is booked: the owner confirms the time with the caller."""
+        preferred_time, reason, service = " ".join(preferred_time.split()), " ".join(reason.split()), " ".join(service.split())
+        if not preferred_time or len(preferred_time) > 200 or len(service) > 120:
+            return ToolResult(ok=False, data={"reason": "invalid_time", "next": "ask when they would like to come"})
+        summary = f"Appointment request{f' for {service}' if service else ''}: {reason or 'no reason given'}. Prefers {preferred_time}."
+        details = {"preferred_time": preferred_time}
+        if service:
+            details["service"] = service
+        result = self.create_message(name, callback, summary[:MAX_TEXT], "normal", "appointment", details)
+        if result.ok:
+            result.data["next"] = "tell the caller the time is not booked yet and someone will call to confirm it"
+        return result
+
+    def take_order(self, name: str, callback: str, items: list, pickup_time: str, notes: str = "") -> ToolResult:
+        """An order for pickup or delivery. Items are what the caller asked for; prices are not added up here."""
+        clean: list[dict] = []
+        for raw in items or []:
+            if not isinstance(raw, dict):
+                return ToolResult(ok=False, data={"reason": "invalid_items"})
+            item = " ".join(str(raw.get("item", "")).split())
+            try:
+                quantity = int(raw.get("quantity", 1))
+            except (TypeError, ValueError):
+                return ToolResult(ok=False, data={"reason": "invalid_quantity", "item": item})
+            if not item or len(item) > 120 or not 1 <= quantity <= 999:
+                return ToolResult(ok=False, data={"reason": "invalid_quantity" if item else "invalid_items", "item": item})
+            clean.append({"item": item, "quantity": quantity})
+        if not clean or len(clean) > 30:
+            return ToolResult(ok=False, data={"reason": "invalid_items", "next": "ask what they would like"})
+        pickup_time, notes = " ".join(pickup_time.split()), " ".join(notes.split())[:300]
+        if not pickup_time or len(pickup_time) > 200:
+            return ToolResult(ok=False, data={"reason": "invalid_time", "next": "ask when they want to pick it up"})
+        listed = ", ".join(f"{i['quantity']} x {i['item']}" for i in clean)
+        summary = f"Order: {listed}. Pickup {pickup_time}.{f' Notes: {notes}' if notes else ''}"
+        details: dict = {"items": clean, "pickup_time": pickup_time}
+        if notes:
+            details["notes"] = notes
+        result = self.create_message(name, callback, summary[:MAX_TEXT], "normal", "order", details)
+        if result.ok:
+            result.data["next"] = "tell the caller the order is noted and the business will confirm it; do not give a total"
+        return result

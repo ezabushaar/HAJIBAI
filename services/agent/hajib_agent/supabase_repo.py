@@ -22,6 +22,7 @@ from .models import (
     ReceptionistConfig,
     RoutingRule,
     ScheduleException,
+    Service,
     TransferAttempt,
 )
 
@@ -241,6 +242,10 @@ class SupabaseRepository:
             "urgency": message.urgency,
             "status": message.state,
         }
+        if message.kind != "message":
+            # Only sent for the new kinds, so plain messages keep working on a database from before them.
+            row["kind"] = message.kind
+            row["details"] = message.details
         created = self._post("messages", row)
         message.id = str(created[0]["id"]) if created else message.id
         return message.id
@@ -255,8 +260,22 @@ class SupabaseRepository:
                 summary=r["body"],
                 urgency=r["urgency"],
                 state=r["status"],
+                kind=str(r.get("kind") or "message"),
+                details=dict(r.get("details") or {}),
             )
             for r in self._get("messages", organization_id)
+        ]
+
+    def services(self, organization_id: str) -> list[Service]:
+        return [
+            Service(
+                name=str(r["name"]),
+                price=str(r.get("price") or ""),
+                description=str(r.get("description") or ""),
+                position=int(r.get("position") or 0),
+                active=bool(r.get("active", True)),
+            )
+            for r in self._get("services", organization_id)
         ]
 
     def record_transfer_attempt(self, attempt: TransferAttempt) -> None:

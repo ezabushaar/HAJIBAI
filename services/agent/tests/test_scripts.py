@@ -89,6 +89,29 @@ SCRIPTS = [
         ],
     },
     {
+        "name": "an order is read back, then saved for the business to confirm",
+        "number": DEMO_A_NUMBER, "now": OPEN,
+        "caller": ["I'd like two kunafa and a mint tea for pickup at six"],
+        "mood": "calm",
+        "steps": [
+            ("get_services", {}, {"ok": False, "reason": "no_menu"}),
+            ("check_callback", {"callback": "+1 317 555 0123"}, {"ok": True}),
+            ("take_order", {"name": "Test Caller", "callback": "+13175550123", "items": [{"item": "Kunafa", "quantity": 2}, {"item": "Mint tea", "quantity": 1}], "pickup_time": "6 pm"}, {"ok": True}),
+        ],
+        "messages": 1,
+    },
+    {
+        "name": "an appointment is requested, not booked",
+        "number": DEMO_A_NUMBER, "now": CLOSED,
+        "caller": ["Can I come in Saturday morning?"],
+        "mood": "calm",
+        "closed": True,
+        "steps": [
+            ("request_appointment", {"name": "Test Caller", "callback": "3175550123", "preferred_time": "Saturday morning", "reason": "consultation"}, {"ok": True}),
+        ],
+        "messages": 1,
+    },
+    {
         "name": "Friday prayer time comes only from the approved schedule",
         "number": DEMO_A_NUMBER, "now": OPEN,
         "caller": ["متى صلاة الجمعة؟"],

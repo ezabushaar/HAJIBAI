@@ -8,6 +8,7 @@ import { Pager } from "@/components/pager";
 import { SubmitButton } from "@/components/submit-button";
 import { btn, btnSmall, link, panel, pill, segment, segmentItem } from "@/components/ui";
 import { pageCount, pageRange, parsePage } from "@/lib/core/lists";
+import { KIND_LABELS, KIND_NEXT } from "@/lib/core/menu";
 import { formatPhone } from "@/lib/core/phone";
 import { requireOrg } from "@/lib/supabase/server";
 
@@ -25,7 +26,7 @@ export default async function Messages({ searchParams }: { searchParams: Promise
   const { supabase } = await requireOrg();
   const base = supabase
     .from("messages")
-    .select("id, caller_name, callback_phone, callback_email, body, urgency, status, created_at", { count: "exact" })
+    .select("id, caller_name, callback_phone, callback_email, body, urgency, status, created_at, kind", { count: "exact" })
     .order("created_at", { ascending: false });
   const { data, count } = await (view === "done" ? base.eq("status", "done") : base.neq("status", "done")).range(...pageRange(page));
   const pages = pageCount(count);
@@ -90,6 +91,7 @@ export default async function Messages({ searchParams }: { searchParams: Promise
                         <span className="font-semibold" dir="auto">{m.caller_name || "Unknown caller"}</span>
                         {m.status === "new" ? <span className={pill.live}>New</span> : null}
                         {m.urgency === "urgent" ? <span className={pill.danger}>Urgent</span> : null}
+                        {KIND_LABELS[m.kind ?? ""] ? <span className={pill.idle}>{KIND_LABELS[m.kind ?? ""]}</span> : null}
                       </div>
                       <time className="text-xs text-neutral-600" dateTime={m.created_at}>
                         {new Date(m.created_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
@@ -99,6 +101,7 @@ export default async function Messages({ searchParams }: { searchParams: Promise
                   </div>
                 </div>
                 <p className="mt-3 rounded-lg bg-neutral-50 px-4 py-3 text-[15px] leading-relaxed" dir="auto">{m.body}</p>
+                {KIND_NEXT[m.kind ?? ""] ? <p className="mt-2 text-xs text-slate">{KIND_NEXT[m.kind ?? ""]}</p> : null}
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap gap-2">
                     {m.callback_phone ? (

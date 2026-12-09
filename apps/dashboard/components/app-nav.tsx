@@ -228,6 +228,7 @@ const ICONS = {
   card: "M3 6h18v12H3zM3 10h18M7 15h4",
   shield: "M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z",
   menu: "M4 7h16M4 12h16M4 17h16",
+  tag: "M3 12V4h8l10 10-8 8zM7.5 8.5h.01",
   close: "M6 6l12 12M18 6 6 18",
 };
 

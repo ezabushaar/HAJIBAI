@@ -22,6 +22,9 @@ const ERRORS: Record<string, string> = {
   number: "That does not look like a phone number. Type it with the area code, or starting with +.",
   reason: "Give the call reason a name and say what to ask.",
   reason_full: "You have the most call reasons allowed (20). Remove one first.",
+  holiday: "Tick at least one holiday.",
+  service: "Give the service a name. Prices can be up to 60 characters, descriptions up to 300.",
+  service_full: "You have the most services allowed (200). Remove one first.",
   input: "Check the name and time zone, then try again.",
   exists: "This account already belongs to an organization.",
   failed: "That did not save. Try again.",
@@ -68,6 +71,8 @@ const SAVED: Record<string, string> = {
   about: "Description saved.",
   timezone: "Time zone saved.",
   handling: "Call handling saved.",
+  service: "Service saved.",
+  holidays: "Holidays added as closed days. Check the Islamic dates against your local announcement.",
   emails_on: "Saved. You get an email after each call.",
   emails_off: "Saved. Call emails are off.",
 };

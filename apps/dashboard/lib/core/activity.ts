@@ -8,6 +8,7 @@ const LABELS: Record<string, string> = {
   "receptionist.unpublished": "Took the receptionist offline",
   "settings.changed": "Changed receptionist settings",
   "hours.changed": "Changed opening hours",
+  "menu.changed": "Changed the service menu",
   "knowledge.added": "Added an answer",
   "knowledge.approved": "Approved an answer",
   "knowledge.edited": "Edited an answer",

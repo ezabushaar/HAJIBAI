@@ -93,6 +93,17 @@ class Message:
     summary: str
     urgency: str
     state: str = "new"
+    kind: str = "message"  # message, appointment or order
+    details: dict = field(default_factory=dict)  # preferred time, or items and a pickup time
+
+
+@dataclass(frozen=True)
+class Service:
+    name: str
+    price: str  # the owner's own words, such as "$25" or "from $40"
+    description: str = ""
+    position: int = 0
+    active: bool = True
 
 
 @dataclass(frozen=True)

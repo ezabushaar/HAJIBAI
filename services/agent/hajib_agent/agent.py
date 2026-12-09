@@ -16,6 +16,7 @@ import time
 from datetime import date, datetime, timezone
 
 from livekit import api, rtc
+from pydantic import BaseModel
 from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunContext, cli, function_tool
 
 from .calls import SUMMARY_INSTRUCTIONS, Transcript, choose_greeting, closed_now, goodbye_for
@@ -132,6 +133,13 @@ def set_voice_language(tts: object, language: str) -> bool:
     return True
 
 
+class OrderLine(BaseModel):
+    """One line of an order: what the caller asked for and how many."""
+
+    item: str
+    quantity: int
+
+
 class Receptionist(Agent):
     def __init__(self, box: ToolBox, instructions: str, end_call=None, on_name=None) -> None:
         super().__init__(instructions=instructions)
@@ -210,6 +218,32 @@ class Receptionist(Agent):
     async def create_message(self, context: RunContext, name: str, callback: str, summary: str, urgency: str) -> str:
         """Save a message for staff. urgency is normal or urgent. Callback is a phone number or email."""
         result = self._box.create_message(name, callback, summary, urgency)
+        if result.ok and self._on_name is not None:
+            self._on_name(name)
+        return _speak(result)
+
+    @function_tool
+    async def get_services(self, context: RunContext) -> str:
+        """The organization's services or menu with prices, exactly as the owner wrote them. Use it for any price question before searching knowledge."""
+        return _speak(self._box.get_services())
+
+    @function_tool
+    async def request_appointment(
+        self, context: RunContext, name: str, callback: str, preferred_time: str, reason: str, service: str
+    ) -> str:
+        """Save an appointment request after check_callback. preferred_time is the caller's words, such as Friday afternoon. service may be empty. Nothing is booked: the owner confirms."""
+        result = self._box.request_appointment(name, callback, preferred_time, reason, service)
+        if result.ok and self._on_name is not None:
+            self._on_name(name)
+        return _speak(result)
+
+    @function_tool
+    async def take_order(
+        self, context: RunContext, name: str, callback: str, items: list[OrderLine], pickup_time: str, notes: str
+    ) -> str:
+        """Save an order after reading it back and after check_callback. items is a list of objects with item and quantity. pickup_time is the caller's words. notes may be empty."""
+        lines = [i.model_dump() if isinstance(i, BaseModel) else i for i in items]
+        result = self._box.take_order(name, callback, lines, pickup_time, notes)
         if result.ok and self._on_name is not None:
             self._on_name(name)
         return _speak(result)

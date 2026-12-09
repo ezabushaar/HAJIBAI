@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { toE164 } from "@/lib/core/phone";
 import { greetingProblem } from "@/lib/core/greeting";
 import { isTimeZone } from "@/lib/core/timezone";
+import { holidayByKey } from "@/lib/core/holidays";
 import { isPersona, isSpeed } from "@/lib/core/personas";
 import { isVoice } from "@/lib/core/voices";
 import { canManage, requireOrg, supabaseServer } from "@/lib/supabase/server";
@@ -176,6 +177,38 @@ export async function addClosure(formData: FormData) {
   if (error) redirect(`${HOURS}?error=failed`);
   refresh();
   redirect(HOURS);
+}
+
+// Holiday presets: each ticked holiday becomes a closed day for every schedule. The date is worked
+// out again here from the holiday's key, so nothing typed in the browser sets it.
+export async function addHolidays(formData: FormData) {
+  const { supabase, org } = await manager(formData, HOURS);
+  const picked = [...new Set(formData.getAll("holiday").map(String))].slice(0, 40);
+  const holidays = picked.map(holidayByKey).filter((h): h is NonNullable<typeof h> => !!h);
+  if (!holidays.length) redirect(`${HOURS}?error=holiday`);
+  const { data: existing } = await supabase
+    .from("schedule_exceptions")
+    .select("on_date")
+    .eq("organization_id", org.id)
+    .eq("label", "")
+    .in("on_date", holidays.map((h) => h.date));
+  const taken = new Set((existing ?? []).map((r) => String(r.on_date)));
+  const rows = holidays
+    .filter((h) => !taken.has(h.date))
+    .map((h) => ({
+      organization_id: org.id,
+      on_date: h.date,
+      label: "",
+      closed: true,
+      note: h.estimated ? `${h.name} (estimated date)` : h.name,
+      greeting: "",
+    }));
+  if (rows.length) {
+    const { error } = await supabase.from("schedule_exceptions").insert(rows);
+    if (error) redirect(`${HOURS}?error=failed`);
+  }
+  refresh();
+  redirect(`${HOURS}?saved=holidays`);
 }
 
 export async function removeClosure(formData: FormData) {

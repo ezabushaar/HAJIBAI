@@ -60,6 +60,14 @@ def emergency_rule(timezone: str) -> str:
     )
 
 
+BOOKINGS = """
+Prices, appointments and orders:
+- For a price, call get_services first. Quote a price only as it is written there. Never add up a total or work out a discount.
+- For an appointment, ask what it is for and when they would like to come, then call check_callback and request_appointment. Say the time is not booked yet and someone will call to confirm it.
+- For an order, take each item and how many, and when they want to pick it up. Read the whole order back and ask if it is right, then call check_callback and take_order. Say the business will confirm it.
+""".strip()
+
+
 _LANGUAGE_NAMES = {"en": "English", "ar": "Arabic"}
 
 
@@ -119,6 +127,6 @@ def build_instructions(
     return (
         f"You answer phone calls for {config.organization_name}.\n"
         f"Your opening line is: {config.greeting}\n"
-        f"Languages you support: {langs}.\n\n{rules}\n\n{PHONE_STYLE}{language_rule(config.languages)}"
+        f"Languages you support: {langs}.\n\n{rules}\n\n{PHONE_STYLE}\n\n{BOOKINGS}{language_rule(config.languages)}"
         f"{CLOSED_NOW if closed_now else ''}{style}{about_block}{_reasons_block(reasons)}"
     )

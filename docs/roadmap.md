@@ -70,7 +70,7 @@ Status: `todo`, `doing`, `done`.
 | 40 | Knowledge freshness: re-read the website weekly and show what changed | A | todo |
 | 41 | Per-organization vocabulary (product names, staff names) passed to speech recognition | A | done |
 | 42 | Spell-back of phone numbers and names before saving a message | A | done |
-| 43 | Holiday calendar presets (US federal, Islamic holidays) as one-tap closures | A | todo |
+| 43 | Holiday calendar presets (US federal, Islamic holidays) as one-tap closures | A | done |
 | 44 | After-hours mode: different greeting and message-only flow | A | done |
 | 45 | Language choice: always English, always Arabic, or follow the caller | A | done |
 | 46 | Agent test suite of scripted conversations run on every change | A | done |
@@ -83,9 +83,9 @@ Status: `todo`, `doing`, `done`.
 
 | # | Item | Tier | Status |
 |---|------|------|--------|
-| 51 | Appointment requests: the receptionist collects a preferred time and the owner confirms | A | todo |
-| 52 | Order taking for restaurants and wholesale: items, quantities, pickup time | A | todo |
-| 53 | Service menu with prices the receptionist can quote | A | todo |
+| 51 | Appointment requests: the receptionist collects a preferred time and the owner confirms | A | done |
+| 52 | Order taking for restaurants and wholesale: items, quantities, pickup time | A | done |
+| 53 | Service menu with prices the receptionist can quote | A | done |
 | 54 | Warm transfer to staff with a whisper of who is calling | B | todo |
 | 55 | Transfer rules by time of day and by reason | A | todo |
 | 56 | Voicemail fallback when a transfer is not answered | A | todo |
