@@ -16,11 +16,16 @@ const isRealDate = (value: string) => {
   const parsed = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 };
-const where = (formData: FormData) => (formData.get("from") === "onboarding" ? "/onboarding" : "/dashboard/settings");
+// The Receptionist settings are split into tabs. Each action sends the person back to the tab its
+// form lives on, so a problem or a "saved" note appears next to what they just changed.
+const SETTINGS = "/dashboard/settings";
+const HOURS = "/dashboard/settings/hours";
+const CALLS = "/dashboard/settings/calls";
+const where = (formData: FormData, page = SETTINGS) => (formData.get("from") === "onboarding" ? "/onboarding" : page);
 
-async function manager(formData: FormData) {
+async function manager(formData: FormData, page = SETTINGS) {
   const ctx = await requireOrg();
-  if (!canManage(ctx.org.role)) redirect(`${where(formData)}?error=role`);
+  if (!canManage(ctx.org.role)) redirect(`${where(formData, page)}?error=role`);
   return ctx;
 }
 
@@ -43,7 +48,10 @@ export async function createOrg(formData: FormData) {
     redirect(`/onboarding?error=${code}`);
   }
   refresh();
-  redirect("/onboarding");
+  // The website typed on the first screen is carried to the next step, where it is read once the
+  // owner confirms it is theirs.
+  const site = String(formData.get("website") ?? "").trim().slice(0, 300);
+  redirect(site ? `/onboarding?site=${encodeURIComponent(site)}` : "/onboarding");
 }
 
 // Step two of setup: the greeting, and optionally a first set of opening hours.
@@ -84,7 +92,7 @@ export async function saveBasics(formData: FormData) {
     }
   }
   refresh();
-  redirect(where(formData));
+  redirect(formData.get("from") === "onboarding" ? "/onboarding" : `${SETTINGS}?saved=${formData.get("intent") === "live" ? "live" : "draft"}`);
 }
 
 export async function setLive(formData: FormData) {
@@ -117,28 +125,30 @@ export async function addAnswer(formData: FormData) {
 }
 
 export async function addHours(formData: FormData) {
-  const { supabase, org } = await manager(formData);
+  const { supabase, org } = await manager(formData, HOURS);
   const weekday = Number(formData.get("weekday"));
   const opens = String(formData.get("opens") ?? "");
   const closes = String(formData.get("closes") ?? "");
   const label = String(formData.get("label") ?? "").trim().slice(0, 40) || "Office";
   if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6 || !TIME.test(opens) || !TIME.test(closes) || opens >= closes) {
-    redirect("/dashboard/settings?error=hours");
+    redirect(`${HOURS}?error=hours`);
   }
   await supabase.from("hours_windows").insert({ organization_id: org.id, label, weekday, opens, closes });
   refresh();
+  redirect(HOURS);
 }
 
 export async function removeHours(formData: FormData) {
-  const { supabase } = await manager(formData);
+  const { supabase } = await manager(formData, HOURS);
   await supabase.from("hours_windows").delete().eq("id", String(formData.get("id")));
   refresh();
+  redirect(HOURS);
 }
 
 // A dated change to the regular week: closed all day, or open for special hours. An empty label
 // means it covers every schedule the organization has.
 export async function addClosure(formData: FormData) {
-  const { supabase, org } = await manager(formData);
+  const { supabase, org } = await manager(formData, HOURS);
   const on_date = String(formData.get("on_date") ?? "");
   const label = String(formData.get("label") ?? "").trim().slice(0, 40);
   const note = String(formData.get("note") ?? "").trim().slice(0, 120);
@@ -147,7 +157,7 @@ export async function addClosure(formData: FormData) {
   const opens = String(formData.get("opens") ?? "");
   const closes = String(formData.get("closes") ?? "");
   if (!isRealDate(on_date) || (special && !(TIME.test(opens) && TIME.test(closes) && opens < closes))) {
-    redirect("/dashboard/settings?error=date");
+    redirect(`${HOURS}?error=date`);
   }
   // One entry per schedule per day, so a new one replaces the old instead of arguing with it.
   await supabase.from("schedule_exceptions").delete().eq("organization_id", org.id).eq("on_date", on_date).eq("label", label);
@@ -161,52 +171,57 @@ export async function addClosure(formData: FormData) {
     opens: special ? opens : null,
     closes: special ? closes : null,
   });
-  if (error) redirect("/dashboard/settings?error=failed");
+  if (error) redirect(`${HOURS}?error=failed`);
   refresh();
+  redirect(HOURS);
 }
 
 export async function removeClosure(formData: FormData) {
-  const { supabase } = await manager(formData);
+  const { supabase } = await manager(formData, HOURS);
   await supabase.from("schedule_exceptions").delete().eq("id", String(formData.get("id")));
   refresh();
+  redirect(HOURS);
 }
 
 // Opening hours and "today" are read in this time zone, so a wrong one gives callers wrong answers.
 export async function setTimezone(formData: FormData) {
-  const { supabase, org } = await manager(formData);
+  const { supabase, org } = await manager(formData, HOURS);
   const timezone = String(formData.get("timezone") ?? "");
-  if (!isTimeZone(timezone)) redirect("/dashboard/settings?error=timezone");
+  if (!isTimeZone(timezone)) redirect(`${HOURS}?error=timezone`);
   const { error } = await supabase
     .from("receptionist_configs")
     .update({ timezone, updated_at: new Date().toISOString() })
     .eq("organization_id", org.id);
-  if (error) redirect("/dashboard/settings?error=failed");
+  if (error) redirect(`${HOURS}?error=failed`);
   refresh();
+  redirect(`${HOURS}?saved=timezone`);
 }
 
 // The voice callers hear. Only the short name is stored. The voice agent maps it to a real voice.
 export async function setVoice(formData: FormData) {
-  const { supabase, org } = await manager(formData);
+  const { supabase, org } = await manager(formData, SETTINGS);
   const voice = String(formData.get("voice") ?? "");
-  if (!isVoice(voice)) redirect("/dashboard/settings?error=voice");
+  if (!isVoice(voice)) redirect(`${SETTINGS}?error=voice`);
   const { error } = await supabase
     .from("receptionist_configs")
     .update({ voice, updated_at: new Date().toISOString() })
     .eq("organization_id", org.id);
-  if (error) redirect("/dashboard/settings?error=failed");
+  if (error) redirect(`${SETTINGS}?error=failed`);
   refresh();
+  redirect(`${SETTINGS}?saved=voice#voice`);
 }
 
 // A few sentences about the business, in the owner's own words. The receptionist may use them.
 export async function saveAbout(formData: FormData) {
-  const { supabase, org } = await manager(formData);
+  const { supabase, org } = await manager(formData, SETTINGS);
   const about = String(formData.get("about") ?? "").trim().slice(0, 1200);
   const { error } = await supabase
     .from("receptionist_configs")
     .update({ about, updated_at: new Date().toISOString() })
     .eq("organization_id", org.id);
-  if (error) redirect("/dashboard/settings?error=failed");
+  if (error) redirect(`${SETTINGS}?error=failed`);
   refresh();
+  redirect(`${SETTINGS}?saved=about#about`);
 }
 
 export async function setMessageStatus(formData: FormData) {
@@ -220,11 +235,11 @@ export async function setMessageStatus(formData: FormData) {
 
 // How calls are handled: transcripts, silence, length, goodbye and the after-hours greeting.
 export async function saveCallHandling(formData: FormData) {
-  const { supabase, org } = await manager(formData);
+  const { supabase, org } = await manager(formData, CALLS);
   const silence = Number(formData.get("silence_seconds"));
   const minutes = Number(formData.get("max_call_minutes"));
   if (!Number.isInteger(silence) || silence < 10 || silence > 300 || !Number.isInteger(minutes) || minutes < 2 || minutes > 60) {
-    redirect("/dashboard/settings?error=limits");
+    redirect(`${CALLS}?error=limits`);
   }
   const { error } = await supabase
     .from("receptionist_configs")
@@ -237,41 +252,46 @@ export async function saveCallHandling(formData: FormData) {
       updated_at: new Date().toISOString(),
     })
     .eq("organization_id", org.id);
-  if (error) redirect("/dashboard/settings?error=failed");
+  if (error) redirect(`${CALLS}?error=failed`);
   refresh();
+  redirect(`${CALLS}?saved=handling`);
 }
 
 // A number the receptionist will not answer. Accepts US numbers typed any way, or + and digits.
 export async function blockNumber(formData: FormData) {
-  const { supabase, org } = await manager(formData);
+  const { supabase, org } = await manager(formData, CALLS);
   const e164 = toE164(String(formData.get("number") ?? ""));
-  if (!e164) redirect("/dashboard/settings?error=number");
+  if (!e164) redirect(`${CALLS}?error=number`);
   const note = String(formData.get("note") ?? "").trim().slice(0, 120);
   const { error } = await supabase.from("blocked_numbers").insert({ organization_id: org.id, e164, note });
-  if (error && error.code !== "23505") redirect("/dashboard/settings?error=failed");
+  if (error && error.code !== "23505") redirect(`${CALLS}?error=failed`);
   refresh();
+  redirect(CALLS);
 }
 
 export async function unblockNumber(formData: FormData) {
-  const { supabase, org } = await manager(formData);
+  const { supabase, org } = await manager(formData, CALLS);
   await supabase.from("blocked_numbers").delete().eq("organization_id", org.id).eq("id", String(formData.get("id")));
   refresh();
+  redirect(CALLS);
 }
 
 export async function addCallReason(formData: FormData) {
-  const { supabase, org } = await manager(formData);
+  const { supabase, org } = await manager(formData, CALLS);
   const title = String(formData.get("title") ?? "").trim().slice(0, 80);
   const instructions = String(formData.get("instructions") ?? "").trim().slice(0, 1000);
-  if (!title || !instructions) redirect("/dashboard/settings?error=reason");
+  if (!title || !instructions) redirect(`${CALLS}?error=reason`);
   const { count } = await supabase.from("call_reasons").select("id", { count: "exact", head: true });
   const { error } = await supabase.from("call_reasons").insert({ organization_id: org.id, title, instructions, position: count ?? 0 });
-  if (error) redirect("/dashboard/settings?error=reason_full");
+  if (error) redirect(`${CALLS}?error=reason_full`);
   refresh();
+  redirect(CALLS);
 }
 
 export async function removeCallReason(formData: FormData) {
-  const { supabase, org } = await manager(formData);
+  const { supabase, org } = await manager(formData, CALLS);
   await supabase.from("call_reasons").delete().eq("organization_id", org.id).eq("id", String(formData.get("id")));
   refresh();
+  redirect(CALLS);
 }
 

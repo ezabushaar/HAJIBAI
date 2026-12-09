@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { openPortal, startCheckout } from "@/app/actions/billing";
+import { SubmitButton } from "@/components/submit-button";
 import { FormError, Notice } from "@/components/notice";
 import { btn, btnQuiet, panel } from "@/components/ui";
 import { integrationStatus } from "@/lib/server/env";
@@ -30,7 +31,7 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
   const ready = integrationStatus().billingReady;
   return (
     <section className="max-w-2xl space-y-4">
-      <h1 className="text-xl font-semibold tracking-tight">Billing</h1>
+      <h1 className="text-2xl font-semibold tracking-[-0.02em]">Billing</h1>
       <FormError code={sp.error} />
       {billing?.plan === "pilot" ? (
         <Notice>Your organization is on the pilot plan. There is nothing to pay here.</Notice>
@@ -47,7 +48,7 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
           {manager && ready ? (
             <form action={startCheckout}>
               <input type="hidden" name="from" value="billing" />
-              <button className={btn}>Subscribe now</button>
+              <SubmitButton className={btn} pendingText="Opening checkout...">Subscribe now</SubmitButton>
             </form>
           ) : null}
         </div>
@@ -74,7 +75,7 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
             ready ? (
               <form action={startCheckout}>
                 <input type="hidden" name="from" value="billing" />
-                <button className={btn}>Subscribe</button>
+                <SubmitButton className={btn} pendingText="Opening checkout...">Subscribe</SubmitButton>
               </form>
             ) : (
               <Notice>Billing is not open yet. Nothing is charged until it is.</Notice>
@@ -82,7 +83,7 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
           ) : null}
           {manager && billing?.stripe_customer_id ? (
             <form action={openPortal}>
-              <button className={btnQuiet}>Manage card, invoices and cancellation</button>
+              <SubmitButton className={btnQuiet} pendingText="Opening...">Manage card, invoices and cancellation</SubmitButton>
             </form>
           ) : null}
         </div>

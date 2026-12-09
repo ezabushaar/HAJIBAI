@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { addNote, answerGap, dismissGap, readSite, removePiece, removeSource, setApproval } from "@/app/actions/knowledge";
 import { addAnswer } from "@/app/actions/settings";
+import { SubmitButton } from "@/components/submit-button";
 import { FormError, Notice } from "@/components/notice";
 import { btn, btnQuiet, btnSmall, input, label, panel, pill } from "@/components/ui";
 import { canManage, requireOrg } from "@/lib/supabase/server";
@@ -36,7 +37,7 @@ function Decide({ approve, text, fields }: { approve: boolean; text: string; fie
     <form action={setApproval}>
       {Object.entries(fields).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
       <input type="hidden" name="approve" value={approve ? "1" : "0"} />
-      <button className={btnSmall}>{text}</button>
+      <SubmitButton className={btnSmall} pendingText="Saving...">{text}</SubmitButton>
     </form>
   );
 }
@@ -44,9 +45,9 @@ function Decide({ approve, text, fields }: { approve: boolean; text: string; fie
 function Piece({ item, canEdit, title }: { item: Item; canEdit: boolean; title: "none" | "small" | "strong" }) {
   return (
     <li className="space-y-2 p-3">
-      {title === "small" ? <div className="text-xs text-slate">{item.question}</div> : null}
-      {title === "strong" ? <div className="text-sm font-medium">{item.question}</div> : null}
-      <p className="whitespace-pre-line text-sm">{item.answer}</p>
+      {title === "small" ? <div dir="auto" className="text-xs text-slate">{item.question}</div> : null}
+      {title === "strong" ? <div dir="auto" className="text-sm font-medium">{item.question}</div> : null}
+      <p dir="auto" className="whitespace-pre-line text-sm">{item.answer}</p>
       <div className="flex flex-wrap items-center gap-2">
         <Status approved={item.approved} />
         {canEdit ? (
@@ -54,7 +55,7 @@ function Piece({ item, canEdit, title }: { item: Item; canEdit: boolean; title: 
             <Decide approve={!item.approved} text={item.approved ? "Withdraw" : "Approve"} fields={{ piece: item.id }} />
             <form action={removePiece}>
               <input type="hidden" name="piece" value={item.id} />
-              <button className={btnSmall}>Remove</button>
+              <SubmitButton className={btnSmall} pendingText="Removing...">Remove</SubmitButton>
             </form>
           </>
         ) : null}
@@ -91,7 +92,7 @@ export default async function Knowledge({ searchParams }: { searchParams: Promis
       <FormError code={sp.error} />
 
       <section>
-        <h1 className="text-xl font-semibold tracking-[-0.02em]">Knowledge</h1>
+        <h1 className="text-2xl font-semibold tracking-[-0.02em]">Knowledge</h1>
         <p className="mt-1 max-w-2xl text-sm text-neutral-600">
           Everything your receptionist may say comes from here, and only the approved parts. Right now{" "}
           <span className="font-mono text-[13px] text-carbon">{approved}</span> of{" "}
@@ -110,7 +111,7 @@ export default async function Knowledge({ searchParams }: { searchParams: Promis
             {gaps.data.map((gap) => (
               <li key={gap.id} className={`${panel} p-4`}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <div className="font-medium">{gap.question}</div>
+                  <div dir="auto" className="font-medium">{gap.question}</div>
                   <div className="font-mono text-xs text-slate">asked {gap.times} {gap.times === 1 ? "time" : "times"}</div>
                 </div>
                 {canEdit ? (
@@ -118,12 +119,12 @@ export default async function Knowledge({ searchParams }: { searchParams: Promis
                     <form action={answerGap} className="flex min-w-64 flex-1 flex-wrap items-start gap-2">
                       <input type="hidden" name="gap" value={gap.id} />
                       <label htmlFor={`answer-${gap.id}`} className="sr-only">Answer</label>
-                      <textarea id={`answer-${gap.id}`} name="answer" required maxLength={1000} rows={2} placeholder="The answer you want callers to hear" className={`${input} min-w-64 flex-1`} />
-                      <button className={btn}>Save answer</button>
+                      <textarea dir="auto" id={`answer-${gap.id}`} name="answer" required maxLength={1000} rows={2} placeholder="The answer you want callers to hear" className={`${input} min-w-64 flex-1`} />
+                      <SubmitButton className={btn} pendingText="Saving...">Save answer</SubmitButton>
                     </form>
                     <form action={dismissGap}>
                       <input type="hidden" name="gap" value={gap.id} />
-                      <button className={btnQuiet}>Not needed</button>
+                      <SubmitButton className={btnQuiet} pendingText="Saving...">Not needed</SubmitButton>
                     </form>
                   </div>
                 ) : null}
@@ -152,7 +153,7 @@ export default async function Knowledge({ searchParams }: { searchParams: Promis
                 <label htmlFor="url" className={label}>Website address</label>
                 <input id="url" name="url" required maxLength={300} inputMode="url" autoCapitalize="none" autoCorrect="off" placeholder="example.com" className={`${input} mt-1`} />
               </div>
-              <button className={btn}>Read my website</button>
+              <SubmitButton className={btn} pendingText="Reading your website...">Read my website</SubmitButton>
             </div>
             <label className="flex items-start gap-2 text-sm text-neutral-700">
               <input type="checkbox" name="mine" required className="mt-1 h-4 w-4 accent-carbon" />
@@ -183,11 +184,11 @@ export default async function Knowledge({ searchParams }: { searchParams: Promis
                     <form action={readSite}>
                       <input type="hidden" name="url" value={source.url ?? ""} />
                       <input type="hidden" name="mine" value="on" />
-                      <button className={btnSmall}>Read again</button>
+                      <SubmitButton className={btnSmall} pendingText="Reading...">Read again</SubmitButton>
                     </form>
                     <form action={removeSource}>
                       <input type="hidden" name="source" value={source.id} />
-                      <button className={btnSmall}>Remove</button>
+                      <SubmitButton className={btnSmall} pendingText="Removing...">Remove</SubmitButton>
                     </form>
                   </div>
                 ) : null}
@@ -233,12 +234,12 @@ export default async function Knowledge({ searchParams }: { searchParams: Promis
         {canEdit ? (
           <form action={addNote} className="mt-4 space-y-2">
             <label htmlFor="note-title" className={label}>Title</label>
-            <input id="note-title" name="title" required maxLength={120} placeholder="Returns policy" className={input} />
+            <input id="note-title" dir="auto" name="title" required maxLength={120} placeholder="Returns policy" className={input} />
             <label htmlFor="note-text" className={label}>Text</label>
-            <textarea id="note-text" name="text" required rows={5} maxLength={40000} className={input} />
+            <textarea dir="auto" id="note-text" name="text" required rows={5} maxLength={40000} className={input} />
             <div className="flex flex-wrap gap-3 pt-1">
-              <button name="intent" value="approve" className={btn}>Save and approve</button>
-              <button name="intent" value="draft" className={btnQuiet}>Save as draft</button>
+              <SubmitButton name="intent" value="approve" className={btn} pendingText="Saving...">Save and approve</SubmitButton>
+              <SubmitButton name="intent" value="draft" className={btnQuiet} pendingText="Saving...">Save as draft</SubmitButton>
             </div>
           </form>
         ) : null}
@@ -251,7 +252,7 @@ export default async function Knowledge({ searchParams }: { searchParams: Promis
                 {canEdit ? (
                   <form action={removeSource}>
                     <input type="hidden" name="source" value={source.id} />
-                    <button className={btnSmall}>Remove note</button>
+                    <SubmitButton className={btnSmall} pendingText="Removing...">Remove note</SubmitButton>
                   </form>
                 ) : null}
               </div>
@@ -274,12 +275,12 @@ export default async function Knowledge({ searchParams }: { searchParams: Promis
         {canEdit ? (
           <form action={addAnswer} className="mt-4 space-y-2">
             <label htmlFor="question" className={label}>Question</label>
-            <input id="question" name="question" required maxLength={300} placeholder="Where are you located?" className={input} />
+            <input id="question" dir="auto" name="question" required maxLength={300} placeholder="Where are you located?" className={input} />
             <label htmlFor="answer" className={label}>Answer</label>
-            <textarea id="answer" name="answer" required maxLength={1000} rows={2} placeholder="The answer you want callers to hear" className={input} />
+            <textarea dir="auto" id="answer" name="answer" required maxLength={1000} rows={2} placeholder="The answer you want callers to hear" className={input} />
             <div className="flex flex-wrap gap-3 pt-1">
-              <button name="intent" value="approve" className={btn}>Save and approve</button>
-              <button name="intent" value="draft" className={btnQuiet}>Save as draft</button>
+              <SubmitButton name="intent" value="approve" className={btn} pendingText="Saving...">Save and approve</SubmitButton>
+              <SubmitButton name="intent" value="draft" className={btnQuiet} pendingText="Saving...">Save as draft</SubmitButton>
             </div>
           </form>
         ) : null}

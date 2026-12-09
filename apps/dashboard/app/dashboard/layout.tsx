@@ -1,52 +1,56 @@
-import Link from "next/link";
-import { CompactMark } from "@/components/brand-mark";
 import { signOut } from "@/app/actions/auth";
-import { isPlatformAdmin } from "@/lib/server/env";
+import { AppNav, type NavItem } from "@/components/app-nav";
 import { TrialCard } from "@/components/trial-card";
+import { isPlatformAdmin } from "@/lib/server/env";
 import { loadSetup } from "@/lib/setup";
 import { requireOrg } from "@/lib/supabase/server";
 
-const NAV: Array<[string, string]> = [
-  ["/dashboard", "Overview"],
-  ["/dashboard/messages", "Messages"],
-  ["/dashboard/calls", "Calls"],
-  ["/dashboard/settings", "Receptionist"],
-  ["/dashboard/knowledge", "Knowledge"],
-  ["/dashboard/number", "Phone number"],
-  ["/dashboard/billing", "Billing"],
-];
-
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { org, user, supabase } = await requireOrg();
-  const setup = await loadSetup(supabase);
+  const [setup, unread] = await Promise.all([
+    loadSetup(supabase),
+    supabase.from("messages").select("id", { count: "exact", head: true }).eq("status", "new"),
+  ]);
   // The platform owner gets a way into the platform page. Nobody else sees that it exists.
   const platformAdmin = isPlatformAdmin(user.email);
+  const items: NavItem[] = [
+    { href: "/dashboard", label: "Overview", icon: "home" },
+    { href: "/dashboard/messages", label: "Messages", icon: "inbox", badge: unread.count ?? 0 },
+    { href: "/dashboard/calls", label: "Calls", icon: "phone" },
+    { href: "/dashboard/settings", label: "Receptionist", icon: "voice" },
+    { href: "/dashboard/knowledge", label: "Knowledge", icon: "book" },
+    { href: "/dashboard/number", label: "Phone number", icon: "hash" },
+    { href: "/dashboard/billing", label: "Billing", icon: "card" },
+  ];
+  const trialEnded = setup.trial.onTrial && !setup.trial.active;
   return (
-    <div className="mx-auto max-w-5xl px-6 py-6">
-      <header className="mb-8 border-b border-neutral-200 pb-4">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <Link href="/dashboard" aria-label="HAJIB.AI" className="p-1">
-              <CompactMark className="h-5 w-auto text-carbon" />
-            </Link>
-            <div className="border-s border-neutral-200 ps-4">
-              <div className="font-semibold tracking-[-0.01em]">{org.name}</div>
-              <div className="text-xs text-slate">Voice receptionist</div>
-            </div>
-          </div>
-          <form action={signOut}>
-            <button className="text-sm text-neutral-600 underline-offset-2 hover:text-carbon hover:underline">Sign out</button>
+    <div className="min-h-screen bg-white">
+      <a
+        href="#main"
+        className="sr-only z-[60] rounded-md bg-carbon px-3 py-2 text-sm text-white focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
+      >
+        Skip to content
+      </a>
+      <AppNav
+        orgName={org.name}
+        items={items}
+        admin={platformAdmin}
+        trial={<TrialCard trial={setup.trial} compact />}
+        account={
+          <form action={signOut} className="flex items-center justify-between gap-2 px-1 text-xs">
+            <span className="min-w-0 truncate text-slate">{user.email}</span>
+            <button className="shrink-0 rounded px-1 py-0.5 text-neutral-700 underline-offset-2 hover:text-carbon hover:underline focus-visible:outline-2 focus-visible:outline-teal-600">
+              Sign out
+            </button>
           </form>
+        }
+      />
+      <main id="main" className="min-w-0 lg:ps-64">
+        <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+          {trialEnded ? <TrialCard trial={setup.trial} /> : null}
+          {children}
         </div>
-        <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-          {NAV.map(([href, name]) => (
-            <Link key={href} href={href} className="text-neutral-700 hover:text-carbon">{name}</Link>
-          ))}
-          {platformAdmin ? <Link href="/admin" className="font-medium text-carbon hover:underline">Platform admin</Link> : null}
-        </nav>
-      </header>
-      <TrialCard trial={setup.trial} />
-      {children}
+      </main>
     </div>
   );
 }
