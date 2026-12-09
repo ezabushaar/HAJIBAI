@@ -11,9 +11,11 @@ from zoneinfo import ZoneInfo
 from .hours import evaluate_hours
 from .models import HoursWindow, ReceptionistConfig, ScheduleException
 
-DEFAULT_GOODBYE = "Thank you for calling. Goodbye."
-SILENCE_PROMPT = "Are you still there?"
-WRAP_UP = "We are near the time limit for this call."
+from .speech import phrase
+
+DEFAULT_GOODBYE = phrase("goodbye", "en")
+SILENCE_PROMPT = phrase("silence", "en")
+WRAP_UP = phrase("wrap_up", "en")
 MAX_TRANSCRIPT_TURNS = 200
 MAX_TURN_CHARS = 2000
 
@@ -41,8 +43,9 @@ def choose_greeting(
     return config.greeting
 
 
-def goodbye_for(config: ReceptionistConfig) -> str:
-    return config.goodbye.strip() or DEFAULT_GOODBYE
+def goodbye_for(config: ReceptionistConfig, language: str | None = None) -> str:
+    """The owner's own goodbye if they wrote one. Otherwise a plain goodbye in the caller's language."""
+    return config.goodbye.strip() or (phrase("goodbye", language) if language else DEFAULT_GOODBYE)
 
 
 @dataclass
