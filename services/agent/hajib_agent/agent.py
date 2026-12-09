@@ -24,7 +24,7 @@ from .prompt import build_instructions
 from .repository import TenantRepository
 from .tenant import Fallback, resolve_tenant
 from .tools import ToolBox
-from .voices import is_default, speaks, voice_for
+from .voices import is_default, language_code, voice_for
 
 logger = logging.getLogger("hajib.agent")
 server = AgentServer()
@@ -85,13 +85,15 @@ def _speak(result: ToolResult) -> str:
 def set_voice_language(tts: object, language: str) -> bool:
     """Tell the voice which language it is about to speak. True when it was told.
 
-    Only a language its model is listed for is ever passed on, so a voice is never asked for
-    something it cannot do.
+    Only a language its model is listed for is ever passed on, in the code that model lists (for
+    example "ar-SA" where a model lists no plain "ar"), so a voice is never asked for something it
+    cannot do.
     """
     update = getattr(tts, "update_options", None)
-    if update is None or not speaks(getattr(tts, "model", None), language):
+    code = language_code(getattr(tts, "model", None), language)
+    if update is None or code is None:
         return False
-    update(language=language)
+    update(language=code)
     return True
 
 
