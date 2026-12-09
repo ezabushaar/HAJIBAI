@@ -2,10 +2,11 @@ import Link from "next/link";
 import { Wordmark } from "@/components/brand-mark";
 import { sendLink } from "@/app/actions/auth";
 import { btn, input, label, link, panel } from "@/components/ui";
+import { SubmitButton } from "@/components/submit-button";
 
 const ERRORS: Record<string, string> = {
   email: "Enter a valid email address.",
-  rate: "Too many links requested. Wait a few minutes, then try again.",
+  rate: "A link was already sent to this address in the last minute. Check your inbox and spam folder. You can ask for a new one in a minute.",
   failed: "The link could not be sent. Try again in a moment.",
   link: "That sign-in link has expired or was already used. Request a new one.",
 };
@@ -35,7 +36,7 @@ export function AuthCard({ mode, sent, error }: { mode: "login" | "signup"; sent
               <label htmlFor="email" className={label}>Email</label>
               <input id="email" name="email" type="email" required autoComplete="email" placeholder="you@example.com" className={`${input} mt-1`} />
             </div>
-            <button className={`${btn} w-full`}>Email me a sign-in link</button>
+            <SubmitButton className={`${btn} w-full disabled:opacity-60`} pendingText="Sending...">Email me a sign-in link</SubmitButton>
           </form>
         )}
         {error ? <p role="alert" className="mt-3 text-sm text-danger-text">{ERRORS[error] ?? ERRORS.failed}</p> : null}
