@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { noteToPieces } from "@/lib/core/site-reader";
+import { featureOn } from "@/lib/server/platform";
 import { readWebsite } from "@/lib/server/site-fetch";
 import { canManage, requireOrg } from "@/lib/supabase/server";
 
@@ -24,6 +25,7 @@ export async function readSite(formData: FormData) {
   const page = formData.get("from") === "onboarding" ? "/onboarding" : PAGE;
   const { supabase, org } = await manager(page);
   if (formData.get("mine") !== "on") redirect(`${page}?error=site_mine`);
+  if (!(await featureOn(supabase, org.id, "website_import"))) redirect(`${page}?error=feature_off`);
   const { data: allowed } = await supabase.rpc("rate_limit_hit", { p_action: "site_read" });
   if (!allowed) redirect(`${page}?error=rate`);
 

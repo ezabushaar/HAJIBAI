@@ -4,7 +4,9 @@ import { BarChart } from "@/components/admin/bar-chart";
 import { Notice } from "@/components/notice";
 import { link, mono, overline, panel } from "@/components/ui";
 import { dailyTotals, HANG_UP_SECONDS, kpis, money, num, parseRange, RANGES, SEGMENTS, segmentOf } from "@/lib/core/admin";
+import { dueState, healthFlags } from "@/lib/core/admin-tools";
 import { loadDaily, loadMrr, loadOrgRows, requirePlatformAdmin, stripeMode } from "@/lib/server/admin";
+import { loadCrmAccounts, loadOpenTasks } from "@/lib/server/admin-tools";
 
 export const metadata: Metadata = { title: "Platform admin" };
 export const dynamic = "force-dynamic";
@@ -32,7 +34,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
   await requirePlatformAdmin();
   const range = parseRange((await searchParams).range);
   const now = Date.now();
-  const [orgRes, dailyRes] = await Promise.all([loadOrgRows(range), loadDaily(range)]);
+  const [orgRes, dailyRes, crmRes, tasksRes] = await Promise.all([loadOrgRows(range), loadDaily(range), loadCrmAccounts(), loadOpenTasks()]);
   const rows = orgRes.ok ? orgRes.data : [];
   const k = kpis(rows, now);
   const subIds = new Set(rows.map((r) => r.stripe_subscription_id).filter((x): x is string => !!x));
@@ -41,6 +43,10 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
   const t = dailyTotals(days);
   const finishedCalls = t.answered + t.hangUps;
   const mode = stripeMode();
+  const attention = rows.filter((r) => healthFlags(r, now).length).length;
+  const dueNow = (d: string | null | undefined) => ["overdue", "today"].includes(dueState(d, now));
+  const followUps = crmRes.ok ? [...crmRes.data.values()].filter((c) => dueNow(c.next_follow_up)).length : null;
+  const tasksDue = tasksRes.ok ? tasksRes.data.filter((t) => dueNow(t.due_on)).length : null;
 
   const points = days.map((d) => ({
     label: String(d.day).slice(0, 10),
@@ -91,6 +97,15 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
 
       {!orgRes.ok ? <Notice tone="bad">Organizations could not be loaded: {orgRes.reason}</Notice> : null}
       {!dailyRes.ok ? <Notice tone="bad">Daily numbers could not be loaded: {dailyRes.reason}</Notice> : null}
+
+      <section aria-labelledby="todo-h">
+        <h2 id="todo-h" className="text-lg font-semibold">To do</h2>
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <Kpi label="Need attention" value={orgRes.ok ? attention : "Not available"} note="Payment, trial, not live or quiet" href="/admin/health" />
+          <Kpi label="Follow-ups due" value={followUps ?? "Not available"} note={crmRes.ok ? "Today or overdue" : crmRes.reason} href="/admin/crm" />
+          <Kpi label="Tasks due" value={tasksDue ?? "Not available"} note={tasksRes.ok ? "Today or overdue" : tasksRes.reason} href="/admin/crm" />
+        </div>
+      </section>
 
       <section aria-labelledby="orgs-h">
         <h2 id="orgs-h" className="text-lg font-semibold">Organizations</h2>

@@ -1,10 +1,12 @@
 import { toCsv } from "@/lib/core/csv";
+import { featureOn } from "@/lib/server/platform";
 import { currentOrg } from "@/lib/supabase/server";
 
 // Calls as a spreadsheet. Row level security keeps it to the signed-in user's organization.
 export async function GET() {
   const ctx = await currentOrg();
   if (!ctx?.org) return new Response("Not signed in", { status: 401 });
+  if (!(await featureOn(ctx.supabase, ctx.org.id, "csv_export"))) return new Response("Export is turned off for this account.", { status: 403 });
   const { data } = await ctx.supabase
     .from("calls")
     .select("started_at, caller_e164, duration_seconds, tags, ended_reason, summary")

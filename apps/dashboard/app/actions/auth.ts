@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { requestOrigin } from "@/lib/server/origin";
+import { publicSettings } from "@/lib/server/platform";
 import { supabaseServer } from "@/lib/supabase/server";
 
 // One action for sign-in and sign-up: the emailed link signs the person in and creates the
@@ -11,11 +12,14 @@ export async function sendLink(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect(`${from}?error=email`);
   const supabase = await supabaseServer();
+  // While staff have closed signups, only people who already have an account get a link. The reply
+  // stays the same, so it still does not reveal who has an account.
+  const { signupsOpen } = await publicSettings(supabase);
   // The link returns to the address the visitor is on, so it works on every domain the site has.
   const site = await requestOrigin();
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: `${site}/auth/callback`, shouldCreateUser: true },
+    options: { emailRedirectTo: `${site}/auth/callback`, shouldCreateUser: signupsOpen },
   });
   if (error) redirect(`${from}?error=${error.status === 429 ? "rate" : "failed"}`);
   redirect(`${from}?sent=1`);

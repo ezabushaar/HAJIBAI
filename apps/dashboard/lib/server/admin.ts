@@ -1,19 +1,40 @@
 import "server-only";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import type { User } from "@supabase/supabase-js";
 import { HANG_UP_SECONDS, mrr, type AdminOrgRow, type DailyRow, type Mrr, type SubscriptionForMrr } from "../core/admin";
+import type { AdminRole } from "../core/admin-tools";
 import { supabaseServer } from "../supabase/server";
 import { adminDb } from "./admin-db";
 import { integrationStatus, isPlatformAdmin } from "./env";
 import { stripe } from "./stripe";
 
+// Who is a platform admin: the owners named in PLATFORM_ADMIN_EMAILS, and staff that an owner added
+// from the panel (the platform_admins table). Read once per request.
+export const platformAdminRole = cache(async (email: string | null | undefined): Promise<AdminRole | null> => {
+  if (!email) return null;
+  if (isPlatformAdmin(email)) return "owner";
+  if (!integrationStatus().serverDatabase) return null;
+  try {
+    const { data, error } = await adminDb().from("platform_admins").select("email").eq("email", email.toLowerCase()).maybeSingle();
+    return !error && data ? "staff" : null;
+  } catch {
+    return null;
+  }
+});
+
 // Every admin page and action starts here. Anyone who is not a platform admin gets a plain
 // "not found", so the panel does not admit it exists.
-export async function requirePlatformAdmin(): Promise<User> {
+export async function requireAdmin(): Promise<{ user: User; role: AdminRole }> {
   const supabase = await supabaseServer();
   const { data } = await supabase.auth.getUser();
-  if (!data.user || !isPlatformAdmin(data.user.email)) notFound();
-  return data.user;
+  const role = await platformAdminRole(data.user?.email);
+  if (!data.user || !role) notFound();
+  return { user: data.user, role };
+}
+
+export async function requirePlatformAdmin(): Promise<User> {
+  return (await requireAdmin()).user;
 }
 
 export type Loaded<T> = { ok: true; data: T } | { ok: false; reason: string };
