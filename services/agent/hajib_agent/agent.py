@@ -26,6 +26,7 @@ from .speech import MIN_UNHEARD_SPEECH, PHONE_TURN_HANDLING, TRANSCRIPTION_TIMEO
 from .repository import TenantRepository
 from .tenant import Fallback, resolve_tenant
 from .tools import ToolBox
+from .personas import speed_options
 from .voices import is_default, language_code, voice_for
 
 logger = logging.getLogger("hajib.agent")
@@ -55,20 +56,28 @@ def check_settings() -> None:
         )
 
 
-def tts_for(voice_name: str | None):
+def tts_for(voice_name: str | None, speed: str | None = None):
     """The voice for this call. The default voice is the model named in the settings.
 
     Any other voice the customer picked is asked for by name, with the default as a stand-by: if
     the chosen voice cannot be produced, the caller still hears the receptionist.
     """
     default = _require_env("HAJIB_TTS_MODEL")
-    if is_default(voice_name):
+    default_model, _, default_voice = default.partition(":")
+    if is_default(voice_name) and not speed_options(default_model, speed):
         return default
     from livekit.agents import inference
 
+    if is_default(voice_name):
+        return inference.TTS(model=default_model, voice=default_voice, extra_kwargs=speed_options(default_model, speed))
     model, voice = voice_for(voice_name)
-    fallback_model, _, fallback_voice = default.partition(":")
-    return inference.TTS(model=model, voice=voice, fallback=[{"model": fallback_model, "voice": fallback_voice}])
+    extra = speed_options(model, speed)
+    return inference.TTS(
+        model=model,
+        voice=voice,
+        fallback=[{"model": default_model, "voice": default_voice}],
+        **({"extra_kwargs": extra} if extra else {}),
+    )
 
 
 def session_options(config) -> dict:
@@ -80,7 +89,7 @@ def session_options(config) -> dict:
     options = {
         "stt": _require_env("HAJIB_STT_MODEL"),
         "llm": _require_env("HAJIB_LLM_MODEL"),
-        "tts": tts_for(None if config is None else config.voice),
+        "tts": tts_for(None if config is None else config.voice, None if config is None else config.speaking_speed),
         "turn_handling": copy.deepcopy(PHONE_TURN_HANDLING),
         "transcription_timeout": TRANSCRIPTION_TIMEOUT,
         "user_away_timeout": float(config.silence_seconds) if config else 15.0,

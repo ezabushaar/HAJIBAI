@@ -20,6 +20,9 @@ class ReceptionistConfig:
     max_call_minutes: int = 15  # a call is wrapped up and ended at this length
     goodbye: str = ""  # said when the receptionist ends a call; empty means a plain goodbye
     after_hours_greeting: str = ""  # used instead of the greeting while closed; empty means no change
+    persona: str = "front_desk"  # see personas.py
+    speaking_speed: str = "normal"  # slow, normal or fast
+    style_examples: str = ""  # the owner's own example lines, used as style only
 
 
 @dataclass(frozen=True)

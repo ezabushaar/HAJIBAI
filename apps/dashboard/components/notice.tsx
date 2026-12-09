@@ -60,6 +60,7 @@ const SAVED: Record<string, string> = {
   live: "Saved and approved. Callers hear this greeting.",
   draft: "Saved as a draft. Callers do not hear it until you approve it.",
   voice: "Voice saved. The next call uses it.",
+  persona: "Personality saved. The next call uses it.",
   about: "Description saved.",
   timezone: "Time zone saved.",
   handling: "Call handling saved.",

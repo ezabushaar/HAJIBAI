@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { toE164 } from "@/lib/core/phone";
 import { greetingProblem } from "@/lib/core/greeting";
 import { isTimeZone } from "@/lib/core/timezone";
+import { isPersona, isSpeed } from "@/lib/core/personas";
 import { isVoice } from "@/lib/core/voices";
 import { canManage, requireOrg, supabaseServer } from "@/lib/supabase/server";
 
@@ -293,5 +294,24 @@ export async function removeCallReason(formData: FormData) {
   await supabase.from("call_reasons").delete().eq("organization_id", org.id).eq("id", String(formData.get("id")));
   refresh();
   redirect(CALLS);
+}
+
+// How the receptionist talks: persona, speaking speed and the owner's own example lines.
+export async function savePersona(formData: FormData) {
+  const { supabase, org } = await manager(formData);
+  const persona = String(formData.get("persona") ?? "");
+  const speed = String(formData.get("speaking_speed") ?? "normal");
+  if (!isPersona(persona) || !isSpeed(speed)) redirect("/dashboard/settings?error=failed");
+  const { error } = await supabase
+    .from("receptionist_configs")
+    .update({
+      persona,
+      speaking_speed: speed,
+      style_examples: String(formData.get("style_examples") ?? "").trim().slice(0, 1500),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("organization_id", org.id);
+  if (error) redirect("/dashboard/settings?error=failed");
+  redirect(`${SETTINGS}?saved=persona#persona`);
 }
 
