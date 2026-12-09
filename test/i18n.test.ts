@@ -10,7 +10,7 @@ const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) 
 // The codes a form can send back, read from the English maps in components/notice.tsx.
 function codesIn(mapName: string) {
   const src = readFileSync("apps/dashboard/components/notice.tsx", "utf8");
-  const block = src.split(`const ${mapName}: Record<string, string> = {`)[1].split("\n};")[0];
+  const block = src.split(`const ${mapName}: Record<string, string> = {`)[1]!.split("\n};")[0]!;
   return [...block.matchAll(/^\s+([a-z_]+):/gm)].map((m) => m[1]).sort();
 }
 

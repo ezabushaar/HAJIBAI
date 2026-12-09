@@ -18,6 +18,7 @@ from .models import (
     ReceptionistConfig,
     RoutingRule,
     ScheduleException,
+    Service,
     TransferAttempt,
 )
 
@@ -48,6 +49,7 @@ class _Org:
     messages: list[Message] = field(default_factory=list)
     attempts: list[TransferAttempt] = field(default_factory=list)
     gaps: list[str] = field(default_factory=list)
+    services: list[Service] = field(default_factory=list)
 
 
 class InMemoryRepository:
@@ -107,3 +109,6 @@ class InMemoryRepository:
 
     def gaps(self, organization_id: str) -> list[str]:
         return list(self.org(organization_id).gaps)
+
+    def services(self, organization_id: str) -> list[Service]:
+        return list(self.org(organization_id).services)

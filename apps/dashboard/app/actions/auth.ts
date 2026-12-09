@@ -20,7 +20,7 @@ export async function sendLink(formData: FormData) {
   // While staff have closed signups, only people who already have an account get a link. The reply
   // stays the same, so it still does not reveal who has an account.
   // An invited staff member may still create an account, but only with the email the invitation names.
-  const { signupsOpen } = await publicSettings(supabase);
+  const { signupsOpen } = await publicSettings();
   const inviteHash = signupsOpen ? null : hashInviteToken(tokenFromNextPath(next));
   const shouldCreateUser = mayCreateAccount(signupsOpen, inviteHash ? await inviteByTokenHash(inviteHash, email) : null);
   // The link returns to the address the visitor is on, so it works on every domain the site has.

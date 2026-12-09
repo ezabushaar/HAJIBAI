@@ -1,4 +1,5 @@
 import { callEmail } from "@/lib/core/call-email";
+import { wantsCallEmail } from "@/lib/core/notify-prefs";
 import { formatPhone } from "@/lib/core/phone";
 import { adminDb } from "@/lib/server/admin-db";
 import { config } from "@/lib/server/env";
@@ -8,8 +9,8 @@ const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // The voice agent calls this when a call ends, with only the call's id. Nothing in the request is
 // trusted beyond that id: the call is looked up here, must have just finished, and is claimed in
-// one update so it is emailed at most once. The email goes only to that organization's owners and
-// admins. Anyone who somehow had a call id could at most cause that one email to be sent once.
+// one update so it is emailed at most once. The email goes only to that organization's members who
+// chose to get it (owners and admins by default). Anyone who somehow had a call id could at most cause that one email to be sent once.
 export async function POST(req: Request) {
   const c = config();
   if (!c.smtp || !c.serviceKey) return Response.json({ sent: false, reason: "not_configured" }, { status: 202 });
@@ -34,15 +35,19 @@ export async function POST(req: Request) {
   if (!claimed) return Response.json({ sent: false }, { status: 202 });
 
   const org = claimed.organization_id as string;
-  const [{ data: cfg }, { data: orgRow }, { data: members }] = await Promise.all([
+  const [{ data: cfg }, { data: orgRow }, { data: members }, { data: prefs }] = await Promise.all([
     db.from("receptionist_configs").select("email_alerts, timezone").eq("organization_id", org).maybeSingle(),
     db.from("organizations").select("name").eq("id", org).maybeSingle(),
-    db.from("memberships").select("user_id").eq("organization_id", org).in("role", ["owner", "admin"]).limit(5),
+    db.from("memberships").select("user_id, role").eq("organization_id", org).limit(25),
+    db.from("notification_prefs").select("user_id, call_email").eq("organization_id", org),
   ]);
   if (cfg && cfg.email_alerts === false) return Response.json({ sent: false, reason: "off" }, { status: 202 });
 
+  // Each person's own choice; with none saved, owners and admins get every call.
+  const urgent = ((claimed.tags as string[] | null) ?? []).includes("urgent");
+  const choice = new Map((prefs ?? []).map((p) => [p.user_id as string, p.call_email as string]));
   const emails: string[] = [];
-  for (const m of members ?? []) {
+  for (const m of (members ?? []).filter((m) => wantsCallEmail(m.role as string, choice.get(m.user_id as string), urgent)).slice(0, 10)) {
     const { data } = await db.auth.admin.getUserById(m.user_id as string);
     if (data.user?.email) emails.push(data.user.email);
   }

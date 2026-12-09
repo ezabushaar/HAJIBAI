@@ -243,10 +243,14 @@ export function checkAdminAction(form: {
   confirm: unknown;
   confirm_name?: unknown;
   org_name: string;
+  paying?: boolean;
 }): Checked<ActionInput & { note: string }> {
   if (form.confirm !== "yes") return { ok: false, error: "confirm" };
   const note = String(form.note ?? "").trim();
   if (note.length < 3 || note.length > 500) return { ok: false, error: "note" };
+  // A paying customer gets a second step on every change: the name is typed out.
+  const nameTyped = String(form.confirm_name ?? "").trim() === form.org_name.trim();
+  if (form.paying && !nameTyped) return { ok: false, error: "confirm_name_paying" };
   if (form.kind === "extend_trial") {
     const days = int(form.days);
     const extraCalls = int(form.extra_calls);
@@ -281,3 +285,44 @@ export function actionErrorCode(pgCode: string | undefined): string {
 }
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// ---- Revenue by month ---------------------------------------------------------------------------
+// Paid Stripe invoices, grouped by the month they were paid (UTC). Only invoices of subscriptions
+// that belong to an organization here count, and only one currency is charted; the rest are counted
+// as left out, never converted.
+export type InvoiceForRevenue = { subscription: string | null; paidAt: number | null; amountPaid: number; currency: string };
+export type RevenueMonth = { month: string; cents: number; invoices: number };
+export type Revenue = { currency: string; months: RevenueMonth[]; otherCurrency: number; notOurs: number };
+
+export const monthKeys = (now: number, months: number): string[] => {
+  const d = new Date(now);
+  const out: string[] = [];
+  for (let i = months - 1; i >= 0; i--) {
+    const m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - i, 1));
+    out.push(m.toISOString().slice(0, 7));
+  }
+  return out;
+};
+
+export function revenueByMonth(invoices: InvoiceForRevenue[], ours: Set<string>, now: number, months = 12, currency = "usd"): Revenue {
+  const keys = monthKeys(now, months);
+  const byMonth = new Map(keys.map((k) => [k, { month: k, cents: 0, invoices: 0 }]));
+  let otherCurrency = 0;
+  let notOurs = 0;
+  for (const inv of invoices) {
+    if (!inv.paidAt || inv.amountPaid <= 0) continue;
+    if (!inv.subscription || !ours.has(inv.subscription)) {
+      notOurs += 1;
+      continue;
+    }
+    if (inv.currency.toLowerCase() !== currency) {
+      otherCurrency += 1;
+      continue;
+    }
+    const slot = byMonth.get(new Date(inv.paidAt * 1000).toISOString().slice(0, 7));
+    if (!slot) continue;
+    slot.cents += inv.amountPaid;
+    slot.invoices += 1;
+  }
+  return { currency, months: [...byMonth.values()], otherCurrency, notOurs };
+}

@@ -44,8 +44,8 @@ describe("callBuckets", () => {
     ];
     const b = callBuckets(rows, "7d", now);
     expect(b).toHaveLength(7);
-    expect(b[6].count).toBe(2);
-    expect(b[1].count).toBe(1);
+    expect(b[6]!.count).toBe(2);
+    expect(b[1]!.count).toBe(1);
     expect(b.reduce((s, x) => s + x.count, 0)).toBe(3);
   });
   it("uses hours for a day and days for a month", () => {
@@ -53,6 +53,6 @@ describe("callBuckets", () => {
     expect(callBuckets([], "30d", now)).toHaveLength(30);
   });
   it("survives an unknown time zone", () => {
-    expect(callBuckets([], "7d", now, "Not/AZone")[0].label).toBeTruthy();
+    expect(callBuckets([], "7d", now, "Not/AZone")[0]!.label).toBeTruthy();
   });
 });

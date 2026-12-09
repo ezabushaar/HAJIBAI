@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { AdminOrgRow } from "../apps/dashboard/lib/core/admin.js";
 import {
+  adminCan,
+  cohorts,
+  costOf,
+  parseRate,
+  usageCsvRows,
+  weekOf,
   checkCrmForm,
   checkNoteForm,
   checkSettingsForm,
@@ -201,5 +207,66 @@ describe("settings, features, users, activity", () => {
     expect(line).toContainEqual(["owner@example.com"]);
     const [bare] = orgCsvRows([row()], new Map(), new Map(), now);
     expect(bare).toContain("");
+  });
+});
+
+describe("staff roles", () => {
+  it("owners do everything, staff all but admins, support only CRM and sign-in help, read only nothing", () => {
+    expect(adminCan("owner", "admins")).toBe(true);
+    expect(adminCan("staff", "admins")).toBe(false);
+    expect(adminCan("staff", "account")).toBe(true);
+    expect(adminCan("support", "crm")).toBe(true);
+    expect(adminCan("support", "support")).toBe(true);
+    expect(adminCan("support", "account")).toBe(false);
+    expect(adminCan("support", "export")).toBe(false);
+    for (const cap of ["crm", "support", "account", "settings", "export", "admins"] as const) expect(adminCan("readonly", cap)).toBe(false);
+  });
+});
+
+describe("usage", () => {
+  it("reads a per-minute rate only when it is a sensible number", () => {
+    expect(parseRate("0.12")).toBe(0.12);
+    expect(parseRate(undefined)).toBeNull();
+    expect(parseRate("abc")).toBeNull();
+    expect(parseRate("0")).toBeNull();
+    expect(parseRate("-1")).toBeNull();
+  });
+
+  it("shows no cost without a rate", () => {
+    expect(costOf(600, null)).toBeNull();
+    expect(costOf(600, 0.12)).toBe(1.2);
+  });
+
+  it("lists counts only, busiest first, with cost blank when no rate is set", () => {
+    const a = row({ name: "Quiet", seconds_period: 60, calls_period: 1, calls_total: 4 });
+    const b = row({ name: "Busy", seconds_period: 900, calls_period: 9, calls_total: 20 });
+    const out = usageCsvRows([a, b], null);
+    expect(out.map((r) => r[0])).toEqual(["Busy", "Quiet"]);
+    expect(out[0]).toEqual(["Busy", b.organization_id, 20, 9, 15, "", b.last_call_at]);
+    expect(usageCsvRows([b], 0.1)[0]?.[5]).toBe("1.50");
+    expect(JSON.stringify(out)).not.toContain("+1317");
+  });
+});
+
+describe("cohorts", () => {
+  it("puts a date in the Monday of its UTC week", () => {
+    expect(weekOf("2026-12-09T12:00:00Z")).toBe("2026-12-07");
+    expect(weekOf("2026-12-07T00:00:00Z")).toBe("2026-12-07");
+    expect(weekOf("2026-12-06T23:59:00Z")).toBe("2026-11-30");
+  });
+
+  it("counts signups per week and how many are live and paying now", () => {
+    const rows = [
+      row({ created_at: "2026-12-08T10:00:00Z", published: true, billing_status: "active", plan: "starter" }),
+      row({ created_at: "2026-12-09T10:00:00Z", published: false }),
+      row({ created_at: "2026-12-01T10:00:00Z", published: true }),
+      row({ created_at: "2025-01-01T10:00:00Z" }),
+    ];
+    const out = cohorts(rows, 3, now);
+    expect(out).toEqual([
+      { week: "2026-11-23", signups: 0, liveNow: 0, payingNow: 0 },
+      { week: "2026-11-30", signups: 1, liveNow: 1, payingNow: 0 },
+      { week: "2026-12-07", signups: 2, liveNow: 1, payingNow: 1 },
+    ]);
   });
 });

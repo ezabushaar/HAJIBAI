@@ -107,7 +107,7 @@ export function AppNav({
   return (
     <>
       {/* Phone and tablet top bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-neutral-200 bg-white/90 px-4 backdrop-blur-md lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 print:hidden items-center gap-3 border-b border-neutral-200 bg-white/90 px-4 backdrop-blur-md lg:hidden">
         <Link href="/dashboard" aria-label={labels.home} className={`rounded p-1 ${focus}`}>
           <CompactMark className="h-4 w-auto text-carbon" />
         </Link>
@@ -123,7 +123,7 @@ export function AppNav({
       <aside
         id="app-sidebar"
         aria-label={labels.menu}
-        className={`fixed inset-y-0 start-0 z-50 flex w-[17rem] flex-col border-e border-neutral-200 bg-white transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.2,0,0,1)] lg:z-20 lg:translate-x-0 ${
+        className={`fixed inset-y-0 start-0 z-50 flex w-[17rem] flex-col print:hidden border-e border-neutral-200 bg-white transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.2,0,0,1)] lg:z-20 lg:translate-x-0 ${
           open ? "translate-x-0 shadow-2xl" : "max-lg:invisible max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full"
         }`}
       >
@@ -199,7 +199,7 @@ export function AppNav({
       {/* Phone and tablet tab bar */}
       <nav
         aria-label={labels.quick}
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 print:hidden border-t border-neutral-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
       >
         <ul className="mx-auto grid max-w-lg grid-cols-5">
           {tabs.map((t) => (
@@ -243,6 +243,7 @@ export function AppNav({
 }
 
 const ICONS = {
+  search: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3",
   people: "M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8",
   home: "M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",
   inbox: "M3 13h5l1.5 3h5L16 13h5M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z",
@@ -259,6 +260,7 @@ const ICONS = {
   card: "M3 6h18v12H3zM3 10h18M7 15h4",
   shield: "M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z",
   menu: "M4 7h16M4 12h16M4 17h16",
+  tag: "M3 12V4h8l10 10-8 8zM7.5 8.5h.01",
   close: "M6 6l12 12M18 6 6 18",
 };
 

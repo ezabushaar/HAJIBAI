@@ -1,5 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { idleExpired, parseIdleMinutes } from "@/lib/core/log-safety";
+
+// Admin pages sign a person out after this many minutes without loading an admin page.
+const ADMIN_SEEN = "hj_admin_seen";
 
 // Runs before the signed-in parts of the site. It refreshes the session cookie so people are not
 // signed out after an hour, and sends visitors without a session to the sign-in page.
@@ -28,6 +32,20 @@ export async function proxy(request: NextRequest) {
     login.pathname = "/login";
     login.search = "";
     return NextResponse.redirect(login);
+  }
+  if (data.user && path.startsWith("/admin")) {
+    const now = Date.now();
+    if (idleExpired(request.cookies.get(ADMIN_SEEN)?.value, now, parseIdleMinutes(process.env.ADMIN_IDLE_MINUTES))) {
+      await supabase.auth.signOut();
+      const login = request.nextUrl.clone();
+      login.pathname = "/login";
+      login.search = "?error=idle";
+      const out = NextResponse.redirect(login);
+      response.cookies.getAll().forEach((c) => out.cookies.set(c));
+      out.cookies.delete(ADMIN_SEEN);
+      return out;
+    }
+    response.cookies.set(ADMIN_SEEN, String(now), { httpOnly: true, sameSite: "lax", secure: true, path: "/admin" });
   }
   if (data.user && isAuthPage) {
     const home = request.nextUrl.clone();

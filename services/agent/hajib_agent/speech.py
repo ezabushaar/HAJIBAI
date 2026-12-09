@@ -68,6 +68,43 @@ def stt_keyterms(organization_name: str, extra: tuple[str, ...] | list[str] = ()
     return terms[:20]
 
 
+def vocabulary_terms(organization_name: str, contact_labels: list[str] = (), owner_words: str = "") -> list[str]:
+    """Words this organization's callers say that speech-to-text would not expect.
+
+    The organization's name first, then the names of the people and desks a caller may ask for, then
+    the owner's own list (product names, staff names), one per line or comma. At most twenty.
+    """
+    extra = [label for label in contact_labels if label]
+    extra += [part for part in re.split(r"[\n,،]", owner_words or "") if part.strip()]
+    return stt_keyterms(organization_name, extra)
+
+
+_EN_LETTER_NAMES = {"@": "at", ".": "dot", "-": "dash", "_": "underscore", "+": "plus"}
+_AR_LETTER_NAMES = {"@": "آت", ".": "نقطة", "-": "شرطة", "_": "شرطة سفلية", "+": "زائد"}
+
+
+def spell_out(text: str, language: str = "en") -> str:
+    """A name or an email said one character at a time, so the caller can check it.
+
+    "Sami@x.co" -> "S, A, M, I, at, X, dot, C, O". Digits are said as words. Spaces become a pause.
+    """
+    names = _AR_LETTER_NAMES if language == "ar" else _EN_LETTER_NAMES
+    digits = _AR_DIGITS if language == "ar" else _EN_DIGITS
+    sep = "، " if language == "ar" else ", "
+    parts: list[str] = []
+    for ch in ascii_digits(text or "").strip():
+        if ch.isspace():
+            if parts and parts[-1] != "...":
+                parts.append("...")
+        elif ch.isdigit():
+            parts.append(digits[int(ch)])
+        elif ch in names:
+            parts.append(names[ch])
+        elif ch.isalpha():
+            parts.append(ch.upper())
+    return sep.join(parts).replace(f"{sep}...{sep}", " ... ")
+
+
 # --- Numbers -------------------------------------------------------------------------------------
 
 # Arabic-Indic (U+0660..U+0669) and Eastern Arabic-Indic, used in Persian and Urdu (U+06F0..U+06F9).
@@ -149,6 +186,11 @@ PHRASES: dict[str, dict[str, str]] = {
     "wrap_up": {
         "en": "We are near the time limit for this call.",
         "ar": "اقتربنا من نهاية الوقت المسموح لهذه المكالمة.",
+    },
+    # The receptionist keeps giving the same answer: end kindly instead of going round again.
+    "loop": {
+        "en": "I'm sorry, I don't seem to be able to help with this over the phone. Please try again later, or leave a message next time and someone will call you back.",
+        "ar": "عذراً، يبدو أني لا أستطيع المساعدة في هذا عبر الهاتف. حاول مرة ثانية لاحقاً، أو اترك رسالة وسيتواصل معك أحد.",
     },
     # Said after the greeting when the organization's included minutes are used up (see usage.py).
     "limited": {

@@ -22,6 +22,7 @@ from .models import (
     ReceptionistConfig,
     RoutingRule,
     ScheduleException,
+    Service,
     TransferAttempt,
 )
 from .outbound import OutboundCall, parse_row
@@ -173,6 +174,7 @@ class SupabaseRepository:
             speaking_speed=str(r.get("speaking_speed") or "normal"),
             style_examples=str(r.get("style_examples") or ""),
             webhook_url=str(r.get("webhook_url") or ""),
+            vocabulary=str(r.get("vocabulary") or ""),
             live_listen=bool(r.get("live_listen") or False),
             orders_enabled=bool(r.get("orders_enabled") or False),
             order_instructions=str(r.get("order_instructions") or ""),
@@ -256,7 +258,9 @@ class SupabaseRepository:
             "status": message.state,
         }
         if message.kind != "message":
+            # Only sent for the new kinds, so plain messages keep working on a database from before them.
             row["kind"] = message.kind
+            row["details"] = message.details
         created = self._post("messages", row)
         message.id = str(created[0]["id"]) if created else message.id
         if self._on_message_saved is not None:
@@ -276,8 +280,22 @@ class SupabaseRepository:
                 summary=r["body"],
                 urgency=r["urgency"],
                 state=r["status"],
+                kind=str(r.get("kind") or "message"),
+                details=dict(r.get("details") or {}),
             )
             for r in self._get("messages", organization_id)
+        ]
+
+    def services(self, organization_id: str) -> list[Service]:
+        return [
+            Service(
+                name=str(r["name"]),
+                price=str(r.get("price") or ""),
+                description=str(r.get("description") or ""),
+                position=int(r.get("position") or 0),
+                active=bool(r.get("active", True)),
+            )
+            for r in self._get("services", organization_id)
         ]
 
     def record_transfer_attempt(self, attempt: TransferAttempt) -> None:
@@ -336,6 +354,31 @@ class SupabaseRepository:
         created = self._post("calls", row)
         return str(created[0]["id"]) if created else ""
 
+    def recent_calls(self, organization_id: str, caller_e164: str | None, limit: int = 20) -> list[tuple[datetime, int | None]]:
+        """(started_at, duration_seconds) of this number's latest calls, newest first."""
+        if not organization_id:
+            raise ValueError("organization_id is required")
+        if not caller_e164:
+            return []
+        query = urllib.parse.urlencode(
+            {
+                "select": "started_at,duration_seconds",
+                "organization_id": f"eq.{organization_id}",
+                "caller_e164": f"eq.{caller_e164}",
+                "order": "started_at.desc",
+                "limit": str(max(1, min(limit, 50))),
+            }
+        )
+        rows = self._send("GET", f"{self._base}/calls?{query}", self._headers, None) or []
+        out = []
+        for row in rows:
+            try:
+                at = datetime.fromisoformat(str(row["started_at"]).replace("Z", "+00:00"))
+            except (KeyError, ValueError):
+                continue
+            seconds = row.get("duration_seconds")
+            out.append((at, None if seconds is None else int(seconds)))
+        return out
     # -- outbound AI calls (migration 0025) -------------------------------------------------
     def outbound_call(self, organization_id: str, outbound_id: str) -> OutboundCall | None:
         """One outbound row, read by its id AND the organization, so another organization's row is never found."""
@@ -406,10 +449,13 @@ class SupabaseRepository:
         summary: str | None,
         ended_reason: str,
         tags: list[str] | None = None,
+        reply_ms: int | None = None,
     ) -> None:
         patch: dict = {"ended_reason": ended_reason[:40]}
         if tags:
             patch["tags"] = tags
+        if reply_ms is not None:
+            patch["reply_ms"] = max(0, min(int(reply_ms), 600000))
         if transcript is not None:
             patch["transcript"] = transcript
         if summary:

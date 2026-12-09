@@ -16,10 +16,13 @@ function niceMax(v: number): number {
   return 10 * pow;
 }
 
-const shortDay = (iso: string) =>
+const dayLabel = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const monthLabel = (iso: string) =>
+  new Date(`${iso.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
-export function BarChart({ title, points, series }: { title: string; points: Point[]; series: Series[] }) {
+export function BarChart({ title, points, series, by = "day", unit = "", bare = false }: { title: string; points: Point[]; series: Series[]; by?: "day" | "month"; unit?: string; bare?: boolean }) {
+  const shortDay = by === "month" ? monthLabel : dayLabel;
   const totals = points.map((p) => series.reduce((a, s) => a + (p.values[s.key] ?? 0), 0));
   const max = niceMax(Math.max(0, ...totals));
   const innerW = W - PAD.left - PAD.right;
@@ -30,13 +33,13 @@ export function BarChart({ title, points, series }: { title: string; points: Poi
   const sum = totals.reduce((a, b) => a + b, 0);
   const first = points[0]?.label;
   const last = points[points.length - 1]?.label;
-  const summary = `${title}: ${sum} in total from ${first ? shortDay(first) : ""} to ${last ? shortDay(last) : ""}, highest day ${Math.max(0, ...totals)}.`;
+  const summary = `${title}: ${unit}${sum} in total from ${first ? shortDay(first) : ""} to ${last ? shortDay(last) : ""}, highest ${by} ${unit}${Math.max(0, ...totals)}.`;
   const ticks = [0, max / 2, max].filter((t, i, a) => a.indexOf(t) === i && Number.isInteger(t));
 
   return (
     <figure>
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-sm font-medium">{title}</span>
+        {bare ? <span className="sr-only">{title}</span> : <span className="text-sm font-medium">{title}</span>}
         {series.length > 1 ? (
           <span className="flex flex-wrap gap-3 text-xs text-neutral-600">
             {series.map((s) => (
@@ -51,14 +54,14 @@ export function BarChart({ title, points, series }: { title: string; points: Poi
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary} className="mt-2 h-auto w-full">
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} className="stroke-neutral-200" strokeWidth={1} />
-            <text x={PAD.left - 6} y={y(t) + 4} textAnchor="end" className="fill-neutral-500 font-mono text-[10px]">{t}</text>
+            <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} className="stroke-neutral-100" strokeWidth={1} />
+            <text x={PAD.left - 6} y={y(t) + 4} textAnchor="end" className="fill-neutral-400 text-[10px] tabular-nums">{unit}{t}</text>
           </g>
         ))}
         {points.map((p, i) => {
           const x = PAD.left + i * slot + (slot - barW) / 2;
           let base = 0;
-          const tip = `${shortDay(p.label)}: ${series.map((s) => `${s.name} ${p.values[s.key] ?? 0}`).join(", ")}`;
+          const tip = `${shortDay(p.label)}: ${series.map((s) => `${s.name} ${unit}${p.values[s.key] ?? 0}`).join(", ")}`;
           return (
             <g key={p.label}>
               <title>{tip}</title>

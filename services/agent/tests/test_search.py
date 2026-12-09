@@ -132,3 +132,30 @@ class TestSnippet:
 
     def test_text_with_no_sentence_ends_is_still_cut(self):
         assert len(snippet("x" * 5000)) == SNIPPET_CHARS
+
+
+class TestSynonyms:
+    @pytest.mark.parametrize(
+        "group",
+        [
+            ["cost", "price", "fees", "سعر", "الأسعار", "تكلفة"],
+            ["address", "location", "عنوان", "الموقع"],
+            ["shipping", "delivery", "توصيل"],
+            ["appointment", "booking", "reservation", "حجز", "موعد"],
+            ["refund", "returns", "استرجاع"],
+        ],
+    )
+    def test_words_for_the_same_thing_meet(self, group):
+        assert len({tuple(words(word)) for word in group}) == 1, [words(w) for w in group]
+
+    def test_a_cost_question_finds_the_price_list(self):
+        assert top("How much does a wholesale order cost?") == "wholesale"
+
+    def test_an_arabic_question_finds_english_knowledge(self):
+        assert top("هل عندكم توصيل؟") == "delivery"
+
+    def test_an_english_question_finds_arabic_knowledge(self):
+        assert top("What are your prices?") in ("ar-prices", "wholesale")
+
+    def test_unrelated_words_are_not_folded(self):
+        assert words("close") != words("hours")

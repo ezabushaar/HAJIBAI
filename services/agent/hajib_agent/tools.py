@@ -11,7 +11,7 @@ from .hours import WEEKDAYS, describe_hours, evaluate_hours
 from .models import Message, ToolResult, TransferAttempt, KnowledgeItem
 from .repository import TenantRepository
 from .search import rank, snippet
-from .speech import ascii_digits, phone_digits, read_back_number
+from .speech import ascii_digits, phone_digits, read_back_number, spell_out
 from .tenant import TenantContext
 
 URGENCIES = {"normal", "urgent"}
@@ -183,6 +183,10 @@ class ToolBox:
                 )
         return ToolResult(ok=False, data={"reason": "no_one_available", "next": "take_message"}, offer_human=False)
 
+    def transfer_intents(self) -> list[str]:
+        """The reasons the owner set transfer rules for, so the receptionist uses the same words."""
+        return sorted({r.intent for r in self._repo.rules(self._org) if r.intent})[:20]
+
     def _record(self, contact_id: str, result: DialResult) -> None:
         """Keep the real outcome. A database problem must not reach the caller."""
         try:
@@ -253,7 +257,16 @@ class ToolBox:
         """
         callback = ascii_digits(callback).strip()
         if _EMAIL.match(callback):
-            return ToolResult(ok=True, data={"kind": "email", "callback": callback, "next": "spell it back and ask if it is right"})
+            return ToolResult(
+                ok=True,
+                data={
+                    "kind": "email",
+                    "callback": callback,
+                    "spelled_en": spell_out(callback, "en"),
+                    "spelled_ar": spell_out(callback, "ar"),
+                    "next": "say the spelled version in the caller's language, then ask if it is right",
+                },
+            )
         if not _PHONE.match(callback):
             return ToolResult(ok=False, data={"reason": "invalid_callback", "next": "ask for the number again, a few digits at a time"})
         digits = phone_digits(callback)
@@ -277,7 +290,9 @@ class ToolBox:
         body = f"Order: {items}" + (f". Notes: {notes}" if notes else "")
         return self.create_message(name, callback, body[:MAX_TEXT], "normal", kind="order")
 
-    def create_message(self, name: str, callback: str, summary: str, urgency: str = "normal", kind: str = "message") -> ToolResult:
+    def create_message(
+        self, name: str, callback: str, summary: str, urgency: str = "normal", kind: str = "message", details: dict | None = None
+    ) -> ToolResult:
         name, callback, summary = name.strip(), ascii_digits(callback).strip(), summary.strip()
         if not name or not summary or len(name) > 200 or len(summary) > MAX_TEXT:
             return ToolResult(ok=False, data={"reason": "invalid"})
@@ -285,6 +300,36 @@ class ToolBox:
             return ToolResult(ok=False, data={"reason": "invalid_callback"})
         if urgency not in URGENCIES:
             return ToolResult(ok=False, data={"reason": "invalid_urgency"})
-        msg = Message(id="", organization_id=self._org, caller_name=name, callback=callback, summary=summary, urgency=urgency,
-                      kind=kind if kind in ("message", "order") else "message")
+        msg = Message(
+            id="", organization_id=self._org, caller_name=name, callback=callback, summary=summary, urgency=urgency,
+            kind=kind if kind in ("message", "appointment", "order") else "message", details=dict(details or {}),
+        )
         return ToolResult(ok=True, data={"message_id": self._repo.save_message(msg)})
+
+    def get_services(self) -> ToolResult:
+        """The organization's services and prices, exactly as the owner wrote them."""
+        load = getattr(self._repo, "services", None)
+        rows = sorted((s for s in (load(self._org) if load else []) if s.active), key=lambda s: (s.position, s.name.lower()))
+        if not rows:
+            return ToolResult(ok=False, data={"reason": "no_menu", "next": "say you are not sure of prices and offer to take a message"})
+        return ToolResult(
+            ok=True,
+            data={
+                "services": [{"name": s.name, "price": s.price or "not listed", "about": s.description} for s in rows[:60]],
+                "next": "quote only a price listed here, in the owner's words. If it says not listed, say so and offer a message",
+            },
+        )
+
+    def request_appointment(self, name: str, callback: str, preferred_time: str, reason: str, service: str = "") -> ToolResult:
+        """An appointment request. Nothing is booked: the owner confirms the time with the caller."""
+        preferred_time, reason, service = " ".join(preferred_time.split()), " ".join(reason.split()), " ".join(service.split())
+        if not preferred_time or len(preferred_time) > 200 or len(service) > 120:
+            return ToolResult(ok=False, data={"reason": "invalid_time", "next": "ask when they would like to come"})
+        summary = f"Appointment request{f' for {service}' if service else ''}: {reason or 'no reason given'}. Prefers {preferred_time}."
+        details = {"preferred_time": preferred_time}
+        if service:
+            details["service"] = service
+        result = self.create_message(name, callback, summary[:MAX_TEXT], "normal", "appointment", details)
+        if result.ok:
+            result.data["next"] = "tell the caller the time is not booked yet and someone will call to confirm it"
+        return result

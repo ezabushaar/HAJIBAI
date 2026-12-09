@@ -5,6 +5,7 @@ import { LiveCall } from "@/components/live-call";
 import { TestCall } from "@/components/test-call";
 import { btn, link, panel, pill, segment, segmentItem } from "@/components/ui";
 import { callBuckets, callStats, clock, parsePeriod, periodStart, PERIODS, type CallRow } from "@/lib/core/analytics";
+import { busiestHour, dayStart, groupQuestions, weekCompare } from "@/lib/core/lists";
 import { callbackScore, healthScore, money, revenueEstimate } from "@/lib/core/insights";
 import { formatPhone } from "@/lib/core/phone";
 import { dateLocale, ltr, type MessageKey } from "@/lib/i18n/messages";
@@ -29,8 +30,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const period = parsePeriod((await searchParams).p);
   const since = periodStart(period);
   const { supabase, org } = await requireOrg();
+  const twoWeeksAgo = new Date(Date.now() - 14 * 86_400_000).toISOString();
+  const weekAgo = new Date(Date.now() - 7 * 86_400_000).toISOString();
   const { t, locale } = await getT();
-  const [setup, todo, recent, taken, gaps, latest, usage] = await Promise.all([
+  const [setup, todo, recent, taken, gaps, latest, fortnight, newCallers, topGaps, usage] = await Promise.all([
     loadSetup(supabase),
     supabase
       .from("messages")
@@ -42,6 +45,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     supabase.from("messages").select("id", { count: "exact", head: true }).gte("created_at", since),
     supabase.from("knowledge_gaps").select("id", { count: "exact", head: true }).eq("status", "open"),
     supabase.from("calls").select("id, caller_e164, started_at, duration_seconds, ended_reason, summary").order("started_at", { ascending: false }).limit(6),
+    supabase.from("calls").select("started_at").gte("started_at", twoWeeksAgo).order("started_at", { ascending: false }).limit(5000),
+    supabase.from("callers").select("id", { count: "exact", head: true }).gte("created_at", weekAgo),
+    supabase.from("knowledge_gaps").select("id, question, times").eq("status", "open").gte("last_asked_at", weekAgo).order("times", { ascending: false }).limit(50),
     loadUsage(supabase, org.id),
   ]);
   const monthAgo = new Date(Date.now() - 30 * 86_400_000).toISOString();
@@ -96,10 +102,22 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     (i.count != null ? t.maybe(`health.fix.${i.key}.${i.count === 1 ? "one" : "other"}`, { n: i.count }) : t.maybe(`health.fix.${i.key}`)) ?? i.fix;
   const newCount = todo.count ?? 0;
 
+  const twoWeeks = (fortnight.data ?? []) as { started_at: string }[];
+  const week = weekCompare(twoWeeks);
+  const thisWeekRows = twoWeeks.filter((r) => Date.now() - Date.parse(r.started_at) < 7 * 86_400_000);
+  const peakHour = busiestHour(thisWeekRows, timeZone);
+  const todayStart = dayStart(new Date().toLocaleDateString("en-CA", { timeZone: safeZone(timeZone) }), timeZone);
+  const today = twoWeeks.filter((r) => r.started_at >= todayStart).length;
+  const topQuestions = groupQuestions((topGaps.data ?? []) as { id: string; question: string; times: number }[]).slice(0, 3);
+
+  // Stays on the home page until every step is done.
   const steps = [
     { done: setup.steps.basics, label: t("home.step.basics"), href: "/onboarding" },
+    { done: setup.steps.hours, label: "Set your opening hours", href: "/dashboard/settings/hours" },
+    { done: setup.steps.knowledge, label: "Approve what it may say", href: "/dashboard/knowledge" },
     { done: setup.steps.plan, label: t("home.step.plan"), href: "/dashboard/billing" },
     { done: setup.steps.number, label: t("home.step.number"), href: "/dashboard/number" },
+    { done: setup.steps.tested, label: "Make a test call", href: "/dashboard/settings" },
     { done: setup.steps.live, label: t("home.step.live"), href: "/dashboard/settings" },
   ];
   const remaining = steps.filter((s) => !s.done).length;
@@ -231,7 +249,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               </p>
             </div>
           </div>
-          <ol className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
             {steps.map((s, i) => (
               <li key={s.label}>
                 <Link
@@ -305,6 +323,35 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             <span>{gaps.count === 1 ? t("overview.gapsOne") : t("overview.gapsMany", { n: gaps.count })}</span>
             <Link href="/dashboard/knowledge" className="font-medium underline underline-offset-2">{t("overview.answerThem")}</Link>
           </p>
+        ) : null}
+      </section>
+
+      <section aria-labelledby="week-title" className={`${panel} p-5 sm:p-6`}>
+        <h2 id="week-title" className="text-[17px] font-semibold tracking-[-0.015em]">This week</h2>
+        <p className="mt-0.5 text-sm text-neutral-600">The last seven days, next to the seven before.</p>
+        <dl className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Figure label="Calls today" value={String(today)} />
+          <Figure
+            label="Calls this week"
+            value={String(week.thisWeek)}
+            note={week.change == null ? (week.lastWeek === 0 ? "None the week before" : undefined) : `${week.change > 0 ? "Up" : week.change < 0 ? "Down" : "Same as"} ${week.change ? `${Math.abs(week.change)}% on ` : ""}the week before (${week.lastWeek})`}
+          />
+          <Figure label="New callers" value={String(newCallers.count ?? 0)} note="First call this week" />
+          <Figure label="Busiest hour" value={peakHour ? peakHour.label : "None yet"} note={peakHour ? `${peakHour.count} ${peakHour.count === 1 ? "call" : "calls"} started then` : undefined} />
+        </dl>
+        {topQuestions.length ? (
+          <div className="mt-5">
+            <h3 className="text-sm font-semibold">Questions callers asked this week that it could not answer</h3>
+            <ul className="mt-2 space-y-1.5 text-sm">
+              {topQuestions.map((g) => (
+                <li key={g.lead.id} className="flex items-baseline justify-between gap-3">
+                  <span dir="auto">{g.lead.question}</span>
+                  <span className="shrink-0 font-mono text-xs text-slate">asked {g.total} {g.total === 1 ? "time" : "times"} in all</span>
+                </li>
+              ))}
+            </ul>
+            <Link href="/dashboard/knowledge#questions" className={`${link} mt-2 inline-block text-sm`}>Answer them</Link>
+          </div>
         ) : null}
       </section>
 
@@ -407,6 +454,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       ) : null}
     </div>
   );
+}
+
+function safeZone(timeZone: string) {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone });
+    return timeZone;
+  } catch {
+    return "UTC";
+  }
 }
 
 function Figure({ label, value, note }: { label: string; value: string; note?: string }) {

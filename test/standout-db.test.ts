@@ -44,12 +44,12 @@ describe("standout features in the database", () => {
       await q("update messages set status = 'done'");
       return q<{ done_at: string | null }>("select done_at from messages");
     });
-    expect(done[0].done_at).not.toBeNull();
+    expect(done[0]!.done_at).not.toBeNull();
     const reopened = await asRole(db, A_OWNER, async () => {
       await q("update messages set status = 'done'");
       await q("update messages set status = 'seen'");
       return q<{ done_at: string | null }>("select done_at from messages");
     });
-    expect(reopened[0].done_at).toBeNull();
+    expect(reopened[0]!.done_at).toBeNull();
   });
 });

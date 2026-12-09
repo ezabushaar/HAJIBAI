@@ -19,7 +19,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const [setup, unread, settings, adminRole] = await Promise.all([
     loadSetup(supabase),
     supabase.from("messages").select("id", { count: "exact", head: true }).eq("status", "new"),
-    publicSettings(supabase),
+    publicSettings(),
     platformAdminRole(user.email),
   ]);
   // The platform owner gets a way into the platform page. Nobody else sees that it exists.
@@ -34,6 +34,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         { href: "/dashboard/calls", label: "Calls", icon: "phone" },
         { href: "/dashboard/messages", label: "Messages", icon: "inbox", badge: unread.count ?? 0 },
         { href: "/dashboard/contacts", label: "Contacts", icon: "people" },
+        { href: "/dashboard/search", label: "Search", icon: "search" },
         { href: "/dashboard/dialer", label: "Dialer", icon: "dialpad" },
       ],
     },
@@ -44,6 +45,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         { href: "/dashboard/knowledge", label: "Knowledge", icon: "book" },
         { href: "/dashboard/settings/hours", label: "Hours", icon: "clock" },
         { href: "/dashboard/settings/calls", label: "Call handling", icon: "route" },
+        { href: "/dashboard/settings/menu", label: "Services and prices", icon: "tag" },
         { href: "/dashboard/settings/staff", label: "Staff", icon: "team" },
         { href: "/dashboard/settings/smart", label: "Smart features", icon: "spark" },
         { href: "/dashboard/settings/notifications", label: "Notifications", icon: "bell" },
@@ -54,6 +56,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
       items: [
         { href: "/dashboard/number", label: "Phone number", icon: "hash" },
         { href: "/dashboard/billing", label: "Plan and billing", icon: "card" },
+        { href: "/dashboard/account/notifications", label: "Notifications", icon: "bell" },
+        { href: "/dashboard/account/data", label: "Your data", icon: "shield", also: ["/dashboard/account/activity"] },
         { href: "/dashboard/settings/team", label: "Team", icon: "people" },
       ],
     },
@@ -118,7 +122,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
         }
       />
-      <main id="main" className="min-w-0 pb-24 lg:ps-[17rem] lg:pb-0">
+      <main id="main" className="min-w-0 pb-24 lg:ps-[17rem] lg:pb-0 print:ps-0 print:pb-0">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
           {settings.announcement ? (
             <div className="mb-6" dir="auto"><Notice tone={settings.tone === "warning" ? "warn" : "info"}>{settings.announcement}</Notice></div>

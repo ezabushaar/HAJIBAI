@@ -80,7 +80,8 @@ export function callBuckets(rows: CallRow[], period: Period, now: number = Date.
     const t = Date.parse(r.started_at);
     if (!Number.isFinite(t) || t < first || t > now) continue;
     const i = Math.min(n - 1, Math.floor((t - first) / size));
-    buckets[i].count++;
+    const bucket = buckets[i];
+    if (bucket) bucket.count++;
   }
   return buckets;
 }

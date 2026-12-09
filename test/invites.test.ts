@@ -78,9 +78,12 @@ describe("what staff may and may not do", () => {
     await asRole(db, A_STAFF, async () => {
       expect(await q("update receptionist_configs set greeting = 'x' returning 1")).toEqual([]);
       expect(await q("delete from hours_windows returning 1")).toEqual([]);
-      expect(await q("select action from audit_events")).toEqual([]);
       // Last: a refused statement ends the transaction.
       await expect(q(`insert into knowledge_items (organization_id, question, answer) values ('${ORG_A}', 'q', 'a')`)).rejects.toThrow(/row-level security/);
+    });
+    // The audit trail is read only through org_activity, which needs an owner or admin.
+    await asRole(db, A_STAFF, async () => {
+      await expect(q("select action from audit_events")).rejects.toThrow(/permission denied/);
     });
   });
 

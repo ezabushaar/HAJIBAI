@@ -24,6 +24,7 @@ class ReceptionistConfig:
     speaking_speed: str = "normal"  # slow, normal or fast
     style_examples: str = ""  # the owner's own example lines, used as style only
     webhook_url: str = ""  # https address that receives each call's summary
+    vocabulary: str = ""  # the owner's words for speech recognition: product and staff names
     live_listen: bool = False  # the owner may listen in and take over; callers hear a monitoring notice
     orders_enabled: bool = False  # the receptionist may take phone orders
     order_instructions: str = ""  # the owner's notes on taking orders (pickup only, lead time, ...)
@@ -97,7 +98,17 @@ class Message:
     summary: str
     urgency: str
     state: str = "new"
-    kind: str = "message"  # "message" or "order"
+    kind: str = "message"  # message, appointment or order
+    details: dict = field(default_factory=dict)  # preferred time, or items and a pickup time
+
+
+@dataclass(frozen=True)
+class Service:
+    name: str
+    price: str  # the owner's own words, such as "$25" or "from $40"
+    description: str = ""
+    position: int = 0
+    active: bool = True
 
 
 @dataclass(frozen=True)

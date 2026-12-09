@@ -73,13 +73,39 @@ def _stem(word: str) -> str:
     return word
 
 
+# Words callers use for the same thing, in English and Arabic. Each group is folded into one
+# English word, on both sides: the caller's question and the knowledge. So "how much does it cost"
+# finds "Prices", and "كم السعر" finds an English price list. Kept to words whose meaning does not
+# change between businesses; "close" is left out because it also means near.
+_SYNONYM_GROUPS: dict[str, tuple[str, ...]] = {
+    "price": ("price", "prices", "pricing", "cost", "costs", "fee", "fees", "charge", "charges", "rate", "rates",
+              "سعر", "اسعار", "السعر", "الاسعار", "ثمن", "تكلفه", "التكلفه", "رسوم"),
+    "hours": ("hours", "hour", "timing", "timings", "دوام", "الدوام", "ساعات", "مواعيد"),
+    "address": ("address", "location", "located", "directions", "عنوان", "العنوان", "موقع", "الموقع", "مكان", "المكان"),
+    "delivery": ("delivery", "deliver", "delivers", "delivering", "deliveries", "shipping", "ship", "ships",
+                 "توصيل", "التوصيل", "شحن", "الشحن"),
+    "booking": ("booking", "book", "appointment", "appointments", "reservation", "reservations", "reserve",
+                "حجز", "الحجز", "موعد"),
+    "refund": ("refund", "refunds", "return", "returns", "returned", "exchange", "استرجاع", "استبدال", "ارجاع"),
+    "parking": ("parking", "park", "مواقف", "موقف"),
+}
+_SYNONYMS: dict[str, str] = {}
+for _canon, _members in _SYNONYM_GROUPS.items():
+    for _member in _members:
+        _SYNONYMS[normalize(_member)] = _canon
+        _SYNONYMS.setdefault(_stem(normalize(_member)), _canon)
+
+
 def words(text: str) -> list[str]:
-    """The meaningful words of a text, stemmed, common filler removed."""
+    """The meaningful words of a text, stemmed, common filler removed, synonyms folded together."""
     out = []
     for word in _WORD.findall(normalize(text)):
         if word in _STOP or (len(word) < 2 and not word.isdigit()):
             continue
         stem = _stem(word)
+        canon = _SYNONYMS.get(word) or _SYNONYMS.get(stem)
+        if canon:
+            stem = _stem(canon)
         if stem and stem not in _STOP:
             out.append(stem)
     return out

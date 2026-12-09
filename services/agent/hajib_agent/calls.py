@@ -20,6 +20,22 @@ MAX_TRANSCRIPT_TURNS = 200
 MAX_TURN_CHARS = 2000
 
 
+def closed_now(
+    windows: list[HoursWindow],
+    exceptions: list[ScheduleException],
+    now_utc: datetime,
+    timezone: str,
+) -> bool:
+    """True when the organization has hours and every one of its schedules is closed right now.
+
+    No hours at all means unknown, not closed: the receptionist then behaves as usual.
+    """
+    if not windows:
+        return False
+    labels = {w.label for w in windows}
+    return not any(evaluate_hours(label, windows, exceptions, now_utc, timezone).is_open for label in labels)
+
+
 def choose_greeting(
     config: ReceptionistConfig,
     windows: list[HoursWindow],
@@ -36,10 +52,8 @@ def choose_greeting(
         if ex.on == today and ex.greeting.strip():
             return ex.greeting.strip()
     after = config.after_hours_greeting.strip()
-    if after and windows:
-        labels = {w.label for w in windows}
-        if not any(evaluate_hours(label, windows, exceptions, now_utc, config.timezone).is_open for label in labels):
-            return after
+    if after and closed_now(windows, exceptions, now_utc, config.timezone):
+        return after
     return config.greeting
 
 

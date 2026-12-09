@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import { addAdmin, removeAdmin, saveSettings } from "@/app/actions/admin-tools";
+import { addAdmin, removeAdmin, saveSettings, setAdminRole } from "@/app/actions/admin-tools";
+import { isStaffRole, roleLabel, STAFF_ROLES } from "@/lib/core/admin-tools";
 import { Confirm, Reason, ResultNotice, when } from "@/components/admin/form-bits";
 import { Notice } from "@/components/notice";
 import { SubmitButton } from "@/components/submit-button";
-import { btn, btnDanger, input, label, overline, panel, pill } from "@/components/ui";
+import { btn, btnDanger, input, label, overline, pill } from "@/components/ui";
 import { requireAdmin } from "@/lib/server/admin";
 import { loadSettings, loadStaffAdmins } from "@/lib/server/admin-tools";
 import { config } from "@/lib/server/env";
+import { card } from "@/components/admin/kit";
 
 export const metadata: Metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
@@ -20,13 +22,13 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
   return (
     <main className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+        <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.025em]">Settings</h1>
         <p className="mt-1 text-sm text-neutral-600">Platform-wide choices. Every save asks for a reason and appears in the activity feed.</p>
       </div>
       <ResultNotice sp={sp} />
 
       {!res.ok ? <Notice tone="bad">Settings could not be loaded: {res.reason}</Notice> : (
-        <form action={saveSettings} className={`${panel} space-y-5 p-5`}>
+        <form action={saveSettings} className={`${card} space-y-5 p-5`}>
           <section>
             <h2 className="font-medium">New signups</h2>
             <label className="mt-2 flex items-start gap-2 text-sm">
@@ -75,20 +77,36 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
       )}
 
       <section id="admins" className="scroll-mt-6 space-y-3">
-        <h2 className="text-lg font-semibold">Platform admins</h2>
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Platform admins</h2>
         <p className="text-sm text-neutral-600">
-          Owners are named in the PLATFORM_ADMIN_EMAILS setting on the server and can only be changed there. Owners can add staff admins here. Staff admins see the whole panel and can use every tool except managing admins.
+          Owners are named in the PLATFORM_ADMIN_EMAILS setting on the server and can only be changed there. Owners add staff here and give each one a role:
+          {STAFF_ROLES.map(([key, name, what]) => <span key={key}> <strong className="font-medium text-carbon">{name}</strong>: {what.toLowerCase()}.</span>)}
         </p>
-        <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>
+        <ul className={`${card} divide-y divide-neutral-100 text-sm`}>
           {owners.map((e) => (
             <li key={e} className="flex items-center justify-between gap-2 p-3"><span>{e}</span><span className={pill.live}>Owner</span></li>
           ))}
           {adminsRes.ok ? adminsRes.data.map((a) => (
             <li key={a.email} className="flex flex-wrap items-center justify-between gap-2 p-3">
               <div>
-                <div>{a.email} <span className={`${pill.idle} ms-1`}>Staff</span></div>
+                <div>{a.email} <span className={`${pill.idle} ms-1`}>{roleLabel(isStaffRole(a.role) ? a.role : "staff")}</span></div>
                 <div className="text-xs text-neutral-600">Added by {a.added_by}, {when(a.created_at)}{a.note ? `. ${a.note}` : ""}</div>
               </div>
+              {role === "owner" ? (
+                <details className="w-full sm:w-auto">
+                  <summary className="cursor-pointer text-sm">Change role</summary>
+                  <form action={setAdminRole} className="mt-2 space-y-2">
+                    <input type="hidden" name="email" value={a.email} />
+                    <label htmlFor={`role-${a.email}`} className={label}>Role</label>
+                    <select id={`role-${a.email}`} name="role" defaultValue={isStaffRole(a.role) ? a.role : "staff"} className={input}>
+                      {STAFF_ROLES.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+                    </select>
+                    <Reason id={`ro-${a.email}`} />
+                    <Confirm text={`I want to change what ${a.email} may do.`} />
+                    <SubmitButton className={btn} pendingText="Saving...">Save role</SubmitButton>
+                  </form>
+                </details>
+              ) : null}
               {role === "owner" ? (
                 <details className="w-full sm:w-auto">
                   <summary className="cursor-pointer text-sm text-danger-text">Remove</summary>
@@ -104,7 +122,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
           )) : <li className="p-3"><Notice tone="bad">Staff admins could not be loaded: {adminsRes.reason}</Notice></li>}
         </ul>
         {role === "owner" ? (
-          <form action={addAdmin} className={`${panel} max-w-md space-y-3 p-4`}>
+          <form action={addAdmin} className={`${card} max-w-md space-y-3 p-4`}>
             <h3 className={overline}>Add a staff admin</h3>
             <div>
               <label htmlFor="admin-email" className={label}>Email they sign in with</label>

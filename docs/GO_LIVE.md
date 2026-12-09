@@ -26,6 +26,14 @@ Written 2026-12-08. Nothing here has been proven on a real phone call or a real 
   then an approved receptionist shows as "Approved, not answering yet". It was set on 2026-12-08
   after LiveKit's session list showed the agent on two real calls for about two minutes each.
   What was said on them is not recorded anywhere.
+- `CRON_SECRET` turns on the daily job at `/api/cron/daily` (Vercel Cron, 04:17 UTC). It deletes
+  calls and messages past each organization's own retention setting and accounts whose owner asked
+  for deletion more than 7 days ago. It also reads again up to 3 website sources a day that were
+  last read over a week ago: unchanged text stays approved, new or changed text waits for the owner.
+  Without it the job does nothing, nothing is deleted and no website is read again.
+- `ADMIN_IDLE_MINUTES` (default 60) signs platform admins out of `/admin` after that long without a
+  page load. `VOICE_COST_PER_MINUTE_USD` shows an estimated voice cost in the admin usage export; it
+  is left blank until set.
 - Outbound calls (the Dialer page and "Have Hajib call") dial nothing until both
   `ALLOW_REAL_OUTBOUND=true` and `LIVEKIT_SIP_OUTBOUND_TRUNK_ID` are set, on Vercel for team calls
   and on the voice agent for AI calls. Until then each try is recorded as not dialed and the
@@ -85,6 +93,12 @@ Each is a paste into a web form. Nothing goes through chat.
 5. Decide to make the site public (turn off Vercel login protection for the production address).
    Stripe cannot deliver webhooks while it is on.
 6. Set `PROVISIONING_ENABLED=1` when you are ready for customers to buy numbers.
+7. Supabase, SQL editor: run the admin panel migrations 0026 to 0036, in order, after 0013 and 0021
+   to 0025. Numbers 0014 to 0020 are retired and never used. 0026 to 0036 add the staff roles,
+   customer data tools, bookings and the service menu, website re-reads, per-person notification
+   settings, last-seen status, the support view log and the cost page rates.
+8. Vercel: set `CRON_SECRET` so the daily job (`/api/cron/daily`) and the briefing run.
+9. Stripe: roll the test secret key that was pasted into a chat, then update `STRIPE_SECRET_KEY`.
 
 ## Known gaps
 

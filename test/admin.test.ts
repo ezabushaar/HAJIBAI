@@ -195,6 +195,13 @@ describe("staff action input", () => {
     expect(checkAdminAction({ ...base, kind: "set_plan", plan: "standard" })).toEqual({ ok: false, error: "input" });
   });
 
+  it("every change to a paying customer needs the name typed out", () => {
+    expect(checkAdminAction({ ...base, paying: true, kind: "extend_trial", days: "7" })).toEqual({ ok: false, error: "confirm_name_paying" });
+    expect(checkAdminAction({ ...base, paying: true, kind: "set_status", status: "active", confirm_name: "Masjid" })).toEqual({ ok: false, error: "confirm_name_paying" });
+    expect(checkAdminAction({ ...base, paying: true, kind: "extend_trial", days: "7", confirm_name: "Masjid Omar" })).toMatchObject({ ok: true });
+    expect(checkAdminAction({ ...base, paying: false, kind: "extend_trial", days: "7" })).toMatchObject({ ok: true });
+  });
+
   it("suspending needs the organization's name typed out, reactivating does not", () => {
     expect(checkAdminAction({ ...base, kind: "set_status", status: "disabled", confirm_name: "masjid" })).toEqual({ ok: false, error: "confirm_name" });
     expect(checkAdminAction({ ...base, kind: "set_status", status: "disabled", confirm_name: " Masjid Omar " })).toMatchObject({ ok: true });

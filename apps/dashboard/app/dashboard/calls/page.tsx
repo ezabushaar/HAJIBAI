@@ -2,7 +2,11 @@ import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { CallDetail, callerName, endedText, lengthOf, TagChips, when, type CallFull, type CallSummary } from "@/components/call-detail";
 import { EmptyState, PageHeader } from "@/components/page";
-import { btnSmall, pill } from "@/components/ui";
+import { InboxKeys } from "@/components/inbox-keys";
+import { Pager } from "@/components/pager";
+import { btnQuiet, btnSmall, input, label, pill } from "@/components/ui";
+import { TAG_LABELS } from "@/lib/core/csv";
+import { callFilterHref, dayStart, ENDED_KEYS, hasFilters, nextDay, pageCount, pageRange, parseCallFilter, PAGE_SIZE } from "@/lib/core/lists";
 import { formatPhone } from "@/lib/core/phone";
 import { ltr } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
@@ -17,17 +21,27 @@ const ID = /^[0-9a-f-]{36}$/i;
 
 // An inbox: the list on the left, the chosen call on the right. On a phone the list and the call
 // take turns, and "All calls" goes back to the list.
-export default async function Calls({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
+export default async function Calls({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const picked = sp.id && ID.test(sp.id) ? sp.id : null;
+  const filter = parseCallFilter(sp);
+  const filtered = hasFilters(filter);
   const { supabase, org } = await requireOrg();
   const { t, locale } = await getT();
-  const { data } = await supabase
+  const { data: cfg } = await supabase.from("receptionist_configs").select("timezone").maybeSingle();
+  const timeZone = cfg?.timezone || "UTC";
+  let query = supabase
     .from("calls")
-    .select("id, caller_e164, started_at, duration_seconds, ended_reason, summary, tags, direction")
-    .order("started_at", { ascending: false })
-    .limit(100);
+    .select("id, caller_e164, started_at, duration_seconds, ended_reason, summary, tags, direction", { count: "exact" })
+    .order("started_at", { ascending: false });
+  if (filter.from) query = query.gte("started_at", dayStart(filter.from, timeZone));
+  if (filter.to) query = query.lt("started_at", dayStart(nextDay(filter.to), timeZone));
+  if (filter.tag) query = query.contains("tags", [filter.tag]);
+  if (filter.ended) query = query.eq("ended_reason", filter.ended);
+  if (filter.caller) query = query.ilike("caller_e164", `%${filter.caller}%`);
+  const { data, count } = await query.range(...pageRange(filter.page));
   const calls = (data ?? []) as Array<CallSummary & { direction?: string | null }>;
+  const pages = pageCount(count);
   // Names the receptionist learned, so the list reads as people rather than numbers.
   const numbers = [...new Set(calls.map((c) => c.caller_e164).filter(Boolean))] as string[];
   const { data: known } = numbers.length ? await supabase.from("callers").select("e164, name").in("e164", numbers) : { data: [] };
@@ -37,7 +51,7 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
   const { data: open } = openId
     ? await supabase
         .from("calls")
-        .select("id, caller_e164, started_at, duration_seconds, ended_reason, summary, tags, transcript, direction")
+        .select("id, caller_e164, started_at, duration_seconds, ended_reason, summary, tags, transcript, reply_ms, direction")
         .eq("id", openId)
         .maybeSingle()
     : { data: null };
@@ -47,7 +61,46 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
       <PageHeader title={t("calls.title")} actions={calls.length ? <a href="/dashboard/export/calls" className={btnSmall}>{t("common.downloadCsv")}</a> : null}>
         {t("calls.intro")}
       </PageHeader>
-      {!calls.length ? (
+      <details className="mb-5" open={filtered}>
+        <summary className="cursor-pointer text-sm font-medium text-neutral-700">Filter calls{filtered ? ` (${count ?? 0} found)` : ""}</summary>
+        <form className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto]" role="search" aria-label="Filter calls">
+          <div>
+            <label htmlFor="f-from" className={label}>From</label>
+            <input id="f-from" name="from" type="date" defaultValue={filter.from ?? ""} className={input} />
+          </div>
+          <div>
+            <label htmlFor="f-to" className={label}>To</label>
+            <input id="f-to" name="to" type="date" defaultValue={filter.to ?? ""} className={input} />
+          </div>
+          <div>
+            <label htmlFor="f-tag" className={label}>Tag</label>
+            <select id="f-tag" name="tag" defaultValue={filter.tag ?? ""} className={input}>
+              <option value="">Any tag</option>
+              {Object.entries(TAG_LABELS).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="f-ended" className={label}>How it ended</label>
+            <select id="f-ended" name="ended" defaultValue={filter.ended ?? ""} className={input}>
+              <option value="">Any way</option>
+              {ENDED_KEYS.map((key) => <option key={key} value={key}>{endedText(key, t)}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="f-caller" className={label}>Caller number</label>
+            <input id="f-caller" name="caller" inputMode="tel" defaultValue={filter.caller ?? ""} placeholder="Part of a number" className={input} />
+          </div>
+          <div className="flex items-end gap-2">
+            <button className={btnSmall}>Apply</button>
+            {filtered ? <Link href="/dashboard/calls" className={btnQuiet}>Clear</Link> : null}
+          </div>
+        </form>
+      </details>
+      {!calls.length && filtered ? (
+        <EmptyState title="No calls match" action={{ href: "/dashboard/calls", label: "Clear filters" }}>
+          Try a wider date range or another tag.
+        </EmptyState>
+      ) : !calls.length ? (
         <EmptyState title={t("calls.emptyTitle")} action={{ href: "/dashboard/number", label: t("calls.emptyAction") }}>
           {t("calls.emptyBody")}
         </EmptyState>
@@ -61,7 +114,8 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
                 return (
                   <li key={c.id}>
                     <Link
-                      href={`/dashboard/calls?id=${c.id}`}
+                      data-inbox-item
+                      href={callFilterHref(filter, { id: c.id })}
                       aria-current={on ? "true" : undefined}
                       className={`flex gap-3 rounded-lg px-3 py-3 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-600 ${
                         on ? "lg:bg-neutral-100" : "hover:bg-neutral-50"
@@ -88,10 +142,12 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
                 );
               })}
             </ul>
+            <div className="px-3"><InboxKeys /></div>
+            <Pager page={filter.page} pages={pages} href={(page) => callFilterHref(filter, { page })} label={`${count ?? 0} calls, ${PAGE_SIZE} per page`} />
           </nav>
           <div className={`overflow-y-auto p-5 sm:p-7 ${picked ? "" : "hidden lg:block"}`}>
             {picked ? (
-              <Link href="/dashboard/calls" className={`${btnSmall} mb-5 lg:hidden`}>{t("calls.backToAll")}</Link>
+              <Link href={callFilterHref(filter, {})} className={`${btnSmall} mb-5 lg:hidden`}>{t("calls.backToAll")}</Link>
             ) : null}
             {open && open.direction !== "outbound" && open.duration_seconds == null && Date.now() - Date.parse(open.started_at) < 90 * 60_000 ? (
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50/60 px-4 py-3">
@@ -104,7 +160,12 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
             ) : null}
             {open?.direction === "outbound" ? <span className={`${pill.idle} mb-3`}>{t("calls.outbound")}</span> : null}
             {open ? (
-              <CallDetail call={open as CallFull} name={open.caller_e164 ? names.get(open.caller_e164) : undefined} locale={locale} />
+              <>
+                <div className="mb-4 flex justify-end gap-2 print:hidden">
+                  <Link href={`/dashboard/calls/${open.id}`} className={btnSmall}>Open on its own page</Link>
+                </div>
+                <CallDetail call={open as CallFull} name={open.caller_e164 ? names.get(open.caller_e164) : undefined} locale={locale} />
+              </>
             ) : (
               <p className="text-sm text-neutral-600">{t("calls.notFound")}</p>
             )}

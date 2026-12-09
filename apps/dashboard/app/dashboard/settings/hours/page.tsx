@@ -1,4 +1,5 @@
-import { addClosure, addHours, removeClosure, removeHours, setTimezone } from "@/app/actions/settings";
+import { addClosure, addHolidays, addHours, removeClosure, removeHours, setTimezone } from "@/app/actions/settings";
+import { upcomingHolidays } from "@/lib/core/holidays";
 import { FormError, SavedNote } from "@/components/notice";
 import { Section } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
@@ -37,6 +38,8 @@ export default async function Hours({ searchParams }: { searchParams: Promise<{ 
   const windows = (hours.data ?? []) as Window[];
   const schedules = [...new Set(windows.map((h) => String(h.label)))];
   const zones = Intl.supportedValuesOf("timeZone");
+  const holidays = upcomingHolidays(new Date().toISOString().slice(0, 10)).slice(0, 24);
+  const closedDays = new Set((closures.data ?? []).filter((c) => c.closed && !c.label).map((c) => String(c.on_date)));
 
   return (
     <div className="space-y-10">
@@ -202,6 +205,36 @@ export default async function Hours({ searchParams }: { searchParams: Promise<{ 
           </form>
         ) : null}
       </Section>
+
+      {canEdit ? (
+        <Section
+          id="holidays"
+          title="Holidays"
+          intro="Tick the days you close and add them in one go. Islamic dates follow the Umm al-Qura calendar and are estimates: check them against your local announcement and change a day above if it moves."
+        >
+          <form action={addHolidays} className="space-y-4">
+            <ul className={`${panel} grid gap-x-6 p-4 text-sm sm:grid-cols-2`}>
+              {holidays.map((h) => {
+                const added = closedDays.has(h.date);
+                return (
+                  <li key={h.key}>
+                    <label className="flex items-center gap-3 py-1.5">
+                      <input type="checkbox" name="holiday" value={h.key} disabled={added} className="h-4 w-4 accent-carbon" />
+                      <span className="min-w-0 flex-1">
+                        <span className="font-medium">{h.name}</span>
+                        {h.estimated ? <span className="text-xs text-slate"> (estimated)</span> : null}
+                        {added ? <span className="text-xs text-slate"> (already closed)</span> : null}
+                      </span>
+                      <span className="font-mono text-xs tabular-nums text-neutral-600">{longDate(h.date, locale)}</span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+            <SubmitButton className={btnQuiet} pendingText="Adding...">Add ticked holidays</SubmitButton>
+          </form>
+        </Section>
+      ) : null}
     </div>
   );
 }

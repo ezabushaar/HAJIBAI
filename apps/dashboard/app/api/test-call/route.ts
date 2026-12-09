@@ -4,6 +4,7 @@ import { TEST_CALL_MINUTES, testCallsLeft } from "@/lib/core/call-email";
 import { adminDb } from "@/lib/server/admin-db";
 import { config } from "@/lib/server/env";
 import { currentOrg } from "@/lib/supabase/server";
+import { errorText, logError } from "@/lib/server/log";
 
 // Starts a test call in the browser: a private room for this person, the receptionist sent into it
 // with this organization named in the dispatch (which only this server can create), and a
@@ -39,7 +40,7 @@ export async function POST() {
       metadata: JSON.stringify({ mode: "web_test", org_id: ctx.org.id }),
     });
   } catch (e) {
-    console.error("test call setup failed", e instanceof Error ? e.message : "unknown error");
+    await logError("test call setup failed", { error: errorText(e) });
     return Response.json({ error: "voice_unavailable" }, { status: 502 });
   }
   await db.from("web_test_calls").insert({ organization_id: ctx.org.id, user_id: ctx.user.id, room });

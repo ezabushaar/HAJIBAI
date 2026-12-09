@@ -45,7 +45,7 @@ const length = (s: number | null) => (s == null ? "" : s < 60 ? `${s} sec` : `${
 
 export function callEmail(call: CallForEmail, orgName: string, siteUrl: string) {
   const who = oneLine(call.callerName || call.caller || "Unknown caller", 80);
-  const tags = (call.tags ?? []).map((t) => TAGS[t]).filter(Boolean);
+  const tags = (call.tags ?? []).map((t) => TAGS[t]).filter((t): t is string => !!t);
   const upset = (call.tags ?? []).includes("complaint");
   const urgent = upset || (call.tags ?? []).includes("urgent");
   const subject = oneLine(`${upset ? "Upset caller: " : urgent ? "Urgent: " : ""}New call from ${who}`, 120);
@@ -64,7 +64,7 @@ export function callEmail(call: CallForEmail, orgName: string, siteUrl: string) 
     `Open the call: ${link}`,
     call.caller ? `Call back: ${call.caller}` : null,
     "",
-    "You get this email after each call. Switch it off in Receptionist, Call handling.",
+    "Choose which call emails you get in Account, Notifications.",
   ].filter((l) => l !== null);
   const html = `<!doctype html><html><body style="margin:0;background:#f7f8fa;font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#0b1015">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center">
@@ -78,7 +78,7 @@ ${tags.length ? `<tr><td style="padding:10px 24px 0">${tags.map((t) => `<span st
     call.caller ? ` <a href="tel:${esc(call.caller)}" style="display:inline-block;margin-left:8px;color:#007a69;font-size:14px">Call back</a>` : ""
   }</td></tr>
 </table>
-<p style="font-size:12px;color:#667085;max-width:520px">You get this email after each call. Switch it off in Receptionist, Call handling.</p>
+<p style="font-size:12px;color:#667085;max-width:520px">Choose which call emails you get in Account, Notifications.</p>
 </td></tr></table></body></html>`;
   return { subject, text: lines.join("\n"), html };
 }

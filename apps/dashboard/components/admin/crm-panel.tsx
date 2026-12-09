@@ -2,8 +2,9 @@ import Link from "next/link";
 import { addCrmNote, saveCrm, setTaskDone } from "@/app/actions/admin-tools";
 import { day, when } from "@/components/admin/form-bits";
 import { SubmitButton } from "@/components/submit-button";
-import { btn, btnSmall, input, label, overline, panel, pill } from "@/components/ui";
+import { btn, btnSmall, input, label, overline, pill } from "@/components/ui";
 import { dueState, NOTE_KINDS, STAGES, type CrmAccount, type CrmNote } from "@/lib/core/admin-tools";
+import { card } from "@/components/admin/kit";
 
 export const DUE_PILL = { overdue: pill.danger, today: pill.warning, soon: pill.idle, later: pill.idle, none: pill.idle } as const;
 export const DUE_TEXT = { overdue: "Overdue", today: "Today", soon: "This week", later: "Later", none: "No date" } as const;
@@ -14,7 +15,7 @@ export function CrmPanel({ org, account, notes, now }: { org: string; account: C
   const due = dueState(account?.next_follow_up, now);
   return (
     <div className="grid gap-4 lg:grid-cols-[22rem_1fr]">
-      <form action={saveCrm} className={`${panel} space-y-3 p-4`}>
+      <form action={saveCrm} className={`${card} space-y-3 p-4`}>
         <input type="hidden" name="org" value={org} />
         <div className="flex items-center justify-between">
           <h3 className="font-medium">Sales card</h3>
@@ -61,7 +62,7 @@ export function CrmPanel({ org, account, notes, now }: { org: string; account: C
       </form>
 
       <div className="space-y-4">
-        <form action={addCrmNote} className={`${panel} space-y-3 p-4`}>
+        <form action={addCrmNote} className={`${card} space-y-3 p-4`}>
           <input type="hidden" name="org" value={org} />
           <h3 className="font-medium">Add to the timeline</h3>
           <div className="grid gap-3 sm:grid-cols-[9rem_1fr_10rem]">
@@ -84,7 +85,7 @@ export function CrmPanel({ org, account, notes, now }: { org: string; account: C
         </form>
 
         {tasks.length ? (
-          <div className={`${panel} p-4`}>
+          <div className={`${card} p-4`}>
             <h3 className={overline}>Open tasks</h3>
             <ul className="mt-2 space-y-2">
               {tasks.map((t) => <TaskLine key={t.id} task={t} org={org} now={now} />)}
@@ -92,10 +93,10 @@ export function CrmPanel({ org, account, notes, now }: { org: string; account: C
           </div>
         ) : null}
 
-        <div className={`${panel} p-4`}>
+        <div className={`${card} p-4`}>
           <h3 className={overline}>Timeline</h3>
           {notes.length ? (
-            <ul className="mt-2 divide-y divide-neutral-200">
+            <ul className="mt-2 divide-y divide-neutral-100">
               {notes.map((n) => (
                 <li key={n.id} className="py-2 text-sm">
                   <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-600">

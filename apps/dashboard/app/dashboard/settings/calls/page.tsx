@@ -13,6 +13,9 @@ export async function generateMetadata() {
   return { title: (await getT()).t("callSettings.title") };
 }
 
+const languageChoice = (langs: string[] | null | undefined) =>
+  langs?.length === 1 && (langs[0] === "en" || langs[0] === "ar") ? langs[0] : "both";
+
 // Calls: how a call starts and ends, why people call, and who is never answered.
 export default async function CallSettings({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
   const sp = await searchParams;
@@ -23,7 +26,7 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
   const [cfg, blocked, reasons] = await Promise.all([
     supabase
       .from("receptionist_configs")
-      .select("transcripts_enabled, silence_seconds, max_call_minutes, goodbye, after_hours_greeting, webhook_url, email_alerts")
+      .select("transcripts_enabled, silence_seconds, max_call_minutes, goodbye, after_hours_greeting, webhook_url, email_alerts, languages, vocabulary")
       .maybeSingle(),
     supabase.from("blocked_numbers").select("id, e164, note").order("created_at", { ascending: false }),
     supabase.from("call_reasons").select("id, title, instructions").order("position"),
@@ -61,6 +64,28 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
                 className={`${input} mt-1`}
               />
               <p className="mt-1 text-xs text-slate">{t("callSettings.afterHoursNote")}</p>
+            </div>
+            <div>
+              <label htmlFor="languages" className={label}>Language</label>
+              <select id="languages" name="languages" defaultValue={languageChoice(c.languages)} className={`${input} mt-1 w-auto`}>
+                <option value="both">English and Arabic, following the caller</option>
+                <option value="en">Always English</option>
+                <option value="ar">Always Arabic</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="vocabulary" className={label}>Words callers say, optional</label>
+              <textarea
+                id="vocabulary"
+                name="vocabulary"
+                dir="auto"
+                rows={2}
+                maxLength={1000}
+                defaultValue={c.vocabulary ?? ""}
+                placeholder="Product names, staff names, street names. One per line or separated by commas."
+                className={`${input} mt-1`}
+              />
+              <p className="mt-1 text-xs text-slate">Helps the receptionist hear names it would not expect. Your business name and contact names are included already. The first 20 are used.</p>
             </div>
             <div>
               <label htmlFor="goodbye" className={label}>{t("callSettings.goodbye")}</label>
