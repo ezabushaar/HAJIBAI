@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { callStats, clock, parsePeriod, periodStart } from "../apps/dashboard/lib/core/analytics.js";
+import { callBuckets, callStats, clock, parsePeriod, periodStart } from "../apps/dashboard/lib/core/analytics.js";
 
 const at = "2026-12-08T20:00:00Z";
 
@@ -30,5 +30,29 @@ describe("call numbers", () => {
     expect(parsePeriod("1y")).toBe("7d");
     expect(parsePeriod(undefined)).toBe("7d");
     expect(periodStart("24h", Date.parse(at))).toBe("2026-12-07T20:00:00.000Z");
+  });
+});
+
+describe("callBuckets", () => {
+  const now = Date.parse("2026-12-08T12:00:00Z");
+  it("makes 7 daily slots and counts calls into them", () => {
+    const rows = [
+      { started_at: "2026-12-08T11:00:00Z", duration_seconds: 30 },
+      { started_at: "2026-12-08T09:00:00Z", duration_seconds: 30 },
+      { started_at: "2026-12-02T13:00:00Z", duration_seconds: 30 },
+      { started_at: "2026-11-20T13:00:00Z", duration_seconds: 30 },
+    ];
+    const b = callBuckets(rows, "7d", now);
+    expect(b).toHaveLength(7);
+    expect(b[6].count).toBe(2);
+    expect(b[1].count).toBe(1);
+    expect(b.reduce((s, x) => s + x.count, 0)).toBe(3);
+  });
+  it("uses hours for a day and days for a month", () => {
+    expect(callBuckets([], "24h", now)).toHaveLength(24);
+    expect(callBuckets([], "30d", now)).toHaveLength(30);
+  });
+  it("survives an unknown time zone", () => {
+    expect(callBuckets([], "7d", now, "Not/AZone")[0].label).toBeTruthy();
   });
 });

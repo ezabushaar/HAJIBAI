@@ -5,22 +5,33 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CompactMark } from "@/components/brand-mark";
 
-export type NavItem = { href: string; label: string; icon: IconName; badge?: number };
+export type NavItem = { href: string; label: string; icon: IconName; badge?: number; also?: string[] };
+export type NavGroup = { label?: string; items: NavItem[] };
+export type LineStatus = "live" | "draft" | "pending";
 type IconName = keyof typeof ICONS;
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600";
 
-// The app shell: a fixed sidebar on wide screens, a top bar with a slide-in menu on phones and
-// tablets in portrait. The trial card and the sign-out form come from the server as slots.
+const STATUS: Record<LineStatus, { text: string; dot: string }> = {
+  live: { text: "Answering calls", dot: "bg-teal-500" },
+  draft: { text: "Draft, not answering", dot: "bg-neutral-400" },
+  pending: { text: "Approved, not answering yet", dot: "bg-warning" },
+};
+
+// The app shell. Wide screens: a fixed sidebar with the pages in groups (Inbox, Receptionist,
+// Account). Phones and tablets: a slim top bar, a tab bar at the bottom for the four places people
+// go every day, and "More" opens the full menu as a drawer.
 export function AppNav({
   orgName,
-  items,
+  groups,
+  status,
   admin,
   trial,
   account,
 }: {
   orgName: string;
-  items: NavItem[];
+  groups: NavGroup[];
+  status: LineStatus;
   admin: boolean;
   trial: React.ReactNode;
   account: React.ReactNode;
@@ -37,86 +48,112 @@ export function AppNav({
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
   }, [open]);
 
-  const active = (href: string) => (href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
+  const matches = (href: string) => (href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
+  // Exact match wins, so "Greeting and voice" (/dashboard/settings) is not lit on its sibling pages.
+  const all = groups.flatMap((g) => g.items);
+  const exact = all.find((i) => i.href === pathname)?.href;
+  const active = (item: NavItem) => (exact ? item.href === exact : matches(item.href) || !!item.also?.some(matches));
+  const messages = all.find((i) => i.href === "/dashboard/messages");
+  const s = STATUS[status];
+
+  const tabs: Array<{ href: string; label: string; icon: IconName; on: boolean; badge?: number }> = [
+    { href: "/dashboard", label: "Home", icon: "home", on: pathname === "/dashboard" },
+    { href: "/dashboard/calls", label: "Calls", icon: "phone", on: matches("/dashboard/calls") },
+    { href: "/dashboard/messages", label: "Messages", icon: "inbox", on: matches("/dashboard/messages"), badge: messages?.badge },
+    {
+      href: "/dashboard/settings",
+      label: "Receptionist",
+      icon: "voice",
+      on: matches("/dashboard/settings") || matches("/dashboard/knowledge"),
+    },
+  ];
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-neutral-200 bg-white/95 px-4 backdrop-blur lg:hidden">
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-expanded={open}
-          aria-controls="app-sidebar"
-          className={`-ms-2 inline-flex h-10 w-10 items-center justify-center rounded-md hover:bg-neutral-100 ${focus}`}
-        >
-          <Icon name="menu" />
-          <span className="sr-only">Open menu</span>
-        </button>
-        <Link href="/dashboard" aria-label="HAJIB.AI, overview" className={`rounded p-1 ${focus}`}>
+      {/* Phone and tablet top bar */}
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-neutral-200 bg-white/90 px-4 backdrop-blur-md lg:hidden">
+        <Link href="/dashboard" aria-label="HAJIB.AI, home" className={`rounded p-1 ${focus}`}>
           <CompactMark className="h-4 w-auto text-carbon" />
         </Link>
-        <span className="min-w-0 truncate text-sm font-semibold" dir="auto">{orgName}</span>
+        <span className="min-w-0 flex-1 truncate text-[15px] font-semibold" dir="auto">{orgName}</span>
+        <span className="flex items-center gap-1.5 text-xs text-neutral-600">
+          <span aria-hidden className={`h-2 w-2 rounded-full ${s.dot} ${status === "live" ? "hj-pulse" : ""}`} />
+          <span className="max-sm:sr-only">{s.text}</span>
+        </span>
       </header>
 
-      {open ? <div aria-hidden className="fixed inset-0 z-40 bg-carbon/40 lg:hidden" onClick={() => setOpen(false)} /> : null}
+      {open ? <div aria-hidden className="hj-fade fixed inset-0 z-40 bg-carbon/30 backdrop-blur-[2px] lg:hidden" onClick={() => setOpen(false)} /> : null}
 
       <aside
         id="app-sidebar"
-        className={`fixed inset-y-0 start-0 z-50 flex w-64 flex-col border-e border-neutral-200 bg-neutral-25 transition-[transform,visibility] duration-200 lg:z-20 lg:translate-x-0 ${
-          open ? "translate-x-0 shadow-xl" : "-translate-x-full max-lg:invisible"
+        aria-label="Menu"
+        className={`fixed inset-y-0 start-0 z-50 flex w-[17rem] flex-col border-e border-neutral-200 bg-white transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.2,0,0,1)] lg:z-20 lg:translate-x-0 ${
+          open ? "translate-x-0 shadow-2xl" : "-translate-x-full max-lg:invisible rtl:translate-x-full lg:rtl:translate-x-0"
         }`}
       >
-        <div className="flex h-14 items-center gap-3 border-b border-neutral-200 px-4 lg:h-16">
-          <Link href="/dashboard" aria-label="HAJIB.AI, overview" className={`rounded p-1 ${focus}`}>
-            <CompactMark className="h-[18px] w-auto text-carbon" />
+        <div className="flex items-center gap-3 px-4 pb-3 pt-4">
+          <Link href="/dashboard" aria-label="HAJIB.AI, home" className={`flex h-9 w-9 items-center justify-center rounded-lg bg-carbon ${focus}`}>
+            <CompactMark className="h-3.5 w-auto text-white" />
           </Link>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-sm font-semibold tracking-[-0.01em]" dir="auto">{orgName}</div>
-            <div className="text-xs text-slate">Voice receptionist</div>
+            <div className="truncate text-[15px] font-semibold tracking-[-0.01em]" dir="auto">{orgName}</div>
+            <div className="flex items-center gap-1.5 text-xs text-neutral-600">
+              <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${s.dot} ${status === "live" ? "hj-pulse" : ""}`} />
+              {s.text}
+            </div>
           </div>
           <button
             ref={closeRef}
             type="button"
             onClick={() => setOpen(false)}
-            className={`inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-neutral-100 lg:hidden ${focus}`}
+            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-neutral-100 lg:hidden ${focus}`}
           >
             <Icon name="close" />
             <span className="sr-only">Close menu</span>
           </button>
         </div>
 
-        <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-4">
-          <ul className="space-y-0.5">
-            {items.map((item) => {
-              const on = active(item.href);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={on ? "page" : undefined}
-                    className={`flex h-9 items-center gap-3 rounded-md px-2.5 text-sm ${focus} ${
-                      on ? "bg-white font-medium text-carbon shadow-[0_0_0_1px_var(--color-neutral-200)]" : "text-neutral-700 hover:bg-neutral-100 hover:text-carbon"
-                    }`}
-                  >
-                    <Icon name={item.icon} className={on ? "text-carbon" : "text-neutral-500"} />
-                    <span className="flex-1">{item.label}</span>
-                    {item.badge ? (
-                      <span className="rounded-full bg-carbon px-1.5 py-px font-mono text-[11px] tabular-nums text-white">
-                        {item.badge}
-                        <span className="sr-only"> new</span>
-                      </span>
-                    ) : null}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+        <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 pb-4">
+          {groups.map((group, gi) => (
+            <div key={gi} className={gi ? "mt-5" : "mt-2"}>
+              {group.label ? <div className="mb-1 px-3 text-xs font-medium text-neutral-500">{group.label}</div> : null}
+              <ul className="space-y-0.5">
+                {group.items.map((item) => {
+                  const on = active(item);
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        aria-current={on ? "page" : undefined}
+                        className={`group flex h-10 items-center gap-3 rounded-lg px-3 text-[14px] transition-colors ${focus} ${
+                          on ? "bg-neutral-100 font-medium text-carbon" : "text-neutral-700 hover:bg-neutral-50 hover:text-carbon"
+                        }`}
+                      >
+                        <Icon name={item.icon} className={on ? "text-carbon" : "text-neutral-500 group-hover:text-neutral-700"} />
+                        <span className="flex-1 truncate">{item.label}</span>
+                        {item.badge ? (
+                          <span className="min-w-5 rounded-full bg-teal-500 px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-carbon">
+                            {item.badge > 99 ? "99+" : item.badge}
+                            <span className="sr-only"> new</span>
+                          </span>
+                        ) : null}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
           {admin ? (
-            <div className="mt-6 border-t border-neutral-200 pt-4">
-              <Link href="/admin" className={`flex h-9 items-center gap-3 rounded-md px-2.5 text-sm font-medium text-carbon hover:bg-neutral-100 ${focus}`}>
+            <div className="mt-5 border-t border-neutral-200 pt-4">
+              <Link href="/admin" className={`flex h-10 items-center gap-3 rounded-lg px-3 text-[14px] font-medium text-carbon hover:bg-neutral-50 ${focus}`}>
                 <Icon name="shield" className="text-neutral-500" />
                 Platform admin
               </Link>
@@ -124,11 +161,54 @@ export function AppNav({
           ) : null}
         </nav>
 
-        <div className="space-y-3 border-t border-neutral-200 p-3">
+        <div className="space-y-3 border-t border-neutral-200 p-3 max-lg:pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
           {trial}
           {account}
         </div>
       </aside>
+
+      {/* Phone and tablet tab bar */}
+      <nav
+        aria-label="Quick"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+      >
+        <ul className="mx-auto grid max-w-lg grid-cols-5">
+          {tabs.map((t) => (
+            <li key={t.href}>
+              <Link
+                href={t.href}
+                aria-current={t.on ? "page" : undefined}
+                className={`relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] ${focus} ${t.on ? "font-semibold text-carbon" : "text-neutral-500"}`}
+              >
+                <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${t.on ? "bg-neutral-100" : ""}`}>
+                  <Icon name={t.icon} className="h-5 w-5" />
+                </span>
+                {t.label}
+                {t.badge ? (
+                  <span className="absolute end-[calc(50%-1.4rem)] top-2 min-w-4 rounded-full bg-teal-500 px-1 text-center text-[10px] font-semibold leading-4 text-carbon">
+                    {t.badge > 9 ? "9+" : t.badge}
+                    <span className="sr-only"> new</span>
+                  </span>
+                ) : null}
+              </Link>
+            </li>
+          ))}
+          <li>
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-expanded={open}
+              aria-controls="app-sidebar"
+              className={`flex h-16 w-full flex-col items-center justify-center gap-1 text-[11px] text-neutral-500 ${focus}`}
+            >
+              <span className="flex h-7 w-12 items-center justify-center rounded-full">
+                <Icon name="menu" className="h-5 w-5" />
+              </span>
+              More
+            </button>
+          </li>
+        </ul>
+      </nav>
     </>
   );
 }
@@ -140,6 +220,9 @@ const ICONS = {
   phone: "M5 4h3.5l1.5 4.5-2 1.5a11 11 0 0 0 6 6l1.5-2L20 15.5V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z",
   voice: "M12 4v16M8 8v8M16 8v8M4 11v2M20 11v2",
   book: "M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10",
+  clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
+  route: "M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 15V9a4 4 0 0 1 4-4h6M18 9v6a4 4 0 0 1-4 4H8",
+  team: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1",
   hash: "M9 4 7 20M17 4l-2 16M4 9h16M3 15h16",
   card: "M3 6h18v12H3zM3 10h18M7 15h4",
   shield: "M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z",

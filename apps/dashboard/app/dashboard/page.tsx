@@ -1,190 +1,314 @@
 import Link from "next/link";
-import { callerName, ENDED, lengthOf, when, type CallSummary } from "@/components/call-detail";
-import { PageHeader } from "@/components/page";
-import { btn, link, panel, pill } from "@/components/ui";
-import { callStats, clock, parsePeriod, periodStart, PERIODS, type CallRow } from "@/lib/core/analytics";
+import { Avatar } from "@/components/avatar";
+import { ENDED, lengthOf, when, type CallSummary } from "@/components/call-detail";
+import { btn, link, panel, pill, segment, segmentItem } from "@/components/ui";
+import { callBuckets, callStats, clock, parsePeriod, periodStart, PERIODS, type CallRow } from "@/lib/core/analytics";
 import { formatPhone } from "@/lib/core/phone";
 import { integrationStatus } from "@/lib/server/env";
 import { loadSetup } from "@/lib/setup";
 import { requireOrg } from "@/lib/supabase/server";
 
-export default async function Overview({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
+const BARS = [6, 10, 8, 14, 11, 18, 24, 16, 28, 22, 32, 20, 26, 14, 20, 12, 16, 9, 12, 7];
+
+function greeting(timeZone: string) {
+  let hour = new Date().getUTCHours();
+  try {
+    hour = Number(new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone })) % 24;
+  } catch {}
+  return hour < 5 ? "Good evening" : hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+}
+
+export default async function Home({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
   const period = parsePeriod((await searchParams).p);
   const since = periodStart(period);
   const { supabase, org } = await requireOrg();
-  const [setup, msgs, recent, taken, gaps, latest] = await Promise.all([
+  const [setup, todo, recent, taken, gaps, latest] = await Promise.all([
     loadSetup(supabase),
-    supabase.from("messages").select("id, urgency", { count: "exact" }).eq("status", "new"),
+    supabase
+      .from("messages")
+      .select("id, caller_name, callback_phone, body, urgency, created_at", { count: "exact" })
+      .eq("status", "new")
+      .order("created_at", { ascending: false })
+      .limit(4),
     supabase.from("calls").select("started_at, duration_seconds").gte("started_at", since).order("started_at", { ascending: false }).limit(2000),
     supabase.from("messages").select("id", { count: "exact", head: true }).gte("created_at", since),
     supabase.from("knowledge_gaps").select("id", { count: "exact", head: true }).eq("status", "open"),
-    supabase.from("calls").select("id, caller_e164, started_at, duration_seconds, ended_reason, summary").order("started_at", { ascending: false }).limit(5),
+    supabase.from("calls").select("id, caller_e164, started_at, duration_seconds, ended_reason, summary").order("started_at", { ascending: false }).limit(6),
   ]);
-  const stats = callStats((recent.data ?? []) as CallRow[]);
-  const urgent = (msgs.data ?? []).filter((m) => m.urgency === "urgent").length;
-  // "Live" is only said when the phone service is really answering, not just because it is approved.
+  const rows = (recent.data ?? []) as CallRow[];
+  const stats = callStats(rows);
+  const timeZone = setup.config?.timezone || "UTC";
+  const buckets = callBuckets(rows, period, Date.now(), timeZone);
+  const peak = Math.max(1, ...buckets.map((b) => b.count));
   const answering = integrationStatus().voiceServiceLive;
   const published = !!setup.config?.published;
-  const steps = Object.values(setup.steps);
-  const remaining = steps.filter((done) => !done).length;
   const calls = (latest.data ?? []) as CallSummary[];
-  const newCount = msgs.count ?? 0;
+  const numbers = [...new Set(calls.map((c) => c.caller_e164).filter(Boolean))] as string[];
+  const { data: known } = numbers.length ? await supabase.from("callers").select("e164, name").in("e164", numbers) : { data: [] };
+  const names = new Map((known ?? []).filter((k) => k.name).map((k) => [k.e164 as string, k.name as string]));
+  const messages = todo.data ?? [];
+  const newCount = todo.count ?? 0;
+
+  const steps = [
+    { done: setup.steps.basics, label: "Tell us about your business", href: "/onboarding" },
+    { done: setup.steps.plan, label: "Start your plan", href: "/dashboard/billing" },
+    { done: setup.steps.number, label: "Get a phone number", href: "/dashboard/number" },
+    { done: setup.steps.live, label: "Approve and go live", href: "/dashboard/settings" },
+  ];
+  const remaining = steps.filter((s) => !s.done).length;
+  const next = steps.find((s) => !s.done);
 
   return (
-    <div className="space-y-8">
-      <PageHeader title={<span dir="auto">{org.name}</span>}>
-        {!published
-          ? "Your receptionist is a draft. Callers hear nothing until you approve it."
-          : answering
-            ? `Your receptionist is answering calls${setup.number ? ` on ${formatPhone(setup.number)}` : ""}.`
-            : "Approved. Calls are not answered yet, because the phone service is not switched on."}
-      </PageHeader>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-[1.625rem] font-semibold leading-tight tracking-[-0.025em] sm:text-[1.875rem]">{greeting(timeZone)}</h1>
+        <p className="mt-1 text-[15px] text-neutral-600" dir="auto">Here is how {org.name} is doing.</p>
+      </div>
 
-      {remaining ? (
-        <div className={`${panel} border-carbon p-5`}>
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h2 className="font-semibold">Finish setting up</h2>
-              <p className="mt-1 text-sm text-neutral-600">
-                {remaining === 1 ? "One step is left" : `${remaining} steps are left`} before callers can reach your receptionist.
-              </p>
+      {/* The one dark card: is the line answering, and how to hear it. */}
+      <section aria-label="Your receptionist" className="relative overflow-hidden rounded-2xl bg-carbon p-5 text-white sm:p-7">
+        <div aria-hidden className="pointer-events-none absolute -end-16 -top-24 h-72 w-72 rounded-full border border-white/5" />
+        <div aria-hidden className="pointer-events-none absolute -end-4 -top-12 h-48 w-48 rounded-full border border-white/5" />
+        <div className="relative flex flex-wrap items-end justify-between gap-6">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-sm text-white/70">
+              <span aria-hidden className={`h-2 w-2 rounded-full ${!published ? "bg-neutral-400" : answering ? "hj-pulse bg-teal-400" : "bg-warning"}`} />
+              {!published ? "Draft, callers hear nothing yet" : answering ? "Live and answering calls" : "Approved, phone service not switched on"}
             </div>
-            <Link href="/onboarding" className={btn}>Continue setup</Link>
+            <div className="mt-3 font-mono text-[1.75rem] font-medium tabular-nums tracking-[-0.02em] sm:text-[2.25rem]">
+              {setup.number ? formatPhone(setup.number) : "No number yet"}
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {setup.number && published ? (
+                <a
+                  href={`tel:${setup.number}`}
+                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-medium text-carbon transition-transform hover:bg-neutral-100 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400"
+                >
+                  <PhoneGlyph />
+                  Call to test
+                </a>
+              ) : next ? (
+                <Link
+                  href={next.href}
+                  className="inline-flex h-10 items-center rounded-lg bg-teal-500 px-4 text-sm font-medium text-carbon hover:bg-teal-400 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300"
+                >
+                  {next.label}
+                </Link>
+              ) : null}
+              <Link
+                href="/dashboard/settings"
+                className="inline-flex h-10 items-center rounded-lg border border-white/20 px-4 text-sm font-medium text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400"
+              >
+                Edit greeting and voice
+              </Link>
+            </div>
           </div>
-          <div
-            className="mt-4 flex gap-1"
-            role="progressbar"
-            aria-label="Setup progress"
-            aria-valuemin={0}
-            aria-valuemax={steps.length}
-            aria-valuenow={steps.length - remaining}
-          >
-            {steps.map((done, i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${done ? "bg-carbon" : "bg-neutral-200"}`} />)}
+          <div aria-hidden dir="ltr" className="flex h-14 items-center gap-[4px]">
+            {BARS.map((h, i) => (
+              <span
+                key={i}
+                className={`w-[4px] rounded-full ${published && answering ? "hj-voice-bar bg-teal-400" : "bg-white/20"}`}
+                style={{ height: `${h * 1.6}px`, animationDelay: `${(i % 7) * -0.2}s` }}
+              />
+            ))}
           </div>
         </div>
-      ) : null}
-
-      <section aria-label="At a glance" className={`${panel} grid divide-y divide-neutral-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0`}>
-        <Glance href="/dashboard/messages" label="New messages">
-          <span className="font-mono text-2xl font-medium tabular-nums">{newCount}</span>
-          {urgent ? <span className={pill.danger}>{urgent} urgent</span> : null}
-        </Glance>
-        <Glance href="/dashboard/settings" label="Receptionist">
-          {!published ? (
-            <span className={pill.idle}>Draft</span>
-          ) : answering ? (
-            <span className={pill.live}><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-teal-500" />Live</span>
-          ) : (
-            <span className={pill.warning}>Approved, not answering yet</span>
-          )}
-        </Glance>
-        <Glance href="/dashboard/number" label="Phone number">
-          {setup.number ? (
-            <span className="font-mono text-lg font-medium tabular-nums">{formatPhone(setup.number)}</span>
-          ) : (
-            <span className="text-sm text-neutral-600">None yet. Choose one</span>
-          )}
-        </Glance>
       </section>
 
-      <section aria-labelledby="calls-title" className={`${panel} p-5`}>
+      {remaining ? (
+        <section aria-labelledby="setup-title" className={`${panel} p-5 sm:p-6`}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 id="setup-title" className="text-[17px] font-semibold tracking-[-0.015em]">Finish setting up</h2>
+              <p className="mt-0.5 text-sm text-neutral-600">
+                {steps.length - remaining} of {steps.length} done. {remaining === 1 ? "One step" : `${remaining} steps`} until callers reach your receptionist.
+              </p>
+            </div>
+          </div>
+          <ol className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {steps.map((s, i) => (
+              <li key={s.label}>
+                <Link
+                  href={s.href}
+                  className={`flex h-full items-center gap-3 rounded-lg border p-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 ${
+                    s.done ? "border-transparent bg-neutral-50 text-neutral-500" : s === next ? "border-carbon bg-white font-medium" : "border-neutral-200 bg-white hover:border-neutral-300"
+                  }`}
+                >
+                  <span
+                    aria-hidden
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+                      s.done ? "bg-teal-500 text-carbon" : s === next ? "bg-carbon text-white" : "bg-neutral-100 text-neutral-600"
+                    }`}
+                  >
+                    {s.done ? <CheckGlyph /> : i + 1}
+                  </span>
+                  <span className={s.done ? "line-through decoration-neutral-300" : ""}>{s.label}</span>
+                  <span className="sr-only">{s.done ? "(done)" : ""}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+
+      <section aria-labelledby="calls-title" className={`${panel} p-5 sm:p-6`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="calls-title" className="font-semibold">Calls</h2>
-          <nav className="flex gap-1 rounded-md bg-neutral-100 p-1 text-sm" aria-label="Period">
+          <h2 id="calls-title" className="text-[17px] font-semibold tracking-[-0.015em]">Calls</h2>
+          <nav className={segment} aria-label="Period">
             {PERIODS.map(([key, label]) => (
-              <Link
-                key={key}
-                href={key === "7d" ? "/dashboard" : `/dashboard?p=${key}`}
-                aria-current={key === period ? "page" : undefined}
-                className={`rounded px-3 py-1 focus-visible:outline-2 focus-visible:outline-teal-600 ${
-                  key === period ? "bg-white font-medium shadow-sm" : "text-neutral-600 hover:text-carbon"
-                }`}
-              >
+              <Link key={key} href={key === "7d" ? "/dashboard" : `/dashboard?p=${key}`} aria-current={key === period ? "page" : undefined} className={segmentItem(key === period)}>
                 {label}
               </Link>
             ))}
           </nav>
         </div>
-        <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-6">
-          <Figure label="Total calls" value={String(stats.total)} />
-          <Figure label="Answered" value={String(stats.answered)} />
-          <Figure label="Hang-ups" value={String(stats.hangUps)} note="under 15 seconds" />
-          <Figure label="Avg. length" value={clock(stats.avgSeconds)} />
-          <Figure label="Minutes" value={String(stats.minutes)} />
+        <dl className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Figure label="Calls" value={String(stats.total)} note={stats.hangUps ? `${stats.hangUps} hung up early` : undefined} />
+          <Figure label="Answered" value={String(stats.answered)} note={stats.total ? `${Math.round((stats.answered / stats.total) * 100)}% of calls` : undefined} />
+          <Figure label="Average length" value={clock(stats.avgSeconds)} note={`${stats.minutes} minutes in all`} />
           <Figure label="Messages taken" value={String(taken.count ?? 0)} />
         </dl>
-        {stats.total ? (
-          <div className="mt-5">
-            <div className="flex h-2 overflow-hidden rounded-full bg-neutral-200" role="img" aria-label={`${stats.answered} answered, ${stats.hangUps} hang-ups`}>
-              <div className="bg-carbon" style={{ width: `${(stats.answered / stats.total) * 100}%` }} />
-              <div className="bg-neutral-400" style={{ width: `${(stats.hangUps / stats.total) * 100}%` }} />
-            </div>
-            <div aria-hidden className="mt-2 flex gap-4 text-xs text-slate">
-              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-carbon" />Answered</span>
-              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-neutral-400" />Hang-ups</span>
-            </div>
+        <figure className="mt-6">
+          <div className="flex h-36 items-end gap-[3px] sm:gap-1.5" role="img" aria-label={`Calls per ${period === "24h" ? "hour" : "day"}: ${buckets.map((b) => `${b.label} ${b.count}`).join(", ")}`}>
+            {buckets.map((b, i) => (
+              <div key={b.start} className="group relative flex h-full flex-1 flex-col justify-end">
+                <div
+                  className={`w-full rounded-t-[4px] transition-colors ${b.count ? (i === buckets.length - 1 ? "bg-teal-500" : "bg-carbon group-hover:bg-graphite") : "bg-neutral-100"}`}
+                  style={{ height: b.count ? `${Math.max(6, (b.count / peak) * 100)}%` : "4px" }}
+                />
+                <span className="pointer-events-none absolute -top-6 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded bg-carbon px-1.5 py-0.5 text-[11px] text-white group-hover:block">
+                  {b.count}
+                </span>
+              </div>
+            ))}
           </div>
-        ) : (
-          <p className="mt-5 text-sm text-neutral-600">No calls in this period.</p>
-        )}
+          <div aria-hidden className="mt-2 flex gap-[3px] text-[11px] text-slate sm:gap-1.5">
+            {buckets.map((b, i) => {
+              const every = buckets.length > 12 ? Math.ceil(buckets.length / 6) : 1;
+              const show = (buckets.length - 1 - i) % every === 0;
+              return (
+                <span key={b.start} className="flex-1 truncate text-center">
+                  {show ? b.label : ""}
+                </span>
+              );
+            })}
+          </div>
+        </figure>
         {gaps.count ? (
-          <p className="mt-5 border-t border-neutral-200 pt-4 text-sm">
-            Callers asked {gaps.count} {gaps.count === 1 ? "question" : "questions"} the receptionist could not answer.{" "}
-            <Link href="/dashboard/knowledge" className={link}>Answer them</Link>
+          <p className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-warning-subtle px-4 py-3 text-sm text-warning-text">
+            <span>
+              Callers asked {gaps.count} {gaps.count === 1 ? "question" : "questions"} your receptionist could not answer.
+            </span>
+            <Link href="/dashboard/knowledge" className="font-medium underline underline-offset-2">Answer them</Link>
           </p>
         ) : null}
       </section>
 
-      <section aria-labelledby="latest-title">
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 id="latest-title" className="font-semibold">Latest calls</h2>
-          {calls.length ? <Link href="/dashboard/calls" className={`${link} text-sm`}>All calls</Link> : null}
-        </div>
-        {calls.length ? (
-          <ul className={`${panel} divide-y divide-neutral-200`}>
-            {calls.map((c) => (
-              <li key={c.id}>
-                <Link
-                  href={`/dashboard/calls?id=${c.id}`}
-                  className="flex items-start gap-4 px-4 py-3 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-600"
-                >
-                  <span className="w-36 shrink-0">
-                    <span className={`block text-sm font-medium ${c.caller_e164 ? "font-mono tabular-nums" : ""}`}>{callerName(c)}</span>
-                    <time dateTime={c.started_at} className="block text-xs text-slate">{when(c.started_at)}</time>
-                  </span>
-                  <span className="min-w-0 flex-1 truncate text-sm text-neutral-700" dir="auto">
-                    {c.summary ?? ENDED[c.ended_reason ?? ""] ?? "No summary"}
-                  </span>
-                  <span className="hidden shrink-0 font-mono text-xs tabular-nums text-slate sm:block">{lengthOf(c.duration_seconds)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="rounded-lg border border-dashed border-neutral-300 px-4 py-6 text-sm text-neutral-600">
-            No calls yet. {setup.number ? `Call ${formatPhone(setup.number)} to hear your receptionist.` : "Choose a phone number so callers can reach your receptionist."}
-          </p>
-        )}
-      </section>
-    </div>
-  );
-}
+      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <section aria-labelledby="latest-title" className={panel}>
+          <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-5">
+            <h2 id="latest-title" className="text-[17px] font-semibold tracking-[-0.015em]">Latest calls</h2>
+            {calls.length ? <Link href="/dashboard/calls" className={`${link} text-sm`}>See all</Link> : null}
+          </div>
+          {calls.length ? (
+            <ul className="px-2 pb-2">
+              {calls.map((c) => {
+                const name = c.caller_e164 ? names.get(c.caller_e164) : undefined;
+                return (
+                  <li key={c.id}>
+                    <Link
+                      href={`/dashboard/calls?id=${c.id}`}
+                      className="flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-600"
+                    >
+                      <Avatar name={name} seed={c.caller_e164} />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-baseline justify-between gap-3">
+                          <span className="truncate text-sm font-medium" dir="auto">{name ?? (c.caller_e164 ? formatPhone(c.caller_e164) : "Unknown caller")}</span>
+                          <time dateTime={c.started_at} className="shrink-0 text-xs text-slate">{when(c.started_at)}</time>
+                        </span>
+                        <span className="mt-0.5 flex items-center gap-2">
+                          <span className="min-w-0 flex-1 truncate text-sm text-neutral-600" dir="auto">
+                            {c.summary ?? ENDED[c.ended_reason ?? ""] ?? "No summary"}
+                          </span>
+                          <span className="shrink-0 font-mono text-xs tabular-nums text-slate">{lengthOf(c.duration_seconds)}</span>
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="px-5 pb-6 pt-2 text-sm text-neutral-600">
+              No calls yet. {setup.number ? `Call ${formatPhone(setup.number)} to hear your receptionist.` : "Choose a phone number so callers can reach your receptionist."}
+            </p>
+          )}
+        </section>
 
-function Glance({ href, label, children }: { href: string; label: string; children: React.ReactNode }) {
-  return (
-    <Link href={href} className="block p-4 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-600">
-      <div className="text-xs text-slate">{label}</div>
-      <div className="mt-1.5 flex min-h-8 flex-wrap items-center gap-2">{children}</div>
-    </Link>
+        <section aria-labelledby="todo-title" className={panel}>
+          <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-5">
+            <h2 id="todo-title" className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.015em]">
+              To call back
+              {newCount ? <span className={pill.live}>{newCount} new</span> : null}
+            </h2>
+            {newCount ? <Link href="/dashboard/messages" className={`${link} text-sm`}>Open messages</Link> : null}
+          </div>
+          {messages.length ? (
+            <ul className="px-2 pb-2">
+              {messages.map((m) => (
+                <li key={m.id}>
+                  <Link
+                    href="/dashboard/messages"
+                    className="flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-600"
+                  >
+                    <Avatar name={m.caller_name} seed={m.callback_phone ?? m.id} size="sm" />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-2">
+                        <span className="truncate text-sm font-medium" dir="auto">{m.caller_name || "Unknown caller"}</span>
+                        {m.urgency === "urgent" ? <span className={pill.danger}>Urgent</span> : null}
+                      </span>
+                      <span className="mt-0.5 line-clamp-2 text-sm text-neutral-600" dir="auto">{m.body}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="px-5 pb-6 pt-2">
+              <p className="text-sm text-neutral-600">You are all caught up. New messages from callers land here.</p>
+              {!published ? (
+                <Link href="/dashboard/settings" className={`${btn} mt-4`}>Review your receptionist</Link>
+              ) : null}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
   );
 }
 
 function Figure({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div>
-      <dt className="text-xs text-slate">{label}</dt>
-      <dd className="mt-1 font-mono text-2xl font-medium tabular-nums tracking-[-0.02em]">{value}</dd>
+    <div className="rounded-lg bg-neutral-50 px-4 py-3">
+      <dt className="text-xs font-medium text-slate">{label}</dt>
+      <dd className="mt-1 font-mono text-[1.625rem] font-medium tabular-nums tracking-[-0.02em]">{value}</dd>
       {note ? <dd className="text-xs text-slate">{note}</dd> : null}
     </div>
+  );
+}
+
+function PhoneGlyph() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 4h3.5l1.5 4.5-2 1.5a11 11 0 0 0 6 6l1.5-2L20 15.5V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
+    </svg>
+  );
+}
+
+function CheckGlyph() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+      <path d="m5 12 5 5 9-10" />
+    </svg>
   );
 }

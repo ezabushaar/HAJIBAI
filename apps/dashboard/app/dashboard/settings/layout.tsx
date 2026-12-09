@@ -1,15 +1,9 @@
 import { PageHeader } from "@/components/page";
-import { TabNav } from "@/components/tabs";
+import { ReceptionistTabs } from "@/components/receptionist-tabs";
 import { pill } from "@/components/ui";
 import { integrationStatus } from "@/lib/server/env";
 import { requireOrg } from "@/lib/supabase/server";
 
-const TABS = [
-  { href: "/dashboard/settings", label: "General" },
-  { href: "/dashboard/settings/hours", label: "Hours" },
-  { href: "/dashboard/settings/calls", label: "Calls" },
-  { href: "/dashboard/settings/staff", label: "Staff and knowledge" },
-];
 
 export default async function SettingsLayout({ children }: { children: React.ReactNode }) {
   const { supabase } = await requireOrg();
@@ -43,8 +37,8 @@ export default async function SettingsLayout({ children }: { children: React.Rea
             ? "Your receptionist is answering calls."
             : "The phone service is not switched on yet, so calls to your number are not answered."}
       </PageHeader>
-      <TabNav label="Receptionist settings" tabs={TABS} />
-      <div className="pt-6">{children}</div>
+      <ReceptionistTabs />
+      <div>{children}</div>
     </div>
   );
 }

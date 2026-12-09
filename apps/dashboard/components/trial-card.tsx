@@ -12,7 +12,7 @@ export function TrialCard({ trial, compact }: { trial: TrialStatus; compact?: bo
 
   if (compact) {
     return (
-      <div className={`rounded-lg border p-3 text-sm ${ended ? "border-danger/30 bg-danger-subtle" : "border-neutral-200 bg-white"}`}>
+      <div className={`rounded-xl border p-3 text-sm ${ended ? "border-danger/30 bg-danger-subtle" : "border-neutral-200 bg-neutral-50"}`}>
         <div className="flex items-center justify-between gap-2">
           <span className="font-semibold">{ended ? "Free trial ended" : "Free trial"}</span>
         </div>

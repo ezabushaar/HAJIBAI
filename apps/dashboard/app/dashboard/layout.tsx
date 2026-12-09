@@ -1,7 +1,8 @@
 import { signOut } from "@/app/actions/auth";
-import { AppNav, type NavItem } from "@/components/app-nav";
+import { AppNav, type LineStatus, type NavGroup } from "@/components/app-nav";
+import { Avatar } from "@/components/avatar";
 import { TrialCard } from "@/components/trial-card";
-import { isPlatformAdmin } from "@/lib/server/env";
+import { integrationStatus, isPlatformAdmin } from "@/lib/server/env";
 import { loadSetup } from "@/lib/setup";
 import { requireOrg } from "@/lib/supabase/server";
 
@@ -13,19 +14,40 @@ export default async function DashboardLayout({ children }: { children: React.Re
   ]);
   // The platform owner gets a way into the platform page. Nobody else sees that it exists.
   const platformAdmin = isPlatformAdmin(user.email);
-  const items: NavItem[] = [
-    { href: "/dashboard", label: "Overview", icon: "home" },
-    { href: "/dashboard/messages", label: "Messages", icon: "inbox", badge: unread.count ?? 0 },
-    { href: "/dashboard/calls", label: "Calls", icon: "phone" },
-    { href: "/dashboard/contacts", label: "Contacts", icon: "people" },
-    { href: "/dashboard/settings", label: "Receptionist", icon: "voice" },
-    { href: "/dashboard/knowledge", label: "Knowledge", icon: "book" },
-    { href: "/dashboard/number", label: "Phone number", icon: "hash" },
-    { href: "/dashboard/billing", label: "Billing", icon: "card" },
+  // "Live" is only said when the phone service is really answering, not just because it is approved.
+  const status: LineStatus = !setup.config?.published ? "draft" : integrationStatus().voiceServiceLive ? "live" : "pending";
+  const groups: NavGroup[] = [
+    { items: [{ href: "/dashboard", label: "Home", icon: "home" }] },
+    {
+      label: "Inbox",
+      items: [
+        { href: "/dashboard/calls", label: "Calls", icon: "phone" },
+        { href: "/dashboard/messages", label: "Messages", icon: "inbox", badge: unread.count ?? 0 },
+        { href: "/dashboard/contacts", label: "Contacts", icon: "people" },
+      ],
+    },
+    {
+      label: "Receptionist",
+      items: [
+        { href: "/dashboard/settings", label: "Greeting and voice", icon: "voice" },
+        { href: "/dashboard/knowledge", label: "Knowledge", icon: "book" },
+        { href: "/dashboard/settings/hours", label: "Hours", icon: "clock" },
+        { href: "/dashboard/settings/calls", label: "Call handling", icon: "route" },
+        { href: "/dashboard/settings/staff", label: "Staff", icon: "team" },
+      ],
+    },
+    {
+      label: "Account",
+      items: [
+        { href: "/dashboard/number", label: "Phone number", icon: "hash" },
+        { href: "/dashboard/billing", label: "Plan and billing", icon: "card" },
+      ],
+    },
   ];
   const trialEnded = setup.trial.onTrial && !setup.trial.active;
+  const email = user.email ?? "";
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-neutral-50">
       <a
         href="#main"
         className="sr-only z-[60] rounded-md bg-carbon px-3 py-2 text-sm text-white focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
@@ -34,20 +56,22 @@ export default async function DashboardLayout({ children }: { children: React.Re
       </a>
       <AppNav
         orgName={org.name}
-        items={items}
+        groups={groups}
+        status={status}
         admin={platformAdmin}
         trial={<TrialCard trial={setup.trial} compact />}
         account={
-          <form action={signOut} className="flex items-center justify-between gap-2 px-1 text-xs">
-            <span className="min-w-0 truncate text-slate">{user.email}</span>
-            <button className="shrink-0 rounded px-1 py-0.5 text-neutral-700 underline-offset-2 hover:text-carbon hover:underline focus-visible:outline-2 focus-visible:outline-teal-600">
+          <form action={signOut} className="flex items-center gap-2.5 rounded-lg px-1 py-1">
+            <Avatar name={email.split("@")[0]?.replace(/[._-]+/g, " ")} seed={email} size="sm" />
+            <span className="min-w-0 flex-1 truncate text-[13px] text-neutral-700">{email}</span>
+            <button className="shrink-0 rounded-md px-2 py-1 text-[13px] text-neutral-600 hover:bg-neutral-100 hover:text-carbon focus-visible:outline-2 focus-visible:outline-teal-600">
               Sign out
             </button>
           </form>
         }
       />
-      <main id="main" className="min-w-0 lg:ps-64">
-        <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+      <main id="main" className="min-w-0 pb-24 lg:ps-[17rem] lg:pb-0">
+        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
           {trialEnded ? <TrialCard trial={setup.trial} /> : null}
           {children}
         </div>

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { removeCaller, saveCaller } from "@/app/actions/contacts";
+import { Avatar } from "@/components/avatar";
 import { EmptyState, PageHeader } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
-import { btnSmall, input, link, panel } from "@/components/ui";
+import { btnSmall, input, panel } from "@/components/ui";
 import { formatPhone } from "@/lib/core/phone";
 import { canManage, requireOrg } from "@/lib/supabase/server";
 
@@ -28,29 +29,30 @@ export default async function Contacts({ searchParams }: { searchParams: Promise
       </PageHeader>
       <form className="flex max-w-md gap-2" role="search">
         <label htmlFor="q" className="sr-only">Search contacts</label>
-        <input id="q" name="q" defaultValue={q} placeholder="Search by name or number" className={input} />
+        <input id="q" name="q" type="search" defaultValue={q} placeholder="Search by name or number" className={input} />
       </form>
       {!people.length ? (
         <EmptyState title={q ? "No contacts match" : "No contacts yet"}>
           {q ? "Try a different name or number." : "People appear here after they call your receptionist."}
         </EmptyState>
       ) : (
-        <ul className={`${panel} divide-y divide-neutral-200`}>
+        <ul className={`${panel} divide-y divide-neutral-100`}>
           {people.map((p) => (
             <li key={p.id} className="p-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <div>
-                  <div className="font-medium" dir="auto">{p.name || "No name yet"}</div>
+              <div className="flex items-center gap-3">
+                <Avatar name={p.name} seed={p.e164} />
+                <div className="min-w-0 flex-1">
+                  <div className="truncate font-medium" dir="auto">{p.name || "No name yet"}</div>
                   <div className="font-mono text-sm tabular-nums text-neutral-600">{formatPhone(p.e164)}</div>
                 </div>
-                <div className="text-xs text-slate">
+                <div className="hidden text-end text-xs text-slate sm:block">
                   {p.call_count} {p.call_count === 1 ? "call" : "calls"}
-                  {p.last_call_at ? `, last ${new Date(p.last_call_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}
-                  {" "}<Link href={`tel:${p.e164}`} className={link}>Call back</Link>
+                  {p.last_call_at ? <div>last {new Date(p.last_call_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</div> : null}
                 </div>
+                <Link href={`tel:${p.e164}`} className={btnSmall}>Call</Link>
               </div>
               {canEdit ? (
-                <details className="mt-2">
+                <details className="mt-2 ps-[3.25rem]">
                   <summary className="cursor-pointer text-sm text-neutral-600">Edit</summary>
                   <form action={saveCaller} className="mt-2 grid gap-2 sm:grid-cols-[14rem_1fr_auto]">
                     <input type="hidden" name="id" value={p.id} />

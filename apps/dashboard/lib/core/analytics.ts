@@ -55,3 +55,40 @@ export function clock(seconds: number): string {
   const s = Math.max(0, Math.round(seconds));
   return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
+
+export type Bucket = { start: string; label: string; count: number };
+
+// Calls per slot for the overview chart: hours for the last day, days for a week or a month.
+// Slots are rolling windows that end now, so the last bar is always the current hour or day.
+export function callBuckets(rows: CallRow[], period: Period, now: number = Date.now(), timeZone = "UTC"): Bucket[] {
+  const hourly = period === "24h";
+  const size = (hourly ? 1 : 24) * 3_600_000;
+  const n = hourly ? 24 : period === "7d" ? 7 : 30;
+  const first = now - n * size;
+  const buckets: Bucket[] = Array.from({ length: n }, (_, i) => {
+    const start = new Date(first + i * size);
+    const fmt: Intl.DateTimeFormatOptions = hourly
+      ? { hour: "numeric", timeZone }
+      : period === "7d"
+        ? { weekday: "short", timeZone }
+        : { month: "short", day: "numeric", timeZone };
+    // The label names the slot by its end, which is the hour or day most of it falls in.
+    const end = new Date(first + (i + 1) * size - 1);
+    return { start: start.toISOString(), label: safeFormat(end, fmt), count: 0 };
+  });
+  for (const r of rows) {
+    const t = Date.parse(r.started_at);
+    if (!Number.isFinite(t) || t < first || t > now) continue;
+    const i = Math.min(n - 1, Math.floor((t - first) / size));
+    buckets[i].count++;
+  }
+  return buckets;
+}
+
+function safeFormat(d: Date, fmt: Intl.DateTimeFormatOptions): string {
+  try {
+    return d.toLocaleString("en-US", fmt);
+  } catch {
+    return d.toLocaleString("en-US", { ...fmt, timeZone: "UTC" });
+  }
+}

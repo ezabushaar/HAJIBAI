@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { addNote, answerGap, dismissGap, readSite, removePiece, removeSource, setApproval } from "@/app/actions/knowledge";
 import { addAnswer } from "@/app/actions/settings";
+import { ReceptionistTabs } from "@/components/receptionist-tabs";
 import { SubmitButton } from "@/components/submit-button";
 import { FormError, Notice } from "@/components/notice";
 import { btn, btnQuiet, btnSmall, input, label, panel, pill } from "@/components/ui";
@@ -92,8 +93,9 @@ export default async function Knowledge({ searchParams }: { searchParams: Promis
       <FormError code={sp.error} />
 
       <section>
-        <h1 className="text-2xl font-semibold tracking-[-0.02em]">Knowledge</h1>
-        <p className="mt-1 max-w-2xl text-sm text-neutral-600">
+        <ReceptionistTabs />
+        <h1 className="text-[1.625rem] font-semibold leading-tight tracking-[-0.025em] sm:text-[1.875rem]">Knowledge</h1>
+        <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-neutral-600">
           Everything your receptionist may say comes from here, and only the approved parts. Right now{" "}
           <span className="font-mono text-[13px] text-carbon">{approved}</span> of{" "}
           <span className="font-mono text-[13px] text-carbon">{all.length}</span> pieces are approved.
