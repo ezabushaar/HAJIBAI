@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { panel } from "@/components/ui";
 import { formatPhone } from "@/lib/core/phone";
@@ -60,7 +61,8 @@ export default async function Admin() {
   return (
     <main className="mx-auto max-w-5xl space-y-10 px-5 py-10">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Platform status</h1>
+        <Link href="/dashboard" className="text-sm text-neutral-600 underline-offset-2 hover:text-carbon hover:underline">Back to my dashboard</Link>
+        <h1 className="mt-3 text-2xl font-semibold tracking-tight">Platform status</h1>
         <p className="mt-1 text-sm text-neutral-600">Visible only to platform admins. Settings are shown as present or missing, never their values.</p>
       </div>
 
