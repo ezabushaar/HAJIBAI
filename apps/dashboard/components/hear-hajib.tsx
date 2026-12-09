@@ -34,7 +34,8 @@ export function HearHajib({
     an.getByteFrequencyData(data);
     const step = Math.floor(data.length / BARS) || 1;
     setLevels(Array.from({ length: BARS }, (_, i) => {
-      const mirror = i < BARS / 2 ? i : BARS - 1 - i;
+      // Low, loud frequencies in the middle, fading to the edges, like a voice meter.
+      const mirror = Math.floor(Math.abs(i - (BARS - 1) / 2));
       return Math.max(0.12, Math.min(1, (data[mirror * step + 2] ?? 0) / 210));
     }));
     raf.current = requestAnimationFrame(loop);
