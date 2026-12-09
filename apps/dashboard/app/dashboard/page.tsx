@@ -188,7 +188,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         </section>
       ) : null}
 
-      <section aria-label={t("home.results")} className="grid gap-4 sm:grid-cols-3">
+      <section aria-label={t("home.results")} className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Link href="/dashboard/settings/smart#revenue" className={`${panel} block p-5 transition-colors hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-teal-600`}>
           <div className="text-xs font-medium text-slate">{t("home.earned", { period: periodName })}</div>
           {estimate != null ? (
@@ -323,7 +323,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         </Link>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <section aria-labelledby="latest-title" className={panel}>
           <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-5">
             <h2 id="latest-title" className="text-[17px] font-semibold tracking-[-0.015em]">{t("overview.latest")}</h2>

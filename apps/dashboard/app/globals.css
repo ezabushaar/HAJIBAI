@@ -52,6 +52,9 @@
 }
 
 html {
+  /* The closed phone menu sits just off screen; in Arabic (right to left) that would add a
+     sideways scroll. Clip it so the page never scrolls sideways. */
+  overflow-x: clip;
   scroll-behavior: smooth;
   font-feature-settings: "kern";
 }

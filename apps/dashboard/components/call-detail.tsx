@@ -68,7 +68,7 @@ export function CallDetail({
       <header className="flex items-start gap-4">
         <Avatar name={name} seed={call.caller_e164} size="lg" />
         <div className="min-w-0 flex-1">
-          <Heading className="text-xl font-semibold tracking-[-0.02em]" dir="auto">{name ?? callerName(call, t)}</Heading>
+          <Heading className={`text-xl font-semibold tracking-[-0.02em] ${name ? "" : "whitespace-nowrap"}`} dir="auto">{name ?? callerName(call, t)}</Heading>
           {name && call.caller_e164 ? <div className="font-mono text-sm tabular-nums text-neutral-600">{ltr(formatPhone(call.caller_e164))}</div> : null}
           <p className="mt-1 text-sm text-neutral-600">
             <time dateTime={call.started_at}>{new Date(call.started_at).toLocaleString(dateLocale(locale), { dateStyle: "medium", timeStyle: "short" })}</time>
