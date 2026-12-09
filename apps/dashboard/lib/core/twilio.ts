@@ -1,0 +1,124 @@
+// Twilio REST calls used for self-serve numbers. Pure: credentials and fetch are passed in, so this
+// file never reads the environment and can be tested without the network. Never log credentials.
+import { formatUs, isUsLocalE164 } from "./phone";
+
+export type TwilioCreds = { accountSid: string; user: string; secret: string };
+
+export type FetchLike = (
+  url: string,
+  init: { method: string; headers: Record<string, string>; body?: string },
+) => Promise<{ ok: boolean; status: number; text(): Promise<string> }>;
+
+export type AvailableNumber = { e164: string; display: string; locality: string; region: string };
+export type OwnedNumber = { sid: string; e164: string; trunkSid: string | null };
+
+export class CarrierError extends Error {
+  constructor(message: string, readonly status: number, readonly code: number | null) {
+    super(message);
+    this.name = "CarrierError";
+  }
+}
+
+const BASE = "https://api.twilio.com/2010-04-01";
+
+async function call(
+  creds: TwilioCreds,
+  fetchImpl: FetchLike,
+  method: "GET" | "POST",
+  path: string,
+  params: Record<string, string> = {},
+): Promise<Record<string, unknown>> {
+  const headers: Record<string, string> = {
+    Authorization: "Basic " + Buffer.from(`${creds.user}:${creds.secret}`).toString("base64"),
+    Accept: "application/json",
+  };
+  let url = `${BASE}/Accounts/${encodeURIComponent(creds.accountSid)}${path}`;
+  let body: string | undefined;
+  const encoded = new URLSearchParams(params).toString();
+  if (method === "GET") {
+    if (encoded) url += `?${encoded}`;
+  } else {
+    body = encoded;
+    headers["Content-Type"] = "application/x-www-form-urlencoded";
+  }
+  const res = await fetchImpl(url, { method, headers, body });
+  const text = await res.text();
+  let json: Record<string, unknown> = {};
+  try {
+    json = text ? (JSON.parse(text) as Record<string, unknown>) : {};
+  } catch {
+    json = {};
+  }
+  if (!res.ok) {
+    const message = typeof json.message === "string" ? json.message : `carrier request failed (${res.status})`;
+    throw new CarrierError(message, res.status, typeof json.code === "number" ? json.code : null);
+  }
+  return json;
+}
+
+export async function searchLocalNumbers(
+  creds: TwilioCreds,
+  fetchImpl: FetchLike,
+  query: { areaCode?: string | null; state?: string | null },
+  limit = 12,
+): Promise<AvailableNumber[]> {
+  const params: Record<string, string> = { VoiceEnabled: "true", PageSize: String(limit) };
+  if (query.areaCode) params.AreaCode = query.areaCode;
+  if (query.state) params.InRegion = query.state;
+  const json = await call(creds, fetchImpl, "GET", "/AvailablePhoneNumbers/US/Local.json", params);
+  const list = Array.isArray(json.available_phone_numbers) ? json.available_phone_numbers : [];
+  const out: AvailableNumber[] = [];
+  for (const raw of list as Array<Record<string, unknown>>) {
+    const e164 = typeof raw.phone_number === "string" ? raw.phone_number : "";
+    if (!isUsLocalE164(e164)) continue;
+    out.push({
+      e164,
+      display: formatUs(e164),
+      locality: typeof raw.locality === "string" ? raw.locality : "",
+      region: typeof raw.region === "string" ? raw.region : "",
+    });
+  }
+  return out;
+}
+
+// Buys the number and attaches it to the SIP trunk in one request. This spends money.
+export async function buyNumber(
+  creds: TwilioCreds,
+  fetchImpl: FetchLike,
+  input: { e164: string; trunkSid: string; friendlyName: string },
+): Promise<OwnedNumber> {
+  const json = await call(creds, fetchImpl, "POST", "/IncomingPhoneNumbers.json", {
+    PhoneNumber: input.e164,
+    TrunkSid: input.trunkSid,
+    FriendlyName: input.friendlyName.slice(0, 64),
+  });
+  const sid = typeof json.sid === "string" ? json.sid : "";
+  if (!sid.startsWith("PN")) throw new CarrierError("carrier did not return a number id", 502, null);
+  return { sid, e164: input.e164, trunkSid: typeof json.trunk_sid === "string" ? json.trunk_sid : null };
+}
+
+export async function findOwnedNumber(
+  creds: TwilioCreds,
+  fetchImpl: FetchLike,
+  e164: string,
+): Promise<OwnedNumber | null> {
+  const json = await call(creds, fetchImpl, "GET", "/IncomingPhoneNumbers.json", { PhoneNumber: e164 });
+  const list = Array.isArray(json.incoming_phone_numbers) ? json.incoming_phone_numbers : [];
+  for (const raw of list as Array<Record<string, unknown>>) {
+    if (raw.phone_number === e164 && typeof raw.sid === "string") {
+      return { sid: raw.sid, e164, trunkSid: typeof raw.trunk_sid === "string" ? raw.trunk_sid : null };
+    }
+  }
+  return null;
+}
+
+export async function attachToTrunk(
+  creds: TwilioCreds,
+  fetchImpl: FetchLike,
+  numberSid: string,
+  trunkSid: string,
+): Promise<void> {
+  await call(creds, fetchImpl, "POST", `/IncomingPhoneNumbers/${encodeURIComponent(numberSid)}.json`, {
+    TrunkSid: trunkSid,
+  });
+}

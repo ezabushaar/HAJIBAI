@@ -1,6 +1,6 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
-import { asRole, makeDb } from "./pg";
+import { asRole, makeDb } from "./pg.js";
 
 const ORG_A = "aaaaaaaa-0000-0000-0000-000000000001";
 const ORG_B = "bbbbbbbb-0000-0000-0000-000000000002";
@@ -35,18 +35,23 @@ beforeAll(async () => {
 
 const q = async <T = Record<string, unknown>>(sql: string, params: unknown[] = []) =>
   (await db.query<T>(sql, params)).rows;
+const one = async <T = Record<string, unknown>>(sql: string, params: unknown[] = []): Promise<T> => {
+  const rows = await q<T>(sql, params);
+  if (!rows[0]) throw new Error("expected a row");
+  return rows[0];
+};
 
 describe("self-serve signup", () => {
   it("creates the organization, owner membership, billing row and draft settings", async () => {
     await asRole(db, NEW_USER, async () => {
-      const [{ id }] = await q<{ id: string }>(
+      const { id } = await one<{ id: string }>(
         `select create_organization('  Al Noor Clinic ', 'clinic', '${TZ}') as id`);
-      const orgs = await q<{ id: string; name: string; slug: string; business_type: string }>("select * from organizations");
-      expect(orgs).toHaveLength(1);
-      expect(orgs[0].id).toBe(id);
-      expect(orgs[0].name).toBe("Al Noor Clinic");
-      expect(orgs[0].slug).toMatch(/^al-noor-clinic-[0-9a-f]{8}$/);
-      expect(orgs[0].business_type).toBe("clinic");
+      expect(await q("select id from organizations")).toHaveLength(1);
+      const org = await one<{ id: string; name: string; slug: string; business_type: string }>("select * from organizations");
+      expect(org.id).toBe(id);
+      expect(org.name).toBe("Al Noor Clinic");
+      expect(org.slug).toMatch(/^al-noor-clinic-[0-9a-f]{8}$/);
+      expect(org.business_type).toBe("clinic");
       expect(await q("select role from memberships")).toEqual([{ role: "owner" }]);
       expect(await q("select plan, status from billing_accounts")).toEqual([{ plan: "standard", status: "none" }]);
       expect(await q("select published, timezone from receptionist_configs")).toEqual([{ published: false, timezone: TZ }]);
@@ -57,7 +62,7 @@ describe("self-serve signup", () => {
   it("gives a usable slug to a name with no latin letters", async () => {
     await asRole(db, NEW_USER, async () => {
       await q(`select create_organization('مسجد النور', 'masjid', '${TZ}')`);
-      const [{ slug }] = await q<{ slug: string }>("select slug from organizations");
+      const { slug } = await one<{ slug: string }>("select slug from organizations");
       expect(slug).toMatch(/^org-[0-9a-f]{8}$/);
     });
   });
@@ -136,17 +141,17 @@ describe("rate limit", () => {
     await asRole(db, USER_A_OWNER, async () => {
       const results: boolean[] = [];
       for (let i = 0; i < 6; i++) {
-        results.push((await q<{ ok: boolean }>("select rate_limit_hit('number_purchase') as ok"))[0].ok);
+        results.push((await one<{ ok: boolean }>("select rate_limit_hit('number_purchase') as ok")).ok);
       }
       expect(results).toEqual([true, true, true, true, true, false]);
       await db.exec(`select set_config('test.uid', '${USER_B_OWNER}', true)`);
-      expect((await q<{ ok: boolean }>("select rate_limit_hit('number_purchase') as ok"))[0].ok).toBe(true);
+      expect((await one<{ ok: boolean }>("select rate_limit_hit('number_purchase') as ok")).ok).toBe(true);
     });
   });
 
   it("refuses unknown actions and visitors", async () => {
     await asRole(db, USER_A_OWNER, async () => {
-      expect((await q<{ ok: boolean }>("select rate_limit_hit('anything_else') as ok"))[0].ok).toBe(false);
+      expect((await one<{ ok: boolean }>("select rate_limit_hit('anything_else') as ok")).ok).toBe(false);
     });
     await expect(asRole(db, null, () => q("select rate_limit_hit('checkout')"))).rejects.toThrow(/permission denied/);
   });
