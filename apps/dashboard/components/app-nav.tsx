@@ -18,6 +18,32 @@ const STATUS: Record<LineStatus, { text: string; dot: string }> = {
   pending: { text: "Approved, not answering yet", dot: "bg-warning" },
 };
 
+// Words in the shell. The layout passes them in the user's language; English is the default.
+export type NavLabels = {
+  status: Record<LineStatus, string>;
+  home: string;
+  menu: string;
+  main: string;
+  quick: string;
+  closeMenu: string;
+  new: string;
+  admin: string;
+  more: string;
+  tabs: Record<string, string>;
+};
+const ENGLISH: NavLabels = {
+  status: { live: STATUS.live.text, draft: STATUS.draft.text, pending: STATUS.pending.text },
+  home: "HAJIB.AI, home",
+  menu: "Menu",
+  main: "Main",
+  quick: "Quick",
+  closeMenu: "Close menu",
+  new: "new",
+  admin: "Platform admin",
+  more: "More",
+  tabs: {},
+};
+
 // The app shell. Wide screens: a fixed sidebar with the pages in groups (Inbox, Receptionist,
 // Account). Phones and tablets: a slim top bar, a tab bar at the bottom for the four places people
 // go every day, and "More" opens the full menu as a drawer.
@@ -28,6 +54,7 @@ export function AppNav({
   admin,
   trial,
   account,
+  labels = ENGLISH,
 }: {
   orgName: string;
   groups: NavGroup[];
@@ -35,6 +62,7 @@ export function AppNav({
   admin: boolean;
   trial: React.ReactNode;
   account: React.ReactNode;
+  labels?: NavLabels;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -61,15 +89,16 @@ export function AppNav({
   const exact = all.find((i) => i.href === pathname)?.href;
   const active = (item: NavItem) => (exact ? item.href === exact : matches(item.href) || !!item.also?.some(matches));
   const messages = all.find((i) => i.href === "/dashboard/messages");
-  const s = STATUS[status];
+  const s = { dot: STATUS[status].dot, text: labels.status[status] };
+  const tab = (href: string, english: string) => labels.tabs[href] ?? english;
 
   const tabs: Array<{ href: string; label: string; icon: IconName; on: boolean; badge?: number }> = [
-    { href: "/dashboard", label: "Home", icon: "home", on: pathname === "/dashboard" },
-    { href: "/dashboard/calls", label: "Calls", icon: "phone", on: matches("/dashboard/calls") },
-    { href: "/dashboard/messages", label: "Messages", icon: "inbox", on: matches("/dashboard/messages"), badge: messages?.badge },
+    { href: "/dashboard", label: tab("/dashboard", "Home"), icon: "home", on: pathname === "/dashboard" },
+    { href: "/dashboard/calls", label: tab("/dashboard/calls", "Calls"), icon: "phone", on: matches("/dashboard/calls") },
+    { href: "/dashboard/messages", label: tab("/dashboard/messages", "Messages"), icon: "inbox", on: matches("/dashboard/messages"), badge: messages?.badge },
     {
       href: "/dashboard/settings",
-      label: "Receptionist",
+      label: tab("/dashboard/settings", "Receptionist"),
       icon: "voice",
       on: matches("/dashboard/settings") || matches("/dashboard/knowledge"),
     },
@@ -79,7 +108,7 @@ export function AppNav({
     <>
       {/* Phone and tablet top bar */}
       <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-neutral-200 bg-white/90 px-4 backdrop-blur-md lg:hidden">
-        <Link href="/dashboard" aria-label="HAJIB.AI, home" className={`rounded p-1 ${focus}`}>
+        <Link href="/dashboard" aria-label={labels.home} className={`rounded p-1 ${focus}`}>
           <CompactMark className="h-4 w-auto text-carbon" />
         </Link>
         <span className="min-w-0 flex-1 truncate text-[15px] font-semibold" dir="auto">{orgName}</span>
@@ -93,13 +122,13 @@ export function AppNav({
 
       <aside
         id="app-sidebar"
-        aria-label="Menu"
+        aria-label={labels.menu}
         className={`fixed inset-y-0 start-0 z-50 flex w-[17rem] flex-col border-e border-neutral-200 bg-white transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.2,0,0,1)] lg:z-20 lg:translate-x-0 ${
-          open ? "translate-x-0 shadow-2xl" : "-translate-x-full max-lg:invisible rtl:translate-x-full lg:rtl:translate-x-0"
+          open ? "translate-x-0 shadow-2xl" : "max-lg:invisible max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full"
         }`}
       >
         <div className="flex items-center gap-3 px-4 pb-3 pt-4">
-          <Link href="/dashboard" aria-label="HAJIB.AI, home" className={`flex h-9 w-9 items-center justify-center rounded-lg bg-carbon ${focus}`}>
+          <Link href="/dashboard" aria-label={labels.home} className={`flex h-9 w-9 items-center justify-center rounded-lg bg-carbon ${focus}`}>
             <CompactMark className="h-3.5 w-auto text-white" />
           </Link>
           <div className="min-w-0 flex-1">
@@ -116,11 +145,11 @@ export function AppNav({
             className={`inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-neutral-100 lg:hidden ${focus}`}
           >
             <Icon name="close" />
-            <span className="sr-only">Close menu</span>
+            <span className="sr-only">{labels.closeMenu}</span>
           </button>
         </div>
 
-        <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 pb-4">
+        <nav aria-label={labels.main} className="flex-1 overflow-y-auto px-3 pb-4">
           {groups.map((group, gi) => (
             <div key={gi} className={gi ? "mt-5" : "mt-2"}>
               {group.label ? <div className="mb-1 px-3 text-xs font-medium text-neutral-500">{group.label}</div> : null}
@@ -141,7 +170,7 @@ export function AppNav({
                         {item.badge ? (
                           <span className="min-w-5 rounded-full bg-teal-500 px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-carbon">
                             {item.badge > 99 ? "99+" : item.badge}
-                            <span className="sr-only"> new</span>
+                            <span className="sr-only"> {labels.new}</span>
                           </span>
                         ) : null}
                       </Link>
@@ -155,7 +184,7 @@ export function AppNav({
             <div className="mt-5 border-t border-neutral-200 pt-4">
               <Link href="/admin" className={`flex h-10 items-center gap-3 rounded-lg px-3 text-[14px] font-medium text-carbon hover:bg-neutral-50 ${focus}`}>
                 <Icon name="shield" className="text-neutral-500" />
-                Platform admin
+                {labels.admin}
               </Link>
             </div>
           ) : null}
@@ -169,7 +198,7 @@ export function AppNav({
 
       {/* Phone and tablet tab bar */}
       <nav
-        aria-label="Quick"
+        aria-label={labels.quick}
         className="fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
       >
         <ul className="mx-auto grid max-w-lg grid-cols-5">
@@ -187,7 +216,7 @@ export function AppNav({
                 {t.badge ? (
                   <span className="absolute end-[calc(50%-1.4rem)] top-2 min-w-4 rounded-full bg-teal-500 px-1 text-center text-[10px] font-semibold leading-4 text-carbon">
                     {t.badge > 9 ? "9+" : t.badge}
-                    <span className="sr-only"> new</span>
+                    <span className="sr-only"> {labels.new}</span>
                   </span>
                 ) : null}
               </Link>
@@ -204,7 +233,7 @@ export function AppNav({
               <span className="flex h-7 w-12 items-center justify-center rounded-full">
                 <Icon name="menu" className="h-5 w-5" />
               </span>
-              More
+              {labels.more}
             </button>
           </li>
         </ul>

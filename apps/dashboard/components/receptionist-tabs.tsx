@@ -1,4 +1,6 @@
 import { TabNav } from "@/components/tabs";
+import { navLabel } from "@/lib/i18n/nav";
+import { getT } from "@/lib/i18n/server";
 
 // The receptionist's pages. The sidebar lists them on wide screens; phones get this row instead.
 export const RECEPTIONIST_TABS = [
@@ -11,6 +13,8 @@ export const RECEPTIONIST_TABS = [
   { href: "/dashboard/settings/team", label: "Team" },
 ];
 
-export function ReceptionistTabs() {
-  return <TabNav label="Receptionist pages" tabs={RECEPTIONIST_TABS} className="mb-6 lg:hidden" />;
+export async function ReceptionistTabs() {
+  const { t } = await getT();
+  const tabs = RECEPTIONIST_TABS.map((tab) => ({ ...tab, label: navLabel(t, tab.href, tab.label) }));
+  return <TabNav label={t("nav.receptionistPages")} tabs={tabs} className="mb-6 lg:hidden" />;
 }

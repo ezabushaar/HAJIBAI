@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { removeMember, revokeInvite } from "@/app/actions/team";
 import { Notice } from "@/components/notice";
 import { Section } from "@/components/page";
@@ -6,11 +5,16 @@ import { SubmitButton } from "@/components/submit-button";
 import { InviteForm, ResendForm } from "@/components/team-forms";
 import { btnSmall, mono, panel, pill } from "@/components/ui";
 import { canManageTeam } from "@/lib/core/invites";
+import { dateLocale, type Locale } from "@/lib/i18n/messages";
+import { getT } from "@/lib/i18n/server";
 import { loadInvites, loadMembers } from "@/lib/server/team";
 import { requireOrg } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Team" };
+export async function generateMetadata() {
+  return { title: (await getT()).t("nav.team") };
+}
 
+// English texts. The page shows them through team.role.*, team.error.* and team.done.*.
 const ROLES: Record<string, string> = { owner: "Owner", admin: "Admin", staff: "Staff", member: "Staff" };
 
 const ERRORS: Record<string, string> = {
@@ -24,12 +28,14 @@ const DONE: Record<string, string> = {
   removed: "Removed from the team. They can no longer open this dashboard.",
 };
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+const day = (iso: string, locale: Locale) => new Date(iso).toLocaleDateString(dateLocale(locale), { month: "short", day: "numeric", year: "numeric" });
 
 // The people who can open this organization's dashboard, and the invitations still open.
 export default async function Team({ searchParams }: { searchParams: Promise<{ error?: string; done?: string }> }) {
   const sp = await searchParams;
   const { supabase, user, org } = await requireOrg();
+  const { t, locale } = await getT();
+  const errorText = (code: string) => t.maybe(`team.error.${code}`) ?? ERRORS[code] ?? t("team.error.failed");
   const isOwner = canManageTeam(org.role);
   const [members, invites] = await Promise.all([loadMembers(supabase, org.id), isOwner ? loadInvites(supabase, org.id) : Promise.resolve([])]);
   const owners = members.filter((m) => m.role === "owner").length;
@@ -39,15 +45,15 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ e
     <div className="space-y-10">
       {sp.error || sp.done ? (
         <div className="space-y-2">
-          {sp.error ? <Notice tone="bad">{ERRORS[sp.error] ?? ERRORS.failed}</Notice> : null}
-          {sp.done && DONE[sp.done] ? <Notice tone="ok">{DONE[sp.done]}</Notice> : null}
+          {sp.error ? <Notice tone="bad">{errorText(sp.error)}</Notice> : null}
+          {sp.done && DONE[sp.done] ? <Notice tone="ok">{t.maybe(`team.done.${sp.done}`) ?? DONE[sp.done]}</Notice> : null}
         </div>
       ) : null}
 
       <Section
         id="members"
-        title="People"
-        intro="Staff see calls, messages and settings, and can mark messages handled. They cannot change settings, billing or the phone number, delete anything, or invite others."
+        title={t("team.people")}
+        intro={t("team.peopleIntro")}
       >
         <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>
           {members.map((m) => {
@@ -55,17 +61,17 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ e
             return (
               <li key={m.userId} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                 <span className="min-w-0">
-                  <span className="font-medium">{m.email ?? <span className={`${mono} text-xs`}>{m.userId}</span>}</span>
-                  {m.userId === user.id ? <span className="text-neutral-600"> (you)</span> : null}
-                  <span className={`${pill.idle} ml-2`}>{ROLES[m.role] ?? m.role}</span>
+                  <span className="font-medium" dir="ltr">{m.email ?? <span className={`${mono} text-xs`}>{m.userId}</span>}</span>
+                  {m.userId === user.id ? <span className="text-neutral-600"> {t("team.you")}</span> : null}
+                  <span className={`${pill.idle} ms-2`}>{t.maybe(`team.role.${m.role}`) ?? ROLES[m.role] ?? m.role}</span>
                 </span>
                 {isOwner && !lastOwner ? (
                   <details className="text-sm">
-                    <summary className="cursor-pointer text-danger-text">Remove</summary>
+                    <summary className="cursor-pointer text-danger-text">{t("common.remove")}</summary>
                     <form action={removeMember} className="mt-2 flex items-center gap-2">
                       <input type="hidden" name="user_id" value={m.userId} />
-                      <span className="text-neutral-600">{m.userId === user.id ? "Remove yourself?" : "They lose access right away."}</span>
-                      <SubmitButton className={btnSmall} pendingText="Removing...">Confirm remove</SubmitButton>
+                      <span className="text-neutral-600">{m.userId === user.id ? t("team.removeSelf") : t("team.loseAccess")}</span>
+                      <SubmitButton className={btnSmall} pendingText={t("common.removing")}>{t("team.confirmRemove")}</SubmitButton>
                     </form>
                   </details>
                 ) : null}
@@ -79,15 +85,15 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ e
         <>
           <Section
             id="invite"
-            title="Invite staff"
-            intro="They get a sign-in link by email and join this organization the first time they sign in with that address. A person can belong to one organization."
+            title={t("team.invite")}
+            intro={t("team.inviteIntro")}
           >
             <div className={`${panel} max-w-2xl p-4 sm:p-5`}>
-              <InviteForm />
+              <InviteForm locale={locale} />
             </div>
           </Section>
 
-          <Section id="invites" title="Open invitations">
+          <Section id="invites" title={t("team.open")}>
             {invites.length ? (
               <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>
                 {invites.map((i) => {
@@ -96,30 +102,30 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ e
                     <li key={i.id} className="space-y-2 px-4 py-3">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <span>
-                          <span className="font-medium">{i.email}</span>{" "}
+                          <span className="font-medium" dir="ltr">{i.email}</span>{" "}
                           {expired ? (
-                            <span className={pill.warning}>Expired</span>
+                            <span className={pill.warning}>{t("team.expired")}</span>
                           ) : (
-                            <span className="text-neutral-600">works until {day(i.expiresAt)}</span>
+                            <span className="text-neutral-600">{t("team.worksUntil", { date: day(i.expiresAt, locale) })}</span>
                           )}
                         </span>
                         <form action={revokeInvite}>
                           <input type="hidden" name="id" value={i.id} />
-                          <SubmitButton className={btnSmall} pendingText="Revoking...">Revoke</SubmitButton>
+                          <SubmitButton className={btnSmall} pendingText={t("team.revoking")}>{t("team.revoke")}</SubmitButton>
                         </form>
                       </div>
-                      <ResendForm id={i.id} />
+                      <ResendForm id={i.id} locale={locale} />
                     </li>
                   );
                 })}
               </ul>
             ) : (
-              <p className="text-sm text-neutral-600">No open invitations.</p>
+              <p className="text-sm text-neutral-600">{t("team.noOpen")}</p>
             )}
           </Section>
         </>
       ) : (
-        <Notice>Only an owner can invite or remove people.</Notice>
+        <Notice>{t("team.onlyOwner")}</Notice>
       )}
     </div>
   );

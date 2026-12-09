@@ -5,7 +5,9 @@ import { inviteStaff, resendInvite, type InviteState } from "@/app/actions/team"
 import { Notice } from "@/components/notice";
 import { SubmitButton } from "@/components/submit-button";
 import { btn, btnSmall, input, label } from "@/components/ui";
+import { ltr, translator, type Locale, type Translate } from "@/lib/i18n/messages";
 
+// English texts. The forms show them through invite.error.* and invite.why.*.
 const ERRORS: Record<string, string> = {
   owner: "Only an owner of the organization can do that.",
   email: "Enter a valid email address.",
@@ -23,28 +25,29 @@ const WHY: Record<string, string> = {
   failed: "The email could not be sent.",
 };
 
-function Result({ state }: { state: InviteState }) {
-  if (state.status === "error") return <Notice tone="bad">{ERRORS[state.code] ?? ERRORS.failed}</Notice>;
-  if (state.status === "sent") return <Notice tone="ok">Invitation emailed to {state.email}. The link works for 7 days.</Notice>;
+function Result({ state, t }: { state: InviteState; t: Translate }) {
+  if (state.status === "error") {
+    return <Notice tone="bad">{t.maybe(`invite.error.${state.code}`) ?? ERRORS[state.code] ?? t("invite.error.failed")}</Notice>;
+  }
+  if (state.status === "sent") return <Notice tone="ok">{t("invite.sent", { email: ltr(state.email) })}</Notice>;
   if (state.status === "link") {
     return (
       <Notice tone="warn">
         <p>
-          {WHY[state.why] ?? WHY.failed} Send this link to {state.email} yourself. It works for 7 days, once, and only for
-          someone who signs in with that email address.
+          {t.maybe(`invite.why.${state.why}`) ?? WHY[state.why] ?? t("invite.why.failed")} {t("invite.sendYourself", { email: ltr(state.email) })}
         </p>
-        <CopyLink link={state.link} />
+        <CopyLink link={state.link} t={t} />
       </Notice>
     );
   }
   return null;
 }
 
-function CopyLink({ link }: { link: string }) {
+function CopyLink({ link, t }: { link: string; t: Translate }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2">
-      <input readOnly value={link} aria-label="Invitation link" onFocus={(e) => e.currentTarget.select()} className={`${input} min-w-0 flex-1 font-mono text-xs`} />
+      <input readOnly value={link} aria-label={t("invite.link")} dir="ltr" onFocus={(e) => e.currentTarget.select()} className={`${input} min-w-0 flex-1 font-mono text-xs`} />
       <button
         type="button"
         className={btnSmall}
@@ -57,37 +60,39 @@ function CopyLink({ link }: { link: string }) {
           }
         }}
       >
-        {copied ? "Copied" : "Copy link"}
+        {copied ? t("invite.copied") : t("invite.copy")}
       </button>
     </div>
   );
 }
 
-export function InviteForm() {
+export function InviteForm({ locale = "en" }: { locale?: Locale }) {
+  const t = translator(locale);
   const [state, action] = useActionState(inviteStaff, { status: "idle" } as InviteState);
   return (
     <div className="space-y-3">
       <form action={action} className="flex flex-wrap items-end gap-3">
         <div className="min-w-0 flex-1">
-          <label htmlFor="invite-email" className={label}>Email</label>
-          <input id="invite-email" name="email" type="email" required maxLength={254} autoComplete="off" placeholder="name@example.com" className={`${input} mt-1`} />
+          <label htmlFor="invite-email" className={label}>{t("notify.email")}</label>
+          <input id="invite-email" name="email" type="email" required maxLength={254} autoComplete="off" dir="ltr" placeholder="name@example.com" className={`${input} mt-1`} />
         </div>
-        <SubmitButton className={btn} pendingText="Inviting...">Invite as staff</SubmitButton>
+        <SubmitButton className={btn} pendingText={t("invite.inviting")}>{t("invite.submit")}</SubmitButton>
       </form>
-      <Result state={state} />
+      <Result state={state} t={t} />
     </div>
   );
 }
 
-export function ResendForm({ id }: { id: string }) {
+export function ResendForm({ id, locale = "en" }: { id: string; locale?: Locale }) {
+  const t = translator(locale);
   const [state, action] = useActionState(resendInvite, { status: "idle" } as InviteState);
   return (
     <div className="space-y-2">
       <form action={action}>
         <input type="hidden" name="id" value={id} />
-        <SubmitButton className={btnSmall} pendingText="Sending...">Resend</SubmitButton>
+        <SubmitButton className={btnSmall} pendingText={t("invite.sending")}>{t("invite.resend")}</SubmitButton>
       </form>
-      <Result state={state} />
+      <Result state={state} t={t} />
     </div>
   );
 }

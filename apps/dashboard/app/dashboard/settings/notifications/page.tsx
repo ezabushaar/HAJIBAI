@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { addRecipient, removeRecipient, updateRecipient } from "@/app/actions/notifications";
 import { FormError, Notice, SavedNote } from "@/components/notice";
 import { Section } from "@/components/page";
@@ -6,11 +5,16 @@ import { SubmitButton } from "@/components/submit-button";
 import { btnQuiet, btnSmall, input, label, panel, pill } from "@/components/ui";
 import { MAX_RECIPIENTS } from "@/lib/core/notify";
 import { formatPhone } from "@/lib/core/phone";
+import { dateLocale } from "@/lib/i18n/messages";
+import { getT } from "@/lib/i18n/server";
 import { integrationStatus } from "@/lib/server/env";
 import { canManage, requireOrg } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Notification settings" };
+export async function generateMetadata() {
+  return { title: (await getT()).t("notify.metaTitle") };
+}
 
+// English names of each send status. The page shows them through notify.status.<key>.
 const STATUS: Record<string, { text: string; cls: string }> = {
   pending: { text: "Waiting", cls: pill.idle },
   sending: { text: "Sending", cls: pill.idle },
@@ -25,6 +29,8 @@ const show = (channel: string, address: string) => (channel === "sms" ? formatPh
 export default async function NotificationSettings({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
   const sp = await searchParams;
   const { supabase, org } = await requireOrg();
+  const { t, locale } = await getT();
+  const statusText = (key: string, english: string) => t.maybe(`notify.status.${key}`) ?? english;
   const canEdit = canManage(org.role);
   const status = integrationStatus();
   const [recipients, recent] = await Promise.all([
@@ -41,30 +47,30 @@ export default async function NotificationSettings({ searchParams }: { searchPar
     <div className="space-y-10">
       {sp.error || sp.saved ? (
         <div className="space-y-2">
-          <FormError code={sp.error} />
-          <SavedNote code={sp.saved} />
+          <FormError code={sp.error} locale={locale} />
+          <SavedNote code={sp.saved} locale={locale} />
         </div>
       ) : null}
 
       {!status.realOutbound ? (
         <Notice tone="warn">
-          Sending is switched off for now. New messages are still listed under Messages, and the log below shows what would have been sent.
+          {t("notify.off")}
         </Notice>
       ) : null}
 
       <Section
         id="recipients"
-        title="Who is told about new messages"
-        intro="When a caller leaves a message, these people get an email or a text with the caller's name, number, reason and a link to the message."
+        title={t("notify.title")}
+        intro={t("notify.intro")}
       >
         {list.length ? (
           <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>
             {list.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                 <span className="min-w-0">
-                  <span className="block font-medium">{r.channel === "sms" ? "Text" : "Email"}</span>
-                  <span className={r.channel === "sms" ? "font-mono tabular-nums" : ""}>{show(r.channel, r.address)}</span>
-                  {!r.enabled ? <span className={`${pill.idle} ml-2`}>Off</span> : r.urgent_only ? <span className={`${pill.warning} ml-2`}>Urgent only</span> : null}
+                  <span className="block font-medium">{r.channel === "sms" ? t("notify.text") : t("notify.email")}</span>
+                  <span className={r.channel === "sms" ? "font-mono tabular-nums" : ""} dir="ltr">{show(r.channel, r.address)}</span>
+                  {!r.enabled ? <span className={`${pill.idle} ms-2`}>{t("notify.off.pill")}</span> : r.urgent_only ? <span className={`${pill.warning} ms-2`}>{t("notify.urgentOnly")}</span> : null}
                 </span>
                 {canEdit ? (
                   <span className="flex flex-wrap items-center gap-2">
@@ -72,17 +78,17 @@ export default async function NotificationSettings({ searchParams }: { searchPar
                       <input type="hidden" name="id" value={r.id} />
                       <label className="flex items-center gap-1.5 text-[13px]">
                         <input type="checkbox" name="enabled" defaultChecked={r.enabled} className="h-4 w-4 accent-carbon" />
-                        On
+                        {t("notify.on")}
                       </label>
                       <label className="flex items-center gap-1.5 text-[13px]">
                         <input type="checkbox" name="urgent_only" defaultChecked={r.urgent_only} className="h-4 w-4 accent-carbon" />
-                        Urgent only
+                        {t("notify.urgentOnly")}
                       </label>
-                      <SubmitButton className={btnSmall} pendingText="Saving...">Save</SubmitButton>
+                      <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
                     </form>
                     <form action={removeRecipient}>
                       <input type="hidden" name="id" value={r.id} />
-                      <SubmitButton className={btnSmall} pendingText="Removing...">Remove</SubmitButton>
+                      <SubmitButton className={btnSmall} pendingText={t("common.removing")}>{t("common.remove")}</SubmitButton>
                     </form>
                   </span>
                 ) : null}
@@ -90,41 +96,42 @@ export default async function NotificationSettings({ searchParams }: { searchPar
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-neutral-600">Nobody is told yet. New messages only appear under Messages until you add someone here.</p>
+          <p className="text-sm text-neutral-600">{t("notify.nobody")}</p>
         )}
         {canEdit && list.length < MAX_RECIPIENTS ? (
           <form action={addRecipient} className="mt-4 flex flex-wrap items-end gap-3">
             <div className="w-full sm:w-36">
-              <label htmlFor="notify-channel" className={label}>How</label>
+              <label htmlFor="notify-channel" className={label}>{t("notify.how")}</label>
               <select id="notify-channel" name="channel" defaultValue="email" className={`${input} mt-1`}>
-                <option value="email">Email</option>
-                <option value="sms">Text message</option>
+                <option value="email">{t("notify.email")}</option>
+                <option value="sms">{t("notify.textMessage")}</option>
               </select>
             </div>
             <div className="min-w-0 flex-1 basis-64">
-              <label htmlFor="notify-address" className={label}>Email address or mobile number</label>
+              <label htmlFor="notify-address" className={label}>{t("notify.address")}</label>
               <input
                 id="notify-address"
                 name="address"
                 required
                 maxLength={254}
                 autoComplete="off"
-                placeholder="frontdesk@example.com or (317) 555-0100"
+                dir="ltr"
+                placeholder={t("notify.addressPlaceholder", { email: "frontdesk@example.com", phone: "(317) 555-0100" })}
                 className={`${input} mt-1`}
               />
             </div>
             <label className="flex h-10 items-center gap-2 text-sm">
               <input type="checkbox" name="urgent_only" className="h-4 w-4 accent-carbon" />
-              Urgent only
+              {t("notify.urgentOnly")}
             </label>
-            <SubmitButton className={btnQuiet} pendingText="Adding...">Add</SubmitButton>
+            <SubmitButton className={btnQuiet} pendingText={t("common.adding")}>{t("notify.add")}</SubmitButton>
           </form>
         ) : canEdit ? (
-          <p className="mt-4 text-sm text-neutral-600">You have the most people allowed ({MAX_RECIPIENTS}). Remove one to add another.</p>
+          <p className="mt-4 text-sm text-neutral-600">{t("notify.full", { n: MAX_RECIPIENTS })}</p>
         ) : null}
       </Section>
 
-      <Section id="log" title="Recent notifications" intro="The last 10 notifications and what happened to each.">
+      <Section id="log" title={t("notify.recent")} intro={t("notify.recentIntro")}>
         {recent.data?.length ? (
           <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>
             {recent.data.map((n) => {
@@ -132,13 +139,13 @@ export default async function NotificationSettings({ searchParams }: { searchPar
               return (
                 <li key={n.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                   <span className="min-w-0">
-                    <span className={n.channel === "sms" ? "font-mono tabular-nums" : ""}>{show(n.channel, n.address)}</span>
-                    {n.status === "failed" && n.last_error ? <span className="block text-xs text-neutral-600">{n.last_error}</span> : null}
+                    <span className={n.channel === "sms" ? "font-mono tabular-nums" : ""} dir="ltr">{show(n.channel, n.address)}</span>
+                    {n.status === "failed" && n.last_error ? <span className="block text-xs text-neutral-600" dir="auto">{n.last_error}</span> : null}
                   </span>
                   <span className="flex items-center gap-3">
-                    <span className={s.cls}>{s.text}</span>
+                    <span className={s.cls}>{statusText(STATUS[n.status] ? n.status : "pending", s.text)}</span>
                     <time className="text-xs text-neutral-600" dateTime={n.created_at}>
-                      {new Date(n.created_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+                      {new Date(n.created_at).toLocaleString(dateLocale(locale), { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
                     </time>
                   </span>
                 </li>
@@ -146,7 +153,7 @@ export default async function NotificationSettings({ searchParams }: { searchPar
             })}
           </ul>
         ) : (
-          <p className="text-sm text-neutral-600">No notifications yet.</p>
+          <p className="text-sm text-neutral-600">{t("notify.none")}</p>
         )}
       </Section>
     </div>

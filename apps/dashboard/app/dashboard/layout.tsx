@@ -1,13 +1,18 @@
 import { signOut } from "@/app/actions/auth";
+import { setLanguage } from "@/app/actions/language";
 import { AppNav, type LineStatus, type NavGroup } from "@/components/app-nav";
 import { Avatar } from "@/components/avatar";
+import { HtmlLang } from "@/components/html-lang";
 import { TrialCard } from "@/components/trial-card";
+import { groupLabel, navLabel } from "@/lib/i18n/nav";
+import { getT } from "@/lib/i18n/server";
 import { integrationStatus, isPlatformAdmin } from "@/lib/server/env";
 import { loadSetup } from "@/lib/setup";
 import { requireOrg } from "@/lib/supabase/server";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { org, user, supabase } = await requireOrg();
+  const { t, locale, dir } = await getT();
   const [setup, unread] = await Promise.all([
     loadSetup(supabase),
     supabase.from("messages").select("id", { count: "exact", head: true }).eq("status", "new"),
@@ -16,7 +21,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const platformAdmin = isPlatformAdmin(user.email);
   // "Live" is only said when the phone service is really answering, not just because it is approved.
   const status: LineStatus = !setup.config?.published ? "draft" : integrationStatus().voiceServiceLive ? "live" : "pending";
-  const groups: NavGroup[] = [
+  const english: NavGroup[] = [
     { items: [{ href: "/dashboard", label: "Home", icon: "home" }] },
     {
       label: "Inbox",
@@ -46,35 +51,69 @@ export default async function DashboardLayout({ children }: { children: React.Re
       ],
     },
   ];
+  const groups: NavGroup[] = english.map((group) => ({
+    label: group.label ? groupLabel(t, group.label) : undefined,
+    items: group.items.map((item) => ({ ...item, label: navLabel(t, item.href, item.label) })),
+  }));
   const trialEnded = setup.trial.onTrial && !setup.trial.active;
   const email = user.email ?? "";
   return (
-    <div className="min-h-screen bg-neutral-50">
+    <div className="min-h-screen bg-neutral-50" lang={locale} dir={dir}>
+      <HtmlLang lang={locale} dir={dir} />
       <a
         href="#main"
         className="sr-only z-[60] rounded-md bg-carbon px-3 py-2 text-sm text-white focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
       >
-        Skip to content
+        {t("nav.skip")}
       </a>
       <AppNav
         orgName={org.name}
         groups={groups}
         status={status}
         admin={platformAdmin}
-        trial={<TrialCard trial={setup.trial} compact />}
+        labels={{
+          status: { live: t("nav.status.live"), draft: t("nav.status.draft"), pending: t("common.approvedNotAnswering") },
+          home: t("nav.home"),
+          menu: t("nav.menu"),
+          main: t("nav.main"),
+          quick: t("nav.quick"),
+          closeMenu: t("nav.closeMenu"),
+          new: t("nav.new"),
+          admin: t("nav.admin"),
+          more: t("nav.more"),
+          tabs: {
+            "/dashboard": t("nav.homePage"),
+            "/dashboard/calls": t("nav.calls"),
+            "/dashboard/messages": t("nav.messages"),
+            "/dashboard/settings": t("nav.receptionist"),
+          },
+        }}
+        trial={<TrialCard trial={setup.trial} compact locale={locale} />}
         account={
-          <form action={signOut} className="flex items-center gap-2.5 rounded-lg px-1 py-1">
-            <Avatar name={email.split("@")[0]?.replace(/[._-]+/g, " ")} seed={email} size="sm" />
-            <span className="min-w-0 flex-1 truncate text-[13px] text-neutral-700">{email}</span>
-            <button className="shrink-0 rounded-md px-2 py-1 text-[13px] text-neutral-600 hover:bg-neutral-100 hover:text-carbon focus-visible:outline-2 focus-visible:outline-teal-600">
-              Sign out
-            </button>
-          </form>
+          <div className="space-y-2">
+            <form action={setLanguage} className="px-1">
+              <input type="hidden" name="lang" value={locale === "ar" ? "en" : "ar"} />
+              <button
+                lang={locale === "ar" ? "en" : "ar"}
+                title={t("nav.switchLanguage")}
+                className="flex h-8 w-full items-center justify-center rounded-md border border-neutral-300 bg-white text-[13px] font-medium text-carbon hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+              >
+                {t("nav.otherLanguage")}
+              </button>
+            </form>
+            <form action={signOut} className="flex items-center gap-2.5 rounded-lg px-1 py-1">
+              <Avatar name={email.split("@")[0]?.replace(/[._-]+/g, " ")} seed={email} size="sm" />
+              <span className="min-w-0 flex-1 truncate text-[13px] text-neutral-700" dir="ltr">{email}</span>
+              <button className="shrink-0 rounded-md px-2 py-1 text-[13px] text-neutral-600 hover:bg-neutral-100 hover:text-carbon focus-visible:outline-2 focus-visible:outline-teal-600">
+                {t("nav.signOut")}
+              </button>
+            </form>
+          </div>
         }
       />
       <main id="main" className="min-w-0 pb-24 lg:ps-[17rem] lg:pb-0">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
-          {trialEnded ? <TrialCard trial={setup.trial} /> : null}
+          {trialEnded ? <TrialCard trial={setup.trial} locale={locale} /> : null}
           {children}
         </div>
       </main>
