@@ -105,9 +105,31 @@ class SupabaseRepository:
         if not bills:
             return None
         bill = bills[0]
-        if bill.get("plan") != "pilot" and bill.get("status") not in SERVICE_OK_STATUSES:
-            return None
-        return str(org_id)
+        if bill.get("plan") == "pilot" or bill.get("status") in SERVICE_OK_STATUSES:
+            return str(org_id)
+        if bill.get("plan") == "trial" and self._trial_usable(str(org_id), bill):
+            return str(org_id)
+        return None
+
+    def _trial_usable(self, org_id: str, bill: dict) -> bool:
+        """A free trial answers calls until its end date or its call allowance, whichever comes first."""
+        try:
+            ends = datetime.fromisoformat(str(bill.get("trial_ends_at")).replace("Z", "+00:00"))
+        except ValueError:
+            return False
+        if ends.tzinfo is None:
+            ends = ends.replace(tzinfo=timezone.utc)
+        if ends <= datetime.now(timezone.utc):
+            return False
+        limit = int(bill.get("trial_call_limit") or 0)
+        if limit <= 0:
+            return False
+        # Fetch at most `limit` call ids: enough to know whether the allowance is used up.
+        url = f"{self._base}/calls?" + urllib.parse.urlencode(
+            {"select": "id", "organization_id": f"eq.{org_id}", "limit": str(limit)}
+        )
+        used = len(list(self._send("GET", url, self._headers, None) or []))
+        return used < limit
 
     # -- reads -----------------------------------------------------------------------------
     def get_published_config(self, organization_id: str) -> ReceptionistConfig | None:

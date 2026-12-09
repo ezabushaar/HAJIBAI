@@ -13,7 +13,7 @@ const must = (error: { message: string } | null) => {
 async function billing(db: SupabaseClient, organizationId: string): Promise<BillingState> {
   const { data, error } = await db
     .from("billing_accounts")
-    .select("plan, status, stripe_subscription_id")
+    .select("plan, status, stripe_subscription_id, trial_ends_at, trial_call_limit")
     .eq("organization_id", organizationId)
     .maybeSingle();
   must(error);

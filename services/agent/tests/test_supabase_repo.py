@@ -219,3 +219,44 @@ def test_unanswered_question_goes_through_the_counting_function(repo, api):
 def test_unanswered_question_needs_an_organization(repo):
     with pytest.raises(ValueError):
         repo.record_gap("", "Do you deliver?")
+
+
+def _trial(days: float, limit: int = 3, status: str = "none") -> dict:
+    from datetime import datetime, timedelta, timezone
+
+    ends = (datetime.now(timezone.utc) + timedelta(days=days)).isoformat()
+    return {"organization_id": ORG_A, "plan": "trial", "status": status, "trial_ends_at": ends, "trial_call_limit": limit}
+
+
+@pytest.mark.parametrize(
+    ("days", "calls_made", "answered"),
+    [
+        (5, 0, True),  # fresh trial
+        (5, 2, True),  # calls left
+        (5, 3, False),  # allowance used up
+        (-1, 0, False),  # past its end date
+    ],
+)
+def test_a_free_trial_answers_until_days_or_calls_run_out(repo, api, days, calls_made, answered):
+    api.tables["phone_numbers"] = [{"e164": "+15550100001", "organization_id": ORG_A}]
+    api.tables["organizations"] = [{"id": ORG_A, "status": "active"}]
+    api.tables["billing_accounts"] = [_trial(days)]
+    api.tables["calls"] = [{"id": f"c{i}", "organization_id": ORG_A} for i in range(calls_made)]
+    # Another organization's calls never count against this trial.
+    api.tables["calls"] += [{"id": f"x{i}", "organization_id": ORG_B} for i in range(10)]
+    assert repo.find_org_for_number("+15550100001") == (ORG_A if answered else None)
+
+
+def test_a_trial_that_was_paid_for_is_answered_whatever_the_dates(repo, api):
+    api.tables["phone_numbers"] = [{"e164": "+15550100001", "organization_id": ORG_A}]
+    api.tables["organizations"] = [{"id": ORG_A, "status": "active"}]
+    api.tables["billing_accounts"] = [_trial(-30, status="active")]
+    api.tables["calls"] = [{"id": f"c{i}", "organization_id": ORG_A} for i in range(99)]
+    assert repo.find_org_for_number("+15550100001") == ORG_A
+
+
+def test_a_trial_with_a_broken_end_date_is_not_answered(repo, api):
+    api.tables["phone_numbers"] = [{"e164": "+15550100001", "organization_id": ORG_A}]
+    api.tables["organizations"] = [{"id": ORG_A, "status": "active"}]
+    api.tables["billing_accounts"] = [{**_trial(5), "trial_ends_at": None}]
+    assert repo.find_org_for_number("+15550100001") is None

@@ -34,11 +34,30 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
       <FormError code={sp.error} />
       {billing?.plan === "pilot" ? (
         <Notice>Your organization is on the pilot plan. There is nothing to pay here.</Notice>
+      ) : setup.trial.onTrial && setup.trial.active ? (
+        <div className={`${panel} space-y-2 p-5`}>
+          <div className="text-sm text-neutral-600">Subscription</div>
+          <div className="text-lg font-semibold">Free trial</div>
+          <p className="text-sm text-neutral-600">
+            {setup.trial.daysLeft} days and {setup.trial.callsLeft} of {setup.trial.callLimit} calls left
+            {setup.trial.endsAt ? `, until ${new Date(setup.trial.endsAt).toLocaleDateString("en-US", { dateStyle: "long" })}` : ""}.
+            Calls stop being answered when either runs out, unless you subscribe.
+          </p>
+          {price ? <p className="text-sm text-neutral-600">After the trial: {price.amountLabel} per {price.interval}.</p> : null}
+          {manager && ready ? (
+            <form action={startCheckout}>
+              <input type="hidden" name="from" value="billing" />
+              <button className={btn}>Subscribe now</button>
+            </form>
+          ) : null}
+        </div>
       ) : (
         <div className={`${panel} space-y-3 p-5`}>
           <div>
             <div className="text-sm text-neutral-600">Subscription</div>
-            <div className="mt-1 text-lg font-semibold">{STATUS_TEXT[billing?.status ?? "none"] ?? billing?.status}</div>
+            <div className="mt-1 text-lg font-semibold">
+              {setup.trial.onTrial ? "Free trial ended" : STATUS_TEXT[billing?.status ?? "none"] ?? billing?.status}
+            </div>
           </div>
           {price ? <p className="text-sm text-neutral-600">{price.productName ?? "HAJIB.AI receptionist"}: {price.amountLabel} per {price.interval}.</p> : null}
           {billing?.current_period_end ? (

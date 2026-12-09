@@ -120,7 +120,13 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
         </Step>
 
         <Step n={2} title="Subscription" done={steps.plan} open={current === "plan"}
-          summary={setup.billing?.plan === "pilot" ? "Pilot plan, nothing to pay" : "Active"}>
+          summary={
+            setup.billing?.plan === "pilot"
+              ? "Pilot plan, nothing to pay"
+              : setup.trial.active
+                ? `Free trial: ${setup.trial.daysLeft} days and ${setup.trial.callsLeft} calls left, no card needed`
+                : "Active"
+          }>
           {price ? (
             <p className="text-neutral-600">
               {price.productName ?? "HAJIB.AI receptionist"}: <strong className="text-carbon">{price.amountLabel}</strong> per {price.interval}. Includes one local phone number.

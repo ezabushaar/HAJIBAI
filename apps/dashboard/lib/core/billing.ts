@@ -1,25 +1,67 @@
 // Billing rules and Stripe webhook handling. Pure: the database and the Stripe API are passed in.
 
-export type Plan = "pilot" | "standard";
-export type BillingState = { plan: Plan; status: string; stripe_subscription_id?: string | null } | null;
+export type Plan = "pilot" | "standard" | "trial";
+export type BillingState = {
+  plan: Plan;
+  status: string;
+  stripe_subscription_id?: string | null;
+  trial_ends_at?: string | null;
+  trial_call_limit?: number | null;
+} | null;
 
 const SERVICE_OK = new Set(["active", "trialing", "past_due"]);
 const PAID_UP = new Set(["active", "trialing"]);
 const ENDED = new Set(["canceled", "incomplete_expired", "unpaid"]);
+const DAY = 86_400_000;
 
-// May the receptionist answer calls for this organization?
-export function canTakeCalls(b: BillingState): boolean {
+export type TrialStatus = {
+  onTrial: boolean; // on the free trial and not paying
+  active: boolean; // trial still usable: before its end date and calls left
+  daysLeft: number;
+  callsUsed: number;
+  callLimit: number;
+  callsLeft: number;
+  endsAt: string | null;
+};
+
+// The free trial in plain numbers. A paying organization is never "on trial", whatever its plan says.
+export function trialStatus(b: BillingState, callsUsed: number, now: number = Date.now()): TrialStatus {
+  const onTrial = !!b && b.plan === "trial" && !SERVICE_OK.has(b.status);
+  const limit = Math.max(0, b?.trial_call_limit ?? 0);
+  const end = b?.trial_ends_at ? Date.parse(b.trial_ends_at) : NaN;
+  const daysLeft = Number.isFinite(end) ? Math.max(0, Math.ceil((end - now) / DAY)) : 0;
+  const used = Math.max(0, callsUsed);
+  const callsLeft = Math.max(0, limit - used);
+  return {
+    onTrial,
+    active: onTrial && Number.isFinite(end) && end > now && callsLeft > 0,
+    daysLeft,
+    callsUsed: used,
+    callLimit: limit,
+    callsLeft,
+    endsAt: b?.trial_ends_at ?? null,
+  };
+}
+
+// May the receptionist answer calls for this organization? A trial counts while it has days and
+// calls left; without a call count only its date is checked.
+export function canTakeCalls(b: BillingState, callsUsed = 0, now: number = Date.now()): boolean {
   if (!b) return false;
-  return b.plan === "pilot" || SERVICE_OK.has(b.status);
+  if (b.plan === "pilot" || SERVICE_OK.has(b.status)) return true;
+  return trialStatus(b, callsUsed, now).active;
 }
 
 // May this organization buy a phone number by itself? Pilot organizations are set up by staff.
-export function canBuyNumber(b: BillingState): boolean {
-  return !!b && b.plan === "standard" && PAID_UP.has(b.status);
+// A trial may take one number, so the trial can be tried on a real line.
+export function canBuyNumber(b: BillingState, now: number = Date.now()): boolean {
+  if (!b || b.plan === "pilot") return false;
+  if (PAID_UP.has(b.status)) return true;
+  return b.plan === "trial" && trialStatus(b, 0, now).active;
 }
 
-export function needsCheckout(b: BillingState): boolean {
-  return !!b && b.plan === "standard" && !SERVICE_OK.has(b.status);
+export function needsCheckout(b: BillingState, callsUsed = 0, now: number = Date.now()): boolean {
+  if (!b || b.plan === "pilot" || SERVICE_OK.has(b.status)) return false;
+  return !trialStatus(b, callsUsed, now).active;
 }
 
 export type SubscriptionLike = {

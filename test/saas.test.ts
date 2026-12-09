@@ -53,7 +53,7 @@ describe("self-serve signup", () => {
       expect(org.slug).toMatch(/^al-noor-clinic-[0-9a-f]{8}$/);
       expect(org.business_type).toBe("clinic");
       expect(await q("select role from memberships")).toEqual([{ role: "owner" }]);
-      expect(await q("select plan, status from billing_accounts")).toEqual([{ plan: "standard", status: "none" }]);
+      expect(await q("select plan, status from billing_accounts")).toEqual([{ plan: "trial", status: "none" }]);
       expect(await q("select published, timezone from receptionist_configs")).toEqual([{ published: false, timezone: TZ }]);
       expect(await q("select action from audit_events")).toEqual([{ action: "organization.created" }]);
     });

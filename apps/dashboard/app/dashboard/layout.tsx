@@ -2,6 +2,8 @@ import Link from "next/link";
 import { CompactMark } from "@/components/brand-mark";
 import { signOut } from "@/app/actions/auth";
 import { isPlatformAdmin } from "@/lib/server/env";
+import { TrialCard } from "@/components/trial-card";
+import { loadSetup } from "@/lib/setup";
 import { requireOrg } from "@/lib/supabase/server";
 
 const NAV: Array<[string, string]> = [
@@ -15,7 +17,8 @@ const NAV: Array<[string, string]> = [
 ];
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { org, user } = await requireOrg();
+  const { org, user, supabase } = await requireOrg();
+  const setup = await loadSetup(supabase);
   // The platform owner gets a way into the platform page. Nobody else sees that it exists.
   const platformAdmin = isPlatformAdmin(user.email);
   return (
@@ -42,6 +45,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           {platformAdmin ? <Link href="/admin" className="font-medium text-carbon hover:underline">Platform admin</Link> : null}
         </nav>
       </header>
+      <TrialCard trial={setup.trial} />
       {children}
     </div>
   );
