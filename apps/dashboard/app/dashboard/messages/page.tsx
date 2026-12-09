@@ -55,7 +55,7 @@ export default async function Messages({ searchParams }: { searchParams: Promise
           {data.map((m) => {
             const phone = m.callback_phone ? formatPhone(m.callback_phone) : null;
             return (
-              <li key={m.id} className={`${panel} p-4 sm:p-5 ${m.status === "new" ? "border-s-4 border-s-teal-500" : ""}`}>
+              <li key={m.id} id={`m-${m.id}`} className={`${panel} scroll-mt-4 p-4 sm:p-5 ${m.status === "new" ? "border-s-4 border-s-teal-500" : ""}`}>
                 <div className="flex items-start gap-3">
                   <Avatar name={m.caller_name} seed={m.callback_phone ?? m.id} />
                   <div className="min-w-0 flex-1">

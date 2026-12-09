@@ -91,7 +91,8 @@ Each is a paste into a web form. Nothing goes through chat.
   delivery to customers is not dependable. See "Sign-in email" above.
 - Arabic has not been heard on a real call. Speech recognition, the model and the voices are all
   listed by their makers as supporting Arabic, and that is all that is known.
-- Staff are not notified of new messages. They see them in the dashboard.
+- Staff notifications for new messages are built but off until set up (see `docs/staff-notifications.md`).
+  No real email or text has been sent yet.
 - No live transfer to a person, no staff invitations (one login per organization), no Arabic dashboard.
 - A canceled customer's number is kept and still costs the monthly fee until released by hand.
 - No usage cap per customer. A flat monthly price with unlimited minutes is an open business risk.

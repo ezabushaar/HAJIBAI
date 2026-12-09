@@ -34,6 +34,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         { href: "/dashboard/settings/hours", label: "Hours", icon: "clock" },
         { href: "/dashboard/settings/calls", label: "Call handling", icon: "route" },
         { href: "/dashboard/settings/staff", label: "Staff", icon: "team" },
+        { href: "/dashboard/settings/notifications", label: "Notifications", icon: "bell" },
       ],
     },
     {
