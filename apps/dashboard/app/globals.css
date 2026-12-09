@@ -132,3 +132,12 @@ html {
     animation: none;
   }
 }
+
+/* Small finishing touches shared by every page. */
+::selection {
+  background: rgb(0 184 156 / 0.22);
+}
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}

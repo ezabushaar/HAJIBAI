@@ -120,8 +120,8 @@ export function TestCall({ tone = "light", label, locale = "en" }: { tone?: "lig
   const open = phase === "starting" || phase === "on";
   const trigger =
     tone === "dark"
-      ? `inline-flex h-10 items-center gap-2 rounded-lg bg-teal-500 px-4 text-sm font-semibold text-carbon hover:bg-teal-400 active:scale-[0.98] ${focus}`
-      : `inline-flex h-10 items-center gap-2 rounded-lg bg-carbon px-4 text-sm font-medium text-white hover:bg-graphite active:scale-[0.98] ${focus}`;
+      ? `inline-flex h-10 items-center gap-2 rounded-full bg-teal-500 px-4 text-sm font-semibold text-carbon hover:bg-teal-400 active:scale-[0.98] ${focus}`
+      : `inline-flex h-10 items-center gap-2 rounded-full bg-carbon px-4 text-sm font-medium text-white hover:bg-graphite active:scale-[0.98] ${focus}`;
   const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   const speaking = state === "speaking";
 

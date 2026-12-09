@@ -9,7 +9,7 @@ export type ScriptLine = { who: "hajib" | "caller"; text: string; lang: "en" | "
 
 export type LandingCopy = {
   nav: { how: string; industries: string; pricing: string; questions: string; signIn: string; start: string; other: string };
-  hero: { overline: string; lines: string[]; body: string; cta: string; second: string; note: string };
+  hero: { overline: string; lines: string[]; body: string; cta: string; second: string; note: string; listen: string; pause: string; listenNote: string; closing: string };
   card: { incoming: string; live: string; business: string; caller: string; reply: string; chips: [string, string]; caption: string };
   how: { overline: string; title: string; steps: Array<[string, string]> };
   sample: { overline: string; title: string; intro: string; hajib: string; caller: string; lines: ScriptLine[]; notesTitle: string; notes: string[] };
@@ -31,6 +31,10 @@ export const COPY: Record<Locale, LandingCopy> = {
       cta: "Set up your receptionist",
       second: "See a sample call",
       note: "Private pilot. Callers hear nothing until you approve it.",
+      listen: "Hear Hajib",
+      pause: "Pause",
+      listenNote: "A real Hajib voice. Tap to listen.",
+      closing: "Your phone rings. Hajib answers.",
     },
     card: {
       incoming: "Incoming call",
@@ -143,6 +147,10 @@ export const COPY: Record<Locale, LandingCopy> = {
       cta: "ابدأ الآن",
       second: "شاهد مكالمة تجريبية",
       note: "مرحلة تجريبية خاصة. لا يسمع المتصلون شيئًا قبل موافقتك.",
+      listen: "اسمع حاجب",
+      pause: "إيقاف",
+      listenNote: "صوت حقيقي من حاجب. اضغط للاستماع.",
+      closing: "يرنّ هاتفك. ويرد حاجب.",
     },
     card: {
       incoming: "مكالمة واردة",

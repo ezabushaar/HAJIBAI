@@ -54,7 +54,7 @@ export function LiveCall({ callId, canTakeOver, locale = "en" }: { callId: strin
     setState("ended");
   }
 
-  const small = `inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium active:scale-[0.98] ${focus}`;
+  const small = `inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium active:scale-[0.98] ${focus}`;
   return (
     <span className="flex flex-wrap items-center gap-2">
       <span ref={audio} hidden />

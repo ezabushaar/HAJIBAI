@@ -234,7 +234,7 @@ export function Dialer({ locale = "en", contacts, initialTo = "" }: { locale?: L
           </>
         ) : (
           <>
-            <button type="button" onClick={() => void finish(answered.current ? "connected" : "no_answer")} className="inline-flex h-10 items-center rounded-lg bg-danger-text px-4 text-sm font-medium text-white hover:bg-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
+            <button type="button" onClick={() => void finish(answered.current ? "connected" : "no_answer")} className="inline-flex h-10 items-center rounded-full bg-danger-text px-4 text-sm font-medium text-white hover:bg-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
               {t("dialer.hangUp")}
             </button>
             <button type="button" onClick={toggleMute} className={`${btnSmall} h-10`} aria-pressed={muted} disabled={phase === "starting"}>

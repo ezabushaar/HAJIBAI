@@ -82,7 +82,7 @@ export function CallDetail({
         {call.caller_e164 ? (
           <a
             href={`tel:${call.caller_e164}`}
-            className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg bg-carbon px-3 text-sm font-medium text-white hover:bg-graphite active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+            className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-carbon px-3 text-sm font-medium text-white hover:bg-graphite active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
           >
             {t("call.callBack")}
           </a>

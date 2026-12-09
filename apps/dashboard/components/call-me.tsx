@@ -51,7 +51,7 @@ export function CallMe() {
       <button
         type="submit"
         disabled={state === "calling"}
-        className="inline-flex h-10 items-center rounded-lg bg-carbon px-4 text-sm font-medium text-white hover:bg-graphite active:scale-[0.98] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+        className="inline-flex h-10 items-center rounded-full bg-carbon px-4 text-sm font-medium text-white hover:bg-graphite active:scale-[0.98] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
       >
         {state === "calling" ? "Calling..." : "Call my phone"}
       </button>

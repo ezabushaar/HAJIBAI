@@ -25,7 +25,8 @@ function Card({ id, title, status, children, intro }: { id: string; title: strin
   );
 }
 
-function hourName(h: number) {
+function hourName(h: number | null | undefined) {
+  if (h == null || !Number.isFinite(h)) return "";
   if (h === 0 || h === 24) return "midnight";
   if (h === 12) return "noon";
   return h < 12 ? `${h} am` : `${h - 12} pm`;
@@ -103,7 +104,7 @@ export default async function SmartFeatures({ searchParams }: { searchParams: Pr
       <Card
         id="hours"
         title="Calling hours"
-        status={<span className={pill.idle}>{c.team_call_from === 0 && c.team_call_until === 24 ? "Your calls: any time" : `Your calls: ${hourName(c.team_call_from)} to ${hourName(c.team_call_until)}`}</span>}
+        status={<span className={pill.idle}>{(c.team_call_from ?? 0) === 0 && (c.team_call_until ?? 24) === 24 ? "Your calls: any time" : `Your calls: ${hourName(c.team_call_from)} to ${hourName(c.team_call_until)}`}</span>}
         intro="When calls may go out, in your time zone. Your own calls from the Dialer can be any time you choose. Calls Hajib makes for you stay between 8 am and 9 pm, the hours US law allows for automated calls."
       >
         {canEdit ? (

@@ -124,7 +124,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               <span aria-hidden className={`h-2 w-2 rounded-full ${!published ? "bg-neutral-400" : answering ? "hj-pulse bg-teal-400" : "bg-warning"}`} />
               {!published ? t("home.status.draft") : answering ? t("home.status.live") : t("home.status.pending")}
             </div>
-            <div dir="ltr" className="mt-3 text-start font-mono text-[1.75rem] font-medium tabular-nums tracking-[-0.02em] sm:text-[2.25rem]">
+            <div dir="ltr" className="mt-3 text-start text-[2rem] font-semibold tabular-nums tracking-[-0.035em] sm:text-[2.5rem]">
               {setup.number ? formatPhone(setup.number) : <span dir={locale === "ar" ? "rtl" : "ltr"} className="font-sans">{t("home.noNumber")}</span>}
             </div>
             <div className="mt-5 flex flex-wrap gap-2">
@@ -132,7 +132,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               {setup.number && published ? (
                 <a
                   href={`tel:${setup.number}`}
-                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-medium text-carbon transition-transform hover:bg-neutral-100 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400"
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-medium text-carbon transition-transform hover:bg-neutral-100 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400"
                 >
                   <PhoneGlyph />
                   {t("home.callToTest")}
@@ -140,14 +140,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               ) : next && !canTest ? (
                 <Link
                   href={next.href}
-                  className="inline-flex h-10 items-center rounded-lg bg-teal-500 px-4 text-sm font-medium text-carbon hover:bg-teal-400 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300"
+                  className="inline-flex h-10 items-center rounded-full bg-teal-500 px-4 text-sm font-medium text-carbon hover:bg-teal-400 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300"
                 >
                   {next.label}
                 </Link>
               ) : null}
               <Link
                 href="/dashboard/settings"
-                className="inline-flex h-10 items-center rounded-lg border border-white/20 px-4 text-sm font-medium text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400"
+                className="inline-flex h-10 items-center rounded-full border border-white/20 px-4 text-sm font-medium text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400"
               >
                 {t("home.editGreeting")}
               </Link>
@@ -191,26 +191,26 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           <div className="text-xs font-medium text-slate">{t("home.earned", { period: periodName })}</div>
           {estimate != null ? (
             <>
-              <div className="mt-1 font-mono text-[1.75rem] font-medium tabular-nums tracking-[-0.02em]">{money(estimate)}</div>
+              <div className="mt-1 text-[1.875rem] font-semibold tabular-nums tracking-[-0.035em]">{money(estimate)}</div>
               <div className="text-xs text-slate">{t("home.estimate", { leads: leadsText(leads), rate: x?.close_rate ?? 0, value: ltr(money(x?.job_value_cents ?? 0)) })}</div>
             </>
           ) : (
             <>
-              <div className="mt-1 font-mono text-[1.75rem] font-medium tabular-nums">{leadsText(leads)}</div>
+              <div className="mt-1 text-[1.875rem] font-semibold tabular-nums tracking-[-0.035em]">{leadsText(leads)}</div>
               <div className="text-xs text-teal-700 underline underline-offset-2">{t("home.addSale")}</div>
             </>
           )}
         </Link>
         <Link href="/dashboard/messages" className={`${panel} block p-5 transition-colors hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-teal-600`}>
           <div className="text-xs font-medium text-slate">{t("home.calledBack")}</div>
-          <div className="mt-1 font-mono text-[1.75rem] font-medium tabular-nums tracking-[-0.02em]">{callbacks.percent == null ? t("home.noData") : `${callbacks.percent}%`}</div>
+          <div className="mt-1 text-[1.875rem] font-semibold tabular-nums tracking-[-0.035em]">{callbacks.percent == null ? t("home.noData") : `${callbacks.percent}%`}</div>
           <div className={`text-xs ${callbacks.overdue ? "font-medium text-danger-text" : "text-slate"}`}>
             {callbacks.overdue ? t("home.waitingOverDay", { n: callbacks.overdue }) : t("home.nobodyWaiting")}
           </div>
         </Link>
         <Link href="#health" className={`${panel} block p-5 transition-colors hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-teal-600`}>
           <div className="text-xs font-medium text-slate">{t("home.healthScore")}</div>
-          <div className="mt-1 flex items-baseline gap-1 font-mono text-[1.75rem] font-medium tabular-nums tracking-[-0.02em]">
+          <div className="mt-1 flex items-baseline gap-1 text-[1.875rem] font-semibold tabular-nums tracking-[-0.035em]">
             {health.score}<span className="text-sm text-slate">/100</span>
           </div>
           <div className="mt-1 h-1.5 rounded-full bg-neutral-100">
@@ -413,7 +413,7 @@ function Figure({ label, value, note }: { label: string; value: string; note?: s
   return (
     <div className="rounded-lg bg-neutral-50 px-4 py-3">
       <dt className="text-xs font-medium text-slate">{label}</dt>
-      <dd className="mt-1 font-mono text-[1.625rem] font-medium tabular-nums tracking-[-0.02em]">{value}</dd>
+      <dd className="mt-1 text-[1.75rem] font-semibold tabular-nums tracking-[-0.035em]">{value}</dd>
       {note ? <dd className="text-xs text-slate">{note}</dd> : null}
     </div>
   );
