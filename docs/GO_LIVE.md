@@ -93,7 +93,11 @@ Each is a paste into a web form. Nothing goes through chat.
   listed by their makers as supporting Arabic, and that is all that is known.
 - Staff notifications for new messages are built but off until set up (see `docs/staff-notifications.md`).
   No real email or text has been sent yet.
-- No live transfer to a person, no staff invitations (one login per organization), no Arabic dashboard.
+- Staff invitations are built but not tried on the live project. Migration 0011 and the Supabase
+  email and redirect settings in `docs/staff-invites.md` are owner steps.
+- Live transfer to a person is built but off until set up (see `docs/live-transfer.md`). No real
+  transfer has run yet.
+- No Arabic dashboard.
 - A canceled customer's number is kept and still costs the monthly fee until released by hand.
 - No usage cap per customer. A flat monthly price with unlimited minutes is an open business risk.
 - Terms and privacy pages are drafts marked as such. Legal review, a human code review of auth,

@@ -48,8 +48,9 @@ export function config() {
     // Buying numbers spends the platform owner's money. It stays off until the owner sets this to 1.
     provisioningEnabled: v("PROVISIONING_ENABLED") === "1",
     maxPlatformNumbers: Number.isFinite(max) && max >= 0 ? Math.floor(max) : 5,
-    // Messages to real people (staff notifications) only leave when the owner sets this to true.
-    // Until then the outbox records what would have been sent and nothing goes out.
+    // Messages to real people (staff notifications, staff invitation emails) only leave when the
+    // owner sets this to true. Until then the outbox records what would have been sent and nothing
+    // goes out, and an invitation gives the owner a link to pass on by hand.
     allowRealOutbound: ["true", "1"].includes((v("ALLOW_REAL_OUTBOUND") ?? "").toLowerCase()),
     // Shared secret for the notification sender route. Vercel Cron sends it as a bearer token.
     cronSecret: v("CRON_SECRET"),
