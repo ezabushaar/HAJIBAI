@@ -1,31 +1,36 @@
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
+import { endedText, lengthOf, when, type CallSummary } from "@/components/call-detail";
 import { LiveCall } from "@/components/live-call";
 import { TestCall } from "@/components/test-call";
-import { ENDED, lengthOf, when, type CallSummary } from "@/components/call-detail";
 import { btn, link, panel, pill, segment, segmentItem } from "@/components/ui";
 import { callBuckets, callStats, clock, parsePeriod, periodStart, PERIODS, type CallRow } from "@/lib/core/analytics";
 import { callbackScore, healthScore, money, revenueEstimate } from "@/lib/core/insights";
 import { formatPhone } from "@/lib/core/phone";
+import { dateLocale, ltr, type MessageKey } from "@/lib/i18n/messages";
+import { getT } from "@/lib/i18n/server";
 import { integrationStatus } from "@/lib/server/env";
 import { loadSetup } from "@/lib/setup";
 import { canManage, requireOrg } from "@/lib/supabase/server";
+import { UsageNotice } from "@/components/usage";
+import { loadUsage } from "@/lib/usage";
 
 const BARS = [6, 10, 8, 14, 11, 18, 24, 16, 28, 22, 32, 20, 26, 14, 20, 12, 16, 9, 12, 7];
 
-function greeting(timeZone: string) {
+function greeting(timeZone: string): MessageKey {
   let hour = new Date().getUTCHours();
   try {
     hour = Number(new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone })) % 24;
   } catch {}
-  return hour < 5 ? "Good evening" : hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  return hour < 5 ? "home.evening" : hour < 12 ? "home.morning" : hour < 17 ? "home.afternoon" : "home.evening";
 }
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
   const period = parsePeriod((await searchParams).p);
   const since = periodStart(period);
   const { supabase, org } = await requireOrg();
-  const [setup, todo, recent, taken, gaps, latest] = await Promise.all([
+  const { t, locale } = await getT();
+  const [setup, todo, recent, taken, gaps, latest, usage] = await Promise.all([
     loadSetup(supabase),
     supabase
       .from("messages")
@@ -37,6 +42,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     supabase.from("messages").select("id", { count: "exact", head: true }).gte("created_at", since),
     supabase.from("knowledge_gaps").select("id", { count: "exact", head: true }).eq("status", "open"),
     supabase.from("calls").select("id, caller_e164, started_at, duration_seconds, ended_reason, summary").order("started_at", { ascending: false }).limit(6),
+    loadUsage(supabase, org.id),
   ]);
   const monthAgo = new Date(Date.now() - 30 * 86_400_000).toISOString();
   const [extras, leadCalls, recentMsgs, hoursCount, approvedCount, reasonsCount, liveCalls] = await Promise.all([
@@ -57,7 +63,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const rows = (recent.data ?? []) as CallRow[];
   const stats = callStats(rows);
   const timeZone = setup.config?.timezone || "UTC";
-  const buckets = callBuckets(rows, period, Date.now(), timeZone);
+  const buckets = callBuckets(rows, period, Date.now(), timeZone, dateLocale(locale));
   const peak = Math.max(1, ...buckets.map((b) => b.count));
   const status = integrationStatus();
   const answering = status.voiceServiceLive;
@@ -84,14 +90,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     hangUpShare: stats.total >= 10 ? stats.hangUps / stats.total : null,
   });
   const live = x?.live_listen ? (liveCalls.data ?? []) : [];
-  const periodName = PERIODS.find(([k]) => k === period)?.[1] ?? "7 days";
+  const periodName = t.maybe(`period.${period}`) ?? PERIODS.find(([k]) => k === period)?.[1] ?? "7 days";
+  const leadsText = (n: number) => t(n === 1 ? "home.leads.one" : "home.leads.other", { n });
+  const fixText = (i: { key: string; fix: string; count?: number }) =>
+    (i.count != null ? t.maybe(`health.fix.${i.key}.${i.count === 1 ? "one" : "other"}`, { n: i.count }) : t.maybe(`health.fix.${i.key}`)) ?? i.fix;
   const newCount = todo.count ?? 0;
 
   const steps = [
-    { done: setup.steps.basics, label: "Tell us about your business", href: "/onboarding" },
-    { done: setup.steps.plan, label: "Start your plan", href: "/dashboard/billing" },
-    { done: setup.steps.number, label: "Get a phone number", href: "/dashboard/number" },
-    { done: setup.steps.live, label: "Approve and go live", href: "/dashboard/settings" },
+    { done: setup.steps.basics, label: t("home.step.basics"), href: "/onboarding" },
+    { done: setup.steps.plan, label: t("home.step.plan"), href: "/dashboard/billing" },
+    { done: setup.steps.number, label: t("home.step.number"), href: "/dashboard/number" },
+    { done: setup.steps.live, label: t("home.step.live"), href: "/dashboard/settings" },
   ];
   const remaining = steps.filter((s) => !s.done).length;
   const next = steps.find((s) => !s.done);
@@ -99,32 +108,34 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[1.625rem] font-semibold leading-tight tracking-[-0.025em] sm:text-[1.875rem]">{greeting(timeZone)}</h1>
-        <p className="mt-1 text-[15px] text-neutral-600" dir="auto">Here is how {org.name} is doing.</p>
+        <h1 className="text-[1.625rem] font-semibold leading-tight tracking-[-0.025em] sm:text-[1.875rem]">{t(greeting(timeZone))}</h1>
+        <p className="mt-1 text-[15px] text-neutral-600" dir="auto">{t("home.howDoing", { org: org.name })}</p>
       </div>
 
+      <UsageNotice usage={usage} locale={locale} />
+
       {/* The one dark card: is the line answering, and how to hear it. */}
-      <section aria-label="Your receptionist" className="relative overflow-hidden rounded-2xl bg-carbon p-5 text-white sm:p-7">
+      <section aria-label={t("home.yourReceptionist")} className="relative overflow-hidden rounded-2xl bg-carbon p-5 text-white sm:p-7">
         <div aria-hidden className="pointer-events-none absolute -end-16 -top-24 h-72 w-72 rounded-full border border-white/5" />
         <div aria-hidden className="pointer-events-none absolute -end-4 -top-12 h-48 w-48 rounded-full border border-white/5" />
         <div className="relative flex flex-wrap items-end justify-between gap-6">
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-sm text-white/70">
               <span aria-hidden className={`h-2 w-2 rounded-full ${!published ? "bg-neutral-400" : answering ? "hj-pulse bg-teal-400" : "bg-warning"}`} />
-              {!published ? "Draft, callers hear nothing yet" : answering ? "Live and answering calls" : "Approved, phone service not switched on"}
+              {!published ? t("home.status.draft") : answering ? t("home.status.live") : t("home.status.pending")}
             </div>
-            <div className="mt-3 font-mono text-[1.75rem] font-medium tabular-nums tracking-[-0.02em] sm:text-[2.25rem]">
-              {setup.number ? formatPhone(setup.number) : "No number yet"}
+            <div dir="ltr" className="mt-3 text-start font-mono text-[1.75rem] font-medium tabular-nums tracking-[-0.02em] sm:text-[2.25rem]">
+              {setup.number ? formatPhone(setup.number) : <span dir={locale === "ar" ? "rtl" : "ltr"} className="font-sans">{t("home.noNumber")}</span>}
             </div>
             <div className="mt-5 flex flex-wrap gap-2">
-              {canTest ? <TestCall tone="dark" /> : null}
+              {canTest ? <TestCall tone="dark" locale={locale} /> : null}
               {setup.number && published ? (
                 <a
                   href={`tel:${setup.number}`}
                   className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-medium text-carbon transition-transform hover:bg-neutral-100 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400"
                 >
                   <PhoneGlyph />
-                  Call from your phone
+                  {t("home.callToTest")}
                 </a>
               ) : next && !canTest ? (
                 <Link
@@ -138,7 +149,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
                 href="/dashboard/settings"
                 className="inline-flex h-10 items-center rounded-lg border border-white/20 px-4 text-sm font-medium text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400"
               >
-                Edit greeting and voice
+                {t("home.editGreeting")}
               </Link>
             </div>
           </div>
@@ -158,47 +169,47 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         <section aria-labelledby="live-title" className={`${panel} border-teal-200 p-5`}>
           <h2 id="live-title" className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.015em]">
             <span aria-hidden className="hj-pulse h-2.5 w-2.5 rounded-full bg-teal-500" />
-            On a call now
+            {t("home.live.title")}
           </h2>
           <ul className="mt-3 space-y-3">
             {live.map((c) => (
               <li key={c.id} className="flex flex-wrap items-center justify-between gap-3">
                 <span className="flex items-center gap-3">
                   <Avatar name={c.caller_e164 ? names.get(c.caller_e164) : undefined} seed={c.caller_e164} size="sm" />
-                  <span className="text-sm font-medium">{c.caller_e164 ? names.get(c.caller_e164) ?? formatPhone(c.caller_e164) : "Unknown caller"}</span>
-                  <span className="text-xs text-slate">since {new Date(c.started_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>
+                  <span className="text-sm font-medium" dir="auto">{c.caller_e164 ? names.get(c.caller_e164) ?? ltr(formatPhone(c.caller_e164)) : t("common.unknownCaller")}</span>
+                  <span className="text-xs text-slate">{t("home.live.since", { time: new Date(c.started_at).toLocaleTimeString(dateLocale(locale), { hour: "numeric", minute: "2-digit", timeZone }) })}</span>
                 </span>
-                <LiveCall callId={c.id} canTakeOver={canManage(org.role)} />
+                <LiveCall callId={c.id} canTakeOver={canManage(org.role)} locale={locale} />
               </li>
             ))}
           </ul>
         </section>
       ) : null}
 
-      <section aria-label="Results" className="grid gap-4 sm:grid-cols-3">
+      <section aria-label={t("home.results")} className="grid gap-4 sm:grid-cols-3">
         <Link href="/dashboard/settings/smart#revenue" className={`${panel} block p-5 transition-colors hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-teal-600`}>
-          <div className="text-xs font-medium text-slate">Earned from leads, {periodName}</div>
+          <div className="text-xs font-medium text-slate">{t("home.earned", { period: periodName })}</div>
           {estimate != null ? (
             <>
               <div className="mt-1 font-mono text-[1.75rem] font-medium tabular-nums tracking-[-0.02em]">{money(estimate)}</div>
-              <div className="text-xs text-slate">Estimate: {leads} {leads === 1 ? "lead" : "leads"} x {x?.close_rate}% x {money(x?.job_value_cents ?? 0)}</div>
+              <div className="text-xs text-slate">{t("home.estimate", { leads: leadsText(leads), rate: x?.close_rate ?? 0, value: ltr(money(x?.job_value_cents ?? 0)) })}</div>
             </>
           ) : (
             <>
-              <div className="mt-1 font-mono text-[1.75rem] font-medium tabular-nums">{leads} {leads === 1 ? "lead" : "leads"}</div>
-              <div className="text-xs text-teal-700 underline underline-offset-2">Add your average sale to see the dollars</div>
+              <div className="mt-1 font-mono text-[1.75rem] font-medium tabular-nums">{leadsText(leads)}</div>
+              <div className="text-xs text-teal-700 underline underline-offset-2">{t("home.addSale")}</div>
             </>
           )}
         </Link>
         <Link href="/dashboard/messages" className={`${panel} block p-5 transition-colors hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-teal-600`}>
-          <div className="text-xs font-medium text-slate">Called back within a day</div>
-          <div className="mt-1 font-mono text-[1.75rem] font-medium tabular-nums tracking-[-0.02em]">{callbacks.percent == null ? "No data" : `${callbacks.percent}%`}</div>
+          <div className="text-xs font-medium text-slate">{t("home.calledBack")}</div>
+          <div className="mt-1 font-mono text-[1.75rem] font-medium tabular-nums tracking-[-0.02em]">{callbacks.percent == null ? t("home.noData") : `${callbacks.percent}%`}</div>
           <div className={`text-xs ${callbacks.overdue ? "font-medium text-danger-text" : "text-slate"}`}>
-            {callbacks.overdue ? `${callbacks.overdue} waiting over a day` : "Nobody waiting over a day"}
+            {callbacks.overdue ? t("home.waitingOverDay", { n: callbacks.overdue }) : t("home.nobodyWaiting")}
           </div>
         </Link>
         <Link href="#health" className={`${panel} block p-5 transition-colors hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-teal-600`}>
-          <div className="text-xs font-medium text-slate">Receptionist health</div>
+          <div className="text-xs font-medium text-slate">{t("home.healthScore")}</div>
           <div className="mt-1 flex items-baseline gap-1 font-mono text-[1.75rem] font-medium tabular-nums tracking-[-0.02em]">
             {health.score}<span className="text-sm text-slate">/100</span>
           </div>
@@ -212,9 +223,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         <section aria-labelledby="setup-title" className={`${panel} p-5 sm:p-6`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 id="setup-title" className="text-[17px] font-semibold tracking-[-0.015em]">Finish setting up</h2>
+              <h2 id="setup-title" className="text-[17px] font-semibold tracking-[-0.015em]">{t("overview.finish")}</h2>
               <p className="mt-0.5 text-sm text-neutral-600">
-                {steps.length - remaining} of {steps.length} done. {remaining === 1 ? "One step" : `${remaining} steps`} until callers reach your receptionist.
+                {remaining === 1
+                  ? t("home.progressOne", { done: steps.length - remaining, total: steps.length })
+                  : t("home.progressMany", { done: steps.length - remaining, total: steps.length, n: remaining })}
               </p>
             </div>
           </div>
@@ -236,7 +249,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
                     {s.done ? <CheckGlyph /> : i + 1}
                   </span>
                   <span className={s.done ? "line-through decoration-neutral-300" : ""}>{s.label}</span>
-                  <span className="sr-only">{s.done ? "(done)" : ""}</span>
+                  <span className="sr-only">{s.done ? t("home.done") : ""}</span>
                 </Link>
               </li>
             ))}
@@ -246,23 +259,23 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 
       <section aria-labelledby="calls-title" className={`${panel} p-5 sm:p-6`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="calls-title" className="text-[17px] font-semibold tracking-[-0.015em]">Calls</h2>
-          <nav className={segment} aria-label="Period">
-            {PERIODS.map(([key, label]) => (
+          <h2 id="calls-title" className="text-[17px] font-semibold tracking-[-0.015em]">{t("nav.calls")}</h2>
+          <nav className={segment} aria-label={t("overview.period")}>
+            {PERIODS.map(([key, english]) => (
               <Link key={key} href={key === "7d" ? "/dashboard" : `/dashboard?p=${key}`} aria-current={key === period ? "page" : undefined} className={segmentItem(key === period)}>
-                {label}
+                {t.maybe(`period.${key}`) ?? english}
               </Link>
             ))}
           </nav>
         </div>
         <dl className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Figure label="Calls" value={String(stats.total)} note={stats.hangUps ? `${stats.hangUps} hung up early` : undefined} />
-          <Figure label="Answered" value={String(stats.answered)} note={stats.total ? `${Math.round((stats.answered / stats.total) * 100)}% of calls` : undefined} />
-          <Figure label="Average length" value={clock(stats.avgSeconds)} note={`${stats.minutes} minutes in all`} />
-          <Figure label="Messages taken" value={String(taken.count ?? 0)} />
+          <Figure label={t("nav.calls")} value={String(stats.total)} note={stats.hangUps ? t("home.hungUp", { n: stats.hangUps }) : undefined} />
+          <Figure label={t("overview.answered")} value={String(stats.answered)} note={stats.total ? t("home.ofCalls", { n: Math.round((stats.answered / stats.total) * 100) }) : undefined} />
+          <Figure label={t("home.avgLength")} value={clock(stats.avgSeconds)} note={t("home.minutesAll", { n: stats.minutes })} />
+          <Figure label={t("overview.taken")} value={String(taken.count ?? 0)} />
         </dl>
         <figure className="mt-6">
-          <div className="flex h-36 items-end gap-[3px] sm:gap-1.5" role="img" aria-label={`Calls per ${period === "24h" ? "hour" : "day"}: ${buckets.map((b) => `${b.label} ${b.count}`).join(", ")}`}>
+          <div className="flex h-36 items-end gap-[3px] sm:gap-1.5" role="img" aria-label={t(period === "24h" ? "home.chartHour" : "home.chartDay", { list: buckets.map((b) => `${b.label} ${b.count}`).join(t("home.listSep")) })}>
             {buckets.map((b, i) => (
               <div key={b.start} className="group relative flex h-full flex-1 flex-col justify-end">
                 <div
@@ -289,10 +302,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         </figure>
         {gaps.count ? (
           <p className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-warning-subtle px-4 py-3 text-sm text-warning-text">
-            <span>
-              Callers asked {gaps.count} {gaps.count === 1 ? "question" : "questions"} your receptionist could not answer.
-            </span>
-            <Link href="/dashboard/knowledge" className="font-medium underline underline-offset-2">Answer them</Link>
+            <span>{gaps.count === 1 ? t("overview.gapsOne") : t("overview.gapsMany", { n: gaps.count })}</span>
+            <Link href="/dashboard/knowledge" className="font-medium underline underline-offset-2">{t("overview.answerThem")}</Link>
           </p>
         ) : null}
       </section>
@@ -300,8 +311,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <section aria-labelledby="latest-title" className={panel}>
           <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-5">
-            <h2 id="latest-title" className="text-[17px] font-semibold tracking-[-0.015em]">Latest calls</h2>
-            {calls.length ? <Link href="/dashboard/calls" className={`${link} text-sm`}>See all</Link> : null}
+            <h2 id="latest-title" className="text-[17px] font-semibold tracking-[-0.015em]">{t("overview.latest")}</h2>
+            {calls.length ? <Link href="/dashboard/calls" className={`${link} text-sm`}>{t("home.seeAll")}</Link> : null}
           </div>
           {calls.length ? (
             <ul className="px-2 pb-2">
@@ -316,14 +327,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
                       <Avatar name={name} seed={c.caller_e164} />
                       <span className="min-w-0 flex-1">
                         <span className="flex items-baseline justify-between gap-3">
-                          <span className="truncate text-sm font-medium" dir="auto">{name ?? (c.caller_e164 ? formatPhone(c.caller_e164) : "Unknown caller")}</span>
-                          <time dateTime={c.started_at} className="shrink-0 text-xs text-slate">{when(c.started_at)}</time>
+                          <span className="truncate text-sm font-medium" dir="auto">{name ?? (c.caller_e164 ? ltr(formatPhone(c.caller_e164)) : t("common.unknownCaller"))}</span>
+                          <time dateTime={c.started_at} className="shrink-0 text-xs text-slate">{when(c.started_at, locale)}</time>
                         </span>
                         <span className="mt-0.5 flex items-center gap-2">
                           <span className="min-w-0 flex-1 truncate text-sm text-neutral-600" dir="auto">
-                            {c.summary ?? ENDED[c.ended_reason ?? ""] ?? "No summary"}
+                            {c.summary ?? endedText(c.ended_reason, t) ?? t("call.noSummary")}
                           </span>
-                          <span className="shrink-0 font-mono text-xs tabular-nums text-slate">{lengthOf(c.duration_seconds)}</span>
+                          <span className="shrink-0 font-mono text-xs tabular-nums text-slate">{lengthOf(c.duration_seconds, t)}</span>
                         </span>
                       </span>
                     </Link>
@@ -333,7 +344,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             </ul>
           ) : (
             <p className="px-5 pb-6 pt-2 text-sm text-neutral-600">
-              No calls yet. {setup.number ? `Call ${formatPhone(setup.number)} to hear your receptionist.` : "Choose a phone number so callers can reach your receptionist."}
+              {t("overview.noCallsYet")}{" "}
+              {setup.number ? t("overview.callToHear", { number: ltr(formatPhone(setup.number)) }) : t("overview.chooseNumber")}
             </p>
           )}
         </section>
@@ -341,10 +353,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         <section aria-labelledby="todo-title" className={panel}>
           <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-5">
             <h2 id="todo-title" className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.015em]">
-              To call back
-              {newCount ? <span className={pill.live}>{newCount} new</span> : null}
+              {t("home.toCallBack")}
+              {newCount ? <span className={pill.live}>{t("home.newCount", { n: newCount })}</span> : null}
             </h2>
-            {newCount ? <Link href="/dashboard/messages" className={`${link} text-sm`}>Open messages</Link> : null}
+            {newCount ? <Link href="/dashboard/messages" className={`${link} text-sm`}>{t("home.openMessages")}</Link> : null}
           </div>
           {messages.length ? (
             <ul className="px-2 pb-2">
@@ -357,8 +369,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
                     <Avatar name={m.caller_name} seed={m.callback_phone ?? m.id} size="sm" />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
-                        <span className="truncate text-sm font-medium" dir="auto">{m.caller_name || "Unknown caller"}</span>
-                        {m.urgency === "urgent" ? <span className={pill.danger}>Urgent</span> : null}
+                        <span className="truncate text-sm font-medium" dir="auto">{m.caller_name || t("common.unknownCaller")}</span>
+                        {m.urgency === "urgent" ? <span className={pill.danger}>{t("common.urgent")}</span> : null}
                       </span>
                       <span className="mt-0.5 line-clamp-2 text-sm text-neutral-600" dir="auto">{m.body}</span>
                     </span>
@@ -368,9 +380,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             </ul>
           ) : (
             <div className="px-5 pb-6 pt-2">
-              <p className="text-sm text-neutral-600">You are all caught up. New messages from callers land here.</p>
+              <p className="text-sm text-neutral-600">{t("home.caughtUp")}</p>
               {!published ? (
-                <Link href="/dashboard/settings" className={`${btn} mt-4`}>Review your receptionist</Link>
+                <Link href="/dashboard/settings" className={`${btn} mt-4`}>{t("home.review")}</Link>
               ) : null}
             </div>
           )}
@@ -379,13 +391,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 
       {health.todo.length ? (
         <section id="health" aria-labelledby="health-title" className={`${panel} scroll-mt-20 p-5 sm:p-6`}>
-          <h2 id="health-title" className="text-[17px] font-semibold tracking-[-0.015em]">Make your receptionist better</h2>
-          <p className="mt-0.5 text-sm text-neutral-600">Each fix helps callers get a real answer instead of a message.</p>
+          <h2 id="health-title" className="text-[17px] font-semibold tracking-[-0.015em]">{t("home.health.title")}</h2>
+          <p className="mt-0.5 text-sm text-neutral-600">{t("home.health.intro")}</p>
           <ul className="mt-4 grid gap-2 sm:grid-cols-2">
             {health.todo.map((i) => (
-              <li key={i.label}>
+              <li key={i.key}>
                 <Link href={i.href} className="flex items-center justify-between gap-3 rounded-lg border border-neutral-200 px-4 py-3 text-sm transition-colors hover:border-neutral-300 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-teal-600">
-                  <span>{i.fix}</span>
+                  <span>{fixText(i)}</span>
                   <span className="shrink-0 font-mono text-xs text-slate">+{i.weight}</span>
                 </Link>
               </li>

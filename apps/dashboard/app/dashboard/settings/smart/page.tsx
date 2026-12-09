@@ -1,13 +1,16 @@
-import type { Metadata } from "next";
 import { saveSmart } from "@/app/actions/settings";
 import { FormError, SavedNote } from "@/components/notice";
 import { CallMe } from "@/components/call-me";
 import { SubmitButton } from "@/components/submit-button";
 import { btn, btnQuiet, input, label, panel, pill } from "@/components/ui";
+import { translator, type Locale } from "@/lib/i18n/messages";
+import { getT } from "@/lib/i18n/server";
 import { integrationStatus } from "@/lib/server/env";
 import { canManage, requireOrg } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Smart features" };
+export async function generateMetadata() {
+  return { title: (await getT()).t("smart.title") };
+}
 
 function Card({ id, title, status, children, intro }: { id: string; title: string; status?: React.ReactNode; intro: React.ReactNode; children?: React.ReactNode }) {
   return (
@@ -22,15 +25,19 @@ function Card({ id, title, status, children, intro }: { id: string; title: strin
   );
 }
 
-const On = ({ on }: { on: boolean }) => <span className={on ? pill.success : pill.idle}>{on ? "On" : "Off"}</span>;
+const On = ({ on, locale }: { on: boolean; locale: Locale }) => {
+  const t = translator(locale);
+  return <span className={on ? pill.success : pill.idle}>{on ? t("smart.on") : t("smart.off")}</span>;
+};
 
-function Toggle({ card, name, on, canEdit }: { card: string; name: string; on: boolean; canEdit: boolean }) {
+function Toggle({ card, name, on, canEdit, locale }: { card: string; name: string; on: boolean; canEdit: boolean; locale: Locale }) {
   if (!canEdit) return null;
+  const t = translator(locale);
   return (
     <form action={saveSmart}>
       <input type="hidden" name="card" value={card} />
       <input type="hidden" name={name} value={on ? "0" : "1"} />
-      <SubmitButton className={on ? btnQuiet : btn} pendingText="Saving...">{on ? "Turn off" : "Turn on"}</SubmitButton>
+      <SubmitButton className={on ? btnQuiet : btn} pendingText={t("common.saving")}>{on ? t("smart.turnOff") : t("smart.turnOn")}</SubmitButton>
     </form>
   );
 }
@@ -39,20 +46,21 @@ function Toggle({ card, name, on, canEdit }: { card: string; name: string; on: b
 export default async function SmartFeatures({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
   const sp = await searchParams;
   const { supabase, org } = await requireOrg();
+  const { t, locale } = await getT();
   const canEdit = canManage(org.role);
   const { data: c } = await supabase
     .from("receptionist_configs")
     .select("live_listen, morning_briefing, orders_enabled, order_instructions, prayer_city, prayer_country, job_value_cents, close_rate, persona")
     .maybeSingle();
   const emails = integrationStatus().callEmails;
-  if (!c) return <p className="text-sm text-neutral-600">Finish setting up your receptionist first.</p>;
+  if (!c) return <p className="text-sm text-neutral-600">{t("smart.setupFirst")}</p>;
 
   return (
     <div className="space-y-5">
       {sp.error || sp.saved ? (
         <div className="space-y-2">
-          <FormError code={sp.error} />
-          <SavedNote code={sp.saved} />
+          <FormError code={sp.error} locale={locale} />
+          <SavedNote code={sp.saved} locale={locale} />
         </div>
       ) : null}
 
@@ -66,78 +74,78 @@ export default async function SmartFeatures({ searchParams }: { searchParams: Pr
 
       <Card
         id="honest"
-        title="Always honest about being an AI"
-        status={<span className={pill.live}>Always on</span>}
-        intro="Your receptionist tells callers it is an AI assistant in its first sentence, and never pretends to be a person. If your greeting does not already say so, it adds a short line. Callers trust it more when they know up front."
+        title={t("smart.honest.title")}
+        status={<span className={pill.live}>{t("smart.alwaysOn")}</span>}
+        intro={t("smart.honest.intro")}
       />
 
       <Card
         id="upset"
-        title="Calm with upset callers"
-        status={<span className={pill.live}>Always on</span>}
-        intro="When a caller is upset or wants a refund, the receptionist stops selling, apologizes once, lets them explain, and promises nothing it cannot keep. It takes the details as an urgent message tagged Upset caller, and you get the email right away."
+        title={t("smart.upset.title")}
+        status={<span className={pill.live}>{t("smart.alwaysOn")}</span>}
+        intro={t("smart.upset.intro")}
       />
 
       <Card
         id="listen"
-        title="Listen live and take over"
-        status={<On on={!!c.live_listen} />}
-        intro="See calls as they happen on Home. Tap Listen to hear the call, or Take over to step in yourself: the receptionist says it is connecting the caller to the team and hands over. While this is on, callers hear that the call may be monitored."
+        title={t("smart.listen.title")}
+        status={<On on={!!c.live_listen} locale={locale} />}
+        intro={t("smart.listen.intro")}
       >
-        <Toggle card="listen" name="live_listen" on={!!c.live_listen} canEdit={canEdit} />
+        <Toggle card="listen" name="live_listen" on={!!c.live_listen} canEdit={canEdit} locale={locale} />
       </Card>
 
       <Card
         id="briefing"
-        title="Morning briefing"
-        status={<On on={!!c.morning_briefing} />}
+        title={t("smart.briefing.title")}
+        status={<On on={!!c.morning_briefing} locale={locale} />}
         intro={
           <>
-            Each morning after 7, an email with yesterday&apos;s calls, leads, orders and upset callers, and everyone still waiting for a call back.
-            {!emails ? " Email sending is not switched on for the platform yet." : ""}
+            {t("smart.briefing.intro")}
+            {!emails ? ` ${t("callEmails.notReady")}` : ""}
           </>
         }
       >
-        <Toggle card="briefing" name="morning_briefing" on={!!c.morning_briefing} canEdit={canEdit} />
+        <Toggle card="briefing" name="morning_briefing" on={!!c.morning_briefing} canEdit={canEdit} locale={locale} />
       </Card>
 
       <Card
         id="revenue"
-        title="What HAJIB earns you"
-        status={c.job_value_cents && c.close_rate ? <span className={pill.success}>Set</span> : <span className={pill.idle}>Not set</span>}
-        intro="Enter your own numbers and Home shows an estimate of the revenue from leads your receptionist caught: leads times your close rate times your average sale. It is always labeled an estimate."
+        title={t("smart.revenue.title")}
+        status={c.job_value_cents && c.close_rate ? <span className={pill.success}>{t("smart.set")}</span> : <span className={pill.idle}>{t("smart.notSet")}</span>}
+        intro={t("smart.revenue.intro")}
       >
         {canEdit ? (
           <form action={saveSmart} className="flex flex-wrap items-end gap-3">
             <input type="hidden" name="card" value="revenue" />
             <div className="w-40">
-              <label htmlFor="job_value" className={label}>Average sale ($)</label>
+              <label htmlFor="job_value" className={label}>{t("smart.revenue.jobValue")}</label>
               <input id="job_value" name="job_value" inputMode="decimal" defaultValue={c.job_value_cents ? String(c.job_value_cents / 100) : ""} placeholder="250" className={`${input} mt-1`} />
             </div>
             <div className="w-40">
-              <label htmlFor="close_rate" className={label}>Leads that buy (%)</label>
+              <label htmlFor="close_rate" className={label}>{t("smart.revenue.closeRate")}</label>
               <input id="close_rate" name="close_rate" type="number" min={0} max={100} defaultValue={c.close_rate || ""} placeholder="30" className={`${input} mt-1`} />
             </div>
-            <SubmitButton className={btnQuiet} pendingText="Saving...">Save</SubmitButton>
+            <SubmitButton className={btnQuiet} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
           </form>
         ) : null}
       </Card>
 
       <Card
         id="orders"
-        title="Take phone orders"
-        status={<On on={!!c.orders_enabled} />}
-        intro="For restaurants, shops, and distributors taking reorders from their customers. The receptionist checks items and prices against your approved knowledge, reads the order back, and saves it in Messages marked Order for your team to confirm. It never invents an item or a price."
+        title={t("smart.orders.title")}
+        status={<On on={!!c.orders_enabled} locale={locale} />}
+        intro={t("smart.orders.intro")}
       >
         {canEdit ? (
           <form action={saveSmart} className="max-w-2xl space-y-3">
             <input type="hidden" name="card" value="orders" />
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" name="orders_enabled" value="1" defaultChecked={!!c.orders_enabled} className="h-4 w-4 accent-carbon" />
-              Take orders on the phone
+              {t("smart.orders.enable")}
             </label>
             <div>
-              <label htmlFor="order_instructions" className={label}>Notes for orders, optional</label>
+              <label htmlFor="order_instructions" className={label}>{t("smart.orders.notes")}</label>
               <textarea
                 id="order_instructions"
                 name="order_instructions"
@@ -145,24 +153,24 @@ export default async function SmartFeatures({ searchParams }: { searchParams: Pr
                 maxLength={1500}
                 dir="auto"
                 defaultValue={c.order_instructions ?? ""}
-                placeholder="Pickup only. Orders are ready in about 20 minutes. No orders after 9 pm."
+                placeholder={t("smart.orders.placeholder")}
                 className={`${input} mt-1`}
               />
-              <p className="mt-1 text-xs text-slate">Put your menu and prices in Knowledge so the receptionist can check them.</p>
+              <p className="mt-1 text-xs text-slate">{t("smart.orders.help")}</p>
             </div>
-            <SubmitButton className={btnQuiet} pendingText="Saving...">Save</SubmitButton>
+            <SubmitButton className={btnQuiet} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
           </form>
         ) : null}
       </Card>
 
       <Card
         id="prayer"
-        title="Prayer times for masjids"
-        status={c.prayer_city ? <span className={pill.success}>{c.prayer_city}</span> : <span className={pill.idle}>Not set</span>}
+        title={t("smart.prayer.title")}
+        status={c.prayer_city ? <span className={pill.success} dir="auto">{c.prayer_city}</span> : <span className={pill.idle}>{t("smart.notSet")}</span>}
         intro={
           <>
-            Callers ask &quot;when is Maghrib today?&quot; all day. Enter your city and the receptionist answers with the calculated adhan times for any date, and points to your own schedule for iqama.
-            {c.persona !== "masjid" ? " Works with any personality, made for the Masjid one." : ""}
+            {t("smart.prayer.intro")}
+            {c.persona !== "masjid" ? ` ${t("smart.prayer.anyPersona")}` : ""}
           </>
         }
       >
@@ -170,17 +178,17 @@ export default async function SmartFeatures({ searchParams }: { searchParams: Pr
           <form action={saveSmart} className="flex flex-wrap items-end gap-3">
             <input type="hidden" name="card" value="prayer" />
             <div className="w-48">
-              <label htmlFor="prayer_city" className={label}>City</label>
+              <label htmlFor="prayer_city" className={label}>{t("smart.prayer.city")}</label>
               <input id="prayer_city" name="prayer_city" maxLength={80} defaultValue={c.prayer_city ?? ""} placeholder="Indianapolis" className={`${input} mt-1`} />
             </div>
             <div className="w-48">
-              <label htmlFor="prayer_country" className={label}>Country</label>
+              <label htmlFor="prayer_country" className={label}>{t("smart.prayer.country")}</label>
               <input id="prayer_country" name="prayer_country" maxLength={80} defaultValue={c.prayer_country ?? ""} placeholder="United States" className={`${input} mt-1`} />
             </div>
-            <SubmitButton className={btnQuiet} pendingText="Saving...">Save</SubmitButton>
+            <SubmitButton className={btnQuiet} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
           </form>
         ) : null}
-        <p className="mt-2 text-xs text-slate">Leave the city empty to turn this off.</p>
+        <p className="mt-2 text-xs text-slate">{t("smart.prayer.help")}</p>
       </Card>
     </div>
   );

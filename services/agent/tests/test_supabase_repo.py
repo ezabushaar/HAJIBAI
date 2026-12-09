@@ -151,6 +151,28 @@ def test_save_message_maps_email_and_phone(repo, api):
 def test_transfer_attempt_stores_real_outcome(repo, api):
     repo.record_transfer_attempt(TransferAttempt(ORG_A, "c1", "not_attempted"))
     assert api.tables["transfer_attempts"][0]["status"] == "not_attempted"
+    assert "call_id" not in api.tables["transfer_attempts"][0]  # no call id means none is sent
+
+
+def test_transfer_attempt_keeps_its_call_and_sip_detail(repo, api):
+    repo.record_transfer_attempt(TransferAttempt(ORG_A, "c1", "busy", call_id="call-1", detail="486 Busy Here"))
+    row = api.tables["transfer_attempts"][0]
+    assert row == {**row, "organization_id": ORG_A, "call_id": "call-1", "status": "busy", "detail": "486 Busy Here"}
+
+
+def test_transfer_attempt_is_still_saved_on_a_database_without_the_detail_column(repo, api):
+    calls = []
+
+    def older_database(method, url, headers, body):
+        calls.append(body)
+        if len(calls) == 1:
+            raise RuntimeError("column detail does not exist")
+        return api(method, url, headers, body)
+
+    repo._send = older_database
+    repo.record_transfer_attempt(TransferAttempt(ORG_A, "c1", "busy", detail="486 Busy Here"))
+    assert api.tables["transfer_attempts"][0]["status"] == "busy"
+    assert "detail" not in api.tables["transfer_attempts"][0]
 
 
 def test_service_key_only_in_headers_never_in_url(repo, api):

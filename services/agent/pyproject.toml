@@ -11,6 +11,11 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest==9.2.0"]
 
+# Only the agent is installed. calltest/ is the test-call harness (scripts/call_test.py) and is
+# never part of the deployed image.
+[tool.setuptools]
+packages = ["hajib_agent"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]

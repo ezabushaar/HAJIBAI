@@ -24,6 +24,8 @@ from .models import (
     ScheduleException,
     TransferAttempt,
 )
+from .outbound import OutboundCall, parse_row
+from .usage import UsageCheck, parse_usage
 
 # Subscription states in which calls are still answered. past_due is a grace period while the
 # payment provider retries the card.
@@ -49,7 +51,13 @@ def _d(value: str | None) -> date | None:
 
 
 class SupabaseRepository:
-    def __init__(self, base_url: str, service_key: str, transport: Transport | None = None) -> None:
+    def __init__(
+        self,
+        base_url: str,
+        service_key: str,
+        transport: Transport | None = None,
+        on_message_saved: Callable[[], None] | None = None,
+    ) -> None:
         if not base_url.startswith("https://"):
             raise ValueError("Supabase URL must be https")
         if service_key.startswith("sb_publishable_"):
@@ -63,6 +71,8 @@ class SupabaseRepository:
             # (sb_secret_...) are not tokens and belong in the apikey header only.
             self._headers["Authorization"] = f"Bearer {service_key}"
         self._send = transport or _urllib_transport
+        # Wakes the staff notification sender once a message is stored. Optional.
+        self._on_message_saved = on_message_saved
 
     # -- plumbing --------------------------------------------------------------------------
     def _get(self, table: str, organization_id: str, **filters: str) -> list[dict]:
@@ -249,6 +259,11 @@ class SupabaseRepository:
             row["kind"] = message.kind
         created = self._post("messages", row)
         message.id = str(created[0]["id"]) if created else message.id
+        if self._on_message_saved is not None:
+            try:
+                self._on_message_saved()
+            except Exception:  # the message is saved; a missed wake-up is caught by the schedule
+                pass
         return message.id
 
     def messages(self, organization_id: str) -> list[Message]:
@@ -268,14 +283,27 @@ class SupabaseRepository:
     def record_transfer_attempt(self, attempt: TransferAttempt) -> None:
         if not attempt.organization_id:
             raise ValueError("organization_id is required")
-        self._post(
-            "transfer_attempts",
-            {"organization_id": attempt.organization_id, "contact_id": attempt.contact_id, "status": attempt.outcome},
-        )
+        row = {"organization_id": attempt.organization_id, "contact_id": attempt.contact_id, "status": attempt.outcome}
+        if attempt.call_id:
+            row["call_id"] = attempt.call_id
+        if not attempt.detail:
+            self._post("transfer_attempts", row)
+            return
+        try:
+            self._post("transfer_attempts", {**row, "detail": attempt.detail[:80]})
+        except Exception:
+            # A database from before migration 0023 has no detail column. The outcome still counts.
+            self._post("transfer_attempts", row)
 
     def transfer_attempts(self, organization_id: str) -> list[TransferAttempt]:
         return [
-            TransferAttempt(organization_id, str(r["contact_id"] or ""), r["status"])
+            TransferAttempt(
+                organization_id,
+                str(r["contact_id"] or ""),
+                r["status"],
+                call_id=str(r.get("call_id") or ""),
+                detail=str(r.get("detail") or ""),
+            )
             for r in self._get("transfer_attempts", organization_id)
         ]
 
@@ -297,12 +325,53 @@ class SupabaseRepository:
         dialed_e164: str | None,
         language: str | None = None,
         caller_e164: str | None = None,
+        direction: str = "inbound",
     ) -> str:
         row = {"organization_id": organization_id, "room_name": room_name, "dialed_e164": dialed_e164, "language": language}
         if caller_e164:
             row["caller_e164"] = caller_e164[:32]
+        if direction == "outbound":
+            # Only sent for outbound calls, so inbound calls keep working on a database before 0025.
+            row["direction"] = "outbound"
         created = self._post("calls", row)
         return str(created[0]["id"]) if created else ""
+
+    # -- outbound AI calls (migration 0025) -------------------------------------------------
+    def outbound_call(self, organization_id: str, outbound_id: str) -> OutboundCall | None:
+        """One outbound row, read by its id AND the organization, so another organization's row is never found."""
+        if not outbound_id:
+            raise ValueError("outbound id is required")
+        rows = self._get("outbound_calls", organization_id, id=outbound_id)
+        return parse_row(rows[0]) if rows else None
+
+    def update_outbound(self, organization_id: str, outbound_id: str, changes: dict) -> None:
+        allowed = {"status", "detail", "call_id", "answered_at", "ended_at", "duration_seconds"}
+        self._patch("outbound_calls", organization_id, outbound_id, {k: v for k, v in changes.items() if k in allowed})
+
+    def opt_out(self, organization_id: str, outbound_id: str) -> bool:
+        """The person asked not to be called: their number goes on this organization's blocked list.
+
+        The database function takes the number from the outbound row itself and checks it belongs
+        to this organization; nothing said on the call is used.
+        """
+        if not organization_id or not outbound_id:
+            raise ValueError("organization_id and outbound id are required")
+        out = self._send(
+            "POST",
+            f"{self._base}/rpc/outbound_opt_out",
+            self._headers,
+            json.dumps({"p_org": organization_id, "p_outbound": outbound_id}).encode(),
+        )
+        return out is True
+
+    def usage_check(self, organization_id: str) -> UsageCheck:
+        """Minutes used this period against the allowance, worked out by the database for one organization."""
+        if not organization_id:
+            raise ValueError("organization_id is required")
+        rows = self._send(
+            "POST", f"{self._base}/rpc/usage_check", self._headers, json.dumps({"p_org": organization_id}).encode()
+        )
+        return parse_usage(rows)
 
     def is_blocked(self, organization_id: str, caller_e164: str | None) -> bool:
         if not caller_e164:

@@ -49,19 +49,21 @@ export type HealthInput = {
   hangUpShare: number | null; // 0..1 over recent calls, null when too few calls
 };
 
-export type HealthItem = { ok: boolean; label: string; fix: string; href: string; weight: number };
+// key names the item for translation (health.fix.<key> in the dashboard dictionaries).
+export type HealthItem = { key: string; ok: boolean; label: string; fix: string; href: string; weight: number; count?: number };
 
 // What makes callers get good answers, each worth some points. Every item says how to fix it.
 export function healthScore(h: HealthInput) {
   const items: HealthItem[] = [
-    { ok: h.greeting && h.published, label: "Greeting approved and live", fix: "Write and approve your greeting", href: "/dashboard/settings", weight: 20 },
-    { ok: h.hours > 0, label: "Opening hours set", fix: "Add your opening hours", href: "/dashboard/settings/hours", weight: 15 },
-    { ok: h.approvedKnowledge >= 5, label: "At least 5 approved answers", fix: "Read your website or add answers", href: "/dashboard/knowledge", weight: 20 },
-    { ok: h.openGaps === 0, label: "No unanswered caller questions", fix: `Answer ${h.openGaps} caller ${h.openGaps === 1 ? "question" : "questions"}`, href: "/dashboard/knowledge", weight: 15 },
-    { ok: h.callReasons > 0, label: "Call reasons set", fix: "Add the reasons people call", href: "/dashboard/settings/calls", weight: 10 },
-    { ok: h.about, label: "Business description written", fix: "Describe your business", href: "/dashboard/settings", weight: 10 },
-    { ok: h.overdue === 0, label: "No overdue callbacks", fix: `Call back ${h.overdue} ${h.overdue === 1 ? "caller" : "callers"}`, href: "/dashboard/messages", weight: 5 },
+    { key: "greeting", ok: h.greeting && h.published, label: "Greeting approved and live", fix: "Write and approve your greeting", href: "/dashboard/settings", weight: 20 },
+    { key: "hours", ok: h.hours > 0, label: "Opening hours set", fix: "Add your opening hours", href: "/dashboard/settings/hours", weight: 15 },
+    { key: "knowledge", ok: h.approvedKnowledge >= 5, label: "At least 5 approved answers", fix: "Read your website or add answers", href: "/dashboard/knowledge", weight: 20 },
+    { key: "gaps", count: h.openGaps, ok: h.openGaps === 0, label: "No unanswered caller questions", fix: `Answer ${h.openGaps} caller ${h.openGaps === 1 ? "question" : "questions"}`, href: "/dashboard/knowledge", weight: 15 },
+    { key: "reasons", ok: h.callReasons > 0, label: "Call reasons set", fix: "Add the reasons people call", href: "/dashboard/settings/calls", weight: 10 },
+    { key: "about", ok: h.about, label: "Business description written", fix: "Describe your business", href: "/dashboard/settings", weight: 10 },
+    { key: "callbacks", count: h.overdue, ok: h.overdue === 0, label: "No overdue callbacks", fix: `Call back ${h.overdue} ${h.overdue === 1 ? "caller" : "callers"}`, href: "/dashboard/messages", weight: 5 },
     {
+      key: "hangups",
       ok: h.hangUpShare == null || h.hangUpShare < 0.3,
       label: "Few callers hang up early",
       fix: "Many callers hang up early. Shorten your greeting",

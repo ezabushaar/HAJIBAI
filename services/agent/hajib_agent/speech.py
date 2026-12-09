@@ -150,6 +150,11 @@ PHRASES: dict[str, dict[str, str]] = {
         "en": "We are near the time limit for this call.",
         "ar": "اقتربنا من نهاية الوقت المسموح لهذه المكالمة.",
     },
+    # Said after the greeting when the organization's included minutes are used up (see usage.py).
+    "limited": {
+        "en": "Our line is limited right now, but I can take a message for the team.",
+        "ar": "خطنا محدود حالياً، لكن أقدر آخذ رسالة للفريق.",
+    },
     # Added to the greeting when the owner's greeting does not already say it is an AI.
     "ai_intro": {
         "en": "I'm the AI assistant.",
@@ -168,6 +173,19 @@ PHRASES: dict[str, dict[str, str]] = {
     "goodbye": {
         "en": "Thank you for calling. Goodbye.",
         "ar": "شكراً لاتصالك. مع السلامة.",
+    },
+    # Live transfer: said while a staff phone rings, and once someone answered.
+    "transfer_hold": {
+        "en": "Please hold while I try to connect you.",
+        "ar": "لحظة من فضلك، أحاول أوصلك الآن.",
+    },
+    "transfer_still_ringing": {
+        "en": "Still ringing. Thank you for holding.",
+        "ar": "ما زال يرن. شكراً على انتظارك.",
+    },
+    "transfer_connected": {
+        "en": "You are now connected. Goodbye from the receptionist.",
+        "ar": "تم توصيلك الآن. مع السلامة.",
     },
 }
 

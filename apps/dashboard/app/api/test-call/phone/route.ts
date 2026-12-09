@@ -13,7 +13,11 @@ export const maxDuration = 60;
 // (with the platform key) can create it.
 export async function POST(req: Request) {
   const c = config();
-  if (!c.livekitWeb || !c.serviceKey) return Response.json({ error: "not_configured" }, { status: 503 });
+  // A real phone call: it needs the outbound trunk and the ALLOW_REAL_OUTBOUND switch, like the Dialer.
+  if (!c.livekitWeb || !c.serviceKey || !c.outboundTrunkId || !c.allowRealOutbound) {
+    return Response.json({ error: "not_configured" }, { status: 503 });
+  }
+  const trunk = c.outboundTrunkId;
   const ctx = await currentOrg();
   if (!ctx?.org) return Response.json({ error: "signed_out" }, { status: 401 });
   if (!canManage(ctx.org.role)) return Response.json({ error: "role" }, { status: 403 });
@@ -47,7 +51,7 @@ export async function POST(req: Request) {
       metadata: JSON.stringify({ mode: "phone_test", org_id: ctx.org.id }),
     });
     // Starts ringing and returns; the receptionist greets the owner once they pick up.
-    await new SipClient(lk.httpUrl, lk.key, lk.secret).createSipParticipant(c.outboundTrunkId, to, room, {
+    await new SipClient(lk.httpUrl, lk.key, lk.secret).createSipParticipant(trunk, to, room, {
       fromNumber: line.e164 as string,
       participantIdentity: "test-callee",
       participantName: "Test call",

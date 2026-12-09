@@ -226,12 +226,14 @@ export function healthGroups(rows: AdminOrgRow[], now: number = Date.now()) {
 
 // ---- Feature switches ---------------------------------------------------------------------------
 
-export type Feature = "website_import" | "webhook" | "csv_export" | "number_purchase";
+export type Feature = "website_import" | "webhook" | "csv_export" | "number_purchase" | "outbound" | "outbound_ai";
 export const FEATURES: Array<[Feature, string, string]> = [
   ["website_import", "Read website", "The receptionist learns from the customer's website."],
   ["webhook", "Webhook", "Each call is sent to Zapier, Make or the customer's own address. Turning it off clears the saved address."],
   ["csv_export", "CSV export", "The customer downloads calls and messages as spreadsheets."],
   ["number_purchase", "Choose a number", "The customer picks and connects a phone number by themselves."],
+  ["outbound", "Outbound calls", "The team calls out from the dashboard with the business number. Turning it off also stops the receptionist's calls."],
+  ["outbound_ai", "Have Hajib call", "The receptionist calls back people who called before or were marked OK for AI calls."],
 ];
 
 // The form sends a checkbox per feature that is ON. Everything not ticked is turned off.
@@ -297,6 +299,7 @@ export const ACTION_LABELS: Record<string, string> = {
   "admin.plan_changed": "Plan changed by staff",
   "admin.organization_suspended": "Suspended by staff",
   "admin.organization_reactivated": "Reactivated by staff",
+  "admin.usage_changed": "Minute cap changed by staff",
   "admin.crm_updated": "CRM card updated",
   "admin.crm_note_added": "CRM note added",
   "admin.crm_task_done": "CRM task done",

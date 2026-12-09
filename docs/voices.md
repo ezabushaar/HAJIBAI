@@ -1,7 +1,10 @@
 # Voices
 
 The voices a customer can pick in Settings. Each one is served through LiveKit Inference, so no
-separate provider key is needed. Every id below is copied from docs.livekit.io; none is made up.
+separate provider key is needed. Every id below is copied from a published list; none is made up.
+Most come from docs.livekit.io. Rakan and Lulwa come from Gradium's flagship voice list: LiveKit's
+Gradium page says "LiveKit Inference supports all of the flagship voices available in the Gradium
+API" and points to that list for the ids.
 
 Read on 2026-12-09:
 
@@ -12,6 +15,7 @@ Read on 2026-12-09:
 - SpaceXAI (xAI): https://docs.livekit.io/agents/models/tts/spacexai.md
 - Rime: https://docs.livekit.io/agents/models/tts/rime.md
 - Fish Audio: https://docs.livekit.io/agents/models/tts/fishaudio.md
+- Gradium flagship voices (ids, locale and description for rakan and lulwa): https://docs.gradium.ai/guides/voices/flagship-voices
 
 The same list lives in two places, and `test/voices.test.ts` keeps them equal:
 
@@ -31,13 +35,15 @@ The same list lives in two places, and `test/voices.test.ts` keeps them equal:
 | olivia | `inworld/inworld-tts-2` | `Olivia` | Upbeat, friendly British female | `en-GB` | tts.md, inworld.md |
 | sumayya | `gradium/default` | `UtUE9ngy90ge8Gh7` | Warm, rounded Standard Arabic voice, bright and welcoming in a fuller, lower register | `ar` | tts.md, gradium.md |
 | hamza | `gradium/default` | `gYbsUegByIyPiLpG` | Warm, rounded Standard Arabic voice with a steady, trustworthy manner | `ar` | tts.md, gradium.md |
+| rakan | `gradium/default` | `bhy0BfTf4PCRtyEN` | Rich, resonant Gulf Arabic voice, warm and friendly. A full, welcoming sound for customer service, greetings and everyday conversational agents. (male) | `ar-sa` (Saudi Arabia) | Gradium flagship voices |
+| lulwa | `gradium/default` | `DjFqCfJnU00O0JE8` | Soft, gentle Gulf Arabic voice, cheerful and upbeat in a slightly lower register. Fits friendly customer service and everyday conversations. (female) | `ar-sa` (Saudi Arabia) | Gradium flagship voices |
 | ara | `xai/tts-1` | `ara` | Warm, friendly | `en-US` | tts.md, spacexai.md |
 | rex | `xai/tts-1` | `rex` | Confident, clear | `en-US` | tts.md, spacexai.md |
 | astra | `rime/coda` | `astra` | Chipper, upbeat American female | `en-US` | tts.md, rime.md |
 | hannah | `fishaudio/s2.1-pro` | `9a9cf47702da476aa4629e2506d4a857` | A conversational specialist. | `en-US` | tts.md, fishaudio.md |
 | adrian | `fishaudio/s2.1-pro` | `bf322df2096a46f18c579d0baa36f41d` | Friendly, casual American male | `en-US` | tts.md, fishaudio.md |
 
-The first six were already offered. The last seven are new. Every model above is current on
+The first six were offered before 2026-12-09. Rakan and Lulwa were added after the other seven. Every model above is current on
 docs.livekit.io: none is marked deprecated or retired.
 
 ## Arabic
@@ -56,14 +62,14 @@ model is told a language only if docs.livekit.io lists it for that model, in the
 
 ### Arabic-native voices
 
-Sumayya and Hamza are the only Arabic voices with an id on docs.livekit.io. LiveKit describes
-both as Standard Arabic, not Saudi or Gulf. They are recorded in Arabic, so English replies come
-out in an Arabic voice. How that sounds has not been heard yet.
+Rakan and Lulwa are the Saudi voices: Gradium lists them under locale `ar-sa` (Saudi Arabia) and
+describes them as Gulf Arabic. Sumayya and Hamza are Standard Arabic. All four are Gradium voices
+recorded in Arabic, so English replies come out in an Arabic voice. How that sounds, and how the
+Saudi voices sound over a phone line, has not been heard yet. Gradium does not mark any `ar-sa`
+voice as a telephony pick on that page.
 
-No Saudi or Gulf native voice has an id on docs.livekit.io. The Gradium page says its catalog
-"includes ... Egyptian and Saudi Arabic" voices, but the ids are only in Gradium's own voice
-library (docs.gradium.ai), so none is added here. To add one, the id has to come from a source
-the project accepts.
+Gradium lists eight more `ar-sa` voices (Saud, Bandar, Nawaf, Turki, Ghadah, Jawaher, Hessa, Nouf)
+that could be added the same way.
 
 Ara and Rex are American English voices on a model that lists Saudi Arabic (`ar-SA`), so their
 Arabic replies are asked for as Saudi Arabic. That is the closest documented option, not a

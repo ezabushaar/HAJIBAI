@@ -5,6 +5,7 @@ import { signOut } from "@/app/actions/auth";
 import { startCheckout } from "@/app/actions/billing";
 import { readSite } from "@/app/actions/knowledge";
 import { createOrg, saveBasics, setLive } from "@/app/actions/settings";
+import { acceptInvite } from "@/app/actions/team";
 import { Wordmark } from "@/components/brand-mark";
 import { FormError, Notice } from "@/components/notice";
 import { SubmitButton } from "@/components/submit-button";
@@ -14,6 +15,7 @@ import { defaultGreeting } from "@/lib/core/greeting";
 import { formatPhone } from "@/lib/core/phone";
 import { integrationStatus } from "@/lib/server/env";
 import { planPrice } from "@/lib/server/stripe";
+import { confirmedEmail, invitesForEmail } from "@/lib/server/team";
 import { loadSetup } from "@/lib/setup";
 import { canManage, currentOrg } from "@/lib/supabase/server";
 
@@ -31,6 +33,13 @@ const TYPES: Array<[string, string]> = [
   ["other", "Something else"],
 ];
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+// What can go wrong when joining from an invitation. Other codes belong to the setup forms.
+const INVITE_ERRORS: Record<string, string> = {
+  invalid: "That invitation has expired, was revoked or was already used. Ask the owner for a new one.",
+  other_email: "That invitation is for a different email address.",
+  has_org: "Your account already belongs to an organization.",
+  unconfirmed: "Your email address is not confirmed yet. Use the sign-in link from your email first.",
+};
 const STEPS = ["Your business", "Website", "Greeting and hours", "Subscription", "Phone number", "Go live"];
 
 type Params = { error?: string; paid?: string; n?: string; site?: string; skip?: string; read?: string };
@@ -42,14 +51,33 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
 
   if (!ctx.org) {
     const zones = Intl.supportedValuesOf("timeZone");
+    // Someone invited as staff who signed in without the invitation link joins from here.
+    const email = confirmedEmail(ctx.user);
+    const invites = email ? await invitesForEmail(email) : [];
+    const inviteError = sp.error && INVITE_ERRORS[sp.error];
     return (
       <Shell email={ctx.user.email ?? ""}>
+        {invites.length || inviteError ? (
+          <div className="mb-8 space-y-3">
+            {inviteError ? <Notice tone="bad">{inviteError}</Notice> : null}
+            {invites.map((i) => (
+              <form key={i.id} action={acceptInvite} className={`${panel} flex flex-wrap items-center justify-between gap-3 p-4`}>
+                <input type="hidden" name="invite_id" value={i.id} />
+                <p className="text-sm">
+                  You were invited to join <span className="font-medium" dir="auto">{i.orgName}</span> as staff.
+                </p>
+                <SubmitButton className={btn} pendingText="Joining...">Join the team</SubmitButton>
+              </form>
+            ))}
+            {invites.length ? <p className="text-sm text-neutral-600">Or set up your own business below.</p> : null}
+          </div>
+        ) : null}
         <Progress flags={STEPS.map(() => false)} current={0} />
         <h1 className="mt-8 text-2xl font-semibold tracking-[-0.02em]">Start with your website</h1>
         <p className="mt-2 text-neutral-600">
           Paste your website and we read it for your hours, services and common answers. You approve everything before a caller hears it.
         </p>
-        <div className="mt-4"><FormError code={sp.error} /></div>
+        <div className="mt-4"><FormError code={inviteError ? undefined : sp.error} /></div>
         <form action={createOrg} className="mt-6 space-y-5">
           <div>
             <label htmlFor="website" className={label}>Website, optional</label>

@@ -17,18 +17,32 @@ import time
 from datetime import date, datetime, timezone
 
 from livekit import api, rtc
-from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunContext, cli, function_tool
+from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunContext, StopResponse, cli, function_tool
 
 from .calls import SUMMARY_INSTRUCTIONS, Transcript, choose_greeting, goodbye_for
+from .dialer import NoCarrierDialer, dialer_from_env
+from .outbound import (
+    OutboundJob,
+    Ready,
+    call_minutes,
+    dial as dial_outbound,
+    opening_line,
+    opt_out_line,
+    outbound_instructions,
+    outbound_job,
+    prepare as prepare_outbound,
+    voicemail_line,
+)
 from .fixtures import DEMO_A_NUMBER, demo_repository
 from .hooks import call_payload, clean_tags, notify_site, send_webhook
-from .lang import announce_language
+from .lang import announce_language, text_language
 from .models import ToolResult
 from .prompt import build_instructions
 from .speech import MIN_UNHEARD_SPEECH, PHONE_TURN_HANDLING, TRANSCRIPTION_TIMEOUT, phrase, stt_keyterms
 from .repository import TenantRepository
-from .tenant import Fallback, resolve_tenant, resolve_test_tenant, test_call
+from .tenant import Fallback, TenantContext, call_test_number, resolve_tenant, resolve_test_tenant, test_call, web_test_org
 from .tools import ToolBox
+from .usage import apply_usage, check_usage
 from .personas import speed_options
 from .prayer import prayer_times
 from .voices import is_default, language_code, voice_for
@@ -109,9 +123,36 @@ def load_repository() -> TenantRepository:
     if os.environ.get("HAJIB_DEMO_MODE") == "1":
         logger.warning("DEMO MODE: using in-memory fixture data, not real tenant data")
         return demo_repository()
+    from .notify import sender_kick_from_env
     from .supabase_repo import SupabaseRepository
 
-    return SupabaseRepository(_require_env("SUPABASE_URL"), _require_env("SUPABASE_SERVICE_ROLE_KEY"))
+    return SupabaseRepository(
+        _require_env("SUPABASE_URL"),
+        _require_env("SUPABASE_SERVICE_ROLE_KEY"),
+        on_message_saved=sender_kick_from_env(),
+    )
+
+
+async def summarize(transcript: Transcript) -> str | None:
+    """A short summary of the call for the owner, or None when nobody spoke or it failed."""
+    if not transcript.caller_spoke():
+        return None
+    try:
+        from livekit.agents import inference
+        from livekit.agents.llm import ChatContext
+
+        chat = ChatContext()
+        chat.add_message(role="system", content=SUMMARY_INSTRUCTIONS)
+        chat.add_message(role="user", content=transcript.as_text()[:12000])
+        out = []
+        async with inference.LLM(model=_require_env("HAJIB_LLM_MODEL")).chat(chat_ctx=chat) as stream:
+            async for chunk in stream:
+                if chunk.delta and chunk.delta.content:
+                    out.append(chunk.delta.content)
+        return "".join(out).strip() or None
+    except Exception:
+        logger.exception("could not summarize the call")
+        return None
 
 
 def _speak(result: ToolResult) -> str:
@@ -134,7 +175,7 @@ def set_voice_language(tts: object, language: str) -> bool:
 
 
 class Receptionist(Agent):
-    def __init__(self, box: ToolBox, instructions: str, end_call=None, on_name=None, config=None) -> None:
+    def __init__(self, box: ToolBox, instructions: str, end_call=None, on_name=None, hand_over=None, config=None) -> None:
         super().__init__(instructions=instructions)
         self._box = box
         self._config = config
@@ -143,6 +184,7 @@ class Receptionist(Agent):
         self._voice_language: str | None = None
         self.language: str | None = None  # the language of the last thing said, "en" or "ar"
         self._end_call = end_call  # async (reason) -> None, set for live calls
+        self._hand_over = hand_over  # () -> None, set for live calls: the receptionist leaves the call
 
     def tts_node(self, text, model_settings):
         """Everything spoken passes through here: the greeting and every reply.
@@ -191,8 +233,22 @@ class Receptionist(Agent):
 
     @function_tool
     async def transfer_to_contact(self, context: RunContext, contact_id: str) -> str:
-        """Try to connect the caller to a contact returned by resolve_transfer. Reports the real outcome."""
-        return _speak(self._box.transfer_to_contact(contact_id))
+        """Try to connect the caller to a contact returned by resolve_transfer. Reports the real outcome. If it is not connected, tell the caller and offer to take a message."""
+        await context.wait_for_playout()
+        language = self.language
+
+        def hold_line(step: int) -> str:
+            return phrase("transfer_hold" if step == 0 else "transfer_still_ringing", language)
+
+        result = await self._box.transfer_to_contact(
+            contact_id, while_dialing=lambda: context.with_filler(hold_line, interval=10.0, max_steps=2)
+        )
+        if result.ok and result.data.get("outcome") == "connected" and self._hand_over is not None:
+            # The staff member is in the room with the caller. Say one line and leave; the model
+            # says nothing more.
+            self._hand_over()
+            raise StopResponse()
+        return _speak(result)
 
     @function_tool
     async def end_call(self, context: RunContext) -> str:
@@ -251,6 +307,36 @@ class Receptionist(Agent):
         return _speak(ToolResult(ok=bool(kept), data={"tags": sorted(self.tags)}))
 
 
+class OutboundCaller(Receptionist):
+    """The receptionist on a call it placed ("Have Hajib call").
+
+    Same tools as on an incoming call, except that it can never transfer: those tools are taken
+    away. Two tools are added: voicemail_detected and do_not_call. Both say a fixed line (not
+    words the model makes up) and hang up.
+    """
+
+    resolve_transfer = None  # type: ignore[assignment]
+    transfer_to_contact = None  # type: ignore[assignment]
+
+    def __init__(self, box: ToolBox, instructions: str, end_call, on_voicemail, on_opt_out, on_name=None, config=None) -> None:
+        super().__init__(box, instructions, end_call=end_call, on_name=on_name, hand_over=None, config=config)
+        self._on_voicemail = on_voicemail  # async () -> None
+        self._on_opt_out = on_opt_out  # async () -> None
+
+    @function_tool
+    async def voicemail_detected(self, context: RunContext) -> str:
+        """Call this at once if a voicemail greeting, an answering machine or a beep answered instead of a person. It leaves one short message with the business number and hangs up."""
+        await self._on_voicemail()
+        return _speak(ToolResult(ok=True, data={"ended": True}))
+
+    @function_tool
+    async def do_not_call(self, context: RunContext) -> str:
+        """Call this at once when the person asks not to be called again or to be taken off the list. It records it, confirms politely and hangs up."""
+        await context.wait_for_playout()
+        await self._on_opt_out()
+        return _speak(ToolResult(ok=True, data={"ended": True}))
+
+
 _AI_WORDS_EN = {"ai", "assistant", "virtual", "automated", "artificial", "bot"}
 _AI_WORDS_AR = ("آلي", "ذكاء", "مساعد", "الآلي")
 
@@ -269,6 +355,12 @@ def _is_arabic(text: str) -> bool:
 @server.rtc_session(agent_name="hajib-receptionist")
 async def entrypoint(ctx: JobContext) -> None:
     await ctx.connect()
+    # "Have Hajib call": the website queued an outbound call and named it in the dispatch. Nobody
+    # is in the room yet; the receptionist dials. See outbound.py and docs/outbound-calls.md.
+    job = outbound_job(getattr(ctx.job, "metadata", None))
+    if job is not None:
+        await run_outbound(ctx, job)
+        return
     participant = await ctx.wait_for_participant()
 
     # Tenant comes from the number the carrier delivered the call to, never from caller ID.
@@ -282,7 +374,9 @@ async def entrypoint(ctx: JobContext) -> None:
     elif os.environ.get("HAJIB_DEMO_MODE") == "1":
         dialed = os.environ.get("HAJIB_DEMO_NUMBER", DEMO_A_NUMBER)  # browser test, demo only
     else:
-        dialed = None
+        # A scripted test call (scripts/call_test.py) may stand in for a number the owner listed in
+        # HAJIB_TEST_NUMBERS. Nothing else gets a tenant without a carrier.
+        dialed = call_test_number(getattr(ctx.job, "metadata", None), os.environ.get("HAJIB_TEST_NUMBERS"))
 
     repo = load_repository()
     resolved = resolve_test_tenant(repo, test_org) if test_org else resolve_tenant(repo, dialed)
@@ -324,6 +418,10 @@ async def entrypoint(ctx: JobContext) -> None:
     if web_test:
         # Test calls are short, are not logged as calls and do not count toward the trial.
         config = dataclasses.replace(config, max_call_minutes=min(config.max_call_minutes, 5 if test_mode == "web_test" else 3), webhook_url="")
+    # Included minutes: checked alongside the other start-up reads, never for longer than a moment.
+    # It fails open (see usage.py), so a slow database never leaves a caller unanswered.
+    usage_task = asyncio.create_task(check_usage(getattr(repo, "usage_check", None), org))
+    call_limit = {"minutes": config.max_call_minutes}
     started = time.monotonic()
     started_at = datetime.now(timezone.utc).isoformat()
     agent_ref: dict = {}
@@ -370,24 +468,7 @@ async def entrypoint(ctx: JobContext) -> None:
         await hang_up()
 
     async def _summary() -> str | None:
-        if not transcript.caller_spoke():
-            return None
-        try:
-            from livekit.agents import inference
-            from livekit.agents.llm import ChatContext
-
-            chat = ChatContext()
-            chat.add_message(role="system", content=SUMMARY_INSTRUCTIONS)
-            chat.add_message(role="user", content=transcript.as_text()[:12000])
-            out = []
-            async with inference.LLM(model=_require_env("HAJIB_LLM_MODEL")).chat(chat_ctx=chat) as stream:
-                async for chunk in stream:
-                    if chunk.delta and chunk.delta.content:
-                        out.append(chunk.delta.content)
-            return "".join(out).strip() or None
-        except Exception:
-            logger.exception("could not summarize the call")
-            return None
+        return await summarize(transcript)
 
     async def _close_call_record() -> None:
         if not call_id:
@@ -435,7 +516,7 @@ async def entrypoint(ctx: JobContext) -> None:
 
     # Length limit: warn a minute before, then end.
     async def _limit() -> None:
-        total = config.max_call_minutes * 60
+        total = call_limit["minutes"] * 60
         await asyncio.sleep(max(0, total - 60))
         if not ended["done"]:
             try:
@@ -445,7 +526,15 @@ async def entrypoint(ctx: JobContext) -> None:
         await asyncio.sleep(60)
         await end_call("time_limit")
 
-    box = ToolBox(repo, resolved)
+    # Live transfer dials only with ALLOW_REAL_OUTBOUND=true and an outbound trunk. See dialer.py.
+    # A test call from the dashboard never rings a real staff phone: transfer reports "not connected".
+    try:
+        dialer = NoCarrierDialer() if web_test else dialer_from_env(ctx.api.sip, ctx.room.name)
+    except Exception:
+        logger.exception("transfer set-up failed, transfer stays off for this call")
+        dialer = NoCarrierDialer()
+    box = ToolBox(repo, resolved, dialer=dialer)
+    box.call_id = call_id
     reasons_for = getattr(repo, "call_reasons", None)
     reasons = []
     if reasons_for is not None:
@@ -496,17 +585,45 @@ async def entrypoint(ctx: JobContext) -> None:
         if caller and remember is not None and not known_name:
             asyncio.get_event_loop().run_in_executor(None, remember, org, caller, name)
 
-    instructions = build_instructions(config, reasons)
+    # At the limit (and set to "limited"), the call is still answered: the greeting is followed by
+    # a line saying the line is limited, the receptionist offers to take a message, and the call
+    # is kept short.
+    usage = await usage_task
+    instructions, greeting, call_limit["minutes"] = apply_usage(
+        usage, build_instructions(config, reasons), greeting, config.max_call_minutes, text_language(greeting)
+    )
+    if usage.limited:
+        logger.info("included minutes used up: answering as a limited call")
     if known_name:
         instructions += (
             f"\n\nThis caller has called before and gave the name {' '.join(known_name.split())[:60]}. "
             "Use the name warmly once, for example after they say what they need. If they say it is someone else, drop it."
         )
     instructions += (
-        "\n\nWhen it is clear, call tag_call: new_lead for a possible new customer, existing_customer, urgent, spam or wrong_number."
+        "\n\nWhen it is clear, call tag_call: new_lead for a possible new customer, existing_customer, urgent, complaint for an upset caller, spam or wrong_number."
     )
-    agent = Receptionist(box, instructions, end_call=end_call, on_name=_remember_name, config=config)
-    agent_ref["agent"] = agent
+
+    async def _leave_for_staff() -> None:
+        try:
+            handle = session.say(phrase("transfer_connected", _language()), allow_interruptions=False)
+            await handle.wait_for_playout()
+        except Exception:
+            logger.exception("could not say the transfer line")
+        # Leave without deleting the room: the caller and the staff member stay connected.
+        ctx.shutdown(reason="transferred")
+
+    def hand_over() -> None:
+        if ended["done"]:
+            return
+        ended["done"] = True
+        ended["reason"] = "transferred"
+        task = limit_ref.get("task")
+        if task is not None:
+            task.cancel()
+        asyncio.create_task(_leave_for_staff())
+
+    limit_ref: dict = {}
+    agent = Receptionist(box, instructions, end_call=end_call, on_name=_remember_name, hand_over=hand_over, config=config)
     agent_ref["agent"] = agent
 
     # Repair: the caller spoke but no words came through. Ask once, briefly, in their language,
@@ -529,9 +646,14 @@ async def entrypoint(ctx: JobContext) -> None:
         if not p.identity.startswith("takeover-") or ended["done"] or not config.live_listen:
             return
 
+        # Marked at once, so a live transfer or the time limit cannot start at the same moment.
+        ended["done"] = True
+        ended["reason"] = "taken_over"
+        task = limit_ref.get("task")
+        if task is not None:
+            task.cancel()
+
         async def _hand_over() -> None:
-            ended["done"] = True
-            ended["reason"] = "taken_over"
             try:
                 session.interrupt()
                 await session.say(phrase("handover", _language()), allow_interruptions=False).wait_for_playout()
@@ -543,8 +665,197 @@ async def entrypoint(ctx: JobContext) -> None:
 
     await session.start(agent=agent, room=ctx.room, record=False)  # audio recording stays off
     limit_task = asyncio.create_task(_limit())
+    limit_ref["task"] = limit_task
     ctx.add_shutdown_callback(lambda: limit_task.cancel())
     await session.say(greeting)
+
+
+async def run_outbound(ctx: JobContext, job: OutboundJob) -> None:
+    """One "Have Hajib call" call, from the queued row to the call record.
+
+    Dials only when outbound.prepare says so: the row belongs to the organization in the dispatch,
+    is a queued AI call, and ALLOW_REAL_OUTBOUND and the outbound trunk are both set. The caller ID
+    is the row's from_e164, the organization's own number. Transfer is never offered.
+    """
+    repo = load_repository()
+    org = job.organization_id
+    update = getattr(repo, "update_outbound", None)
+
+    def _now() -> str:
+        return datetime.now(timezone.utc).isoformat()
+
+    def _record(changes: dict) -> None:
+        if update is None:
+            return
+        try:
+            update(org, job.outbound_id, changes)
+        except Exception:
+            logger.exception("could not update the outbound call")
+
+    async def _give_up(outcome: str, detail: str) -> None:
+        await asyncio.to_thread(_record, {"status": outcome, "detail": detail, "ended_at": _now()})
+        ctx.shutdown(reason=f"outbound_{detail}")
+
+    try:
+        prep = await asyncio.to_thread(prepare_outbound, repo, job, os.environ, datetime.now(timezone.utc))
+    except Exception:
+        logger.exception("outbound call could not be prepared, nothing dialed")
+        ctx.shutdown(reason="outbound_error")
+        return
+    if not isinstance(prep, Ready):
+        logger.info("outbound call not placed", extra={"reason": prep.reason})
+        ctx.shutdown(reason=f"outbound_{prep.reason}")
+        return
+    call = prep.call
+
+    config = None
+    try:
+        config = await asyncio.to_thread(repo.get_published_config, org)
+    except Exception:
+        logger.exception("could not load the receptionist for an outbound call")
+    if config is None:
+        await _give_up("not_attempted", "no_receptionist")
+        return
+    usage = await check_usage(getattr(repo, "usage_check", None), org)
+    if usage.limited:
+        await _give_up("not_attempted", "usage_limit")
+        return
+
+    language = text_language(config.greeting) or "en"
+    business = config.organization_name
+    opening = opening_line(business, call.purpose, language)
+    instructions = build_instructions(config) + outbound_instructions(business, call.purpose, call.note, opening)
+
+    await asyncio.to_thread(_record, {"status": "dialing"})
+    identity = f"callee-{call.id[:12]}"
+    result = await dial_outbound(ctx.api.sip, call, ctx.room.name, prep.trunk_id, prep.ring_seconds, identity)
+    if result.outcome != "connected":
+        await asyncio.to_thread(_record, {"status": result.outcome, "detail": result.detail, "ended_at": _now()})
+        try:
+            await ctx.api.room.delete_room(api.DeleteRoomRequest(room=ctx.room.name))
+        except Exception:
+            logger.exception("could not close the outbound room")
+        ctx.shutdown(reason=f"outbound_{result.outcome}")
+        return
+
+    started = time.monotonic()
+    started_at = _now()
+    ended = {"done": False, "reason": "caller_hung_up", "outcome": "connected", "detail": ""}
+    transcript = Transcript()
+    call_id = ""
+    record_call = getattr(repo, "record_call", None)
+    if record_call is not None:
+        try:
+            call_id = await asyncio.to_thread(record_call, org, ctx.room.name, call.from_e164, None, call.to_e164, "outbound")
+        except Exception:
+            logger.exception("could not record the start of the outbound call")
+    await asyncio.to_thread(_record, {"status": "connected", "answered_at": started_at, **({"call_id": call_id} if call_id else {})})
+
+    session = AgentSession(**session_options(config))
+    if config.transcripts_enabled:
+
+        @session.on("conversation_item_added")
+        def _keep(ev) -> None:
+            text = getattr(ev.item, "text_content", None)
+            if text:
+                transcript.add(getattr(ev.item, "role", ""), text)
+
+    agent_ref: dict = {}
+
+    def _language() -> str:
+        return getattr(agent_ref.get("agent"), "language", None) or language
+
+    async def hang_up() -> None:
+        try:
+            await ctx.api.room.delete_room(api.DeleteRoomRequest(room=ctx.room.name))
+        except Exception:
+            logger.exception("could not hang up")
+        ctx.shutdown(reason="call_ended")
+
+    async def say_and_hang_up(text: str, reason: str, outcome: str | None = None) -> None:
+        if ended["done"]:
+            return
+        ended["done"] = True
+        ended["reason"] = reason
+        if outcome:
+            ended["outcome"] = outcome
+        try:
+            await session.say(text, allow_interruptions=False).wait_for_playout()
+        except Exception:
+            logger.exception("could not say the last line")
+        await hang_up()
+
+    async def end_call(reason: str) -> None:
+        await say_and_hang_up(goodbye_for(config, _language()), reason)
+
+    async def on_voicemail() -> None:
+        await say_and_hang_up(voicemail_line(business, call.from_e164, _language()), "voicemail", "voicemail")
+
+    async def on_opt_out() -> None:
+        opt_out = getattr(repo, "opt_out", None)
+        saved = False
+        try:
+            saved = bool(opt_out is not None and await asyncio.to_thread(opt_out, org, call.id))
+        except Exception:
+            logger.exception("could not save the do-not-call request")
+        if not saved:
+            ended["detail"] = "not saved to blocked list"
+        await say_and_hang_up(opt_out_line(_language()), "opted_out", "opted_out")
+
+    async def _close() -> None:
+        seconds = int(time.monotonic() - started)
+        changes = {"status": ended["outcome"], "ended_at": _now(), "duration_seconds": seconds}
+        if ended["detail"]:
+            changes["detail"] = ended["detail"]
+        await asyncio.to_thread(_record, changes)
+        if not call_id:
+            return
+        try:
+            finish_call = getattr(repo, "finish_call", None)
+            save_details = getattr(repo, "save_call_details", None)
+            if finish_call is not None:
+                await asyncio.to_thread(finish_call, org, call_id, seconds, "completed")
+            tags = clean_tags(agent_ref["agent"].tags) if agent_ref.get("agent") else []
+            summary = await summarize(transcript) if config.transcripts_enabled else None
+            if save_details is not None:
+                kept = transcript.turns if config.transcripts_enabled else None
+                await asyncio.to_thread(save_details, org, call_id, kept, summary, ended["reason"], tags)
+            if config.webhook_url:
+                payload = call_payload(
+                    call_id=call_id, organization_name=business, caller=call.to_e164, started_at=started_at,
+                    seconds=seconds, summary=summary, tags=tags, ended_reason=ended["reason"],
+                )
+                await asyncio.to_thread(send_webhook, config.webhook_url, payload)
+            await asyncio.to_thread(notify_site, call_id)
+        except Exception:
+            logger.exception("could not record the end of the outbound call")
+
+    ctx.add_shutdown_callback(_close)
+
+    @session.on("user_state_changed")
+    def _away(ev) -> None:
+        if getattr(ev, "new_state", None) == "away" and not ended["done"]:
+            asyncio.create_task(end_call("silence"))
+
+    async def _limit() -> None:
+        await asyncio.sleep(max(0, call_minutes(config.max_call_minutes) * 60 - 60))
+        if not ended["done"]:
+            try:
+                await session.say(phrase("wrap_up", _language())).wait_for_playout()
+            except Exception:
+                logger.exception("could not warn about the time limit")
+        await asyncio.sleep(60)
+        await end_call("time_limit")
+
+    # Transfer is off on an outbound call: no dialer, and the transfer tools are not offered.
+    box = ToolBox(repo, TenantContext(organization_id=org, config=config), dialer=NoCarrierDialer())
+    box.call_id = call_id
+    agent = OutboundCaller(box, instructions, end_call=end_call, on_voicemail=on_voicemail, on_opt_out=on_opt_out, config=config)
+    agent_ref["agent"] = agent
+    await session.start(agent=agent, room=ctx.room, record=False)  # audio recording stays off
+    limit_task = asyncio.create_task(_limit())
+    ctx.add_shutdown_callback(lambda: limit_task.cancel())
+    await session.say(opening)
 
 
 if __name__ == "__main__":
