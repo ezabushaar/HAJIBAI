@@ -3,7 +3,12 @@ import { Wordmark } from "@/components/brand-mark";
 import { CallCard } from "@/components/call-card";
 import { btn, btnQuiet, link } from "@/components/ui";
 import { COPY, type Locale } from "@/lib/landing-copy";
+import { industryHref } from "@/components/industry-page";
+import { INDUSTRY_CHROME, type Industry } from "@/lib/industry-copy";
 import type { PlanPrice } from "@/lib/server/stripe";
+
+// The landing cards, in order, and the page each one opens. Cards without a page stay plain.
+const INDUSTRY_CARDS: Array<Industry | null> = ["clinic", "restaurant", "wholesale", null, null, "masjid"];
 
 const two = (n: number) => String(n).padStart(2, "0");
 
@@ -127,12 +132,16 @@ export function Landing({ locale, price }: { locale: Locale; price: PlanPrice | 
             <Overline>{t.industries.overline}</Overline>
             <h2 className={`mt-4 max-w-2xl ${h2}`}>{t.industries.title}</h2>
             <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {t.industries.items.map(([name, text]) => (
-                <li key={name} className="rounded-lg border border-neutral-200 bg-white p-5">
-                  <h3 className={h3}>{name}</h3>
-                  <p className={`mt-1.5 text-[15px] ${body}`}>{text}</p>
-                </li>
-              ))}
+              {t.industries.items.map(([name, text], i) => {
+                const page = INDUSTRY_CARDS[i];
+                return (
+                  <li key={name} className="rounded-lg border border-neutral-200 bg-white p-5">
+                    <h3 className={h3}>{name}</h3>
+                    <p className={`mt-1.5 text-[15px] ${body}`}>{text}</p>
+                    {page && <Link href={industryHref(locale, page)} className={`${link} mt-3 inline-block text-sm`}>{INDUSTRY_CHROME[locale].read}</Link>}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </section>

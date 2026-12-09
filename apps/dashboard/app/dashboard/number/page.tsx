@@ -5,6 +5,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { FormError, Notice } from "@/components/notice";
 import { btn, btnQuiet, input, label, link, panel } from "@/components/ui";
 import { canBuyNumber } from "@/lib/core/billing";
+import { forwardingCodes } from "@/lib/core/forwarding";
 import { formatPhone, isUsLocalE164, parseAreaCode, parseState, US_STATES } from "@/lib/core/phone";
 import type { AvailableNumber } from "@/lib/core/twilio";
 import { integrationStatus } from "@/lib/server/env";
@@ -37,8 +38,29 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
           ) : (
             <p>The phone service is not switched on yet, so calls to this number are not answered. Nothing else is needed from you for that.</p>
           )}
-          <p>To keep your current number, turn on call forwarding from it to this line. Your phone company can set that up, often for after-hours calls only.</p>
+          <p>To keep your current number, turn on call forwarding from it to this line. The codes below work for most US carriers.</p>
           {!setup.steps.live ? <p><Link href="/dashboard/settings" className={link}>Approve your receptionist</Link> to start taking calls.</p> : null}
+        </div>
+        <div className={`${panel} max-w-2xl p-5`}>
+          <h2 className="font-semibold">Forward your existing number</h2>
+          <p className="mt-1 text-sm text-neutral-600">Dial these from the phone whose calls you want answered. A good start is forwarding only the calls you miss, so you still pick up when you can.</p>
+          <div className="mt-5 space-y-6">
+            {forwardingCodes(setup.number).map((family) => (
+              <div key={family.key}>
+                <h3 className="text-sm font-medium">{family.name}</h3>
+                <p className="mt-0.5 text-xs text-slate">{family.note}</p>
+                <dl className="mt-3 divide-y divide-neutral-100 rounded-lg border border-neutral-200">
+                  {family.codes.map((code) => (
+                    <div key={code.kind} className="flex items-center justify-between gap-4 px-3 py-2 text-sm">
+                      <dt className="text-neutral-600">{code.label}</dt>
+                      <dd dir="ltr" className="font-mono tabular-nums">{code.dial}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ))}
+          </div>
+          <p className="mt-5 text-xs text-slate">Codes differ between carriers and business phone systems. If a code does not work, ask your phone company to forward calls to {formatPhone(setup.number)}. Make a test call from another phone after you set it up.</p>
         </div>
       </section>
     );

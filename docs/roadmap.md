@@ -105,7 +105,7 @@ Status: `todo`, `doing`, `done`.
 | 65 | Slack and Microsoft Teams alerts | B | todo |
 | 66 | Browser test call (done by another session, ship and verify). Fixed: the security header blocked the microphone | B | doing |
 | 67 | Number porting request form (customer brings their own number) | C | todo |
-| 68 | Call forwarding guide per carrier (forward an existing line to Hajib) | A | todo |
+| 68 | Call forwarding guide per carrier (forward an existing line to Hajib) | A | done: codes on the phone number page, filled in with your line |
 
 ## 7. Admin panel (staff)
 
@@ -128,15 +128,15 @@ Status: `todo`, `doing`, `done`.
 
 | # | Item | Tier | Status |
 |---|------|------|--------|
-| 81 | Pricing page with plan comparison in English and Arabic | A | todo |
+| 81 | Pricing page with plan comparison in English and Arabic | A | done: pricing section on both landing pages, price read from Stripe; a comparison waits for more plans (82, 83) |
 | 82 | Annual plan option | C | todo |
 | 83 | Usage-based overage pricing | C | todo |
 | 84 | Referral codes: a customer invites another business | B | todo |
 | 85 | Coupons and partner discounts through Stripe | C | todo |
 | 86 | Trial ending emails at 3 days and 0 days | B | todo |
-| 87 | Industry landing pages (masjid, clinic, restaurant, wholesale) | A | todo |
+| 87 | Industry landing pages (masjid, clinic, restaurant, wholesale) | A | done: /for/* and /ar/for/*, linked from the landing cards |
 | 88 | Live demo line on the landing page | C | todo |
-| 89 | SEO: sitemap, structured data, Arabic hreflang | A | todo |
+| 89 | SEO: sitemap, structured data, Arabic hreflang | A | done: robots, sitemap, JSON-LD, en and ar alternates |
 | 90 | Product analytics without personal data (page views, funnel steps) | B | todo |
 
 ## 9. Developer experience and operations
