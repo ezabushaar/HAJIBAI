@@ -48,6 +48,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       items: [
         { href: "/dashboard/number", label: "Phone number", icon: "hash" },
         { href: "/dashboard/billing", label: "Plan and billing", icon: "card" },
+        { href: "/dashboard/account/notifications", label: "Notifications", icon: "bell" },
         { href: "/dashboard/account/data", label: "Your data", icon: "shield", also: ["/dashboard/account/activity"] },
       ],
     },

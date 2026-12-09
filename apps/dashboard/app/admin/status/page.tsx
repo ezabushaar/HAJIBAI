@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { link, panel } from "@/components/ui";
+import { ago, beatState } from "@/lib/core/heartbeat";
 import { formatPhone } from "@/lib/core/phone";
 import { requirePlatformAdmin } from "@/lib/server/admin";
 import { adminDb } from "@/lib/server/admin-db";
@@ -44,6 +45,33 @@ export default async function PlatformStatus() {
     }
   }
 
+  // When each part last worked. Three come from heartbeats the server writes; three are read
+  // from the newest row each part leaves behind.
+  type Seen = { name: string; okAt: string | null; failAt: string | null; note: string | null; how: string };
+  const seen: Seen[] = [];
+  if (s.serverDatabase) {
+    const db = adminDb();
+    const [beats, call, stripeEvent, site] = await Promise.all([
+      db.from("platform_heartbeats").select("name, ok_at, fail_at, note"),
+      db.from("calls").select("started_at").order("started_at", { ascending: false }).limit(1).maybeSingle(),
+      db.from("stripe_events").select("received_at").order("received_at", { ascending: false }).limit(1).maybeSingle(),
+      db.from("knowledge_sources").select("checked_at").not("checked_at", "is", null).order("checked_at", { ascending: false }).limit(1).maybeSingle(),
+    ]);
+    const beat = new Map((beats.data ?? []).map((b) => [b.name as string, b]));
+    const fromBeat = (key: string, name: string, how: string): Seen => {
+      const b = beat.get(key);
+      return { name, okAt: (b?.ok_at as string) ?? null, failAt: (b?.fail_at as string) ?? null, note: (b?.note as string) ?? null, how };
+    };
+    seen.push(
+      fromBeat("email", "Email", "Last email sent, or refused by the mail server."),
+      fromBeat("daily_job", "Daily job", "Clean-up, website re-reads and digests, once a day."),
+      fromBeat("stripe_webhook", "Stripe webhook", "Last event processed, or failed to process."),
+      { name: "Voice calls", okAt: (call.data?.started_at as string) ?? null, failAt: null, note: null, how: "Newest call recorded by the voice agent." },
+      { name: "Stripe events stored", okAt: (stripeEvent.data?.received_at as string) ?? null, failAt: null, note: null, how: "Newest Stripe event saved." },
+      { name: "Website reads", okAt: (site.data?.checked_at as string) ?? null, failAt: null, note: null, how: "Newest website re-read by the daily job." },
+    );
+  }
+
   return (
     <main className="space-y-10">
       <div>
@@ -66,6 +94,29 @@ export default async function PlatformStatus() {
           Billing is {s.billingReady ? "open" : "closed"}. Automatic number setup is {s.numberSetupReady ? "open" : "closed"}.
         </p>
       </section>
+
+      {seen.length ? (
+        <section>
+          <h2 className="text-lg font-semibold">Last seen working</h2>
+          <ul className={`${panel} mt-3 divide-y divide-neutral-200 text-sm`}>
+            {seen.map((x) => {
+              const state = beatState(x.okAt, x.failAt);
+              return (
+                <li key={x.name} className="grid gap-1 p-3 sm:grid-cols-[14rem_10rem_1fr]">
+                  <span className="font-medium">{x.name}</span>
+                  <span className={state === "ok" ? "text-success-text" : state === "failing" ? "text-danger-text" : "text-neutral-500"} title={x.okAt ?? undefined}>
+                    {state === "failing" ? `Failed ${ago(x.failAt)}` : state === "never" ? "No record yet" : ago(x.okAt)}
+                  </span>
+                  <span className="text-neutral-600">
+                    {x.how}
+                    {state === "failing" ? ` Last worked: ${ago(x.okAt)}.${x.note ? ` ${x.note}.` : ""}` : ""}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
 
       <section>
         <h2 className="text-lg font-semibold">Number orders to look at</h2>

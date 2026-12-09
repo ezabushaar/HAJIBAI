@@ -339,6 +339,7 @@ export const ACTION_LABELS: Record<string, string> = {
   "admin.user_disabled": "Login disabled by staff",
   "admin.user_enabled": "Login enabled by staff",
   "admin.recovery_link_created": "Sign-in link made by staff",
+  "support.settings_viewed": "Settings viewed by staff (read only)",
 };
 export const actionLabel = (a: string) => ACTION_LABELS[a] ?? a;
 

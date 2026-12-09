@@ -194,6 +194,11 @@ export default async function AdminOrg({
         </div>
       </section>
 
+      <p className="text-sm">
+        <Link href={`/admin/orgs/${d.org.id}/settings`} className={link}>See their settings, read only</Link>
+        <span className="text-neutral-600"> (greeting, hours, answers, services, staff). The customer sees that staff looked.</span>
+      </p>
+
       <section id="crm" className="scroll-mt-6">
         <h2 className="text-lg font-semibold">Sales and customer success</h2>
         <div className="mt-3 space-y-3">

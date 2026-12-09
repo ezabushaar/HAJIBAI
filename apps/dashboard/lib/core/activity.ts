@@ -21,6 +21,7 @@ const LABELS: Record<string, string> = {
   "admin.organization_suspended": "Hajib staff paused the account",
   "admin.organization_reactivated": "Hajib staff turned the account back on",
   "admin.features_changed": "Hajib staff changed which features are on",
+  "support.settings_viewed": "Hajib staff viewed your settings to help with support",
 };
 
 // Settings fields as people know them.

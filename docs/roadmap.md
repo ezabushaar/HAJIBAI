@@ -54,7 +54,7 @@ Status: `todo`, `doing`, `done`.
 | 29 | Setup checklist that stays until every step is done (greeting, hours, knowledge, number, test call) | A | done |
 | 30 | Empty states with one clear next step on every page | A | done |
 | 31 | Staff page: invite a teammate by email (owner, admin, member) | B | todo |
-| 32 | Notification settings per person: email after each call, daily digest, urgent only | A | todo |
+| 32 | Notification settings per person: email after each call, daily digest, urgent only | A | done: Account, Notifications; digest sent by the daily job (migration 0020) |
 | 33 | Dark mode | A | todo |
 | 34 | Keyboard shortcuts on the inbox (j and k to move, e to mark done) | A | done |
 | 35 | Print-friendly call summary | A | done |
@@ -113,14 +113,14 @@ Status: `todo`, `doing`, `done`.
 |---|------|------|--------|
 | 69 | Saved filters and views on Organizations | A | done |
 | 70 | Bulk CRM edits (stage, owner) on many organizations | A | done |
-| 71 | Revenue chart over time from Stripe invoices | A | todo |
+| 71 | Revenue chart over time from Stripe invoices | A | done: admin overview, paid invoices by month |
 | 72 | Cohort table: signups per week and how many are live and paying now (history is not stored, so not after 1, 2, 4 weeks) | A | done |
 | 73 | Usage per organization: minutes and estimated voice cost (cost shows only once the owner sets VOICE_COST_PER_MINUTE_USD) | A | done |
 | 74 | Internal notes visible to all staff on the user page | A | done |
-| 75 | Impersonation-free support view: see a customer's settings read-only | A | todo |
+| 75 | Impersonation-free support view: see a customer's settings read-only | A | done: logged, shown in the customer's activity (migration 0022) |
 | 76 | Email templates for staff (trial ending, not live yet) drafted, sent by a person | A | todo |
 | 77 | Alert to staff when an organization gets a payment problem | B | todo |
-| 78 | Platform status history: when each integration was last seen working | A | todo |
+| 78 | Platform status history: when each integration was last seen working | A | done: "Last seen working" on Platform status (migration 0021) |
 | 79 | Staff roles: read-only staff, support, owner | A | done |
 | 80 | Admin CSV export for calls per organization (counts only, no caller data) | A | done |
 

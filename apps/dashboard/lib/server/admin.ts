@@ -2,7 +2,7 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import type { User } from "@supabase/supabase-js";
-import { HANG_UP_SECONDS, mrr, type AdminOrgRow, type DailyRow, type Mrr, type SubscriptionForMrr } from "../core/admin";
+import { HANG_UP_SECONDS, mrr, revenueByMonth, type AdminOrgRow, type InvoiceForRevenue, type Revenue, type DailyRow, type Mrr, type SubscriptionForMrr } from "../core/admin";
 import { adminCan, isStaffRole, RATE_LIMITS, type AdminCap, type AdminRole } from "../core/admin-tools";
 import { supabaseServer } from "../supabase/server";
 import { adminDb } from "./admin-db";
@@ -138,6 +138,41 @@ export async function loadMrr(platformSubscriptionIds: Set<string>): Promise<Loa
     value = fail(e instanceof Error ? `Stripe: ${e.message}` : "Stripe could not be read.");
   }
   mrrCache = { at: Date.now(), key, value };
+  return value;
+}
+
+// Paid invoices for the last twelve months, read from Stripe and cached for an hour.
+let revenueCache: { at: number; key: string; value: Loaded<Revenue> } | null = null;
+const REVENUE_TTL_MS = 60 * 60 * 1000;
+const MAX_INVOICES = 10000;
+
+export async function loadRevenue(platformSubscriptionIds: Set<string>): Promise<Loaded<Revenue>> {
+  const s = stripe();
+  if (!s) return fail("The Stripe secret key is not set.");
+  const key = [...platformSubscriptionIds].sort().join(",");
+  if (revenueCache && revenueCache.key === key && Date.now() - revenueCache.at < REVENUE_TTL_MS) return revenueCache.value;
+  let value: Loaded<Revenue>;
+  try {
+    const now = Date.now();
+    const since = Math.floor(Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth() - 11, 1) / 1000);
+    const invoices: InvoiceForRevenue[] = [];
+    if (platformSubscriptionIds.size) {
+      for await (const inv of s.invoices.list({ status: "paid", created: { gte: since }, limit: 100 })) {
+        const sub = inv.parent?.subscription_details?.subscription;
+        invoices.push({
+          subscription: typeof sub === "string" ? sub : (sub?.id ?? null),
+          paidAt: inv.status_transitions?.paid_at ?? null,
+          amountPaid: inv.amount_paid,
+          currency: inv.currency,
+        });
+        if (invoices.length >= MAX_INVOICES) throw new Error(`more than ${MAX_INVOICES} invoices, not counted`);
+      }
+    }
+    value = { ok: true, data: revenueByMonth(invoices, platformSubscriptionIds, now) };
+  } catch (e) {
+    value = fail(e instanceof Error ? `Stripe: ${e.message}` : "Stripe could not be read.");
+  }
+  revenueCache = { at: Date.now(), key, value };
   return value;
 }
 

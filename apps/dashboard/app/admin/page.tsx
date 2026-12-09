@@ -5,7 +5,7 @@ import { Notice } from "@/components/notice";
 import { link, mono, overline, panel } from "@/components/ui";
 import { dailyTotals, HANG_UP_SECONDS, kpis, money, num, parseRange, RANGES, SEGMENTS, segmentOf } from "@/lib/core/admin";
 import { cohorts, dueState, healthFlags } from "@/lib/core/admin-tools";
-import { loadDaily, loadMrr, loadOrgRows, requirePlatformAdmin, stripeMode } from "@/lib/server/admin";
+import { loadDaily, loadMrr, loadRevenue, loadOrgRows, requirePlatformAdmin, stripeMode } from "@/lib/server/admin";
 import { loadCrmAccounts, loadOpenTasks } from "@/lib/server/admin-tools";
 
 export const metadata: Metadata = { title: "Platform admin" };
@@ -38,7 +38,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
   const rows = orgRes.ok ? orgRes.data : [];
   const k = kpis(rows, now);
   const subIds = new Set(rows.map((r) => r.stripe_subscription_id).filter((x): x is string => !!x));
-  const mrrRes = orgRes.ok ? await loadMrr(subIds) : null;
+  const [mrrRes, revenueRes] = orgRes.ok ? await Promise.all([loadMrr(subIds), loadRevenue(subIds)]) : [null, null];
   const days = dailyRes.ok ? dailyRes.data : [];
   const t = dailyTotals(days);
   const finishedCalls = t.answered + t.hangUps;
@@ -134,6 +134,27 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
                 : undefined
             }
           />
+        </div>
+        <div className={`${panel} mt-3 p-4`}>
+          {!revenueRes ? (
+            <p className="text-sm text-neutral-600">Revenue by month is not available: organizations could not be loaded.</p>
+          ) : !revenueRes.ok ? (
+            <p className="text-sm text-neutral-600">Revenue by month is not available. {revenueRes.reason}</p>
+          ) : (
+            <>
+              <BarChart
+                title="Revenue by month (USD, whole dollars)"
+                by="month"
+                unit="$"
+                points={revenueRes.data.months.map((m) => ({ label: `${m.month}-01`, values: { paid: Math.round(m.cents / 100) } }))}
+                series={[{ key: "paid", name: "Paid", className: "fill-teal-600", swatch: "bg-teal-600" }]}
+              />
+              <p className="mt-2 text-xs text-neutral-600">
+                Paid Stripe invoices{mode ? ` (${mode} mode)` : ""} of subscriptions that organizations here hold now, by the month they were paid (UTC). After discounts and tax, before Stripe fees and refunds.
+                {revenueRes.data.otherCurrency ? ` ${revenueRes.data.otherCurrency} invoice(s) in other currencies left out.` : ""}
+              </p>
+            </>
+          )}
         </div>
       </section>
 

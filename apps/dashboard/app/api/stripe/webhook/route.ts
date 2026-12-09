@@ -4,6 +4,7 @@ import { config } from "@/lib/server/env";
 import { billingStore } from "@/lib/server/stores";
 import { stripe } from "@/lib/server/stripe";
 import { errorText, logError } from "@/lib/server/log";
+import { beat } from "@/lib/server/heartbeat";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,9 +29,11 @@ export async function POST(request: Request) {
       store: billingStore(adminDb()),
       stripe: { getSubscription: (id) => s.subscriptions.retrieve(id) },
     });
+    await beat("stripe_webhook", true);
     return Response.json({ received: true, outcome });
   } catch (e) {
     await logError("stripe webhook failed", { event_id: event.id, event_type: event.type, error: errorText(e) });
+    await beat("stripe_webhook", false, `processing failed for ${event.type}`.slice(0, 200));
     return new Response("processing failed", { status: 500 });
   }
 }

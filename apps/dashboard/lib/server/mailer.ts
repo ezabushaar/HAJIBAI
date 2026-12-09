@@ -1,6 +1,7 @@
 import "server-only";
 import nodemailer from "nodemailer";
 import { config } from "./env";
+import { beat } from "./heartbeat";
 import { errorText, logError } from "./log";
 
 // Sends one email through the hajib.ai mailbox. Returns false instead of throwing, so a mail
@@ -19,9 +20,11 @@ export async function sendMail(to: string[], mail: { subject: string; text: stri
       socketTimeout: 10000,
     });
     await transport.sendMail({ from: smtp.from, to, subject: mail.subject, text: mail.text, html: mail.html });
+    await beat("email", true);
     return true;
   } catch (e) {
     await logError("call email failed", { error: errorText(e) });
+    await beat("email", false, "the mail server refused or did not answer");
     return false;
   }
 }
