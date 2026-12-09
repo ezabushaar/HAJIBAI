@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CallDetail, callerName, ENDED, lengthOf, when, type CallFull, type CallSummary } from "@/components/call-detail";
+import { CallDetail, callerName, ENDED, lengthOf, TagChips, when, type CallFull, type CallSummary } from "@/components/call-detail";
 import { EmptyState, PageHeader } from "@/components/page";
 import { link } from "@/components/ui";
 import { requireOrg } from "@/lib/supabase/server";
@@ -17,7 +17,7 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
   const { supabase } = await requireOrg();
   const { data } = await supabase
     .from("calls")
-    .select("id, caller_e164, started_at, duration_seconds, ended_reason, summary")
+    .select("id, caller_e164, started_at, duration_seconds, ended_reason, summary, tags")
     .order("started_at", { ascending: false })
     .limit(100);
   const calls = (data ?? []) as CallSummary[];
@@ -26,14 +26,17 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
   const { data: open } = openId
     ? await supabase
         .from("calls")
-        .select("id, caller_e164, started_at, duration_seconds, ended_reason, summary, transcript")
+        .select("id, caller_e164, started_at, duration_seconds, ended_reason, summary, tags, transcript")
         .eq("id", openId)
         .maybeSingle()
     : { data: null };
 
   return (
     <div>
-      <PageHeader title="Calls">Every call with the caller&apos;s number, a summary and what was said. Audio is not recorded.</PageHeader>
+      <PageHeader title="Calls">
+        Every call with the caller&apos;s number, a summary and what was said. Audio is not recorded.{" "}
+        <a href="/dashboard/export/calls" className={link}>Download as a spreadsheet (CSV)</a>
+      </PageHeader>
       {!calls.length ? (
         <EmptyState title="No calls yet" action={{ href: "/dashboard/number", label: "Check your phone number" }}>
           When someone calls your receptionist, the call shows up here with a summary. Make sure your number is set up and forwarded.
@@ -60,7 +63,10 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
                       <span className="mt-0.5 line-clamp-2 text-sm text-neutral-600" dir="auto">
                         {c.summary ?? ENDED[c.ended_reason ?? ""] ?? "No summary"}
                       </span>
-                      <span className="mt-1 block font-mono text-[11px] tabular-nums text-slate">{lengthOf(c.duration_seconds)}</span>
+                      <span className="mt-1 flex items-center gap-2">
+                        <span className="font-mono text-[11px] tabular-nums text-slate">{lengthOf(c.duration_seconds)}</span>
+                        <TagChips tags={c.tags} />
+                      </span>
                     </Link>
                   </li>
                 );

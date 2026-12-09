@@ -19,6 +19,7 @@ from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunCont
 
 from .calls import SUMMARY_INSTRUCTIONS, Transcript, choose_greeting, goodbye_for
 from .fixtures import DEMO_A_NUMBER, demo_repository
+from .hooks import call_payload, clean_tags, send_webhook
 from .lang import announce_language
 from .models import ToolResult
 from .prompt import build_instructions
@@ -130,9 +131,11 @@ def set_voice_language(tts: object, language: str) -> bool:
 
 
 class Receptionist(Agent):
-    def __init__(self, box: ToolBox, instructions: str, end_call=None) -> None:
+    def __init__(self, box: ToolBox, instructions: str, end_call=None, on_name=None) -> None:
         super().__init__(instructions=instructions)
         self._box = box
+        self._on_name = on_name  # (name) -> None: remembers the caller's name for next time
+        self.tags: set[str] = set()
         self._voice_language: str | None = None
         self.language: str | None = None  # the language of the last thing said, "en" or "ar"
         self._end_call = end_call  # async (reason) -> None, set for live calls
@@ -204,7 +207,17 @@ class Receptionist(Agent):
     @function_tool
     async def create_message(self, context: RunContext, name: str, callback: str, summary: str, urgency: str) -> str:
         """Save a message for staff. urgency is normal or urgent. Callback is a phone number or email."""
-        return _speak(self._box.create_message(name, callback, summary, urgency))
+        result = self._box.create_message(name, callback, summary, urgency)
+        if result.ok and self._on_name is not None:
+            self._on_name(name)
+        return _speak(result)
+
+    @function_tool
+    async def tag_call(self, context: RunContext, tags: list[str]) -> str:
+        """Label this call for the owner. Use any of: new_lead (a possible new customer), existing_customer, urgent, spam, wrong_number."""
+        kept = clean_tags(tags)
+        self.tags.update(kept)
+        return _speak(ToolResult(ok=bool(kept), data={"tags": sorted(self.tags)}))
 
 
 @server.rtc_session(agent_name="hajib-receptionist")
@@ -253,6 +266,8 @@ async def entrypoint(ctx: JobContext) -> None:
 
     org = resolved.organization_id
     started = time.monotonic()
+    started_at = datetime.now(timezone.utc).isoformat()
+    agent_ref: dict = {}
     call_id = ""
     ended = {"reason": "caller_hung_up", "done": False}
     transcript = Transcript()
@@ -324,7 +339,18 @@ async def entrypoint(ctx: JobContext) -> None:
             if save_details is not None:
                 kept = transcript.turns if config.transcripts_enabled else None
                 summary = await _summary() if config.transcripts_enabled else None
-                await asyncio.to_thread(save_details, org, call_id, kept, summary, ended["reason"])
+                tags = clean_tags(agent_ref["agent"].tags) if agent_ref.get("agent") else []
+                try:
+                    await asyncio.to_thread(save_details, org, call_id, kept, summary, ended["reason"], tags)
+                except TypeError:
+                    await asyncio.to_thread(save_details, org, call_id, kept, summary, ended["reason"])
+                if config.webhook_url:
+                    payload = call_payload(
+                        call_id=call_id, organization_name=config.organization_name, caller=caller,
+                        started_at=started_at, seconds=int(time.monotonic() - started), summary=summary,
+                        tags=tags, ended_reason=ended["reason"],
+                    )
+                    await asyncio.to_thread(send_webhook, config.webhook_url, payload)
         except Exception:
             logger.exception("could not record the end of the call")
 
@@ -379,7 +405,36 @@ async def entrypoint(ctx: JobContext) -> None:
     if config.transcripts_enabled:
         greeting = f"{greeting} This call is transcribed."
 
-    agent = Receptionist(box, build_instructions(config, reasons), end_call=end_call)
+    # A returning caller is greeted by name. Only a name already on file is used.
+    known_name = ""
+    caller_name = getattr(repo, "caller_name", None)
+    remember = getattr(repo, "record_caller", None)
+    if caller and caller_name is not None:
+        try:
+            known_name = await asyncio.to_thread(caller_name, org, caller)
+        except Exception:
+            logger.exception("could not look up the caller")
+    if caller and remember is not None:
+        try:
+            await asyncio.to_thread(remember, org, caller, "")
+        except Exception:
+            logger.exception("could not count the caller")
+
+    def _remember_name(name: str) -> None:
+        if caller and remember is not None and not known_name:
+            asyncio.get_event_loop().run_in_executor(None, remember, org, caller, name)
+
+    instructions = build_instructions(config, reasons)
+    if known_name:
+        instructions += (
+            f"\n\nThis caller has called before and gave the name {' '.join(known_name.split())[:60]}. "
+            "Use the name warmly once, for example after they say what they need. If they say it is someone else, drop it."
+        )
+    instructions += (
+        "\n\nWhen it is clear, call tag_call: new_lead for a possible new customer, existing_customer, urgent, spam or wrong_number."
+    )
+    agent = Receptionist(box, instructions, end_call=end_call, on_name=_remember_name)
+    agent_ref["agent"] = agent
     agent_ref["agent"] = agent
 
     # Repair: the caller spoke but no words came through. Ask once, briefly, in their language,

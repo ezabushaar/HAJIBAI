@@ -26,7 +26,10 @@ export default async function Messages({ searchParams }: { searchParams: Promise
 
   return (
     <div>
-      <PageHeader title="Messages">Messages callers left with your receptionist. Call them back, then mark them done.</PageHeader>
+      <PageHeader title="Messages">
+        Messages callers left with your receptionist. Call them back, then mark them done.{" "}
+        <a href="/dashboard/export/messages" className={link}>Download as a spreadsheet (CSV)</a>
+      </PageHeader>
       <nav aria-label="Show" className="mb-4 flex w-fit gap-1 rounded-md bg-neutral-100 p-1 text-sm">
         {VIEWS.map(([key, name]) => (
           <Link

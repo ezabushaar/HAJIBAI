@@ -315,3 +315,22 @@ export async function savePersona(formData: FormData) {
   redirect(`${SETTINGS}?saved=persona#persona`);
 }
 
+// A web address that receives each call's summary. https only; the voice agent checks it again.
+export async function saveWebhook(formData: FormData) {
+  const { supabase, org } = await manager(formData);
+  const url = String(formData.get("webhook_url") ?? "").trim();
+  let ok = url === "";
+  if (!ok) {
+    try {
+      const u = new URL(url);
+      ok = u.protocol === "https:" && !u.username && !u.password && (u.port === "" || u.port === "443") && url.length <= 500;
+    } catch {
+      ok = false;
+    }
+  }
+  if (!ok) redirect(`${CALLS}?error=webhook#integrations`);
+  const { error } = await supabase.from("receptionist_configs").update({ webhook_url: url, updated_at: new Date().toISOString() }).eq("organization_id", org.id);
+  if (error) redirect(`${CALLS}?error=failed#integrations`);
+  redirect(`${CALLS}?saved=webhook#integrations`);
+}
+

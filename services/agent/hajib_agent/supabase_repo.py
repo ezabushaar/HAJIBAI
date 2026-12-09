@@ -157,6 +157,7 @@ class SupabaseRepository:
             persona=str(r.get("persona") or "front_desk"),
             speaking_speed=str(r.get("speaking_speed") or "normal"),
             style_examples=str(r.get("style_examples") or ""),
+            webhook_url=str(r.get("webhook_url") or ""),
         )
 
     def hours(self, organization_id: str) -> list[HoursWindow]:
@@ -300,10 +301,34 @@ class SupabaseRepository:
         rows = sorted(self._get("call_reasons", organization_id), key=lambda r: (int(r.get("position") or 0), str(r.get("title"))))
         return [CallReason(str(r["title"]), str(r["instructions"])) for r in rows]
 
+    def caller_name(self, organization_id: str, caller_e164: str | None) -> str:
+        if not caller_e164:
+            return ""
+        rows = self._get("callers", organization_id, e164=caller_e164)
+        return str(rows[0].get("name") or "") if rows else ""
+
+    def record_caller(self, organization_id: str, caller_e164: str | None, name: str = "") -> None:
+        if not organization_id or not caller_e164:
+            return
+        self._send(
+            "POST",
+            f"{self._base}/rpc/record_caller",
+            self._headers,
+            json.dumps({"p_org": organization_id, "p_e164": caller_e164[:32], "p_name": (name or "")[:120]}).encode(),
+        )
+
     def save_call_details(
-        self, organization_id: str, call_id: str, transcript: list[dict] | None, summary: str | None, ended_reason: str
+        self,
+        organization_id: str,
+        call_id: str,
+        transcript: list[dict] | None,
+        summary: str | None,
+        ended_reason: str,
+        tags: list[str] | None = None,
     ) -> None:
         patch: dict = {"ended_reason": ended_reason[:40]}
+        if tags:
+            patch["tags"] = tags
         if transcript is not None:
             patch["transcript"] = transcript
         if summary:

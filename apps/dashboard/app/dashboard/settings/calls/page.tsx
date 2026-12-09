@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { addCallReason, blockNumber, removeCallReason, saveCallHandling, unblockNumber } from "@/app/actions/settings";
+import { addCallReason, blockNumber, removeCallReason, saveCallHandling, saveWebhook, unblockNumber } from "@/app/actions/settings";
 import { FormError, SavedNote } from "@/components/notice";
 import { Section } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
@@ -17,7 +17,7 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
   const [cfg, blocked, reasons] = await Promise.all([
     supabase
       .from("receptionist_configs")
-      .select("transcripts_enabled, silence_seconds, max_call_minutes, goodbye, after_hours_greeting")
+      .select("transcripts_enabled, silence_seconds, max_call_minutes, goodbye, after_hours_greeting, webhook_url")
       .maybeSingle(),
     supabase.from("blocked_numbers").select("id, e164, note").order("created_at", { ascending: false }),
     supabase.from("call_reasons").select("id, title, instructions").order("position"),
@@ -163,6 +163,19 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
               <input id="block-note" name="note" dir="auto" maxLength={120} placeholder="Spam" className={`${input} mt-1`} />
             </div>
             <SubmitButton className={btnQuiet} pendingText="Blocking...">Block</SubmitButton>
+          </form>
+        ) : null}
+      </Section>
+
+      <Section id="integrations" title="Send calls to Zapier, Make or your own system" intro="After each call, a summary is sent to this web address: caller, length, tags, ended reason and the summary.">
+        {canEdit && c ? (
+          <form action={saveWebhook} className="flex max-w-2xl flex-wrap items-end gap-3">
+            <div className="min-w-72 flex-1">
+              <label htmlFor="webhook" className={label}>Web address (https)</label>
+              <input id="webhook" name="webhook_url" type="url" inputMode="url" maxLength={500} defaultValue={c.webhook_url ?? ""} placeholder="https://hooks.zapier.com/hooks/catch/..." className={`${input} mt-1`} />
+              <p className="mt-1 text-xs text-slate">In Zapier, choose &quot;Webhooks by Zapier&quot;, then &quot;Catch Hook&quot;, and paste its address here. Leave empty to turn it off.</p>
+            </div>
+            <SubmitButton className={btnQuiet} pendingText="Saving...">Save</SubmitButton>
           </form>
         ) : null}
       </Section>

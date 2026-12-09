@@ -1,0 +1,77 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { removeCaller, saveCaller } from "@/app/actions/contacts";
+import { EmptyState, PageHeader } from "@/components/page";
+import { SubmitButton } from "@/components/submit-button";
+import { btnSmall, input, link, panel } from "@/components/ui";
+import { formatPhone } from "@/lib/core/phone";
+import { canManage, requireOrg } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Contacts" };
+
+// People who called. The receptionist remembers names and greets returning callers by name.
+export default async function Contacts({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const q = ((await searchParams).q ?? "").trim().slice(0, 60);
+  const { supabase, org } = await requireOrg();
+  const canEdit = canManage(org.role);
+  let query = supabase.from("callers").select("id, e164, name, notes, call_count, last_call_at").order("last_call_at", { ascending: false }).limit(300);
+  if (q) {
+    const safe = q.replace(/[%,()]/g, "");
+    query = query.or(`name.ilike.%${safe}%,e164.ilike.%${safe.replace(/\D/g, "") || safe}%`);
+  }
+  const { data } = await query;
+  const people = data ?? [];
+  return (
+    <section className="space-y-5">
+      <PageHeader title="Contacts">
+        Everyone who called. When a caller leaves their name, the receptionist remembers it and greets them by name next time.
+      </PageHeader>
+      <form className="flex max-w-md gap-2" role="search">
+        <label htmlFor="q" className="sr-only">Search contacts</label>
+        <input id="q" name="q" defaultValue={q} placeholder="Search by name or number" className={input} />
+      </form>
+      {!people.length ? (
+        <EmptyState title={q ? "No contacts match" : "No contacts yet"}>
+          {q ? "Try a different name or number." : "People appear here after they call your receptionist."}
+        </EmptyState>
+      ) : (
+        <ul className={`${panel} divide-y divide-neutral-200`}>
+          {people.map((p) => (
+            <li key={p.id} className="p-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <div className="font-medium" dir="auto">{p.name || "No name yet"}</div>
+                  <div className="font-mono text-sm tabular-nums text-neutral-600">{formatPhone(p.e164)}</div>
+                </div>
+                <div className="text-xs text-slate">
+                  {p.call_count} {p.call_count === 1 ? "call" : "calls"}
+                  {p.last_call_at ? `, last ${new Date(p.last_call_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}
+                  {" "}<Link href={`tel:${p.e164}`} className={link}>Call back</Link>
+                </div>
+              </div>
+              {canEdit ? (
+                <details className="mt-2">
+                  <summary className="cursor-pointer text-sm text-neutral-600">Edit</summary>
+                  <form action={saveCaller} className="mt-2 grid gap-2 sm:grid-cols-[14rem_1fr_auto]">
+                    <input type="hidden" name="id" value={p.id} />
+                    <label className="sr-only" htmlFor={`n-${p.id}`}>Name</label>
+                    <input id={`n-${p.id}`} name="name" dir="auto" maxLength={120} defaultValue={p.name} placeholder="Name" className={input} />
+                    <label className="sr-only" htmlFor={`t-${p.id}`}>Notes</label>
+                    <input id={`t-${p.id}`} name="notes" dir="auto" maxLength={1000} defaultValue={p.notes} placeholder="Notes for your team" className={input} />
+                    <SubmitButton className={btnSmall} pendingText="Saving...">Save</SubmitButton>
+                  </form>
+                  <form action={removeCaller} className="mt-2">
+                    <input type="hidden" name="id" value={p.id} />
+                    <button className="text-xs text-danger-text underline-offset-2 hover:underline">Remove contact</button>
+                  </form>
+                </details>
+              ) : p.notes ? (
+                <p className="mt-1 text-sm text-neutral-600" dir="auto">{p.notes}</p>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

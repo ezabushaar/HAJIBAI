@@ -17,6 +17,7 @@ export function Notice({ tone = "info", children }: { tone?: keyof typeof TONES;
 const ERRORS: Record<string, string> = {
   role: "Only an owner or admin of the organization can do that.",
   rate: "Too many attempts. Wait a few minutes, then try again.",
+  webhook: "Use a full https address, like the one Zapier or Make gives you.",
   limits: "Silence must be 10 to 300 seconds and the call length 2 to 60 minutes.",
   number: "That does not look like a phone number. Type it with the area code, or starting with +.",
   reason: "Give the call reason a name and say what to ask.",
@@ -61,6 +62,7 @@ const SAVED: Record<string, string> = {
   draft: "Saved as a draft. Callers do not hear it until you approve it.",
   voice: "Voice saved. The next call uses it.",
   persona: "Personality saved. The next call uses it.",
+  webhook: "Saved. Each call from now on is sent to this address.",
   about: "Description saved.",
   timezone: "Time zone saved.",
   handling: "Call handling saved.",

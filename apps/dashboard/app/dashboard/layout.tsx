@@ -17,6 +17,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     { href: "/dashboard", label: "Overview", icon: "home" },
     { href: "/dashboard/messages", label: "Messages", icon: "inbox", badge: unread.count ?? 0 },
     { href: "/dashboard/calls", label: "Calls", icon: "phone" },
+    { href: "/dashboard/contacts", label: "Contacts", icon: "people" },
     { href: "/dashboard/settings", label: "Receptionist", icon: "voice" },
     { href: "/dashboard/knowledge", label: "Knowledge", icon: "book" },
     { href: "/dashboard/number", label: "Phone number", icon: "hash" },
