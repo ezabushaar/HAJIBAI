@@ -35,6 +35,21 @@ def _require_env(name: str) -> str:
     return value
 
 
+def check_settings() -> None:
+    """Stop at start-up, loudly, when a required setting is missing or is plainly the wrong value.
+
+    Without this a wrong database key only shows up as callers hearing the "not set up" message.
+    """
+    if os.environ.get("HAJIB_DEMO_MODE") == "1":
+        return
+    for name in ("SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "HAJIB_STT_MODEL", "HAJIB_LLM_MODEL", "HAJIB_TTS_MODEL"):
+        _require_env(name)
+    if os.environ["SUPABASE_SERVICE_ROLE_KEY"].startswith("sb_publishable_"):
+        raise RuntimeError(
+            "SUPABASE_SERVICE_ROLE_KEY holds the publishable key. The agent needs the secret key (it starts with sb_secret_)."
+        )
+
+
 def load_repository() -> TenantRepository:
     if os.environ.get("HAJIB_DEMO_MODE") == "1":
         logger.warning("DEMO MODE: using in-memory fixture data, not real tenant data")
@@ -150,4 +165,5 @@ async def entrypoint(ctx: JobContext) -> None:
 
 
 if __name__ == "__main__":
+    check_settings()
     cli.run_app(server)

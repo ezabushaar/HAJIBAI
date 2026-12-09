@@ -79,6 +79,8 @@ jobs:
       - name: Create the agent on LiveKit Cloud (first run only)
         if: steps.go.outputs.mode == 'create'
         uses: livekit/deploy-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           OPERATION: create
           WORKING_DIRECTORY: services/agent
@@ -90,7 +92,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add services/agent/livekit.toml
-          git commit -m "Add LiveKit agent config"
+          if git diff --cached --quiet; then echo "livekit.toml is already committed"; else git commit -m "Add LiveKit agent config"; fi
           # Someone may have pushed while this ran. Losing this file would create a second agent next time.
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"

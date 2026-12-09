@@ -51,12 +51,16 @@ class SupabaseRepository:
     def __init__(self, base_url: str, service_key: str, transport: Transport | None = None) -> None:
         if not base_url.startswith("https://"):
             raise ValueError("Supabase URL must be https")
+        if service_key.startswith("sb_publishable_"):
+            # The publishable key is the public one. With it every read comes back empty, and every
+            # caller would hear "this line is not set up" with nothing in the logs to say why.
+            raise ValueError("This is the publishable key. The agent needs the secret key (it starts with sb_secret_).")
         self._base = base_url.rstrip("/") + "/rest/v1"
-        self._headers = {
-            "apikey": service_key,
-            "Authorization": f"Bearer {service_key}",
-            "Content-Type": "application/json",
-        }
+        self._headers = {"apikey": service_key, "Content-Type": "application/json"}
+        if not service_key.startswith("sb_"):
+            # The older service_role key is a token and is also sent as one. The newer secret keys
+            # (sb_secret_...) are not tokens and belong in the apikey header only.
+            self._headers["Authorization"] = f"Bearer {service_key}"
         self._send = transport or _urllib_transport
 
     # -- plumbing --------------------------------------------------------------------------

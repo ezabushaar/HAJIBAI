@@ -158,3 +158,21 @@ def test_service_key_only_in_headers_never_in_url(repo, api):
     for _, url, headers, _ in api.requests:
         assert "service-key-for-test" not in url
         assert headers["apikey"] == "service-key-for-test"
+
+
+# -- which key, sent how ------------------------------------------------------------------------
+def test_older_service_role_key_is_sent_as_a_token_too(api):
+    repo = SupabaseRepository("https://example.supabase.co", "eyJhbGciOi.legacy.jwt", api)
+    assert repo._headers["apikey"] == "eyJhbGciOi.legacy.jwt"
+    assert repo._headers["Authorization"] == "Bearer eyJhbGciOi.legacy.jwt"
+
+
+def test_new_secret_key_goes_in_the_apikey_header_only(api):
+    repo = SupabaseRepository("https://example.supabase.co", "sb_secret_example_value", api)
+    assert repo._headers["apikey"] == "sb_secret_example_value"
+    assert "Authorization" not in repo._headers
+
+
+def test_publishable_key_is_refused_with_a_clear_reason(api):
+    with pytest.raises(ValueError, match="publishable"):
+        SupabaseRepository("https://example.supabase.co", "sb_publishable_example_value", api)
