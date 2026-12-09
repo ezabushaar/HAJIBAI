@@ -41,6 +41,10 @@ export function config() {
     // deployed and a real test call was answered. Until then the dashboard says plainly that calls
     // are not answered yet, instead of calling an approved receptionist "live".
     voiceServiceLive: v("VOICE_SERVICE_LIVE") === "1",
+    // Live transfer to a person. The voice agent dials only with its own ALLOW_REAL_OUTBOUND switch
+    // and an outbound trunk. The owner sets this to 1 after a real test transfer worked; until then
+    // the dashboard says transfer is switched off.
+    transferLive: v("TRANSFER_LIVE") === "1",
     // Buying numbers spends the platform owner's money. It stays off until the owner sets this to 1.
     provisioningEnabled: v("PROVISIONING_ENABLED") === "1",
     maxPlatformNumbers: Number.isFinite(max) && max >= 0 ? Math.floor(max) : 5,
@@ -92,6 +96,7 @@ export function integrationStatus() {
     carrier: !!c.twilio,
     voicePlatform: !!c.livekit,
     voiceServiceLive: c.voiceServiceLive,
+    transferLive: c.transferLive,
     provisioningSwitch: c.provisioningEnabled,
     notifyEmail: !!c.smtp,
     notifySms: !!c.sms,

@@ -154,6 +154,19 @@ PHRASES: dict[str, dict[str, str]] = {
         "en": "Thank you for calling. Goodbye.",
         "ar": "شكراً لاتصالك. مع السلامة.",
     },
+    # Live transfer: said while a staff phone rings, and once someone answered.
+    "transfer_hold": {
+        "en": "Please hold while I try to connect you.",
+        "ar": "لحظة من فضلك، أحاول أوصلك الآن.",
+    },
+    "transfer_still_ringing": {
+        "en": "Still ringing. Thank you for holding.",
+        "ar": "ما زال يرن. شكراً على انتظارك.",
+    },
+    "transfer_connected": {
+        "en": "You are now connected. Goodbye from the receptionist.",
+        "ar": "تم توصيلك الآن. مع السلامة.",
+    },
 }
 
 

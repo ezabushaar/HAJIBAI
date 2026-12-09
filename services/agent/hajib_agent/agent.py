@@ -15,9 +15,10 @@ import time
 from datetime import date, datetime, timezone
 
 from livekit import api, rtc
-from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunContext, cli, function_tool
+from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunContext, StopResponse, cli, function_tool
 
 from .calls import SUMMARY_INSTRUCTIONS, Transcript, choose_greeting, goodbye_for
+from .dialer import NoCarrierDialer, dialer_from_env
 from .fixtures import DEMO_A_NUMBER, demo_repository
 from .hooks import call_payload, clean_tags, send_webhook
 from .lang import announce_language
@@ -136,7 +137,7 @@ def set_voice_language(tts: object, language: str) -> bool:
 
 
 class Receptionist(Agent):
-    def __init__(self, box: ToolBox, instructions: str, end_call=None, on_name=None) -> None:
+    def __init__(self, box: ToolBox, instructions: str, end_call=None, on_name=None, hand_over=None) -> None:
         super().__init__(instructions=instructions)
         self._box = box
         self._on_name = on_name  # (name) -> None: remembers the caller's name for next time
@@ -144,6 +145,7 @@ class Receptionist(Agent):
         self._voice_language: str | None = None
         self.language: str | None = None  # the language of the last thing said, "en" or "ar"
         self._end_call = end_call  # async (reason) -> None, set for live calls
+        self._hand_over = hand_over  # () -> None, set for live calls: the receptionist leaves the call
 
     def tts_node(self, text, model_settings):
         """Everything spoken passes through here: the greeting and every reply.
@@ -192,8 +194,22 @@ class Receptionist(Agent):
 
     @function_tool
     async def transfer_to_contact(self, context: RunContext, contact_id: str) -> str:
-        """Try to connect the caller to a contact returned by resolve_transfer. Reports the real outcome."""
-        return _speak(self._box.transfer_to_contact(contact_id))
+        """Try to connect the caller to a contact returned by resolve_transfer. Reports the real outcome. If it is not connected, tell the caller and offer to take a message."""
+        await context.wait_for_playout()
+        language = self.language
+
+        def hold_line(step: int) -> str:
+            return phrase("transfer_hold" if step == 0 else "transfer_still_ringing", language)
+
+        result = await self._box.transfer_to_contact(
+            contact_id, while_dialing=lambda: context.with_filler(hold_line, interval=10.0, max_steps=2)
+        )
+        if result.ok and result.data.get("outcome") == "connected" and self._hand_over is not None:
+            # The staff member is in the room with the caller. Say one line and leave; the model
+            # says nothing more.
+            self._hand_over()
+            raise StopResponse()
+        return _speak(result)
 
     @function_tool
     async def end_call(self, context: RunContext) -> str:
@@ -391,7 +407,14 @@ async def entrypoint(ctx: JobContext) -> None:
         await asyncio.sleep(60)
         await end_call("time_limit")
 
-    box = ToolBox(repo, resolved)
+    # Live transfer dials only with ALLOW_REAL_OUTBOUND=true and an outbound trunk. See dialer.py.
+    try:
+        dialer = dialer_from_env(ctx.api.sip, ctx.room.name)
+    except Exception:
+        logger.exception("transfer set-up failed, transfer stays off for this call")
+        dialer = NoCarrierDialer()
+    box = ToolBox(repo, resolved, dialer=dialer)
+    box.call_id = call_id
     reasons_for = getattr(repo, "call_reasons", None)
     reasons = []
     if reasons_for is not None:
@@ -440,8 +463,28 @@ async def entrypoint(ctx: JobContext) -> None:
     instructions += (
         "\n\nWhen it is clear, call tag_call: new_lead for a possible new customer, existing_customer, urgent, spam or wrong_number."
     )
-    agent = Receptionist(box, instructions, end_call=end_call, on_name=_remember_name)
-    agent_ref["agent"] = agent
+
+    async def _leave_for_staff() -> None:
+        try:
+            handle = session.say(phrase("transfer_connected", _language()), allow_interruptions=False)
+            await handle.wait_for_playout()
+        except Exception:
+            logger.exception("could not say the transfer line")
+        # Leave without deleting the room: the caller and the staff member stay connected.
+        ctx.shutdown(reason="transferred")
+
+    def hand_over() -> None:
+        if ended["done"]:
+            return
+        ended["done"] = True
+        ended["reason"] = "transferred"
+        task = limit_ref.get("task")
+        if task is not None:
+            task.cancel()
+        asyncio.create_task(_leave_for_staff())
+
+    limit_ref: dict = {}
+    agent = Receptionist(box, instructions, end_call=end_call, on_name=_remember_name, hand_over=hand_over)
     agent_ref["agent"] = agent
 
     # Repair: the caller spoke but no words came through. Ask once, briefly, in their language,
@@ -459,6 +502,7 @@ async def entrypoint(ctx: JobContext) -> None:
 
     await session.start(agent=agent, room=ctx.room, record=False)  # audio recording stays off
     limit_task = asyncio.create_task(_limit())
+    limit_ref["task"] = limit_task
     ctx.add_shutdown_callback(lambda: limit_task.cancel())
     await session.say(greeting)
 

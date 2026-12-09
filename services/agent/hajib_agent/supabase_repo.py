@@ -269,14 +269,27 @@ class SupabaseRepository:
     def record_transfer_attempt(self, attempt: TransferAttempt) -> None:
         if not attempt.organization_id:
             raise ValueError("organization_id is required")
-        self._post(
-            "transfer_attempts",
-            {"organization_id": attempt.organization_id, "contact_id": attempt.contact_id, "status": attempt.outcome},
-        )
+        row = {"organization_id": attempt.organization_id, "contact_id": attempt.contact_id, "status": attempt.outcome}
+        if attempt.call_id:
+            row["call_id"] = attempt.call_id
+        if not attempt.detail:
+            self._post("transfer_attempts", row)
+            return
+        try:
+            self._post("transfer_attempts", {**row, "detail": attempt.detail[:80]})
+        except Exception:
+            # A database from before migration 0013 has no detail column. The outcome still counts.
+            self._post("transfer_attempts", row)
 
     def transfer_attempts(self, organization_id: str) -> list[TransferAttempt]:
         return [
-            TransferAttempt(organization_id, str(r["contact_id"] or ""), r["status"])
+            TransferAttempt(
+                organization_id,
+                str(r["contact_id"] or ""),
+                r["status"],
+                call_id=str(r.get("call_id") or ""),
+                detail=str(r.get("detail") or ""),
+            )
             for r in self._get("transfer_attempts", organization_id)
         ]
 
