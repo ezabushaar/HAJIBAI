@@ -363,6 +363,10 @@ export async function saveSmart(formData: FormData) {
     changes = { team_call_from: tf, team_call_until: tu, ai_call_from: af, ai_call_until: au };
   }
   if (card === "orders") changes = { orders_enabled: on("orders_enabled"), order_instructions: String(formData.get("order_instructions") ?? "").trim().slice(0, 1500) };
+  if (card === "sound") {
+    const pick = String(formData.get("background_sound") ?? "off");
+    changes = { background_sound: ["off", "office", "busy"].includes(pick) ? pick : "off" };
+  }
   if (card === "prayer") changes = { prayer_city: text("prayer_city", 80), prayer_country: text("prayer_country", 80) };
   if (card === "revenue") {
     const dollars = Number(String(formData.get("job_value") ?? "").replace(/[$,\s]/g, ""));

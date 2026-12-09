@@ -29,6 +29,7 @@ class ReceptionistConfig:
     order_instructions: str = ""  # the owner's notes on taking orders (pickup only, lead time, ...)
     prayer_city: str = ""  # for masjids: city used to calculate daily prayer times
     prayer_country: str = ""
+    background_sound: str = "off"  # off, office or busy: a quiet room sound under the voice
 
 
 @dataclass(frozen=True)

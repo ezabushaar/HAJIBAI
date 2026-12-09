@@ -178,6 +178,7 @@ class SupabaseRepository:
             order_instructions=str(r.get("order_instructions") or ""),
             prayer_city=str(r.get("prayer_city") or ""),
             prayer_country=str(r.get("prayer_country") or ""),
+            background_sound=str(r.get("background_sound") or "off"),
         )
 
     def hours(self, organization_id: str) -> list[HoursWindow]:

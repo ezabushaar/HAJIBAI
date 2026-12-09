@@ -79,7 +79,8 @@ export default async function SmartFeatures({ searchParams }: { searchParams: Pr
   const canEdit = canManage(org.role);
   const { data: c } = await supabase
     .from("receptionist_configs")
-    .select("team_call_from, team_call_until, ai_call_from, ai_call_until, live_listen, morning_briefing, orders_enabled, order_instructions, prayer_city, prayer_country, job_value_cents, close_rate, persona")
+    // "*" so the page still opens before a new column's migration has run.
+    .select("*")
     .maybeSingle();
   const emails = integrationStatus().callEmails;
   if (!c) return <p className="text-sm text-neutral-600">{t("smart.setupFirst")}</p>;
@@ -174,6 +175,35 @@ export default async function SmartFeatures({ searchParams }: { searchParams: Pr
             <SubmitButton className={btnQuiet} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
           </form>
         ) : null}
+      </Card>
+
+      <Card
+        id="sound"
+        title={t("smart.sound.title")}
+        status={
+          c.background_sound && c.background_sound !== "off" ? (
+            <span className={pill.success}>{t(`smart.sound.${c.background_sound === "busy" ? "busy" : "office"}`)}</span>
+          ) : (
+            <span className={pill.idle}>{t("smart.sound.off")}</span>
+          )
+        }
+        intro={t("smart.sound.intro")}
+      >
+        {canEdit ? (
+          <form action={saveSmart} className="flex flex-wrap items-end gap-3">
+            <input type="hidden" name="card" value="sound" />
+            <div>
+              <label htmlFor="background_sound" className={label}>{t("smart.sound.label")}</label>
+              <select id="background_sound" name="background_sound" defaultValue={c.background_sound ?? "off"} className={`${input} mt-1 w-56`}>
+                <option value="off">{t("smart.sound.off")}</option>
+                <option value="office">{t("smart.sound.office")}</option>
+                <option value="busy">{t("smart.sound.busy")}</option>
+              </select>
+            </div>
+            <SubmitButton className={btnQuiet} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
+          </form>
+        ) : null}
+        <p className="mt-2 text-xs text-slate">{t("smart.sound.help")}</p>
       </Card>
 
       <Card

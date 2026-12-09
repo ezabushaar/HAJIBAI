@@ -19,6 +19,7 @@ from datetime import date, datetime, timezone
 from livekit import api, rtc
 from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunContext, StopResponse, cli, function_tool
 
+from .ambience import start_room_sound
 from .calls import SUMMARY_INSTRUCTIONS, Transcript, choose_greeting, goodbye_for
 from .dialer import NoCarrierDialer, dialer_from_env
 from .outbound import (
@@ -665,6 +666,9 @@ async def entrypoint(ctx: JobContext) -> None:
         asyncio.create_task(_hand_over())
 
     await session.start(agent=agent, room=ctx.room, record=False)  # audio recording stays off
+    room_sound = await start_room_sound(config.background_sound, ctx.room, session)
+    if room_sound is not None:
+        ctx.add_shutdown_callback(room_sound.aclose)
     limit_task = asyncio.create_task(_limit())
     limit_ref["task"] = limit_task
     ctx.add_shutdown_callback(lambda: limit_task.cancel())
