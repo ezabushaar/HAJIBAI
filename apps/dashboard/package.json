@@ -12,6 +12,10 @@
     "node": "22.x"
   },
   "dependencies": {
+    "@fontsource-variable/readex-pro": "^5.3.1",
+    "@fontsource/aref-ruqaa": "^5.3.1",
+    "@fontsource/kalam": "^5.3.1",
+    "@livekit/protocol": "^1.54.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "livekit-server-sdk": "^2.20.1",

@@ -1,0 +1,64 @@
+import Link from "next/link";
+import { btn, link, panel } from "@/components/ui";
+import { formatUs } from "@/lib/core/phone";
+import { loadSetup } from "@/lib/setup";
+import { requireOrg } from "@/lib/supabase/server";
+
+export default async function Overview() {
+  const { supabase } = await requireOrg();
+  const [setup, msgs, calls] = await Promise.all([
+    loadSetup(supabase),
+    supabase.from("messages").select("id, urgency", { count: "exact" }).eq("status", "new"),
+    supabase.from("calls").select("id", { count: "exact", head: true }),
+  ]);
+  const urgent = (msgs.data ?? []).filter((m) => m.urgency === "urgent").length;
+  const remaining = Object.values(setup.steps).filter((done) => !done).length;
+  return (
+    <div className="space-y-6">
+      {remaining ? (
+        <div className={`${panel} flex flex-wrap items-center justify-between gap-4 border-pen/40 p-5`}>
+          <div>
+            <h1 className="font-semibold">Setup is not finished</h1>
+            <p className="mt-1 text-sm text-ink-soft">
+              {remaining === 1 ? "One step is left" : `${remaining} steps are left`} before callers can reach your receptionist.
+            </p>
+          </div>
+          <Link href="/onboarding" className={btn}>Continue setup</Link>
+        </div>
+      ) : null}
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Stat label="New messages" value={String(msgs.count ?? 0)} note={urgent ? `${urgent} urgent` : "none urgent"} href="/dashboard/messages" />
+        <Stat label="Calls answered" value={String(calls.count ?? 0)} note="all time" href="/dashboard/calls" />
+        <Stat
+          label="Receptionist"
+          value={setup.config?.published ? "Live" : "Draft"}
+          note={setup.config?.published ? "callers hear the approved version" : "callers hear nothing yet"}
+          href="/dashboard/settings"
+        />
+        <Stat
+          label="Phone number"
+          value={setup.number ? formatUs(setup.number) : "None yet"}
+          note={setup.number ? "your Hajib line" : "choose one to take calls"}
+          href="/dashboard/number"
+          small
+        />
+      </section>
+      {setup.number ? (
+        <p className="text-sm text-ink-soft">
+          Callers reach Hajib on {formatUs(setup.number)}. To keep your current number, forward it to this line.{" "}
+          <Link href="/dashboard/number" className={link}>Phone number details</Link>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function Stat({ label, value, note, href, small }: { label: string; value: string; note: string; href: string; small?: boolean }) {
+  return (
+    <Link href={href} className={`${panel} block p-4 hover:border-ink-soft`}>
+      <div className="text-sm text-ink-soft">{label}</div>
+      <div className={`mt-1 font-semibold tracking-tight ${small ? "text-xl leading-9" : "text-3xl"}`}>{value}</div>
+      <div className="text-xs text-ink-soft">{note}</div>
+    </Link>
+  );
+}

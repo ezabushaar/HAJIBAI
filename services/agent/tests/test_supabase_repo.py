@@ -22,6 +22,8 @@ class FakePostgrest:
         self.requests.append((method, url, headers, body))
         parsed = urlparse(url)
         table = parsed.path.rsplit("/", 1)[-1]
+        if method == "PATCH":
+            return None
         if method == "POST":
             row = {"id": "11111111-0000-0000-0000-000000000001", **json.loads(body)}
             self.tables.setdefault(table, []).append(row)
@@ -79,10 +81,53 @@ def test_org_a_never_reads_org_b_rows(repo, api):
 def test_find_org_for_number_needs_an_active_org(repo, api):
     api.tables["phone_numbers"] = [{"e164": "+15550100001", "organization_id": ORG_A}]
     api.tables["organizations"] = [{"id": ORG_A, "status": "disabled"}]
+    api.tables["billing_accounts"] = [{"organization_id": ORG_A, "plan": "pilot", "status": "none"}]
     assert repo.find_org_for_number("+15550100001") is None
     api.tables["organizations"] = [{"id": ORG_A, "status": "active"}]
     assert repo.find_org_for_number("+15550100001") == ORG_A
     assert repo.find_org_for_number("+15550199999") is None
+
+
+@pytest.mark.parametrize(
+    ("plan", "status", "answered"),
+    [
+        ("pilot", "none", True),
+        ("standard", "active", True),
+        ("standard", "trialing", True),
+        ("standard", "past_due", True),
+        ("standard", "none", False),
+        ("standard", "incomplete", False),
+        ("standard", "unpaid", False),
+        ("standard", "canceled", False),
+        ("standard", "paused", False),
+    ],
+)
+def test_calls_are_answered_only_for_organizations_in_good_standing(repo, api, plan, status, answered):
+    api.tables["phone_numbers"] = [{"e164": "+15550100001", "organization_id": ORG_A}]
+    api.tables["organizations"] = [{"id": ORG_A, "status": "active"}]
+    api.tables["billing_accounts"] = [{"organization_id": ORG_A, "plan": plan, "status": status}]
+    assert repo.find_org_for_number("+15550100001") == (ORG_A if answered else None)
+
+
+def test_no_billing_row_means_no_service_and_another_orgs_row_does_not_count(repo, api):
+    api.tables["phone_numbers"] = [{"e164": "+15550100001", "organization_id": ORG_A}]
+    api.tables["organizations"] = [{"id": ORG_A, "status": "active"}]
+    api.tables["billing_accounts"] = [{"organization_id": ORG_B, "plan": "pilot", "status": "none"}]
+    assert repo.find_org_for_number("+15550100001") is None
+
+
+def test_finish_call_patches_only_that_call_in_that_organization(repo, api):
+    repo.finish_call(ORG_A, "call-1", 95, "completed")
+    method, url, _, body = api.requests[-1]
+    assert method == "PATCH"
+    assert f"organization_id=eq.{ORG_A}" in url and "id=eq.call-1" in url
+    sent = json.loads(body)
+    assert sent["duration_seconds"] == 95 and sent["outcome"] == "completed" and sent["ended_at"]
+    with pytest.raises(ValueError):
+        repo.finish_call("", "call-1", 1, "completed")
+    with pytest.raises(ValueError):
+        repo.finish_call(ORG_A, "", 1, "completed")
+
 
 
 def test_unpublished_config_is_not_returned(repo, api):

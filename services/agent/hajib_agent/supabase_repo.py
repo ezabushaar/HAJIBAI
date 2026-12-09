@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import urllib.parse
 import urllib.request
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timezone
 from typing import Callable
 
 from .models import (
@@ -23,6 +23,10 @@ from .models import (
     ScheduleException,
     TransferAttempt,
 )
+
+# Subscription states in which calls are still answered. past_due is a grace period while the
+# payment provider retries the card.
+SERVICE_OK_STATUSES = frozenset({"active", "trialing", "past_due"})
 
 # (method, url, headers, body bytes | None) -> parsed JSON
 Transport = Callable[[str, str, dict[str, str], bytes | None], object]
@@ -70,6 +74,12 @@ class SupabaseRepository:
         rows = self._send("POST", f"{self._base}/{table}", headers, json.dumps(row).encode())
         return list(rows or [])  # type: ignore[arg-type]
 
+    def _patch(self, table: str, organization_id: str, row_id: str, changes: dict) -> None:
+        if not organization_id or not row_id:
+            raise ValueError("organization_id and row id are required")
+        params = urllib.parse.urlencode({"id": f"eq.{row_id}", "organization_id": f"eq.{organization_id}"})
+        self._send("PATCH", f"{self._base}/{table}?{params}", self._headers, json.dumps(changes).encode())
+
     # -- routing by dialed number (the only query not scoped by organization) --------------
     def find_org_for_number(self, dialed_e164: str) -> str | None:
         params = urllib.parse.urlencode({"select": "organization_id", "e164": f"eq.{dialed_e164}"})
@@ -84,6 +94,14 @@ class SupabaseRepository:
             None,
         ) or []
         if not orgs or orgs[0]["status"] != "active":  # type: ignore[index]
+            return None
+        # Billing gate: staff-run pilot organizations are exempt, everyone else needs a subscription
+        # in good standing. No billing row means no service.
+        bills = self._get("billing_accounts", str(org_id))
+        if not bills:
+            return None
+        bill = bills[0]
+        if bill.get("plan") != "pilot" and bill.get("status") not in SERVICE_OK_STATUSES:
             return None
         return str(org_id)
 
@@ -215,3 +233,15 @@ class SupabaseRepository:
             {"organization_id": organization_id, "room_name": room_name, "dialed_e164": dialed_e164, "language": language},
         )
         return str(created[0]["id"]) if created else ""
+
+    def finish_call(self, organization_id: str, call_id: str, duration_seconds: int, outcome: str) -> None:
+        self._patch(
+            "calls",
+            organization_id,
+            call_id,
+            {
+                "ended_at": datetime.now(timezone.utc).isoformat(),
+                "duration_seconds": max(0, int(duration_seconds)),
+                "outcome": outcome,
+            },
+        )

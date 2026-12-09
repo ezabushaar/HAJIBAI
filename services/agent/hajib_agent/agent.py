@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import json
 import logging
+import asyncio
 import os
+import time
 from datetime import date
 
 from livekit import rtc
@@ -113,6 +115,28 @@ async def entrypoint(ctx: JobContext) -> None:
         await session.say(resolved.greeting)
         ctx.shutdown(reason="no_tenant_for_route")
         return
+
+    # Call log: best effort. A database hiccup must never break a live call.
+    started = time.monotonic()
+    call_id = ""
+    record_call = getattr(repo, "record_call", None)
+    finish_call = getattr(repo, "finish_call", None)
+    if record_call is not None:
+        try:
+            call_id = await asyncio.to_thread(record_call, resolved.organization_id, ctx.room.name, dialed)
+        except Exception:
+            logger.exception("could not record the start of the call")
+
+    async def _close_call_record() -> None:
+        if not call_id or finish_call is None:
+            return
+        try:
+            seconds = int(time.monotonic() - started)
+            await asyncio.to_thread(finish_call, resolved.organization_id, call_id, seconds, "completed")
+        except Exception:
+            logger.exception("could not record the end of the call")
+
+    ctx.add_shutdown_callback(_close_call_record)
 
     box = ToolBox(repo, resolved)
     agent = Receptionist(box, build_instructions(resolved.config))

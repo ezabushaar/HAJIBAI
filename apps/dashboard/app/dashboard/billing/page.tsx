@@ -1,0 +1,73 @@
+import type { Metadata } from "next";
+import { openPortal, startCheckout } from "@/app/actions/billing";
+import { FormError, Notice } from "@/components/notice";
+import { btn, btnQuiet, panel } from "@/components/ui";
+import { integrationStatus } from "@/lib/server/env";
+import { planPrice } from "@/lib/server/stripe";
+import { loadSetup } from "@/lib/setup";
+import { canManage, requireOrg } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Billing" };
+
+const STATUS_TEXT: Record<string, string> = {
+  none: "No subscription yet",
+  incomplete: "Payment not completed",
+  incomplete_expired: "Payment was not completed",
+  trialing: "Trial",
+  active: "Active",
+  past_due: "Payment is overdue",
+  unpaid: "Unpaid. Calls are not being answered.",
+  canceled: "Canceled. Calls are not being answered.",
+  paused: "Paused. Calls are not being answered.",
+};
+
+export default async function Billing({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const sp = await searchParams;
+  const { supabase, org } = await requireOrg();
+  const [setup, price] = await Promise.all([loadSetup(supabase), planPrice()]);
+  const billing = setup.billing;
+  const manager = canManage(org.role);
+  const ready = integrationStatus().billingReady;
+  return (
+    <section className="max-w-2xl space-y-4">
+      <h1 className="text-xl font-semibold tracking-tight">Billing</h1>
+      <FormError code={sp.error} />
+      {billing?.plan === "pilot" ? (
+        <Notice>Your organization is on the pilot plan. There is nothing to pay here.</Notice>
+      ) : (
+        <div className={`${panel} space-y-3 p-5`}>
+          <div>
+            <div className="text-sm text-ink-soft">Subscription</div>
+            <div className="mt-1 text-lg font-semibold">{STATUS_TEXT[billing?.status ?? "none"] ?? billing?.status}</div>
+          </div>
+          {price ? <p className="text-sm text-ink-soft">{price.productName ?? "Hajib receptionist"}: {price.amountLabel} per {price.interval}.</p> : null}
+          {billing?.current_period_end ? (
+            <p className="text-sm text-ink-soft">
+              {billing.cancel_at_period_end ? "Ends on" : "Renews on"}{" "}
+              {new Date(billing.current_period_end).toLocaleDateString("en-US", { dateStyle: "long" })}.
+            </p>
+          ) : null}
+          {billing?.status === "past_due" ? (
+            <Notice tone="warn">The last payment did not go through. Update your card to keep your line answered.</Notice>
+          ) : null}
+          {!manager ? <p className="text-sm text-ink-soft">Only an owner or admin can change billing.</p> : null}
+          {manager && setup.needsCheckout ? (
+            ready ? (
+              <form action={startCheckout}>
+                <input type="hidden" name="from" value="billing" />
+                <button className={btn}>Subscribe</button>
+              </form>
+            ) : (
+              <Notice>Billing is not open yet. Nothing is charged until it is.</Notice>
+            )
+          ) : null}
+          {manager && billing?.stripe_customer_id ? (
+            <form action={openPortal}>
+              <button className={btnQuiet}>Manage card, invoices and cancellation</button>
+            </form>
+          ) : null}
+        </div>
+      )}
+    </section>
+  );
+}

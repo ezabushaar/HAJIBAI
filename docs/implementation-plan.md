@@ -93,3 +93,15 @@ Known gaps: no session-refresh proxy yet (sessions end after about an hour), acc
 - Vercel project hajibai-dashboard (root apps/dashboard) deploys from branch week1-tenant-api, state READY. It has Vercel login protection on, so only team members can open it. Uses the Supabase URL and the publishable key. The service key is NOT in this project.
 - Sign-in will not work yet: Supabase Auth needs the site URL and redirect URL (https://hajibai-dashboard.vercel.app/auth/callback) added, and a user plus organization membership must be created by staff.
 - Voice agent still not run: needs the LiveKit key secret and the agent environment (STT, LLM and TTS model names, Supabase URL and service key).
+
+## Self-serve SaaS layer (2026-12-08, night)
+
+Built and tested locally. See `docs/GO_LIVE.md` for the switches and the owner steps.
+
+- `supabase/migrations/0003_saas.sql`: `create_organization()` for self-serve signup (one organization per account), billing state, number orders with a one-live-order rule, audit trail, Stripe event log, per-user rate limits. Browsers still cannot write organizations, memberships, phone numbers or billing.
+- `apps/dashboard/lib/core`: pure, tested logic for number provisioning (buy on Twilio, wire to LiveKit, attach, resume after a failure), Twilio requests, Stripe subscription sync, greeting rules.
+- `apps/dashboard`: public landing page in English and Arabic, signup, onboarding, dashboard under `/dashboard` with hours editing, phone number and billing pages, `/admin` status for the platform owner, Stripe webhook, session-refresh proxy, security headers. The service key is now used by the website, server side only, for the webhook, provisioning and `/admin`.
+- Voice agent: refuses organizations that are not in good billing standing, records call start and end, non-root Dockerfile with test model defaults, deploy by GitHub workflow.
+- Tests: 113 TypeScript tests (root `npm test`) and 46 Python tests. Signed-in pages were rendered against a local stand-in for Supabase and reviewed by screenshot.
+
+Not verified: anything against the real Stripe, Twilio number API or LiveKit SIP API, and no live call.

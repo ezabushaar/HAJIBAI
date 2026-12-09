@@ -1,0 +1,39 @@
+const TONES = {
+  ok: "border-ok/30 bg-ok/5 text-ok",
+  warn: "border-warn/30 bg-warn/5 text-warn",
+  bad: "border-bad/30 bg-bad/5 text-bad",
+  info: "border-rule bg-sheet text-ink",
+} as const;
+
+export function Notice({ tone = "info", children }: { tone?: keyof typeof TONES; children: React.ReactNode }) {
+  return (
+    <div role={tone === "bad" ? "alert" : "status"} className={`rounded-md border p-3 text-sm ${TONES[tone]}`}>
+      {children}
+    </div>
+  );
+}
+
+// One place for every message a form can send back through the address bar.
+const ERRORS: Record<string, string> = {
+  role: "Only an owner or admin of the organization can do that.",
+  rate: "Too many attempts. Wait a few minutes, then try again.",
+  input: "Check the name and time zone, then try again.",
+  exists: "This account already belongs to an organization.",
+  failed: "That did not save. Try again.",
+  greeting: "The greeting must be a full sentence and tell callers they are speaking with an AI assistant.",
+  hours: "Check the day and times. Opening must be before closing.",
+  billing_closed: "Billing is not open yet. You have not been charged.",
+  disabled: "Number setup is not open yet. Please check back soon.",
+  invalid_number: "That is not a US local number we can set up.",
+  billing: "An active subscription is needed before choosing a number.",
+  has_number: "This organization already has a phone number.",
+  platform_limit: "We cannot add more numbers right now. Our team has been told.",
+  carrier_failed: "That number could not be reserved. Nothing was charged for it. Please pick another.",
+  wiring_pending: "Your number is reserved and we are finishing the connection. Try again in a minute.",
+  unexpected: "Something went wrong on our side. If a number was reserved it will show here. Try again in a minute.",
+};
+
+export function FormError({ code }: { code?: string }) {
+  if (!code) return null;
+  return <Notice tone="bad">{ERRORS[code] ?? ERRORS.failed}</Notice>;
+}
