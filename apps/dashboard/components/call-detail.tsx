@@ -13,6 +13,8 @@ export const ENDED: Record<string, string> = {
   receptionist_ended: "Ended by the receptionist",
   silence: "Ended after silence",
   time_limit: "Reached the time limit",
+  taken_over: "Taken over by your team",
+  transferred: "Transferred to staff",
 };
 
 export type CallSummary = {
@@ -121,7 +123,7 @@ export function TagChips({ tags, locale = "en" }: { tags?: string[] | null; loca
         <span
           key={tag}
           className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${
-            tag === "urgent" ? "border-transparent bg-danger-subtle text-danger-text" : tag === "new_lead" ? "border-transparent bg-success-subtle text-success-text" : tag === "spam" || tag === "wrong_number" ? "border-transparent bg-neutral-100 text-neutral-600" : "border-transparent bg-info-subtle text-info-text"
+            tag === "urgent" || tag === "complaint" ? "border-transparent bg-danger-subtle text-danger-text" : tag === "order" ? "border-transparent bg-teal-50 text-teal-800" : tag === "new_lead" ? "border-transparent bg-success-subtle text-success-text" : tag === "spam" || tag === "wrong_number" ? "border-transparent bg-neutral-100 text-neutral-600" : "border-transparent bg-info-subtle text-info-text"
           }`}
         >
           {tagText(tag, t)}

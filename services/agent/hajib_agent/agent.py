@@ -12,6 +12,7 @@ import json
 import logging
 import asyncio
 import os
+import re
 import time
 from datetime import date, datetime, timezone
 
@@ -31,6 +32,7 @@ from .tenant import Fallback, call_test_number, resolve_tenant, resolve_test_ten
 from .tools import ToolBox
 from .usage import apply_usage, check_usage
 from .personas import speed_options
+from .prayer import prayer_times
 from .voices import is_default, language_code, voice_for
 
 logger = logging.getLogger("hajib.agent")
@@ -139,9 +141,10 @@ def set_voice_language(tts: object, language: str) -> bool:
 
 
 class Receptionist(Agent):
-    def __init__(self, box: ToolBox, instructions: str, end_call=None, on_name=None, hand_over=None) -> None:
+    def __init__(self, box: ToolBox, instructions: str, end_call=None, on_name=None, hand_over=None, config=None) -> None:
         super().__init__(instructions=instructions)
         self._box = box
+        self._config = config
         self._on_name = on_name  # (name) -> None: remembers the caller's name for next time
         self.tags: set[str] = set()
         self._voice_language: str | None = None
@@ -236,11 +239,53 @@ class Receptionist(Agent):
         return _speak(result)
 
     @function_tool
+    async def take_order(self, context: RunContext, name: str, callback: str, items: str, notes: str) -> str:
+        """Save a phone order after the caller confirmed it. items lists each item with its quantity. notes holds pickup or delivery details and requests, or an empty string."""
+        if not (self._config and self._config.orders_enabled):
+            return _speak(ToolResult(ok=False, data={"reason": "orders_not_taken", "next": "take a message instead"}))
+        result = self._box.take_order(name, callback, items, notes)
+        if result.ok:
+            self.tags.add("order")
+            if self._on_name is not None:
+                self._on_name(name)
+        return _speak(result)
+
+    @function_tool
+    async def get_prayer_times(self, context: RunContext, on_date: str) -> str:
+        """Get the calculated prayer start times (adhan) for a date, given as YYYY-MM-DD, for the masjid's city."""
+        cfg = self._config
+        if not (cfg and cfg.prayer_city):
+            return _speak(ToolResult(ok=False, data={"reason": "not_set_up"}))
+        try:
+            on = date.fromisoformat(on_date)
+        except ValueError:
+            return _speak(ToolResult(ok=False, data={"reason": "invalid_date"}))
+        times = await asyncio.to_thread(prayer_times, cfg.prayer_city, cfg.prayer_country, on)
+        if not times:
+            return _speak(ToolResult(ok=False, data={"reason": "not_available", "next": "say you are not sure and offer a message"}))
+        return _speak(ToolResult(ok=True, data={"date": on_date, "city": cfg.prayer_city, "adhan_times_24h": times}))
+
+    @function_tool
     async def tag_call(self, context: RunContext, tags: list[str]) -> str:
-        """Label this call for the owner. Use any of: new_lead (a possible new customer), existing_customer, urgent, spam, wrong_number."""
+        """Label this call for the owner. Use any of: new_lead (a possible new customer), existing_customer, urgent, complaint (upset caller or complaint), order, spam, wrong_number."""
         kept = clean_tags(tags)
         self.tags.update(kept)
         return _speak(ToolResult(ok=bool(kept), data={"tags": sorted(self.tags)}))
+
+
+_AI_WORDS_EN = {"ai", "assistant", "virtual", "automated", "artificial", "bot"}
+_AI_WORDS_AR = ("آلي", "ذكاء", "مساعد", "الآلي")
+
+
+def _says_ai(text: str) -> bool:
+    """Does the owner's greeting already tell callers they are talking to an AI?"""
+    words = set(re.sub(r"[^a-z\u0600-\u06ff]+", " ", text.lower().replace("a.i.", "ai")).split())
+    return bool(words & _AI_WORDS_EN) or any(w in text for w in _AI_WORDS_AR)
+
+
+def _is_arabic(text: str) -> bool:
+    letters = [c for c in text if c.isalpha()]
+    return bool(letters) and sum("\u0600" <= c <= "\u06ff" for c in letters) / len(letters) > 0.4
 
 
 @server.rtc_session(agent_name="hajib-receptionist")
@@ -450,6 +495,11 @@ async def entrypoint(ctx: JobContext) -> None:
             greeting = choose_greeting(config, windows, exceptions, datetime.now(timezone.utc))
     except Exception:
         logger.exception("could not choose the greeting, using the usual one")
+    # Honest from the first sentence: if the owner's greeting does not say it is an AI, add it.
+    if not _says_ai(greeting):
+        greeting = f"{greeting} {phrase('ai_intro', 'ar' if _is_arabic(greeting) else 'en')}"
+    if config.live_listen and not web_test:
+        greeting = f"{greeting} {phrase('monitored', 'ar' if _is_arabic(greeting) else 'en')}"
     if config.transcripts_enabled:
         greeting = f"{greeting} This call is transcribed."
 
@@ -487,7 +537,7 @@ async def entrypoint(ctx: JobContext) -> None:
             "Use the name warmly once, for example after they say what they need. If they say it is someone else, drop it."
         )
     instructions += (
-        "\n\nWhen it is clear, call tag_call: new_lead for a possible new customer, existing_customer, urgent, spam or wrong_number."
+        "\n\nWhen it is clear, call tag_call: new_lead for a possible new customer, existing_customer, urgent, complaint for an upset caller, spam or wrong_number."
     )
 
     async def _leave_for_staff() -> None:
@@ -510,7 +560,7 @@ async def entrypoint(ctx: JobContext) -> None:
         asyncio.create_task(_leave_for_staff())
 
     limit_ref: dict = {}
-    agent = Receptionist(box, instructions, end_call=end_call, on_name=_remember_name, hand_over=hand_over)
+    agent = Receptionist(box, instructions, end_call=end_call, on_name=_remember_name, hand_over=hand_over, config=config)
     agent_ref["agent"] = agent
 
     # Repair: the caller spoke but no words came through. Ask once, briefly, in their language,
@@ -525,6 +575,30 @@ async def entrypoint(ctx: JobContext) -> None:
             session.say(phrase("repeat", _language()))
         except Exception:
             logger.exception("could not ask the caller to repeat")
+
+    # Take-over: when the owner joins from the dashboard to take the call, say so and step out.
+    # Only the website can issue a "takeover-" pass, and only to the organization's owners and admins.
+    @ctx.room.on("participant_connected")
+    def _owner_joined(p: rtc.RemoteParticipant) -> None:
+        if not p.identity.startswith("takeover-") or ended["done"] or not config.live_listen:
+            return
+
+        # Marked at once, so a live transfer or the time limit cannot start at the same moment.
+        ended["done"] = True
+        ended["reason"] = "taken_over"
+        task = limit_ref.get("task")
+        if task is not None:
+            task.cancel()
+
+        async def _hand_over() -> None:
+            try:
+                session.interrupt()
+                await session.say(phrase("handover", _language()), allow_interruptions=False).wait_for_playout()
+            except Exception:
+                logger.exception("could not say the handover line")
+            ctx.shutdown(reason="taken_over")
+
+        asyncio.create_task(_hand_over())
 
     await session.start(agent=agent, room=ctx.room, record=False)  # audio recording stays off
     limit_task = asyncio.create_task(_limit())

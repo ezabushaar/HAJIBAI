@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { endedText, lengthOf, when, type CallSummary } from "@/components/call-detail";
+import { LiveCall } from "@/components/live-call";
 import { TestCall } from "@/components/test-call";
 import { btn, link, panel, pill, segment, segmentItem } from "@/components/ui";
 import { callBuckets, callStats, clock, parsePeriod, periodStart, PERIODS, type CallRow } from "@/lib/core/analytics";
+import { callbackScore, healthScore, money, revenueEstimate } from "@/lib/core/insights";
 import { formatPhone } from "@/lib/core/phone";
 import { dateLocale, ltr, type MessageKey } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
 import { integrationStatus } from "@/lib/server/env";
 import { loadSetup } from "@/lib/setup";
-import { requireOrg } from "@/lib/supabase/server";
+import { canManage, requireOrg } from "@/lib/supabase/server";
 import { UsageNotice } from "@/components/usage";
 import { loadUsage } from "@/lib/usage";
 
@@ -42,6 +44,22 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     supabase.from("calls").select("id, caller_e164, started_at, duration_seconds, ended_reason, summary").order("started_at", { ascending: false }).limit(6),
     loadUsage(supabase, org.id),
   ]);
+  const monthAgo = new Date(Date.now() - 30 * 86_400_000).toISOString();
+  const [extras, leadCalls, recentMsgs, hoursCount, approvedCount, reasonsCount, liveCalls] = await Promise.all([
+    supabase.from("receptionist_configs").select("job_value_cents, close_rate, live_listen, about").maybeSingle(),
+    supabase.from("calls").select("id", { count: "exact", head: true }).gte("started_at", since).contains("tags", ["new_lead"]),
+    supabase.from("messages").select("created_at, done_at, status").gte("created_at", monthAgo).limit(1000),
+    supabase.from("hours_windows").select("id", { count: "exact", head: true }),
+    supabase.from("knowledge_items").select("id", { count: "exact", head: true }).eq("approved", true),
+    supabase.from("call_reasons").select("id", { count: "exact", head: true }),
+    supabase
+      .from("calls")
+      .select("id, caller_e164, started_at")
+      .is("duration_seconds", null)
+      .gte("started_at", new Date(Date.now() - 90 * 60_000).toISOString())
+      .order("started_at", { ascending: false })
+      .limit(5),
+  ]);
   const rows = (recent.data ?? []) as CallRow[];
   const stats = callStats(rows);
   const timeZone = setup.config?.timezone || "UTC";
@@ -56,6 +74,26 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const { data: known } = numbers.length ? await supabase.from("callers").select("e164, name").in("e164", numbers) : { data: [] };
   const names = new Map((known ?? []).filter((k) => k.name).map((k) => [k.e164 as string, k.name as string]));
   const messages = todo.data ?? [];
+  const x = extras.data;
+  const leads = leadCalls.count ?? 0;
+  const estimate = revenueEstimate(leads, x?.job_value_cents ?? 0, x?.close_rate ?? 0);
+  const callbacks = callbackScore(recentMsgs.data ?? []);
+  const health = healthScore({
+    greeting: !!setup.config?.greeting,
+    published: !!setup.config?.published,
+    hours: hoursCount.count ?? 0,
+    approvedKnowledge: approvedCount.count ?? 0,
+    openGaps: gaps.count ?? 0,
+    callReasons: reasonsCount.count ?? 0,
+    about: !!x?.about,
+    overdue: callbacks.overdue,
+    hangUpShare: stats.total >= 10 ? stats.hangUps / stats.total : null,
+  });
+  const live = x?.live_listen ? (liveCalls.data ?? []) : [];
+  const periodName = t.maybe(`period.${period}`) ?? PERIODS.find(([k]) => k === period)?.[1] ?? "7 days";
+  const leadsText = (n: number) => t(n === 1 ? "home.leads.one" : "home.leads.other", { n });
+  const fixText = (i: { key: string; fix: string; count?: number }) =>
+    (i.count != null ? t.maybe(`health.fix.${i.key}.${i.count === 1 ? "one" : "other"}`, { n: i.count }) : t.maybe(`health.fix.${i.key}`)) ?? i.fix;
   const newCount = todo.count ?? 0;
 
   const steps = [
@@ -125,6 +163,60 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             ))}
           </div>
         </div>
+      </section>
+
+      {live.length ? (
+        <section aria-labelledby="live-title" className={`${panel} border-teal-200 p-5`}>
+          <h2 id="live-title" className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.015em]">
+            <span aria-hidden className="hj-pulse h-2.5 w-2.5 rounded-full bg-teal-500" />
+            {t("home.live.title")}
+          </h2>
+          <ul className="mt-3 space-y-3">
+            {live.map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center justify-between gap-3">
+                <span className="flex items-center gap-3">
+                  <Avatar name={c.caller_e164 ? names.get(c.caller_e164) : undefined} seed={c.caller_e164} size="sm" />
+                  <span className="text-sm font-medium" dir="auto">{c.caller_e164 ? names.get(c.caller_e164) ?? ltr(formatPhone(c.caller_e164)) : t("common.unknownCaller")}</span>
+                  <span className="text-xs text-slate">{t("home.live.since", { time: new Date(c.started_at).toLocaleTimeString(dateLocale(locale), { hour: "numeric", minute: "2-digit", timeZone }) })}</span>
+                </span>
+                <LiveCall callId={c.id} canTakeOver={canManage(org.role)} locale={locale} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section aria-label={t("home.results")} className="grid gap-4 sm:grid-cols-3">
+        <Link href="/dashboard/settings/smart#revenue" className={`${panel} block p-5 transition-colors hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-teal-600`}>
+          <div className="text-xs font-medium text-slate">{t("home.earned", { period: periodName })}</div>
+          {estimate != null ? (
+            <>
+              <div className="mt-1 font-mono text-[1.75rem] font-medium tabular-nums tracking-[-0.02em]">{money(estimate)}</div>
+              <div className="text-xs text-slate">{t("home.estimate", { leads: leadsText(leads), rate: x?.close_rate ?? 0, value: ltr(money(x?.job_value_cents ?? 0)) })}</div>
+            </>
+          ) : (
+            <>
+              <div className="mt-1 font-mono text-[1.75rem] font-medium tabular-nums">{leadsText(leads)}</div>
+              <div className="text-xs text-teal-700 underline underline-offset-2">{t("home.addSale")}</div>
+            </>
+          )}
+        </Link>
+        <Link href="/dashboard/messages" className={`${panel} block p-5 transition-colors hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-teal-600`}>
+          <div className="text-xs font-medium text-slate">{t("home.calledBack")}</div>
+          <div className="mt-1 font-mono text-[1.75rem] font-medium tabular-nums tracking-[-0.02em]">{callbacks.percent == null ? t("home.noData") : `${callbacks.percent}%`}</div>
+          <div className={`text-xs ${callbacks.overdue ? "font-medium text-danger-text" : "text-slate"}`}>
+            {callbacks.overdue ? t("home.waitingOverDay", { n: callbacks.overdue }) : t("home.nobodyWaiting")}
+          </div>
+        </Link>
+        <Link href="#health" className={`${panel} block p-5 transition-colors hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-teal-600`}>
+          <div className="text-xs font-medium text-slate">{t("home.healthScore")}</div>
+          <div className="mt-1 flex items-baseline gap-1 font-mono text-[1.75rem] font-medium tabular-nums tracking-[-0.02em]">
+            {health.score}<span className="text-sm text-slate">/100</span>
+          </div>
+          <div className="mt-1 h-1.5 rounded-full bg-neutral-100">
+            <div className={`h-1.5 rounded-full ${health.score >= 80 ? "bg-teal-500" : health.score >= 50 ? "bg-warning" : "bg-danger"}`} style={{ width: `${health.score}%` }} />
+          </div>
+        </Link>
       </section>
 
       {remaining ? (
@@ -296,6 +388,23 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           )}
         </section>
       </div>
+
+      {health.todo.length ? (
+        <section id="health" aria-labelledby="health-title" className={`${panel} scroll-mt-20 p-5 sm:p-6`}>
+          <h2 id="health-title" className="text-[17px] font-semibold tracking-[-0.015em]">{t("home.health.title")}</h2>
+          <p className="mt-0.5 text-sm text-neutral-600">{t("home.health.intro")}</p>
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+            {health.todo.map((i) => (
+              <li key={i.key}>
+                <Link href={i.href} className="flex items-center justify-between gap-3 rounded-lg border border-neutral-200 px-4 py-3 text-sm transition-colors hover:border-neutral-300 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-teal-600">
+                  <span>{fixText(i)}</span>
+                  <span className="shrink-0 font-mono text-xs text-slate">+{i.weight}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

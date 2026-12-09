@@ -15,7 +15,8 @@ The signed-in dashboard (`apps/dashboard/app/dashboard`) can be shown in Arabic,
   (greeting and voice, hours, call handling with the Zapier web address, staff with live transfer,
   notifications, team and invitations), plus the invitation page, form errors and "saved" notes, the
   usage notice, the trial card and the error page. The browser test call ("Talk to it now") and the
-  "Email after each call" setting are translated too. The Arabic is Modern Standard Arabic
+  "Email after each call" setting are translated too, as are the Smart features page, live listen and
+  take-over, the results and health cards on home, and the order and "waiting over a day" badges. The Arabic is Modern Standard Arabic
   and uses the same terms as the Arabic public site (`/ar`): موظف الاستقبال, اعتماد, رسالة, معاودة الاتصال.
 - What customers typed is never translated. Business names, messages, transcripts, answers and notes keep
   `dir="auto"`, so English text inside the Arabic dashboard still reads left to right.

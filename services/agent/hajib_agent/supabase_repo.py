@@ -172,6 +172,11 @@ class SupabaseRepository:
             speaking_speed=str(r.get("speaking_speed") or "normal"),
             style_examples=str(r.get("style_examples") or ""),
             webhook_url=str(r.get("webhook_url") or ""),
+            live_listen=bool(r.get("live_listen") or False),
+            orders_enabled=bool(r.get("orders_enabled") or False),
+            order_instructions=str(r.get("order_instructions") or ""),
+            prayer_city=str(r.get("prayer_city") or ""),
+            prayer_country=str(r.get("prayer_country") or ""),
         )
 
     def hours(self, organization_id: str) -> list[HoursWindow]:
@@ -249,6 +254,8 @@ class SupabaseRepository:
             "urgency": message.urgency,
             "status": message.state,
         }
+        if message.kind != "message":
+            row["kind"] = message.kind
         created = self._post("messages", row)
         message.id = str(created[0]["id"]) if created else message.id
         if self._on_message_saved is not None:

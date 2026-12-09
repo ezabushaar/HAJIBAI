@@ -269,7 +269,15 @@ class ToolBox:
             },
         )
 
-    def create_message(self, name: str, callback: str, summary: str, urgency: str = "normal") -> ToolResult:
+    def take_order(self, name: str, callback: str, items: str, notes: str = "") -> ToolResult:
+        """Save a phone order for staff to confirm. Same checks as a message."""
+        items, notes = " ".join(items.split()), " ".join(notes.split())
+        if not items:
+            return ToolResult(ok=False, data={"reason": "no_items"})
+        body = f"Order: {items}" + (f". Notes: {notes}" if notes else "")
+        return self.create_message(name, callback, body[:MAX_TEXT], "normal", kind="order")
+
+    def create_message(self, name: str, callback: str, summary: str, urgency: str = "normal", kind: str = "message") -> ToolResult:
         name, callback, summary = name.strip(), ascii_digits(callback).strip(), summary.strip()
         if not name or not summary or len(name) > 200 or len(summary) > MAX_TEXT:
             return ToolResult(ok=False, data={"reason": "invalid"})
@@ -277,5 +285,6 @@ class ToolBox:
             return ToolResult(ok=False, data={"reason": "invalid_callback"})
         if urgency not in URGENCIES:
             return ToolResult(ok=False, data={"reason": "invalid_urgency"})
-        msg = Message(id="", organization_id=self._org, caller_name=name, callback=callback, summary=summary, urgency=urgency)
+        msg = Message(id="", organization_id=self._org, caller_name=name, callback=callback, summary=summary, urgency=urgency,
+                      kind=kind if kind in ("message", "order") else "message")
         return ToolResult(ok=True, data={"message_id": self._repo.save_message(msg)})
