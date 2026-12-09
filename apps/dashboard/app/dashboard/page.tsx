@@ -7,18 +7,21 @@ import { formatPhone } from "@/lib/core/phone";
 import { integrationStatus } from "@/lib/server/env";
 import { loadSetup } from "@/lib/setup";
 import { requireOrg } from "@/lib/supabase/server";
+import { UsageNotice } from "@/components/usage";
+import { loadUsage } from "@/lib/usage";
 
 export default async function Overview({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
   const period = parsePeriod((await searchParams).p);
   const since = periodStart(period);
   const { supabase, org } = await requireOrg();
-  const [setup, msgs, recent, taken, gaps, latest] = await Promise.all([
+  const [setup, msgs, recent, taken, gaps, latest, usage] = await Promise.all([
     loadSetup(supabase),
     supabase.from("messages").select("id, urgency", { count: "exact" }).eq("status", "new"),
     supabase.from("calls").select("started_at, duration_seconds").gte("started_at", since).order("started_at", { ascending: false }).limit(2000),
     supabase.from("messages").select("id", { count: "exact", head: true }).gte("created_at", since),
     supabase.from("knowledge_gaps").select("id", { count: "exact", head: true }).eq("status", "open"),
     supabase.from("calls").select("id, caller_e164, started_at, duration_seconds, ended_reason, summary").order("started_at", { ascending: false }).limit(5),
+    loadUsage(supabase, org.id),
   ]);
   const stats = callStats((recent.data ?? []) as CallRow[]);
   const urgent = (msgs.data ?? []).filter((m) => m.urgency === "urgent").length;
@@ -39,6 +42,8 @@ export default async function Overview({ searchParams }: { searchParams: Promise
             ? `Your receptionist is answering calls${setup.number ? ` on ${formatPhone(setup.number)}` : ""}.`
             : "Approved. Calls are not answered yet, because the phone service is not switched on."}
       </PageHeader>
+
+      <UsageNotice usage={usage} />
 
       {remaining ? (
         <div className={`${panel} border-carbon p-5`}>

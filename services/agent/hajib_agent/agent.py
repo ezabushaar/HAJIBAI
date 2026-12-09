@@ -19,13 +19,14 @@ from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunCont
 
 from .calls import SUMMARY_INSTRUCTIONS, Transcript, choose_greeting, goodbye_for
 from .fixtures import DEMO_A_NUMBER, demo_repository
-from .lang import announce_language
+from .lang import announce_language, text_language
 from .models import ToolResult
 from .prompt import build_instructions
 from .speech import MIN_UNHEARD_SPEECH, PHONE_TURN_HANDLING, TRANSCRIPTION_TIMEOUT, phrase, stt_keyterms
 from .repository import TenantRepository
 from .tenant import Fallback, resolve_tenant
 from .tools import ToolBox
+from .usage import apply_usage, check_usage
 from .personas import speed_options
 from .voices import is_default, language_code, voice_for
 
@@ -252,6 +253,10 @@ async def entrypoint(ctx: JobContext) -> None:
         return
 
     org = resolved.organization_id
+    # Included minutes: checked alongside the other start-up reads, never for longer than a moment.
+    # It fails open (see usage.py), so a slow database never leaves a caller unanswered.
+    usage_task = asyncio.create_task(check_usage(getattr(repo, "usage_check", None), org))
+    call_limit = {"minutes": config.max_call_minutes}
     started = time.monotonic()
     call_id = ""
     ended = {"reason": "caller_hung_up", "done": False}
@@ -348,7 +353,7 @@ async def entrypoint(ctx: JobContext) -> None:
 
     # Length limit: warn a minute before, then end.
     async def _limit() -> None:
-        total = config.max_call_minutes * 60
+        total = call_limit["minutes"] * 60
         await asyncio.sleep(max(0, total - 60))
         if not ended["done"]:
             try:
@@ -379,7 +384,17 @@ async def entrypoint(ctx: JobContext) -> None:
     if config.transcripts_enabled:
         greeting = f"{greeting} This call is transcribed."
 
-    agent = Receptionist(box, build_instructions(config, reasons), end_call=end_call)
+    # At the limit (and set to "limited"), the call is still answered: the greeting is followed by
+    # a line saying the line is limited, the receptionist offers to take a message, and the call
+    # is kept short.
+    usage = await usage_task
+    instructions, greeting, call_limit["minutes"] = apply_usage(
+        usage, build_instructions(config, reasons), greeting, config.max_call_minutes, text_language(greeting)
+    )
+    if usage.limited:
+        logger.info("included minutes used up: answering as a limited call")
+
+    agent = Receptionist(box, instructions, end_call=end_call)
     agent_ref["agent"] = agent
 
     # Repair: the caller spoke but no words came through. Ask once, briefly, in their language,

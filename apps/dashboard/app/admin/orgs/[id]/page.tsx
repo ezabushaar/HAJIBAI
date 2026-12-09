@@ -11,6 +11,8 @@ import { clock } from "@/lib/core/analytics";
 import { trialStatus } from "@/lib/core/billing";
 import { formatPhone } from "@/lib/core/phone";
 import { loadDaily, loadOrgDetail, requirePlatformAdmin } from "@/lib/server/admin";
+import { OrgUsageSection } from "@/components/admin/org-usage";
+import { loadOrgUsage } from "@/lib/server/admin-usage";
 
 export const metadata: Metadata = { title: "Organization" };
 export const dynamic = "force-dynamic";
@@ -47,6 +49,7 @@ const ACTIONS: Record<string, string> = {
   "admin.plan_changed": "Plan changed by staff",
   "admin.organization_suspended": "Suspended by staff",
   "admin.organization_reactivated": "Reactivated by staff",
+  "admin.usage_changed": "Minute cap changed by staff",
 };
 
 function Change({ detail }: { detail: Record<string, unknown> }) {
@@ -99,7 +102,7 @@ export default async function AdminOrg({
   const done = typeof sp.done === "string" ? DONE[sp.done] : undefined;
   const error = typeof sp.error === "string" ? (ERRORS[sp.error] ?? ERRORS.failed) : undefined;
 
-  const [res, dailyRes] = await Promise.all([loadOrgDetail(id), loadDaily(30, id)]);
+  const [res, dailyRes, usageRes] = await Promise.all([loadOrgDetail(id), loadDaily(30, id), loadOrgUsage(id)]);
   if (!res.ok) {
     return (
       <main className="space-y-4">
@@ -237,6 +240,8 @@ export default async function AdminOrg({
           </ul>
         </section>
       ) : null}
+
+      <OrgUsageSection res={usageRes} orgId={d.org.id} orgName={d.org.name} done={sp.usage_done} error={sp.usage_error} />
 
       <section id="actions" className="scroll-mt-6">
         <h2 className="text-lg font-semibold">Staff actions</h2>
