@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_VOICE, isVoice, VOICES } from "../apps/dashboard/lib/core/voices.js";
+import { DEFAULT_VOICE, groupOf, isVoice, VOICE_GROUPS, VOICES } from "../apps/dashboard/lib/core/voices.js";
 
 // The dashboard offers voices by short name and the voice agent turns the name into a real voice.
 // The two lists live in different languages, so this test is what keeps them the same.
@@ -32,5 +32,24 @@ describe("voices", () => {
       expect(voice.name.length).toBeGreaterThan(1);
       expect(voice.note.length).toBeGreaterThan(5);
     }
+  });
+
+  it("every voice sits in one tab, and no tab is empty", () => {
+    const tabs = VOICE_GROUPS.map((g) => g.key as string);
+    for (const voice of VOICES) expect(tabs).toContain(voice.group);
+    for (const tab of tabs) expect(VOICES.filter((v) => v.group === tab).length).toBeGreaterThan(0);
+  });
+
+  it("the Arabic tab holds the voices made for or set to Arabic", () => {
+    const arabic = VOICES.filter((v) => v.group === "arabic").map((v) => v.key).sort();
+    expect(arabic).toEqual(["ara", "hamza", "rex", "sumayya"]);
+    for (const voice of VOICES) if (/Arabic/.test(voice.note)) expect(voice.group).toBe("arabic");
+  });
+
+  it("the page opens on the tab that holds the saved voice", () => {
+    expect(groupOf("sumayya")).toBe("arabic");
+    expect(groupOf("ashley")).toBe("english");
+    expect(groupOf(null)).toBe(groupOf(DEFAULT_VOICE));
+    expect(groupOf("not-a-voice")).toBe(groupOf(DEFAULT_VOICE));
   });
 });
