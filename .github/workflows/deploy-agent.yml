@@ -13,6 +13,8 @@ on:
       - "services/agent/**"
       - "!services/agent/livekit.toml"
       - "!services/agent/tests/**"
+      - "!services/agent/scripts/**"
+      - "!services/agent/calltest/**"
       - "!services/agent/**/*.md"
 
 concurrency:
