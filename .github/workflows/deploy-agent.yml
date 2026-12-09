@@ -5,17 +5,11 @@ name: Deploy voice agent
 # Needs three repository secrets: LIVEKIT_API_KEY, LIVEKIT_API_SECRET, SUPABASE_SERVICE_ROLE_KEY.
 # The project address is not a secret, so it lives here. See services/agent/DEPLOY.md.
 
+# Started by hand only (Actions tab, or `gh workflow run deploy-agent.yml`), never on push:
+# a new version takes a minute or two to come up, and calls in that gap ring with no answer.
+# Deploy at a quiet hour.
 on:
   workflow_dispatch:
-  push:
-    branches: [week1-tenant-api]
-    paths:
-      - "services/agent/**"
-      - "!services/agent/livekit.toml"
-      - "!services/agent/tests/**"
-      - "!services/agent/scripts/**"
-      - "!services/agent/calltest/**"
-      - "!services/agent/**/*.md"
 
 concurrency:
   group: deploy-voice-agent

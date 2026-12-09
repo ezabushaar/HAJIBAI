@@ -20,6 +20,7 @@ from livekit import api, rtc
 from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunContext, StopResponse, cli, function_tool
 
 from .ambience import start_room_sound
+from .audio_in import room_options
 from .calls import SUMMARY_INSTRUCTIONS, Transcript, choose_greeting, goodbye_for
 from .dialer import NoCarrierDialer, dialer_from_env
 from .outbound import (
@@ -99,6 +100,41 @@ def tts_for(voice_name: str | None, speed: str | None = None):
     )
 
 
+# Back-up models for an outage at one provider: the call switches over instead of going silent.
+# A different provider on purpose. Set to "off" to have no back-up.
+DEFAULT_STT_BACKUP = "assemblyai/universal-streaming-multilingual"
+DEFAULT_LLM_BACKUP = "google/gemini-2.5-flash"
+
+
+def _backup(name: str, default: str, primary: str) -> str | None:
+    value = os.environ.get(name, default).strip()
+    if not value or value.lower() == "off" or value.split(":")[0] == primary.split(":")[0]:
+        return None
+    return value
+
+
+def stt_with_backup():
+    """The listening model, with a back-up from another provider run by LiveKit Inference."""
+    primary = _require_env("HAJIB_STT_MODEL")
+    backup = _backup("HAJIB_STT_BACKUP", DEFAULT_STT_BACKUP, primary)
+    if backup is None:
+        return primary
+    from livekit.agents import inference
+
+    return inference.STT(model=primary, fallback=[backup])
+
+
+def llm_with_backup():
+    """The thinking model; if it errors or stalls, the next reply comes from the back-up."""
+    primary = _require_env("HAJIB_LLM_MODEL")
+    backup = _backup("HAJIB_LLM_BACKUP", DEFAULT_LLM_BACKUP, primary)
+    if backup is None:
+        return primary
+    from livekit.agents import inference, llm
+
+    return llm.FallbackAdapter([inference.LLM(model=primary), inference.LLM(model=backup)], attempt_timeout=8.0)
+
+
 def session_options(config) -> dict:
     """Everything AgentSession is built with for one phone call. Argument names checked against 1.9.1.
 
@@ -106,8 +142,8 @@ def session_options(config) -> dict:
     speech-to-text as a word to expect, so it is heard right when the caller says it.
     """
     options = {
-        "stt": _require_env("HAJIB_STT_MODEL"),
-        "llm": _require_env("HAJIB_LLM_MODEL"),
+        "stt": stt_with_backup(),
+        "llm": llm_with_backup(),
         "tts": tts_for(None if config is None else config.voice, None if config is None else config.speaking_speed),
         "turn_handling": copy.deepcopy(PHONE_TURN_HANDLING),
         "transcription_timeout": TRANSCRIPTION_TIMEOUT,
@@ -118,6 +154,12 @@ def session_options(config) -> dict:
         if terms:
             options["stt_context_options"] = {"keyterms": terms}
     return options
+
+
+def _hearing() -> dict:
+    """Noise cancellation on the caller's audio, as session.start arguments."""
+    options = room_options()
+    return {} if options is None else {"room_options": options}
 
 
 def load_repository() -> TenantRepository:
@@ -409,7 +451,7 @@ async def entrypoint(ctx: JobContext) -> None:
     session = AgentSession(**session_options(config))
 
     if isinstance(resolved, Fallback):
-        await session.start(agent=Agent(instructions="Say the given sentence once, then stop."), room=ctx.room, record=False)
+        await session.start(agent=Agent(instructions="Say the given sentence once, then stop."), room=ctx.room, record=False, **_hearing())
         await session.say(resolved.greeting)
         ctx.shutdown(reason="no_tenant_for_route")
         return
@@ -665,7 +707,7 @@ async def entrypoint(ctx: JobContext) -> None:
 
         asyncio.create_task(_hand_over())
 
-    await session.start(agent=agent, room=ctx.room, record=False)  # audio recording stays off
+    await session.start(agent=agent, room=ctx.room, record=False, **_hearing())  # audio recording stays off
     room_sound = await start_room_sound(config.background_sound, ctx.room, session)
     if room_sound is not None:
         ctx.add_shutdown_callback(room_sound.aclose)
@@ -857,7 +899,7 @@ async def run_outbound(ctx: JobContext, job: OutboundJob) -> None:
     box.call_id = call_id
     agent = OutboundCaller(box, instructions, end_call=end_call, on_voicemail=on_voicemail, on_opt_out=on_opt_out, config=config)
     agent_ref["agent"] = agent
-    await session.start(agent=agent, room=ctx.room, record=False)  # audio recording stays off
+    await session.start(agent=agent, room=ctx.room, record=False, **_hearing())  # audio recording stays off
     limit_task = asyncio.create_task(_limit())
     ctx.add_shutdown_callback(lambda: limit_task.cancel())
     await session.say(opening)
