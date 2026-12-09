@@ -122,3 +122,20 @@ export async function attachToTrunk(
     TrunkSid: trunkSid,
   });
 }
+
+// What Twilio billed this account for a month, as its usage records. "ThisMonth" runs to now.
+export async function usageRecords(creds: TwilioCreds, fetchImpl: FetchLike, period: "ThisMonth" | "LastMonth") {
+  const json = await call(creds, fetchImpl, "GET", `/Usage/Records/${period}.json`, { PageSize: "1000" });
+  const list = Array.isArray(json.usage_records) ? (json.usage_records as Array<Record<string, unknown>>) : [];
+  const s = (v: unknown) => (v == null ? "" : String(v));
+  return list.map((r) => ({
+    category: s(r.category),
+    description: s(r.description),
+    count: s(r.count),
+    countUnit: s(r.count_unit),
+    usage: s(r.usage),
+    usageUnit: s(r.usage_unit),
+    price: s(r.price),
+    priceUnit: s(r.price_unit),
+  }));
+}

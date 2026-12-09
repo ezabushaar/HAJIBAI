@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { actionErrorCode, subscriptionInForce, UUID_RE } from "@/lib/core/admin";
+import { parseCostForm } from "@/lib/core/costs";
 import { checkCrmForm, checkNoteForm, checkSettingsForm, disabledFromForm, isStaffRole } from "@/lib/core/admin-tools";
 import { adminGate, GATE_TEXT, platformAdminRole, serverDbReady } from "@/lib/server/admin";
 import { adminDb } from "@/lib/server/admin-db";
@@ -133,6 +134,39 @@ export async function saveSettings(formData: FormData) {
   refresh();
   revalidatePath("/dashboard", "layout");
   back("done=settings");
+}
+
+// ---- Cost rates ------------------------------------------------------------------------------------
+
+// The rates on the cost page: what LiveKit or a plan costs, typed in from the owner's own invoices.
+export async function saveCost(formData: FormData) {
+  const gate = await adminGate("settings");
+  const back = (q: string): never => redirect(`/admin/costs?${q}#rates`);
+  if (!gate.ok) return back(`error=${gate.code}`);
+  if (!serverDbReady()) back("error=no_db");
+  const checked = parseCostForm(fields(formData));
+  if (!checked.ok) return back("error=cost");
+  const rawId = String(formData.get("id") ?? "");
+  const id = UUID_RE.test(rawId) ? rawId : null;
+  const c = checked.value;
+  const { error } = await adminDb().rpc("admin_cost_save", {
+    p_id: id, p_label: c.label, p_provider: c.provider, p_kind: c.kind, p_amount: c.amount, p_actor: gate.user.id,
+  });
+  if (error) back(`error=${actionErrorCode(error.code)}`);
+  revalidatePath("/admin/costs");
+  back("done=cost");
+}
+
+export async function removeCost(formData: FormData) {
+  const gate = await adminGate("settings");
+  const back = (q: string): never => redirect(`/admin/costs?${q}#rates`);
+  if (!gate.ok) return back(`error=${gate.code}`);
+  const id = String(formData.get("id") ?? "");
+  if (!UUID_RE.test(id)) back("error=cost");
+  const { error } = await adminDb().rpc("admin_cost_remove", { p_id: id, p_actor: gate.user.id });
+  if (error) back(`error=${actionErrorCode(error.code)}`);
+  revalidatePath("/admin/costs");
+  back("done=cost_removed");
 }
 
 // Only the owners named in PLATFORM_ADMIN_EMAILS add or remove staff admins.

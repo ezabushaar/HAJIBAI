@@ -9,6 +9,8 @@ const DONE: Record<string, string> = {
   task_open: "Task opened again.",
   features: "Features saved. The change is in the audit trail.",
   settings: "Settings saved. The change is in the activity feed.",
+  cost: "Cost rate saved. The change is in the activity feed.",
+  cost_removed: "Cost rate removed. The change is in the activity feed.",
   admin_added: "Admin added. They can open the panel the next time they load a page.",
   admin_removed: "Admin removed.",
   role_changed: "Role changed. It applies from their next page load.",
@@ -47,6 +49,7 @@ const ERRORS: Record<string, string> = {
   state: "Nothing to change: it is already set that way.",
   not_found: "Not found. It may have been deleted.",
   no_db: "The server database key is not set.",
+  cost: "Give the cost a name (2 to 80 characters), a type, and an amount of 0 or more in US dollars. Nothing was changed.",
   failed: "That did not save. Nothing was changed. Try again.",
 };
 

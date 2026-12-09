@@ -334,6 +334,7 @@ export const ACTION_LABELS: Record<string, string> = {
   "admin.crm_task_reopened": "CRM task reopened",
   "admin.features_changed": "Features changed by staff",
   "admin.settings_changed": "Platform settings changed",
+  "admin.costs_changed": "Cost rates changed",
   "admin.admin_added": "Admin added",
   "admin.admin_removed": "Admin removed",
   "admin.user_disabled": "Login disabled by staff",

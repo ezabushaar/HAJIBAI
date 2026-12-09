@@ -17,6 +17,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     label: "Platform",
     items: [
+      { href: "/admin/costs", label: "Costs and margin", icon: "money" },
       { href: "/admin/activity", label: "Activity", icon: "activity" },
       { href: "/admin/status", label: "Status", icon: "status" },
       { href: "/admin/settings", label: "Settings", icon: "settings" },

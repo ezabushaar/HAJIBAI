@@ -30,6 +30,8 @@ export function config() {
       twilioAccount && twilioUser && twilioSecret && twilioTrunk
         ? { accountSid: twilioAccount, user: twilioUser, secret: twilioSecret, trunkSid: twilioTrunk }
         : null,
+    // Reading the bill needs only the account and a key, not the phone trunk.
+    twilioBilling: twilioAccount && twilioUser && twilioSecret ? { accountSid: twilioAccount, user: twilioUser, secret: twilioSecret } : null,
     livekit:
       lkUrl && lkKey && lkSecret && lkTrunk
         ? { url: lkUrl.replace(/^ws/, "http"), key: lkKey, secret: lkSecret, inboundTrunkId: lkTrunk }
