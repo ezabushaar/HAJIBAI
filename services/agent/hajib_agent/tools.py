@@ -10,6 +10,7 @@ from .hours import WEEKDAYS, describe_hours, evaluate_hours
 from .models import Message, ToolResult, TransferAttempt, KnowledgeItem
 from .repository import TenantRepository
 from .search import rank, snippet
+from .speech import ascii_digits, phone_digits, read_back_number
 from .tenant import TenantContext
 
 URGENCIES = {"normal", "urgent"}
@@ -174,8 +175,33 @@ class ToolBox:
         self._repo.record_transfer_attempt(TransferAttempt(self._org, contact_id, outcome))
         return ToolResult(ok=outcome == "connected", data={"outcome": outcome})
 
+    def check_callback(self, callback: str) -> ToolResult:
+        """Is this a usable callback, and how to read it back to the caller before saving it.
+
+        A phone number comes back with read_back lines: every digit on its own, in groups, in
+        English and in Arabic. The receptionist says the one in the caller's language and asks if
+        it is right. Nothing is saved here.
+        """
+        callback = ascii_digits(callback).strip()
+        if _EMAIL.match(callback):
+            return ToolResult(ok=True, data={"kind": "email", "callback": callback, "next": "spell it back and ask if it is right"})
+        if not _PHONE.match(callback):
+            return ToolResult(ok=False, data={"reason": "invalid_callback", "next": "ask for the number again, a few digits at a time"})
+        digits = phone_digits(callback)
+        return ToolResult(
+            ok=True,
+            data={
+                "kind": "phone",
+                "callback": digits,
+                "digit_count": len(digits.lstrip("+")),
+                "read_back_en": read_back_number(digits, "en"),
+                "read_back_ar": read_back_number(digits, "ar"),
+                "next": "say the read_back in the caller's language exactly as written, then ask if it is right",
+            },
+        )
+
     def create_message(self, name: str, callback: str, summary: str, urgency: str = "normal") -> ToolResult:
-        name, callback, summary = name.strip(), callback.strip(), summary.strip()
+        name, callback, summary = name.strip(), ascii_digits(callback).strip(), summary.strip()
         if not name or not summary or len(name) > 200 or len(summary) > MAX_TEXT:
             return ToolResult(ok=False, data={"reason": "invalid"})
         if not (_PHONE.match(callback) or _EMAIL.match(callback)):
