@@ -15,6 +15,11 @@ import { requireOrg } from "@/lib/supabase/server";
 import { PhoneBar } from "@/components/phone-bar";
 import { SettingsTabs } from "@/components/settings-tabs";
 import { SETTINGS_TABS } from "@/lib/settings-tabs";
+import { SectionFrame } from "@/components/section-panel";
+import { RECEPTIONIST_TABS } from "@/components/receptionist-tabs";
+
+const RECEPTIONIST_ICONS = ["voice", "book", "clock", "route", "team", "spark", "bell"] as const;
+const SETTINGS_ICONS = ["hash", "card", "people", "dialpad", "plug", "key"] as const;
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { org, user, supabase } = await requireOrg();
@@ -94,6 +99,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
           new: t("nav.new"),
           admin: t("nav.admin"),
           more: t("nav.more"),
+          search: t("nav.search"),
+          keypad: t("nav.keypad"),
+          account: t("nav.account"),
           tabs: {
             "/dashboard": t("nav.homePage"),
             "/dashboard/calls": t("nav.calls"),
@@ -124,18 +132,33 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
         }
       />
-      <main id="main" className="min-w-0 pb-24 lg:ps-[17rem] lg:pb-0">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
-          {settings.announcement ? (
-            <div className="mb-6" dir="auto"><Notice tone={settings.tone === "warning" ? "warn" : "info"}>{settings.announcement}</Notice></div>
-          ) : null}
-          {trialEnded ? <TrialCard trial={setup.trial} locale={locale} /> : null}
-          <SettingsTabs
-            label={t("nav.settingsPages")}
-            tabs={SETTINGS_TABS.map((tab) => ({ ...tab, label: navLabel(t, tab.href, tab.label) }))}
-          />
-          {children}
-        </div>
+      <main id="main" className="min-w-0 pb-24 lg:ps-[84px] lg:pt-14 lg:pb-0">
+        <SectionFrame
+          sections={[
+            {
+              title: t("nav.receptionist"),
+              label: t("nav.receptionistPages"),
+              items: RECEPTIONIST_TABS.map((tab, i) => ({ ...tab, label: navLabel(t, tab.href, tab.label), icon: RECEPTIONIST_ICONS[i] })),
+            },
+            {
+              title: t("nav.settings"),
+              label: t("nav.settingsPages"),
+              items: SETTINGS_TABS.map((tab, i) => ({ ...tab, label: navLabel(t, tab.href, tab.label), icon: SETTINGS_ICONS[i] })),
+            },
+          ]}
+        >
+          <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-8">
+            {settings.announcement ? (
+              <div className="mb-6" dir="auto"><Notice tone={settings.tone === "warning" ? "warn" : "info"}>{settings.announcement}</Notice></div>
+            ) : null}
+            {trialEnded ? <TrialCard trial={setup.trial} locale={locale} /> : null}
+            <SettingsTabs
+              label={t("nav.settingsPages")}
+              tabs={SETTINGS_TABS.map((tab) => ({ ...tab, label: navLabel(t, tab.href, tab.label) }))}
+            />
+            {children}
+          </div>
+        </SectionFrame>
       </main>
       <PhoneBar locale={locale} orgId={org.id} userId={user.id} />
     </div>

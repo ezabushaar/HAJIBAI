@@ -8,7 +8,7 @@ import { CompactMark } from "@/components/brand-mark";
 export type NavItem = { href: string; label: string; icon: IconName; badge?: number; badgeLabel?: string; badgeTone?: "warning"; also?: string[]; exclude?: string[] };
 export type NavGroup = { label?: string; items: NavItem[] };
 export type LineStatus = "live" | "draft" | "pending";
-type IconName = keyof typeof ICONS;
+export type IconName = keyof typeof ICONS;
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600";
 
@@ -30,6 +30,9 @@ export type NavLabels = {
   admin: string;
   more: string;
   tabs: Record<string, string>;
+  search?: string;
+  keypad?: string;
+  account?: string;
 };
 const ENGLISH: NavLabels = {
   status: { live: STATUS.live.text, draft: STATUS.draft.text, pending: STATUS.pending.text },
@@ -106,8 +109,69 @@ export function AppNav({
     },
   ];
 
+  const initials = orgName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "H";
+  const railItems = all.filter((i) => i.href !== "/dashboard/number");
+  const settingsItem = all.find((i) => i.href === "/dashboard/number");
+
   return (
     <>
+      {/* Wide screens: a full-width top bar, then a rail of icons down the side. */}
+      <header className="fixed inset-x-0 top-0 z-30 hidden h-14 items-center gap-4 bg-teal-800 px-3 text-white lg:flex">
+        <Link href="/dashboard" aria-label={labels.home} className={`flex min-w-0 items-center gap-3 rounded-lg pe-2 ${focus}`}>
+          <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-[13px] font-semibold tracking-wide" dir="auto">
+            {initials}
+            <span aria-hidden className={`absolute -bottom-0.5 -end-0.5 h-3 w-3 rounded-full border-2 border-teal-800 ${s.dot}`} />
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-[17px] font-semibold leading-tight tracking-[-0.01em]" dir="auto">{orgName}</span>
+            <span className="block truncate text-[11px] leading-tight text-white/70">{s.text}</span>
+          </span>
+        </Link>
+        <form action="/dashboard/contacts" role="search" className="mx-auto w-full max-w-xl">
+          <label className="relative block">
+            <span className="sr-only">{labels.search ?? "Search"}</span>
+            <svg aria-hidden viewBox="0 0 24 24" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" /></svg>
+            <input
+              name="q"
+              type="search"
+              placeholder={labels.search ?? "Search"}
+              className="h-9 w-full rounded-full bg-white/15 ps-9 pe-4 text-[14px] text-white placeholder:text-white/70 focus:bg-white focus:text-carbon focus:placeholder:text-neutral-400 focus:outline-none"
+            />
+          </label>
+        </form>
+        <Link
+          href="/dashboard/dialer"
+          aria-label={labels.keypad ?? "Keypad"}
+          title={labels.keypad ?? "Keypad"}
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-teal-800 hover:bg-teal-50 ${focus}`}
+        >
+          <Icon name="dialpad" className="h-[18px] w-[18px]" />
+        </Link>
+        <details className="group relative shrink-0">
+          <summary className={`flex h-9 cursor-pointer list-none items-center rounded-full bg-white/15 px-3 text-[13px] font-medium hover:bg-white/25 [&::-webkit-details-marker]:hidden ${focus}`}>
+            {labels.account ?? "Account"}
+          </summary>
+          <div className="absolute end-0 top-11 w-72 rounded-xl border border-neutral-200 bg-white p-3 text-carbon shadow-xl">
+            {trial}
+            <div className={trial ? "mt-3" : ""}>{account}</div>
+          </div>
+        </details>
+      </header>
+
+      <nav aria-label={labels.main} className="fixed bottom-0 start-0 top-14 z-20 hidden w-[84px] flex-col border-e border-neutral-200 bg-neutral-50 py-2 lg:flex">
+        <ul className="flex-1 space-y-0.5 overflow-y-auto">
+          {railItems.map((item) => (
+            <li key={item.href}><RailLink item={item} on={active(item)} newLabel={labels.new} /></li>
+          ))}
+        </ul>
+        <ul className="space-y-0.5 border-t border-neutral-200 pt-2">
+          {admin ? (
+            <li><RailLink item={{ href: "/admin", label: labels.admin, icon: "shield" }} on={false} newLabel={labels.new} /></li>
+          ) : null}
+          {settingsItem ? <li><RailLink item={settingsItem} on={active(settingsItem)} newLabel={labels.new} /></li> : null}
+        </ul>
+      </nav>
+
       {/* Phone and tablet top bar */}
       <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-neutral-200 bg-white/90 px-4 backdrop-blur-md lg:hidden">
         <Link href="/dashboard" aria-label={labels.home} className={`rounded p-1 ${focus}`}>
@@ -125,7 +189,7 @@ export function AppNav({
       <aside
         id="app-sidebar"
         aria-label={labels.menu}
-        className={`fixed inset-y-0 start-0 z-50 flex w-[17rem] flex-col border-e border-neutral-200 bg-white transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.2,0,0,1)] lg:z-20 lg:translate-x-0 ${
+        className={`fixed inset-y-0 start-0 z-50 flex w-[17rem] flex-col border-e border-neutral-200 bg-white transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.2,0,0,1)] lg:hidden ${
           open ? "translate-x-0 shadow-2xl" : "max-lg:invisible max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full"
         }`}
       >
@@ -244,7 +308,28 @@ export function AppNav({
   );
 }
 
-const ICONS = {
+function RailLink({ item, on, newLabel }: { item: NavItem; on: boolean; newLabel: string }) {
+  return (
+    <Link
+      href={item.href}
+      aria-current={on ? "page" : undefined}
+      className={`relative mx-1.5 flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-center text-[11.5px] leading-tight transition-colors ${focus} ${
+        on ? "bg-teal-50 font-semibold text-teal-800" : "text-neutral-700 hover:bg-neutral-100 hover:text-carbon"
+      }`}
+    >
+      <Icon name={item.icon} className="h-[22px] w-[22px]" />
+      <span className="line-clamp-2">{item.label}</span>
+      {item.badge ? (
+        <span className={`absolute start-[calc(50%+2px)] top-1 min-w-[18px] rounded-full px-1 text-center text-[10.5px] font-semibold leading-[18px] tabular-nums ring-2 ring-neutral-50 ${item.badgeTone === "warning" ? "bg-warning text-white" : "bg-teal-600 text-white"}`}>
+          {item.badge > 99 ? "99+" : item.badge}
+          <span className="sr-only"> {item.badgeLabel ?? newLabel}</span>
+        </span>
+      ) : null}
+    </Link>
+  );
+}
+
+export const ICONS = {
   gear: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
   people: "M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8",
   home: "M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",
@@ -268,7 +353,7 @@ const ICONS = {
   close: "M6 6l12 12M18 6 6 18",
 };
 
-function Icon({ name, className = "" }: { name: IconName; className?: string }) {
+export function Icon({ name, className = "" }: { name: IconName; className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" className={`h-[18px] w-[18px] shrink-0 ${className}`} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
       <path d={ICONS[name]} />

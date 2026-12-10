@@ -6,7 +6,7 @@ import { TabNav } from "@/components/tabs";
 export function SettingsTabs({ label, tabs }: { label: string; tabs: Array<{ href: string; label: string }> }) {
   const pathname = usePathname();
   if (!tabs.some((t) => t.href === pathname)) return null;
-  return <TabNav label={label} tabs={tabs} className="mb-6" />;
+  return <TabNav label={label} tabs={tabs} className="mb-6 lg:hidden" />;
 }
 
 // Hides its children on the account pages that live under /dashboard/settings, so they do not

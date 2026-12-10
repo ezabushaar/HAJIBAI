@@ -16,5 +16,5 @@ export const RECEPTIONIST_TABS = [
 export async function ReceptionistTabs() {
   const { t } = await getT();
   const tabs = RECEPTIONIST_TABS.map((tab) => ({ ...tab, label: navLabel(t, tab.href, tab.label) }));
-  return <TabNav label={t("nav.receptionistPages")} tabs={tabs} className="mb-6" />;
+  return <TabNav label={t("nav.receptionistPages")} tabs={tabs} className="mb-6 lg:hidden" />;
 }
