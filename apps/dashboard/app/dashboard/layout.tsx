@@ -32,7 +32,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // "Live" is only said when the phone service is really answering, not just because it is approved.
   const status: LineStatus = !setup.config?.published ? "draft" : integrationStatus().voiceServiceLive ? "live" : "pending";
   const english: NavGroup[] = [
-    { items: [{ href: "/dashboard", label: "Home", icon: "home" }] },
+    {
+      items: [
+        { href: "/dashboard", label: "Home", icon: "home" },
+        { href: "/dashboard/results", label: "AI results", icon: "chart" },
+      ],
+    },
     {
       label: "Inbox",
       items: [
@@ -65,7 +70,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
     label: group.label ? groupLabel(t, group.label) : undefined,
     items: group.items.map((item) => ({
       ...item,
-      label: item.label === "Receptionist" ? t("nav.receptionist") : item.label === "Settings" ? t("nav.settings") : navLabel(t, item.href, item.label),
+      label:
+        item.label === "Receptionist"
+          ? t("nav.receptionist")
+          : item.label === "Settings"
+            ? t("nav.settings")
+            : item.label === "AI results"
+              ? t("nav.results")
+              : navLabel(t, item.href, item.label),
     })),
   }));
   const trialEnded = setup.trial.onTrial && !setup.trial.active;

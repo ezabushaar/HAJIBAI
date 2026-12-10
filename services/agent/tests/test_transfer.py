@@ -314,3 +314,39 @@ def test_the_voice_agent_can_hand_the_call_over():
     from hajib_agent import agent
 
     assert "hand_over" in inspect.signature(agent.Receptionist.__init__).parameters
+
+
+class TestTransferByReason:
+    """Each person can say what calls they take; the model sees that, and who the default is. Never numbers."""
+
+    def test_handles_and_default_are_offered_default_first(self, repo):
+        from dataclasses import replace
+
+        ctx = resolve_tenant(repo, DEMO_A_NUMBER)
+        contacts = repo.contacts(ctx.organization_id)
+        orders = replace(contacts[0], id="orders", label="Orders desk", handles="new or existing orders")
+        boss = replace(contacts[0], id="boss", label="Owner", handles="", is_default=True)
+        repo.contacts = lambda _org: [orders, boss]  # type: ignore[method-assign]
+        repo.rules = lambda _org: [RoutingRule("general", 1, ("orders", "boss"), None)]  # type: ignore[method-assign]
+        result = box(repo, SpyDialer()).resolve_transfer("general")
+        assert result.ok
+        offered = result.data["contacts"]
+        assert offered[0] == {"id": "boss", "label": "Owner", "default": True}
+        assert offered[1] == {"id": "orders", "label": "Orders desk", "handles": "new or existing orders"}
+        assert all("phone" not in str(o) and "+1" not in str(o) for o in offered)
+
+
+def test_prompt_asks_reason_first_only_when_on():
+    from dataclasses import replace
+
+    from hajib_agent.fixtures import demo_repository
+    from hajib_agent.prompt import build_instructions
+
+    repo = demo_repository()
+    ctx = resolve_tenant(repo, DEMO_A_NUMBER)
+    cfg = repo.get_published_config(ctx.organization_id)
+    on = build_instructions(cfg)
+    off = build_instructions(replace(cfg, ask_reason_first=False))
+    assert "first ask in a few words what the call is about" in on
+    assert "first ask in a few words" not in off
+    assert "handles" in on and "default" in on

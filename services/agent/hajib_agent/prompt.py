@@ -107,6 +107,22 @@ def _reasons_block(reasons: tuple[CallReason, ...] | list[CallReason]) -> str:
     )
 
 
+def _transfer_block(config: ReceptionistConfig) -> str:
+    """How to pick the right person. resolve_transfer lists each allowed person with what calls they take."""
+    ask = (
+        "If the caller asks for a person without saying why, first ask in a few words what the call is about, "
+        "unless they asked for someone by name. "
+        if config.ask_reason_first
+        else ""
+    )
+    return (
+        "\n\nConnecting a person: " + ask + "Then call resolve_transfer. It lists who may take the call; some have "
+        "\"handles\", the kind of calls they take, and one may be marked default. Pick the person whose handles best "
+        "match the caller's reason. If no one matches, pick the default, or else the first one listed. Say who you are "
+        "connecting them to in a few words before calling transfer_to_contact."
+    )
+
+
 def build_instructions(config: ReceptionistConfig, reasons: tuple[CallReason, ...] | list[CallReason] = ()) -> str:
     langs = ", ".join(config.languages)
     about = " ".join(config.about.split())
@@ -129,5 +145,5 @@ def build_instructions(config: ReceptionistConfig, reasons: tuple[CallReason, ..
         f"You answer phone calls for {config.organization_name}.\n"
         f"Your opening line is: {config.greeting}\n"
         f"Languages you support: {langs}.\n\n{rules}\n\n{PHONE_STYLE}\n\n{UPSET_CALLER}{style}{about_block}{_reasons_block(reasons)}"
-        f"{_orders_block(config)}{_prayer_block(config)}"
+        f"{_transfer_block(config)}{_orders_block(config)}{_prayer_block(config)}"
     )

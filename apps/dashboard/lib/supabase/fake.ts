@@ -9,9 +9,9 @@ const TABLES: Record<string, unknown[]> = {
   memberships: [{ organization_id: ORG, role: "owner", organizations: { name: "Bayt Grill", business_type: "restaurant" } }],
   organizations: [{ id: ORG, name: "Bayt Grill", business_type: "restaurant" }],
   messages: [
-    { id: "m1", caller_name: "Layla H.", callback_phone: "3175550198", callback_email: null, body: "Wants catering for 40 people on Saturday. Please call back tomorrow morning.", urgency: "normal", status: "new", created_at: ago(14), kind: "message", done_at: null },
-    { id: "m2", caller_name: "Omar", callback_phone: "+13175550131", callback_email: null, body: "2 chicken shawarma plates for pickup at 7:00.", urgency: "normal", status: "new", created_at: ago(40), kind: "order", done_at: null },
-    { id: "m3", caller_name: "Sara K.", callback_phone: "+13175550177", callback_email: "sara@example.com", body: "Nut allergy question about the baklava, for the manager.", urgency: "urgent", status: "seen", created_at: ago(1600), kind: "message", done_at: null },
+    { id: "m1", caller_name: "Layla H.", callback_phone: "3175550198", callback_email: null, body: "Wants catering for 40 people on Saturday. Please call back tomorrow morning.", urgency: "normal", status: "new", created_at: ago(14), kind: "message", done_at: null, call_id: "c1" },
+    { id: "m2", caller_name: "Omar", callback_phone: "+13175550131", callback_email: null, body: "2 chicken shawarma plates for pickup at 7:00.", urgency: "normal", status: "new", created_at: ago(40), kind: "order", done_at: null, call_id: "c2" },
+    { id: "m3", caller_name: "Sara K.", callback_phone: "+13175550177", callback_email: "sara@example.com", body: "Nut allergy question about the baklava, for the manager.", urgency: "urgent", status: "seen", created_at: ago(1600), kind: "message", done_at: null, call_id: "c6" },
   ],
   calls: [
     { id: "c1", caller_e164: "+13175550198", started_at: ago(14), duration_seconds: 112, ended_reason: "completed", summary: "Asked about Sunday hours and catering. Took a message for the manager.", tags: ["new_lead"], review_reason: null },
@@ -22,12 +22,28 @@ const TABLES: Record<string, unknown[]> = {
     { id: "c6", caller_e164: "+13175550177", started_at: ago(1600), duration_seconds: 90, ended_reason: "completed", summary: "Nut allergy question, took an urgent message.", tags: [], review_reason: null },
   ],
   callers: [{ e164: "+13175550198", name: "Layla H." }, { e164: "+13175550131", name: "Omar" }, { e164: "+13175550177", name: "Sara K." }],
-  receptionist_configs: [{ published: true, greeting: "Thanks for calling Bayt Grill. I'm the AI assistant. How can I help?", timezone: "America/Indiana/Indianapolis", job_value_cents: 0, close_rate: 0, live_listen: false, about: "" }],
+  receptionist_configs: [{ published: true, greeting: "Thanks for calling Bayt Grill. I'm the AI assistant. How can I help?", timezone: "America/Indiana/Indianapolis", job_value_cents: 0, close_rate: 0, live_listen: false, about: "", ask_reason_first: true }],
   hours_windows: [],
   knowledge_items: Array.from({ length: 12 }, (_, i) => ({ id: `k${i}`, approved: true })),
-  knowledge_gaps: Array.from({ length: 4 }, (_, i) => ({ id: `g${i}`, status: "open" })),
+  knowledge_gaps: [
+    { id: "g1", status: "open", question: "Do you deliver to Carmel?", times: 7 },
+    { id: "g2", status: "open", question: "Is there parking behind the restaurant?", times: 4 },
+    { id: "g3", status: "open", question: "Do you have gluten free bread?", times: 2 },
+    { id: "g4", status: "open", question: "Can I book the back room for a party?", times: 1 },
+  ],
   call_reasons: [],
   notification_recipients: [],
+  contacts: [
+    { id: "p1", display_name: "Omar", role_label: "Orders", phone_e164: "+13175550111", approved: true, active: true, handles: "New orders, order status, pickup times", is_default: false },
+    { id: "p2", display_name: "Huda", role_label: "Catering", phone_e164: "+13175550112", approved: true, active: true, handles: "Catering and large group orders", is_default: false },
+    { id: "p3", display_name: "Sami", role_label: "Owner", phone_e164: "+13175550113", approved: true, active: true, handles: "", is_default: true },
+  ],
+  routing_rules: [
+    { contact_ids: ["p1"], hours_label: "Office" },
+    { contact_ids: ["p2"], hours_label: "Office" },
+    { contact_ids: ["p3"], hours_label: null },
+  ],
+  transfer_attempts: [{ id: "t1", call_id: "c5", contact_id: "p1", status: "connected", created_at: ago(1500) }],
   outbound_calls: [
     { id: "o1", kind: "team", to_e164: "+13175550198", status: "connected", created_at: ago(35), duration_seconds: 140, purpose: "" },
     { id: "o2", kind: "ai", to_e164: "+13175550131", status: "voicemail", created_at: ago(190), duration_seconds: 40, purpose: "Order ready" },

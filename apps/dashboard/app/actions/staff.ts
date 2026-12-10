@@ -37,7 +37,7 @@ export async function addContact(formData: FormData) {
 // Who may receive transferred calls, and during which opening-hours schedule. One step in the
 // database: the approval and the routing rule the voice agent reads change together.
 export async function setContactTransfer(formData: FormData) {
-  const { supabase } = await manager();
+  const { supabase, org } = await manager();
   const allowed = formData.get("allowed") === "on";
   const label = String(formData.get("hours_label") ?? "").trim().slice(0, 40);
   const { error } = await supabase.rpc("set_contact_transfer", {
@@ -45,6 +45,31 @@ export async function setContactTransfer(formData: FormData) {
     p_allowed: allowed,
     p_hours_label: label,
   });
+  if (error) redirect(`${STAFF}?error=failed#people`);
+  // What calls this person takes, and whether they are the default when nothing matches.
+  const id = String(formData.get("id") ?? "");
+  const handles = String(formData.get("handles") ?? "").replace(/\s+/g, " ").trim().slice(0, 200);
+  const isDefault = formData.get("is_default") === "on";
+  if (isDefault) {
+    // Only one default person per business: clear the old one first.
+    await supabase.from("contacts").update({ is_default: false }).eq("organization_id", org.id).eq("is_default", true).neq("id", id);
+  }
+  const { error: reasonError } = await supabase
+    .from("contacts")
+    .update({ handles, is_default: isDefault })
+    .eq("organization_id", org.id)
+    .eq("id", id);
+  if (reasonError) redirect(`${STAFF}?error=failed#people`);
+  done();
+}
+
+// Whether the receptionist asks what a call is about before connecting a person.
+export async function setAskReason(formData: FormData) {
+  const { supabase, org } = await manager();
+  const { error } = await supabase
+    .from("receptionist_configs")
+    .update({ ask_reason_first: formData.get("ask") === "1" })
+    .eq("organization_id", org.id);
   if (error) redirect(`${STAFF}?error=failed#people`);
   done();
 }

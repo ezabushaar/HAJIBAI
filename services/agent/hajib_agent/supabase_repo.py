@@ -177,6 +177,7 @@ class SupabaseRepository:
             orders_enabled=bool(r.get("orders_enabled") or False),
             order_instructions=str(r.get("order_instructions") or ""),
             prayer_city=str(r.get("prayer_city") or ""),
+            ask_reason_first=r.get("ask_reason_first") is not False,
             prayer_country=str(r.get("prayer_country") or ""),
             background_sound=str(r.get("background_sound") or "off"),
         )
@@ -226,6 +227,8 @@ class SupabaseRepository:
                 phone_e164=r.get("phone_e164") or "",
                 enabled=bool(r["active"]),
                 approved=bool(r["approved"]),
+                handles=" ".join(str(r.get("handles") or "").split())[:200],
+                is_default=bool(r.get("is_default") or False),
             )
             for r in self._get("contacts", organization_id)
         ]

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { addContact, removeContact, setContactActive, setContactTransfer } from "@/app/actions/staff";
+import { addContact, removeContact, setAskReason, setContactActive, setContactTransfer } from "@/app/actions/staff";
 import { FormError } from "@/components/notice";
 import { Section } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
@@ -15,7 +15,7 @@ export async function generateMetadata() {
   return { title: (await getT()).t("staff.title") };
 }
 
-type Contact = { id: string; display_name: string; role_label: string; phone_e164: string | null; approved: boolean; active: boolean };
+type Contact = { id: string; display_name: string; role_label: string; phone_e164: string | null; approved: boolean; active: boolean; handles?: string | null; is_default?: boolean | null };
 type Rule = { contact_ids: string[]; hours_label: string | null };
 type Attempt = { id: string; contact_id: string | null; status: string; created_at: string };
 
@@ -28,14 +28,17 @@ export default async function Staff({ searchParams }: { searchParams: Promise<{ 
   const { t, locale } = await getT();
   const canEdit = canManage(org.role);
   const transferLive = config().transferLive;
-  const [items, waiting, contacts, rules, hours, attempts] = await Promise.all([
+  const [items, waiting, contacts, rules, hours, attempts, cfg] = await Promise.all([
     supabase.from("knowledge_items").select("id", { count: "exact", head: true }).eq("approved", true),
     supabase.from("knowledge_items").select("id", { count: "exact", head: true }).eq("approved", false),
-    supabase.from("contacts").select("id, display_name, role_label, phone_e164, approved, active").order("display_name"),
+    supabase.from("contacts").select("id, display_name, role_label, phone_e164, approved, active, handles, is_default").order("display_name"),
     supabase.from("routing_rules").select("contact_ids, hours_label").eq("intent", "general"),
     supabase.from("hours_windows").select("label"),
     supabase.from("transfer_attempts").select("id, contact_id, status, created_at").order("created_at", { ascending: false }).limit(10),
+    supabase.from("receptionist_configs").select("ask_reason_first").maybeSingle(),
   ]);
+  // Before the migration the column is missing: treat it as on, the default.
+  const askFirst = (cfg.data as { ask_reason_first?: boolean } | null)?.ask_reason_first !== false;
   const people = (contacts.data ?? []) as Contact[];
   const names = new Map(people.map((c) => [c.id, c.display_name]));
   // The schedule each person receives transfers in, from the rule the voice agent reads.
@@ -54,6 +57,19 @@ export default async function Staff({ searchParams }: { searchParams: Promise<{ 
             <FormError code={sp.error} locale={locale} />
           </div>
         ) : null}
+
+        <div className={`${panel} mb-4 flex flex-wrap items-center justify-between gap-3 p-4 text-sm`}>
+          <div className="min-w-0 max-w-xl">
+            <div className="font-medium">{t("staff.askTitle")}</div>
+            <p className="mt-0.5 text-neutral-600">{askFirst ? t("staff.askOn") : t("staff.askOff")}</p>
+          </div>
+          {canEdit ? (
+            <form action={setAskReason}>
+              <input type="hidden" name="ask" value={askFirst ? "0" : "1"} />
+              <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{askFirst ? t("staff.askDisable") : t("staff.askEnable")}</SubmitButton>
+            </form>
+          ) : null}
+        </div>
 
         {people.length ? (
           <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>
@@ -74,13 +90,31 @@ export default async function Staff({ searchParams }: { searchParams: Promise<{ 
                       ) : (
                         <span className={pill.idle}>{t("staff.notAllowed")}</span>
                       )}
+                      {c.is_default ? <span className={pill.live}>{t("staff.defaultPill")}</span> : null}
                       {!c.active ? <span className={pill.warning}>{t("staff.offForNow")}</span> : null}
                     </span>
                   </div>
+                  {c.handles && !canEdit ? (
+                    <p className="text-neutral-700">
+                      <span className="text-neutral-500">{t("staff.handles")}:</span> <bdi dir="auto">{c.handles}</bdi>
+                    </p>
+                  ) : null}
                   {canEdit ? (
                     <div className="flex flex-wrap items-end gap-3">
                       <form action={setContactTransfer} className="flex flex-wrap items-end gap-3">
                         <input type="hidden" name="id" value={c.id} />
+                        <div className="basis-full">
+                          <label htmlFor={`handles-${c.id}`} className={label}>{t("staff.handles")}</label>
+                          <input
+                            id={`handles-${c.id}`}
+                            name="handles"
+                            dir="auto"
+                            maxLength={200}
+                            defaultValue={c.handles ?? ""}
+                            placeholder={t("staff.handlesPlaceholder")}
+                            className={`${input} mt-1 w-full`}
+                          />
+                        </div>
                         <label className="flex items-center gap-2 pb-2">
                           <input type="checkbox" name="allowed" defaultChecked={receives} disabled={!c.phone_e164} />
                           {t("staff.mayReceive")}
@@ -94,6 +128,10 @@ export default async function Staff({ searchParams }: { searchParams: Promise<{ 
                             ))}
                           </select>
                         </div>
+                        <label className="flex items-center gap-2 pb-2">
+                          <input type="checkbox" name="is_default" defaultChecked={!!c.is_default} />
+                          {t("staff.default")}
+                        </label>
                         <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
                       </form>
                       <form action={setContactActive}>
