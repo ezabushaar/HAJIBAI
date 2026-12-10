@@ -47,7 +47,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     loadUsage(supabase, org.id),
   ]);
   const monthAgo = new Date(Date.now() - 30 * 86_400_000).toISOString();
-  const [extras, leadCalls, recentMsgs, hoursCount, approvedCount, reasonsCount, liveCalls] = await Promise.all([
+  const [extras, leadCalls, recentMsgs, hoursCount, approvedCount, reasonsCount, liveCalls, recipients] = await Promise.all([
     supabase.from("receptionist_configs").select("job_value_cents, close_rate, live_listen, about").maybeSingle(),
     supabase.from("calls").select("id", { count: "exact", head: true }).gte("started_at", since).contains("tags", ["new_lead"]),
     supabase.from("messages").select("created_at, done_at, status").gte("created_at", monthAgo).limit(1000),
@@ -61,6 +61,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       .gte("started_at", new Date(Date.now() - 90 * 60_000).toISOString())
       .order("started_at", { ascending: false })
       .limit(5),
+    supabase.from("notification_recipients").select("id", { count: "exact", head: true }).eq("enabled", true),
   ]);
   const rows = (recent.data ?? []) as CallRow[];
   const stats = callStats(rows);
@@ -97,6 +98,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const fixText = (i: { key: string; fix: string; count?: number }) =>
     (i.count != null ? t.maybe(`health.fix.${i.key}.${i.count === 1 ? "one" : "other"}`, { n: i.count }) : t.maybe(`health.fix.${i.key}`)) ?? i.fix;
   const newCount = todo.count ?? 0;
+  // What the owner should do now, most costly first. Each row links to the page that fixes it.
+  const needs: Array<{ key: string; text: string; href: string; action: string; tone: "danger" | "warning" | "info" }> = [];
+  if (published && (hoursCount.count ?? 0) === 0)
+    needs.push({ key: "hours", text: t("needs.hours"), href: "/dashboard/settings/hours", action: t("needs.hoursAction"), tone: "danger" });
+  if (published && !recipients.error && (recipients.count ?? 0) === 0)
+    needs.push({ key: "notify", text: t("needs.notify"), href: "/dashboard/settings/notifications", action: t("needs.notifyAction"), tone: "danger" });
+  if (newCount)
+    needs.push({ key: "callbacks", text: t(newCount === 1 ? "needs.callbacks.one" : "needs.callbacks.other", { n: newCount }), href: "/dashboard/messages", action: t("needs.callbacksAction"), tone: "info" });
+  if (toCheck.size)
+    needs.push({ key: "check", text: t(toCheck.size === 1 ? "needs.check.one" : "needs.check.other", { n: toCheck.size }), href: "/dashboard/calls?check=1", action: t("needs.checkAction"), tone: "warning" });
+  if (gaps.count)
+    needs.push({ key: "gaps", text: t(gaps.count === 1 ? "needs.gaps.one" : "needs.gaps.other", { n: gaps.count }), href: "/dashboard/knowledge", action: t("needs.gapsAction"), tone: "warning" });
 
   const steps = [
     { done: setup.steps.basics, label: t("home.step.basics"), href: "/onboarding" },
@@ -115,6 +128,32 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       </div>
 
       <UsageNotice usage={usage} locale={locale} />
+
+      <section aria-labelledby="needs-title" className={`${panel} p-5 sm:p-6`}>
+        <h2 id="needs-title" className="text-[17px] font-semibold tracking-[-0.015em]">{t("needs.title")}</h2>
+        {needs.length ? (
+          <ul className="mt-3 divide-y divide-neutral-100">
+            {needs.map((n) => (
+              <li key={n.key}>
+                <Link
+                  href={n.href}
+                  className="group flex items-center gap-3 rounded-lg py-3 text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+                >
+                  <span
+                    aria-hidden
+                    className={`h-2.5 w-2.5 shrink-0 rounded-full ${n.tone === "danger" ? "bg-danger" : n.tone === "warning" ? "bg-warning" : "bg-teal-500"}`}
+                  />
+                  <span className="min-w-0 flex-1">{n.text}</span>
+                  <span className="shrink-0 text-sm font-medium text-teal-700 group-hover:underline">{n.action}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-[15px] text-neutral-600">{t("needs.allClear")}</p>
+        )}
+      </section>
+
 
       {/* The one dark card: is the line answering, and how to hear it. */}
       <section aria-label={t("home.yourReceptionist")} className="relative overflow-hidden rounded-2xl bg-carbon p-5 text-white sm:p-7">
@@ -188,38 +227,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         </section>
       ) : null}
 
-      <section aria-label={t("home.results")} className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Link href="/dashboard/settings/smart#revenue" className={`${panel} block p-5 transition-colors hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-teal-600`}>
-          <div className="text-xs font-medium text-slate">{t("home.earned", { period: periodName })}</div>
-          {estimate != null ? (
-            <>
-              <div className="mt-1 text-[1.875rem] font-semibold tabular-nums tracking-[-0.035em]">{money(estimate)}</div>
-              <div className="text-xs text-slate">{t("home.estimate", { leads: leadsText(leads), rate: x?.close_rate ?? 0, value: ltr(money(x?.job_value_cents ?? 0)) })}</div>
-            </>
-          ) : (
-            <>
-              <div className="mt-1 text-[1.875rem] font-semibold tabular-nums tracking-[-0.035em]">{leadsText(leads)}</div>
-              <div className="text-xs text-teal-700 underline underline-offset-2">{t("home.addSale")}</div>
-            </>
-          )}
-        </Link>
-        <Link href="/dashboard/messages" className={`${panel} block p-5 transition-colors hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-teal-600`}>
-          <div className="text-xs font-medium text-slate">{t("home.calledBack")}</div>
-          <div className="mt-1 text-[1.875rem] font-semibold tabular-nums tracking-[-0.035em]">{callbacks.percent == null ? t("home.noData") : `${callbacks.percent}%`}</div>
-          <div className={`text-xs ${callbacks.overdue ? "font-medium text-danger-text" : "text-slate"}`}>
-            {callbacks.overdue ? t("home.waitingOverDay", { n: callbacks.overdue }) : t("home.nobodyWaiting")}
-          </div>
-        </Link>
-        <Link href="#health" className={`${panel} block p-5 transition-colors hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-teal-600`}>
-          <div className="text-xs font-medium text-slate">{t("home.healthScore")}</div>
-          <div className="mt-1 flex items-baseline gap-1 text-[1.875rem] font-semibold tabular-nums tracking-[-0.035em]">
-            {health.score}<span className="text-sm text-slate">/100</span>
-          </div>
-          <div className="mt-1 h-1.5 rounded-full bg-neutral-100">
-            <div className={`h-1.5 rounded-full ${health.score >= 80 ? "bg-teal-500" : health.score >= 50 ? "bg-warning" : "bg-danger"}`} style={{ width: `${health.score}%` }} />
-          </div>
-        </Link>
-      </section>
 
       {remaining ? (
         <section aria-labelledby="setup-title" className={`${panel} p-5 sm:p-6`}>
@@ -302,26 +309,38 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             })}
           </div>
         </figure>
-        {gaps.count ? (
-          <p className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-warning-subtle px-4 py-3 text-sm text-warning-text">
-            <span>{gaps.count === 1 ? t("overview.gapsOne") : t("overview.gapsMany", { n: gaps.count })}</span>
-            <Link href="/dashboard/knowledge" className="font-medium underline underline-offset-2">{t("overview.answerThem")}</Link>
-          </p>
-        ) : null}
       </section>
 
-      {toCheck.size ? (
-        <Link
-          href="/dashboard/calls?check=1"
-          className="flex items-center justify-between gap-3 rounded-2xl border border-warning-subtle bg-warning-subtle px-5 py-4 text-warning-text transition-colors hover:brightness-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
-        >
-          <span className="text-sm">
-            <span className="font-semibold">{t("review.home")}: {toCheck.size}</span>
-            <span className="ms-2 opacity-80" dir="auto">{[...toCheck.values()][0]}</span>
-          </span>
-          <span aria-hidden className="text-sm font-medium">{t("review.open")}</span>
+      <section aria-label={t("home.results")} className={`grid grid-cols-1 gap-4 ${estimate != null ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+        {estimate != null ? (
+        <Link href="/dashboard/settings/smart#revenue" className={`${panel} block p-5 transition-colors hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-teal-600`}>
+          <div className="text-xs font-medium text-slate">{t("home.earned", { period: periodName })}</div>
+          {(
+            <>
+              <div className="mt-1 text-[1.875rem] font-semibold tabular-nums tracking-[-0.035em]">{money(estimate)}</div>
+              <div className="text-xs text-slate">{t("home.estimate", { leads: leadsText(leads), rate: x?.close_rate ?? 0, value: ltr(money(x?.job_value_cents ?? 0)) })}</div>
+            </>
+          )}
         </Link>
-      ) : null}
+        ) : null}
+        <Link href="/dashboard/messages" className={`${panel} block p-5 transition-colors hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-teal-600`}>
+          <div className="text-xs font-medium text-slate">{t("home.calledBack")}</div>
+          <div className="mt-1 text-[1.875rem] font-semibold tabular-nums tracking-[-0.035em]">{callbacks.percent == null ? "–" : `${callbacks.percent}%`}</div>
+          <div className={`text-xs ${callbacks.overdue ? "font-medium text-danger-text" : "text-slate"}`}>
+            {callbacks.overdue ? t("home.waitingOverDay", { n: callbacks.overdue }) : t("home.nobodyWaiting")}
+          </div>
+        </Link>
+        <Link href="#health" className={`${panel} block p-5 transition-colors hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-teal-600`}>
+          <div className="text-xs font-medium text-slate">{t("home.healthScore")}</div>
+          <div className="mt-1 flex items-baseline gap-1 text-[1.875rem] font-semibold tabular-nums tracking-[-0.035em]">
+            {health.score}<span className="text-sm text-slate">/100</span>
+          </div>
+          <div className="mt-1 h-1.5 rounded-full bg-neutral-100">
+            <div className={`h-1.5 rounded-full ${health.score >= 80 ? "bg-teal-500" : health.score >= 50 ? "bg-warning" : "bg-danger"}`} style={{ width: `${health.score}%` }} />
+          </div>
+        </Link>
+      </section>
+
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <section aria-labelledby="latest-title" className={panel}>

@@ -4,7 +4,7 @@ import { AiCallButton } from "@/components/ai-call";
 import { Avatar } from "@/components/avatar";
 import { EmptyState, PageHeader } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
-import { btn, btnSmall, link, panel, pill, segment, segmentItem } from "@/components/ui";
+import { btnAccent, btnSmall, link, panel, pill, segment, segmentItem } from "@/components/ui";
 import { isOverdue } from "@/lib/core/insights";
 import { formatPhone } from "@/lib/core/phone";
 import { dateLocale, ltr } from "@/lib/i18n/messages";
@@ -81,31 +81,32 @@ export default async function Messages({ searchParams }: { searchParams: Promise
                   </div>
                 </div>
                 <p className="mt-3 rounded-lg bg-neutral-50 px-4 py-3 text-[15px] leading-relaxed" dir="auto">{m.body}</p>
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap gap-2">
-                    {m.callback_phone ? (
-                      <a href={`/dashboard/dialer?to=${encodeURIComponent(m.callback_phone)}`} className={`${btn} h-8 px-3 text-[13px]`}>{t("call.callBack")}</a>
-                    ) : m.callback_email ? (
-                      <a href={`mailto:${m.callback_email}`} className={`${btn} h-8 px-3 text-[13px]`}>{t("messages.emailBack")}</a>
-                    ) : (
-                      <span className="text-sm text-neutral-600">{t("messages.noContactGiven")}</span>
-                    )}
-                    {m.callback_email && m.callback_phone ? <a href={`mailto:${m.callback_email}`} className={link + " self-center text-sm"} dir="ltr">{m.callback_email}</a> : null}
-                  </div>
-                  {m.callback_phone && m.status !== "done" ? (
-                    <div className="w-full sm:w-auto">
-                      <AiCallButton messageId={m.id} defaultPurpose="follow_up_message" locale={locale} />
-                    </div>
-                  ) : null}
-                  <form action={setMessageStatus} className="flex items-center gap-2">
+                {/* One main action per message: call back. The rest sit quietly beside it. */}
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {m.callback_phone ? (
+                    <a href={`/dashboard/dialer?to=${encodeURIComponent(m.callback_phone)}`} className={`${btnAccent} h-9 px-4 text-[14px]`}>{t("call.callBack")}</a>
+                  ) : m.callback_email ? (
+                    <a href={`mailto:${m.callback_email}`} className={`${btnAccent} h-9 px-4 text-[14px]`}>{t("messages.emailBack")}</a>
+                  ) : (
+                    <span className="text-sm text-neutral-600">{t("messages.noContactGiven")}</span>
+                  )}
+                  <form action={setMessageStatus} className="contents">
                     <input type="hidden" name="id" value={m.id} />
-                    {m.status === "new" ? <SubmitButton name="status" value="seen" className={btnSmall} pendingText={t("common.saving")}>{t("messages.markSeen")}</SubmitButton> : null}
                     {m.status !== "done" ? (
                       <SubmitButton name="status" value="done" className={btnSmall} pendingText={t("common.saving")}>{t("messages.markDone")}</SubmitButton>
                     ) : (
                       <SubmitButton name="status" value="seen" className={btnSmall} pendingText={t("common.saving")}>{t("messages.reopen")}</SubmitButton>
                     )}
+                    {m.status === "new" ? (
+                      <SubmitButton name="status" value="seen" className="h-8 rounded-full px-2 text-[13px] text-neutral-600 hover:text-carbon focus-visible:outline-2 focus-visible:outline-teal-600" pendingText={t("common.saving")}>{t("messages.markSeen")}</SubmitButton>
+                    ) : null}
                   </form>
+                  {m.callback_email && m.callback_phone ? <a href={`mailto:${m.callback_email}`} className={link + " self-center text-sm"} dir="ltr">{m.callback_email}</a> : null}
+                  {m.callback_phone && m.status !== "done" ? (
+                    <div className="w-full sm:ms-auto sm:w-auto">
+                      <AiCallButton messageId={m.id} defaultPurpose="follow_up_message" locale={locale} />
+                    </div>
+                  ) : null}
                 </div>
               </li>
             );

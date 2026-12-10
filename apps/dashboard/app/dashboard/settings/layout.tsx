@@ -1,5 +1,6 @@
 import { PageHeader } from "@/components/page";
 import { ReceptionistTabs } from "@/components/receptionist-tabs";
+import { HideOnSettingsPages } from "@/components/settings-tabs";
 import { TestCall } from "@/components/test-call";
 import { pill } from "@/components/ui";
 import { getT } from "@/lib/i18n/server";
@@ -17,6 +18,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
   const published = !!cfg?.published;
   return (
     <div>
+      <HideOnSettingsPages>
       <PageHeader
         actions={status.webTestCalls && cfg?.greeting ? <TestCall label={t("testCall.inBrowser")} locale={locale} /> : null}
         title={
@@ -39,6 +41,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
         {!published ? t("settings.notLive") : answering ? t("settings.answering") : t("settings.serviceOff")}
       </PageHeader>
       <ReceptionistTabs />
+      </HideOnSettingsPages>
       <div>{children}</div>
     </div>
   );

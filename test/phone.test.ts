@@ -37,3 +37,11 @@ describe("showing a phone number", () => {
     expect(isUsLocalE164("+9668001234567")).toBe(false);
   });
 });
+
+describe("bare US numbers", () => {
+  it("formats 10 and 11 digit numbers without a plus", () => {
+    expect(formatPhone("2027984210")).toBe("(202) 798-4210");
+    expect(formatPhone("12027984210")).toBe("(202) 798-4210");
+    expect(formatPhone("+966501234567")).toBe("+966 50 123 4567");
+  });
+});

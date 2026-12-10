@@ -22,6 +22,9 @@ export function formatUs(e164: string): string {
 // outside the US (a Saudi line, for one), so every screen that shows a number uses this.
 // A country we have no pattern for is shown in its plain international form, never reshaped.
 export function formatPhone(e164: string): string {
+  // Callers sometimes leave a bare US number (2027984210 or 12027984210): show it like the rest.
+  const bare = /^1?([2-9]\d{9})$/.exec(e164.replace(/[\s().-]/g, ""));
+  if (bare) return formatUs(`+1${bare[1]}`);
   if (e164.startsWith("+1")) return formatUs(e164);
   // Saudi Arabia: toll-free 800 and seven digits, unified 9200 and five, otherwise an area code
   // or mobile prefix of two digits and seven more.
