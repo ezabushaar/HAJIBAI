@@ -35,7 +35,7 @@ Yes. Brothers Wholesale ships across the United States.
 Phone 317-222-5200. Email Brotherswholesale2017@gmail.com. Website brotherswholesalers.com.
 
 ### When are you open? Business hours
-The team helps licensed retailers every business day. The website does not list exact opening hours.
+Monday to Friday 9 AM to 7 PM, Saturday 9 AM to 6 PM, closed Sunday (Indianapolis time).
 
 ### Will I have an account rep?
 Yes. Every account has its own account rep, a real person, not a bot.

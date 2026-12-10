@@ -27,7 +27,7 @@ begin
   (7,'Do you ship out of state? Nationwide shipping','Yes. Brothers Wholesale ships across the United States.'),
   (8,'Where are you located? What is your address?','35 North Lynhurst Drive, Indianapolis, Indiana 46224.'),
   (9,'What is your phone number and email?','Phone 317-222-5200. Email Brotherswholesale2017@gmail.com. Website brotherswholesalers.com.'),
-  (10,'When are you open? Business hours','The team helps licensed retailers every business day. The website does not list exact opening hours.'),
+  (10,'When are you open? Business hours','Monday to Friday 9 AM to 7 PM, Saturday 9 AM to 6 PM, closed Sunday (Indianapolis time).'),
   (11,'Will I have an account rep?','Yes. Every account has its own account rep, a real person, not a bot.'),
   (12,'How do I place an order? Can I order online?','Approved accounts order online at brotherswholesalers.com: sign in, add products to the cart and check out. You can also call 317-222-5200 for help with an order.'),
   (13,'Where can I see my statement, order history or invoices?','Sign in at brotherswholesalers.com and open your account: it has your statement, order history and saved addresses.'),
