@@ -28,6 +28,11 @@ const TABLES: Record<string, unknown[]> = {
   knowledge_gaps: Array.from({ length: 4 }, (_, i) => ({ id: `g${i}`, status: "open" })),
   call_reasons: [],
   notification_recipients: [],
+  outbound_calls: [
+    { id: "o1", kind: "team", to_e164: "+13175550198", status: "connected", created_at: ago(35), duration_seconds: 140, purpose: "" },
+    { id: "o2", kind: "ai", to_e164: "+13175550131", status: "voicemail", created_at: ago(190), duration_seconds: 40, purpose: "Order ready" },
+    { id: "o3", kind: "team", to_e164: "+13175550177", status: "no_answer", created_at: ago(1500), duration_seconds: 0, purpose: "" },
+  ],
   phone_numbers: [{ e164: "+13175550142", status: "active" }],
 };
 

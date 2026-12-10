@@ -227,7 +227,7 @@ export function Dialer({
             value={number}
             onChange={(e) => setNumber(e.target.value)}
             placeholder={t("dialer.placeholder")}
-            className={`${input} mt-1 font-mono text-lg tabular-nums`}
+            className={`${input} mt-1 font-mono text-lg tabular-nums placeholder:font-sans placeholder:text-base`}
           />
           {callerIds?.direct && callerIds.company ? (
             <div className="mt-3">

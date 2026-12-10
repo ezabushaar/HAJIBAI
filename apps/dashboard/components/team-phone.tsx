@@ -154,7 +154,7 @@ export function TeamPhone({ locale, orgId, contacts, initialTo }: { locale: Loca
       ) : null}
 
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_0.8fr]">
+      <div className="grid items-start gap-6">
         <div className={`${panel} p-5`}>
           <Dialer
             locale={locale}
