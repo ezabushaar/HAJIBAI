@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="pill" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HAJIB.AI: AI phone receptionist for law firms</title>
+<meta name="description" content="HAJIB.AI answers the phone for law firms in English and Arabic. Hajib answers intake calls, collects the basics of the matter, and passes them to your team, without ever giving legal advice.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HAJIB.AI: AI phone receptionist for law firms">
+<meta property="og:description" content="Answers your business phone in English and Arabic, 24 hours a day.">
+<meta property="og:image" content="https://hajib.ai/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f4f7f7">
+<link rel="canonical" href="https://hajib.ai/for/law-firms">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Geist"; src: url("/assets/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("/assets/fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Alexandria"; src: url("/assets/fonts/alexandria-arabic-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans Arabic"; src: url("/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans Arabic"; src: url("/assets/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+</style>
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/ui/cards.css">
+<link rel="stylesheet" href="/assets/motion/motion.css">
+<link rel="stylesheet" href="/assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/assets/layout/demo.css">
+<link rel="stylesheet" href="/assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #f4f7f7; --p-surface: #e8efee; --p-ink: #0b1015; --p-muted: #475467;
+  --p-accent: #00b89c; --p-accent-ink: #0b1015; --p-action: #00b89c; --p-action-ink: #0b1015;
+  --p-inv-bg: #0b1015; --p-inv-surface: #181d22; --p-inv-ink: #f4f7f7; --p-inv-muted: #919598;
+  --p-inv-accent: #00b89c; --p-inv-accent-ink: #0b1015; --p-inv-action: #00b89c; --p-inv-action-ink: #0b1015;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-text: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
+}
+</style>
+<link rel="stylesheet" href="/assets/ui/base.css">
+<link rel="stylesheet" href="/assets/ui/window/fragment.css">
+<link rel="stylesheet" href="/assets/ui/chat/fragment.css">
+<link rel="stylesheet" href="/assets/ui/toggles/fragment.css">
+<link rel="stylesheet" href="/assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="/assets/ui/voice/fragment.css">
+<link rel="stylesheet" href="/assets/ui/checklist/fragment.css">
+<link rel="stylesheet" href="/assets/ui/search/fragment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="/assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="/assets/moments/moments.js">
+<link rel="modulepreload" href="/assets/moments/lib.js">
+<link rel="modulepreload" href="/assets/moments/line-carries-colour/moment.js">
+<link rel="stylesheet" href="/assets/hajib-page.css">
+</head>
+<body>
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span>HAJIB<b>.</b>AI</span></a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="/#inbox">Inbox</a></div>
+      <div class="nav__item"><a class="nav__link" href="#does">Answers</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#team">Team phone</a></div>
+      <div class="nav__item"><a class="nav__link" href="#questions">Questions</a></div>
+      <div class="nav__item"><a class="nav__link" href="/ar/for/law-firms" lang="ar">العربية</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/login">Sign in</a>
+      <a class="btn btn--primary" href="/signup">Start your receptionist</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+<main id="top">
+<section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <a class="pill" href="#does"><span>Answers 24 hours a day</span><span class="muted">in English and Arabic</span></a>
+        <h1 id="hero-h">AI receptionist for law firms</h1>
+        <p class="hero__lead">Hajib answers intake calls, collects the basics of the matter, and passes them to your team, without ever giving legal advice.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="/signup">Start your receptionist</a><a class="btn btn--secondary" href="/try/restaurants">Try a live call</a></div>
+      </div>
+      <div class="hero__window" data-fx="painterly-landscape" data-fx-seed="16" role="img" aria-label="Do you do family law?">
+        <div class="ly-piece d-win d-win--dark" aria-hidden="true">
+          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span><b>Live call</b> · <span dir="ltr">(317) 555-0198</span></span><span class="sp"></span><span>Law firms · English</span></div>
+          <div class="d-win__body">
+            <div class="inbox"><div class="q">Search calls</div><div class="t is-on"><i style="background:#7fd9c8">O</i><b>Omar M.</b><time>6:36</time><span>Do you handle immigration cases?</span></div><div class="t"><i style="background:#f3c98b">S</i><b>Sara K.</b><time>6:31</time><span>How much is a consultation?</span></div><div class="t"><i style="background:#a9c4f0">J</i><b>James T.</b><time>6:12</time><span>I was in a car accident.</span></div></div>
+            <div class="convo"><div class="d-chat" data-ly-steps="900">
+              <div class="d-msg d-msg--me">Do you do family law?</div>
+              <div class="d-tool" data-step>Reading your approved answers</div>
+              <div class="d-msg d-msg--bot" data-step>Yes. I can take a few details so an attorney can call you back. What's your name and number?</div>
+              <div class="acts" data-step><span>Saved for your team</span><span>Read back</span></div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+<section class="section g2" id="does" aria-labelledby="does-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head"><h2 id="does-h">What Hajib does for law firms. <span class="muted">Every answer comes from what you approved.</span></h2></div>
+        <div class="grid"><article class="card card--row card--open span-6">
+            <h3>Takes intake details</h3>
+            <p>Name, contact, type of matter and urgency.</p>
+            <div class="panel" data-fx="grain-gradient" data-fx-seed="21" data-fx-params='{"drift":0}'>
+              <div class="stage stage--fade-b"><div class="at-right to-edge" style="--ax:32px;--ay:56px" data-ui-loop>
+                <div class="ui ui-panel ui-toggles" data-ui="toggles"><div class="ui-head"><div class="ui-title">Approved answers</div><span class="ui-spacer"></span><div class="ui-meta" data-tg-count>4 of 4 on</div></div><ul class="ui-toggles__list"><li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Do you handle immigration cases?</span><span class="ui-tg__sub">Approved</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Do you handle immigration cases?"><i></i></button></li><li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">How much is a consultation?</span><span class="ui-tg__sub">Approved</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="How much is a consultation?"><i></i></button></li><li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">I was in a car accident.</span><span class="ui-tg__sub">Approved</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="I was in a car accident."><i></i></button></li><li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Can I speak to an attorney?</span><span class="ui-tg__sub">Approved</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Can I speak to an attorney?"><i></i></button></li></ul></div>
+              </div></div>
+            </div>
+          </article><article class="card card--row card--open span-6">
+            <h3>Answers practice questions</h3>
+            <p>Practice areas, consultation fees and office hours, as you approve.</p>
+            <div class="panel" data-fx="grain-gradient" data-fx-seed="34" data-fx-params='{"drift":0}'>
+              <div class="stage stage--fade-b"><div class="at-rise to-edge fit" style="--fit-max:264px;--ax:max(24px, 50% - 132px);--ay:32px">
+                <div class="ui ui-panel ui-voice" data-ui="voice"><div class="ui-voice__top"><span class="ui-chip ui-chip--ink">On a call</span><span class="ui-spacer"></span><span class="ui-voice__time" data-voice-time>00:48</span></div><div class="ui-voice__orb" data-voice-orb></div><div class="ui-voice__who"><span class="ui-voice__name">Hajib</span><span class="ui-voice__with">with a caller</span></div><div class="ui-voice__cap" data-voice-cap>Thank you for calling the law office.</div><div class="ui-voice__bar"><span class="ui-voice__btn" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><rect x="6" y="2" width="4" height="8" rx="2"/><path d="M3.5 8a4.5 4.5 0 0 0 9 0M8 12.5V14"/></svg></span><span class="ui-voice__wave" aria-hidden="true"><i style="--h:4"></i><i style="--h:9"></i><i style="--h:14"></i><i style="--h:8"></i><i style="--h:17"></i><i style="--h:11"></i><i style="--h:20"></i><i style="--h:12"></i><i style="--h:7"></i><i style="--h:15"></i><i style="--h:10"></i><i style="--h:5"></i></span><span class="ui-voice__btn ui-voice__end" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.2 9.6c3.4-2.6 8.2-2.6 11.6 0l-1.1 1.9-2.5-.9V8.9a7.5 7.5 0 0 0-4.4 0v1.7l-2.5.9z"/></svg></span></div></div>
+              </div></div>
+            </div>
+          </article></div>
+      </div>
+      <div class="grid"><article class="card card--row card--open span-6">
+            <h3>Never gives legal advice</h3>
+            <p>Callers are told an attorney will follow up.</p>
+            <div class="panel" data-fx="grain-gradient" data-fx-seed="47" data-fx-params='{"drift":0}'>
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:calc(100% - 180px);--ay-sm:calc(100% - 180px)">
+                <div class="ui ui-notify" data-ui="notify"><ul class="ui-notify__list" data-notify-list><li class="ui-note"><span class="ui-agent ui-note__av" aria-hidden="true"></span><span class="ui-note__text"><span class="ui-note__title">New message for your team<time>now</time></span><span class="ui-note__body">Can I speak to an attorney?</span></span></li><li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="2">S</span><span class="ui-note__text"><span class="ui-note__title">Sara K.<time>9m</time></span><span class="ui-note__body">How much is a consultation?</span></span></li><li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Calls answered tonight<time>1h</time></span><span class="ui-note__body">No message needed for most of them</span></span></li></ul></div>
+              </div></div>
+            </div>
+          </article><article class="card card--row card--open span-6">
+            <h3>Flags urgent matters</h3>
+            <p>Court dates and deadlines go to the top of your list.</p>
+            <div class="panel" data-fx="grain-gradient" data-fx-seed="60" data-fx-params='{"drift":0}'>
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:calc(100% - 200px);--ay-sm:calc(100% - 200px)">
+                <div class="ui ui-panel ui-checks" data-ui="checklist"><div class="ui-checks__head"><div class="ui-title">Before you go live</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>2 / 4</div></div><div class="ui-checks__bar"><i data-checks-bar style="--k:0.5"></i></div><ul class="ui-checks__list"><li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Greeting with your name</span></li><li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Opening hours</span></li><li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Approved answers</span></li><li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Who gets messages</span></li></ul></div>
+              </div></div>
+            </div>
+          </article></div>
+    </div>
+  </section>
+<section class="section ground-inverse" id="sample" aria-labelledby="sample-h" data-moment="line-carries-colour" data-moment-opts='{"from": "base"}'>
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-6">
+          <h2 id="sample-h">A sample phone call</h2>
+          <p class="t-lead">This is how a call to a law firm sounds. The business and the caller are made up.</p>
+          <a class="link" href="/try/restaurants">Talk to Hajib now</a>
+          <p class="t-small muted">Two minutes, from your browser, no sign-up.</p>
+        </div>
+        <div class="frame frame--split span-6 start-7">
+          <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:440px;--ax:max(24px, 50% - 220px);--ay:56px;--ay-sm:24px">
+            <div class="ui ui-panel ui-chat" data-ui="chat">
+              <div class="ui-head"><span class="ui-agent" aria-hidden="true"></span><div class="ui-title">Hajib</div><span class="ui-chat__online">On a call</span><span class="ui-spacer"></span></div>
+              <div class="ui-chat__body"><div class="ui-msg ui-msg--bot"><span class="ui-agent ui-msg__av" aria-hidden="true"></span><span class="ui-msg__col"><span class="ui-chat__answer">Thank you for calling the law office. I'm the AI assistant. How can I help?</span></span></div><div class="ui-msg ui-msg--me"><span class="ui-msg__text">Do you do family law?</span></div><div class="ui-msg ui-msg--bot"><span class="ui-agent ui-msg__av" aria-hidden="true"></span><span class="ui-msg__col"><span class="ui-chat__answer">Yes. I can take a few details so an attorney can call you back. What's your name and number?</span></span></div><div class="ui-msg ui-msg--me"><span class="ui-msg__text">Maria, this number.</span></div></div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+<section class="section" id="setup" aria-labelledby="setup-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="setup-h">Answering calls in 3 steps</h2></div>
+      <div class="grid">
+        <article class="card card--row card--open span-4">
+          <span class="step-num">1</span>
+          <h3>Your business details</h3>
+          <p>Your greeting, your hours and the questions callers ask most.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:320px;--ax:max(24px, 50% - 160px);--ay:48px" data-ui-loop>
+              <div class="ui ui-panel ui-checks" data-ui="checklist">
+                <div class="ui-checks__head"><div class="ui-title">Your receptionist</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>2 of 4</div></div>
+                <div class="ui-checks__bar"><i data-checks-bar style="--k:0.5"></i></div>
+                <ul class="ui-checks__list">
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Greeting with your name</span></li>
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Opening hours</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Top 10 questions</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Who gets messages</span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-4">
+          <span class="step-num">2</span>
+          <h3>A local phone number</h3>
+          <p>Search by area code. The number is connected and ready in minutes.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:320px;--ax:max(24px, 50% - 160px);--ay:48px">
+              <div class="ui ui-panel ui-search" data-ui="search">
+                <div class="ui-search__field"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-search__q"><span data-search-q>317</span><i class="ui-search__caret"></i></span></div>
+                <div class="ui-search__group">Indianapolis numbers</div>
+                <ul class="ui-search__list" data-search-list>
+                  <li class="ui-search__row is-sel"><span class="ui-search__t">(<b>317</b>) 555-0142</span><span class="ui-search__m">Local</span></li>
+                  <li class="ui-search__row"><span class="ui-search__t">(<b>317</b>) 555-0177</span><span class="ui-search__m">Local</span></li>
+                  <li class="ui-search__row"><span class="ui-search__t">(<b>317</b>) 555-0190</span><span class="ui-search__m">Local</span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-4">
+          <span class="step-num">3</span>
+          <h3>Approve your receptionist</h3>
+          <p>Nothing reaches a caller until you approve it. Forward your line when ready.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:320px;--ax:max(24px, 50% - 160px);--ay:calc(100% - 180px);--ay-sm:calc(100% - 180px)">
+              <div class="ui ui-notify" data-ui="notify">
+                <ul class="ui-notify__list" data-notify-list>
+                  <li class="ui-note"><span class="ui-agent ui-note__av" aria-hidden="true"></span><span class="ui-note__text"><span class="ui-note__title">Hajib is live<time>now</time></span><span class="ui-note__body">Answering (317) 555-0142</span></span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Answers approved<time>2m</time></span><span class="ui-note__body">14 answers ready for callers</span></span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+<section class="section" id="questions" aria-labelledby="questions-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="questions-h">Questions</h2>
+          <p class="muted">What law firms ask before they start.</p>
+          <a class="link" href="/try/restaurants">Try a live call</a>
+          <div class="panel">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:40px">
+              <div class="ui ui-panel ui-chat" data-ui="chat">
+                <div class="ui-head"><span class="ui-agent" aria-hidden="true"></span><div class="ui-title">Hajib</div><span class="ui-chat__online">On a call</span><span class="ui-spacer"></span></div>
+                <div class="ui-chat__body">
+                  <div class="ui-msg ui-msg--me" data-chat-q><span class="ui-msg__text">Am I talking to a real person?</span></div>
+                  <div class="ui-msg ui-msg--bot" data-chat-a><span class="ui-agent ui-msg__av" aria-hidden="true"></span><span class="ui-msg__col"><span class="ui-chat__typing" aria-hidden="true"><i></i><i></i><i></i></span><span class="ui-chat__answer">No, I'm the law firm's AI assistant. I can answer questions or <b>take a message for the team</b>.</span></span></div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </div>
+        <div class="faq span-6 start-7"><div class="faq__item"><h3>Is it confidential?</h3><p>Calls are stored in your private dashboard. Audio is not recorded.</p></div><div class="faq__item"><h3>Will it give advice?</h3><p>Never. It collects details and an attorney follows up.</p></div><div class="faq__item"><h3>Do callers know the receptionist is an AI?</h3><p>Yes. Hajib says so in its first sentence on every call.</p></div><div class="faq__item"><h3>Can I keep my business phone number?</h3><p>Yes. You get a new local number and forward your current line to it whenever you want Hajib to answer.</p></div><div class="faq__item"><h3>What does the receptionist cost?</h3><p>One plan with your number included. You see the price before anything is charged.</p></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">A receptionist for every call</h2><p class="t-lead">Set up in an afternoon. Nothing goes live until you approve it.</p></div>
+        <a class="btn btn--primary" href="/signup">Start your receptionist<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">HAJIB.AI</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <p class="footer__lede">Phone answering for local businesses, in English and Arabic.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="/#inbox">Inbox</a></li><li><a href="#does">Answers</a></li><li><a href="/#team">Team phone</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Industries</h3><ul><li><a href="/for/restaurants">Restaurants</a></li><li><a href="/for/clinics">Clinics</a></li><li><a href="/for/home-services">Home services</a></li><li><a href="/for/salons">Salons</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Start</h3><ul><li><a href="#setup">Setup</a></li><li><a href="/for/restaurants#demo">Live call</a></li><li><a href="/signup">Sign up</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="#questions">Questions</a></li><li><a href="/login">Sign in</a></li><li><a href="/ar/for/law-firms" lang="ar">العربية</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span style="display:flex;flex-wrap:wrap;gap:0 24px"><span>&copy; 2026 HAJIB.AI</span><a href="/legal/privacy">Privacy</a><a href="/legal/terms">Terms</a></span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="/assets/system.js"></script>
+<script type="module" src="/assets/motion/motion.js"></script>
+<script type="module" src="/assets/layout/layout.js"></script>
+</body>
+</html>

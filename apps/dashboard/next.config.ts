@@ -19,9 +19,16 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // The homepage is a static page (public/home.html, built with the taste-skill kit in public/assets).
+  // The homepage and the industry pages are static pages built with the taste-skill kit (public/assets):
+  // public/home.html, home-ar.html, for/<industry>.html and ar/for/<industry>.html. The live demo stays
+  // a React page at /try/<industry>.
   async rewrites() {
-    return { beforeFiles: [{ source: "/", destination: "/home.html" }], afterFiles: [], fallback: [] };
+    return { beforeFiles: [
+        { source: "/", destination: "/home.html" },
+        { source: "/ar", destination: "/home-ar.html" },
+        { source: "/for/:slug([a-z-]+)", destination: "/for/:slug.html" },
+        { source: "/ar/for/:slug([a-z-]+)", destination: "/ar/for/:slug.html" },
+      ], afterFiles: [], fallback: [] };
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
