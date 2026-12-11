@@ -86,6 +86,12 @@ def voices() -> None:
         lulwa = inference.TTS(model=m, voice=v)
 
     async def run():
+        from livekit.agents.utils import http_context
+
+        async with http_context.open():
+            await _all()
+
+    async def _all():
         await synth("lulwa as configured", lulwa, text)
         await synth("lulwa alone (no fallback)", inference.TTS(model="gradium/default", voice="DjFqCfJnU00O0JE8"), text)
         await synth("jacqueline default", inference.TTS(model="cartesia/sonic-3", voice="9626c31c-bec5-4cca-baa8-f8ba9e84c8bc"), text)
