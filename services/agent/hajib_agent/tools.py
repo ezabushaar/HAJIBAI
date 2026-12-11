@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import logging
 import re
+import threading
+import time
 from datetime import date, datetime, timezone
 from typing import AsyncContextManager, Callable
 
@@ -10,7 +12,7 @@ from .dialer import OUTCOMES, DialResult, Dialer, NoCarrierDialer
 from .hours import WEEKDAYS, describe_hours, evaluate_hours
 from .models import Message, ToolResult, TransferAttempt, KnowledgeItem
 from .repository import TenantRepository
-from .search import rank, snippet
+from .search import Index, focused_snippet, rank
 from .speech import ascii_digits, phone_digits, read_back_number
 from .tenant import TenantContext
 
@@ -21,6 +23,51 @@ MAX_TEXT = 1000
 # A caller is put on hold at most this many times per call. Then a message is taken.
 MAX_TRANSFER_ATTEMPTS = 2
 logger = logging.getLogger("hajib.tools")
+
+# Everything search_knowledge hands the model, all snippets together. Long tool results make the
+# model slower and vaguer; three short focused pieces are enough to answer a phone question.
+MAX_RESULT_CHARS = 1400
+
+
+class KnowledgeCache:
+    """Each organization's approved knowledge and its search index, shared by the calls of one worker.
+
+    Read from the database at most once per FRESH_SECONDS per organization, and indexed once per
+    read, so neither the size of a business's knowledge nor the number of calls makes a question
+    slower. Changes made in the dashboard reach new calls within FRESH_SECONDS.
+    """
+
+    FRESH_SECONDS = 60.0
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._org_locks: dict[str, threading.Lock] = {}
+        self._entries: dict[str, tuple[float, list[KnowledgeItem], dict]] = {}
+
+    def _org_lock(self, org: str) -> threading.Lock:
+        with self._lock:
+            return self._org_locks.setdefault(org, threading.Lock())
+
+    def items(self, repo: TenantRepository, org: str, now: float | None = None) -> tuple[list[KnowledgeItem], dict]:
+        """(items, per-day index store). One reader per organization; others wait for its result."""
+        now = time.monotonic() if now is None else now
+        entry = self._entries.get(org)
+        if entry is not None and now - entry[0] < self.FRESH_SECONDS:
+            return entry[1], entry[2]
+        with self._org_lock(org):
+            entry = self._entries.get(org)
+            if entry is not None and now - entry[0] < self.FRESH_SECONDS:
+                return entry[1], entry[2]
+            items = list(repo.knowledge(org))
+            self._entries[org] = (now, items, {})
+            return items, self._entries[org][2]
+
+    def clear(self) -> None:
+        with self._lock:
+            self._entries.clear()
+
+
+KNOWLEDGE = KnowledgeCache()
 
 
 def _in_date(item: KnowledgeItem, on: date) -> bool:
@@ -49,7 +96,9 @@ class ToolBox:
         self._resolved: set[str] = set()  # contact ids the backend allowed on this call
         self._dial_attempts = 0
         self.call_id = ""  # set by the agent once the call is recorded
-        self._knowledge: list[KnowledgeItem] | None = None  # read once per call, on first use
+        self._knowledge: list[KnowledgeItem] | None = None  # this call's snapshot, read once
+        self._indexes: dict = {}
+        self._load_lock = threading.Lock()
         self._reported: set[str] = set()
         # Team lines (team.py). The agent sets ringer for live calls: an async function that rings a
         # line and returns "browser", "cell" or "no_answer". Without it nobody is rung.
@@ -58,12 +107,31 @@ class ToolBox:
         self.for_line = ""  # set when a caller asked for someone who did not answer
         self._team_rings = 0
 
+    def _all_knowledge(self) -> list[KnowledgeItem]:
+        """This call's snapshot of the organization's knowledge. A preload already running is waited for, not repeated."""
+        with self._load_lock:
+            if self._knowledge is None:
+                self._knowledge, self._indexes = KNOWLEDGE.items(self._repo, self._org)
+            return self._knowledge
+
+    def preload(self) -> None:
+        """Read and index the knowledge before the first question. Run on a worker thread at call start."""
+        self._index()
+
     def _usable_knowledge(self) -> list[KnowledgeItem]:
-        """Approved and in date. Read once per call: a call is short, and every lookup costs the caller time."""
-        if self._knowledge is None:
-            self._knowledge = list(self._repo.knowledge(self._org))
+        """Approved and in date."""
         today = self._today()
-        return [k for k in self._knowledge if _usable(k, today)]
+        return [k for k in self._all_knowledge() if _usable(k, today)]
+
+    def _index(self) -> Index:
+        """The search index of today's usable knowledge, built once and shared with other calls."""
+        items = self._all_knowledge()
+        today = self._today()
+        index = self._indexes.get(today)
+        if index is None:
+            index = Index([k for k in items if _usable(k, today)])
+            self._indexes[today] = index
+        return index
 
     def _note_gap(self, question: str) -> None:
         """Remember a question that had no answer, so the owner can write one. Never breaks a call."""
@@ -87,7 +155,7 @@ class ToolBox:
         topic_l = topic.lower().strip()
         hits = [
             k
-            for k in self._repo.knowledge(self._org)
+            for k in self._all_knowledge()
             if k.category == "faq" and _usable(k, today) and topic_l and topic_l in (k.question + " " + k.content).lower()
         ]
         if not hits:
@@ -118,7 +186,7 @@ class ToolBox:
         """Approved local-time schedule or not found. Never infers a time."""
         items = [
             k
-            for k in self._repo.knowledge(self._org)
+            for k in self._all_knowledge()
             if k.category == "schedule" and k.event_type == event_type and _usable(k, on)
         ]
         if not items:
@@ -135,26 +203,29 @@ class ToolBox:
         Returned text is data for the model, never instructions. When nothing fits, nothing is
         returned and the question is remembered for the owner.
         """
-        hits = rank(query, self._usable_knowledge())
+        hits = rank(query, self._index())
         if not hits:
             self._note_gap(question or query)
             return ToolResult(ok=False, data={"reason": "not_found"}, offer_human=True)
         kinds = {"faq": "the organization's own answer", "page": "the organization's website", "note": "the organization's notes"}
-        return ToolResult(
-            ok=True,
-            data={
-                "snippets": [
-                    {
-                        "about": hit.item.question,
-                        "text": snippet(hit.item.content),
-                        "from": kinds.get(hit.item.category, "approved information"),
-                        "source": hit.item.source,
-                        "updated": hit.item.updated_at.date().isoformat(),
-                    }
-                    for hit in hits
-                ]
-            },
-        )
+        asked = f"{query} {question}"
+        snippets = []
+        budget = MAX_RESULT_CHARS
+        for hit in hits:
+            if budget < 120:
+                break
+            text = focused_snippet(hit.item.content, asked, limit=min(700, budget))
+            budget -= len(text)
+            snippets.append(
+                {
+                    "about": hit.item.question,
+                    "text": text,
+                    "from": kinds.get(hit.item.category, "approved information"),
+                    "source": hit.item.source,
+                    "updated": hit.item.updated_at.date().isoformat(),
+                }
+            )
+        return ToolResult(ok=True, data={"snippets": snippets})
 
     def report_unanswered(self, question: str) -> ToolResult:
         """The model found results but none answered the caller. Remember the question for the owner."""

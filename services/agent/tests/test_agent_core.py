@@ -4,6 +4,8 @@ from datetime import date, datetime, timezone
 
 import pytest
 
+from hajib_agent.tools import KNOWLEDGE
+
 from hajib_agent.dialer import NoCarrierDialer
 from hajib_agent.fixtures import DEMO_A_NUMBER, DEMO_B_NUMBER, demo_repository
 from hajib_agent.hours import evaluate_hours
@@ -162,6 +164,7 @@ class TestKnowledge:
         faq = repo.org("org-a").knowledge[0]
         assert box(repo).search_knowledge("program Saturday").ok  # visible while approved
         repo.org("org-a").knowledge[0] = replace(faq, approved=False)
+        KNOWLEDGE.clear()  # the next read, as after KnowledgeCache.FRESH_SECONDS
         assert not box(repo).search_knowledge("program Saturday").ok
 
 

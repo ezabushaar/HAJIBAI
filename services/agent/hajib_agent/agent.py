@@ -49,10 +49,11 @@ from .tools import ToolBox
 from .usage import apply_usage, check_usage
 from .personas import speed_options
 from .prayer import prayer_times
-from .voices import is_default, language_code, voice_for
+from .voices import VOICES, is_default, language_code, voice_for
 
 logger = logging.getLogger("hajib.agent")
-server = AgentServer()
+# Room for the end-of-call save and summary (the default 10s cut it off before the transcript was saved).
+server = AgentServer(shutdown_process_timeout=20.0)
 
 
 def _require_env(name: str) -> str:
@@ -86,6 +87,8 @@ def tts_for(voice_name: str | None, speed: str | None = None):
     """
     default = _require_env("HAJIB_TTS_MODEL")
     default_model, _, default_voice = default.partition(":")
+    if voice_name and voice_name.strip().lower() not in VOICES:
+        logger.warning("voice %r is not known to this receptionist, using the default voice", voice_name)
     if is_default(voice_name) and not speed_options(default_model, speed):
         return default
     from livekit.agents import inference
@@ -200,6 +203,66 @@ async def summarize(transcript: Transcript) -> str | None:
         return None
 
 
+# A lookup that takes longer than this is abandoned: the caller hears "not sure, can I take a
+# message" instead of silence. Logged above SLOW_TOOL_SECONDS so slow tenants show up in the logs.
+TOOL_TIMEOUT_SECONDS = 6.0
+SLOW_TOOL_SECONDS = 1.0
+# The worker gives shutdown work only a few seconds; the summary must fit inside them.
+SUMMARY_TIMEOUT_SECONDS = 8.0
+
+
+async def _off(fn, *args) -> ToolResult:
+    """Run a tool's database work on a worker thread, never on the call's own loop.
+
+    The call's loop also carries the caller's audio, speech-to-text and the voice. A database
+    request run on it freezes all three, which callers hear as long pauses. Every blocking
+    ToolBox method goes through here.
+    """
+    name = getattr(fn, "__name__", "tool")
+    started = time.monotonic()
+    try:
+        return await asyncio.wait_for(asyncio.to_thread(fn, *args), TOOL_TIMEOUT_SECONDS)
+    except asyncio.TimeoutError:
+        logger.warning("tool %s timed out after %.1fs", name, TOOL_TIMEOUT_SECONDS)
+        return ToolResult(ok=False, data={"reason": "timed_out"}, offer_human=True)
+    except Exception:
+        logger.exception("tool %s failed", name)
+        return ToolResult(ok=False, data={"reason": "error"}, offer_human=True)
+    finally:
+        took = time.monotonic() - started
+        if took > SLOW_TOOL_SECONDS:
+            logger.warning("tool %s took %.2fs", name, took)
+
+
+async def save_call_end(save_details, org, call_id, kept, reason, tags, summarize=None, timeout=None) -> str | None:
+    """Save how the call ended and its words, then its summary. Returns the summary, or None.
+
+    Words first, summary second: the summary needs one more AI request, and the worker can be
+    stopped while it runs. The transcript must already be in the database by then.
+    """
+
+    def _save(summary: str | None) -> None:
+        try:
+            save_details(org, call_id, kept, summary, reason, tags)
+        except TypeError:
+            save_details(org, call_id, kept, summary, reason)
+
+    await asyncio.to_thread(_save, None)
+    if summarize is None:
+        return None
+    try:
+        summary = await asyncio.wait_for(summarize(), SUMMARY_TIMEOUT_SECONDS if timeout is None else timeout)
+    except asyncio.TimeoutError:
+        logger.warning("call summary took too long, saved the transcript without it")
+        return None
+    except Exception:
+        logger.exception("could not summarize the call")
+        return None
+    if summary:
+        await asyncio.to_thread(_save, summary)
+    return summary
+
+
 def _speak(result: ToolResult) -> str:
     return json.dumps({"ok": result.ok, **result.data, "offer_human": result.offer_human}, default=str)
 
@@ -256,7 +319,7 @@ class Receptionist(Agent):
     @function_tool
     async def get_opening_hours(self, context: RunContext, schedule: str) -> str:
         """Get the opening hours the organization entered: whether it is open right now, today's hours, the regular week, and dated closures or special hours in the next two weeks. schedule names one part of the business, such as office or kitchen. Pass an empty string for the business in general."""
-        return _speak(self._box.get_opening_hours(schedule))
+        return _speak(await _off(self._box.get_opening_hours, schedule))
 
     @function_tool
     async def get_schedule(self, context: RunContext, event_type: str, on_date: str) -> str:
@@ -265,23 +328,23 @@ class Receptionist(Agent):
             on = date.fromisoformat(on_date)
         except ValueError:
             return _speak(ToolResult(ok=False, data={"reason": "invalid_date"}))
-        return _speak(self._box.get_schedule(on, event_type))
+        return _speak(await _off(self._box.get_schedule, on, event_type))
 
     @function_tool
     async def search_knowledge(self, context: RunContext, query: str, question: str) -> str:
         """Search everything this organization approved: its own answers, its website and its notes. Use it for any question about the organization. query is a few keywords. question is the caller's question as one short English sentence."""
-        return _speak(self._box.search_knowledge(query, question))
+        return _speak(await _off(self._box.search_knowledge, query, question))
 
     @function_tool
     async def report_unanswered(self, context: RunContext, question: str) -> str:
         """Call this when search results came back but did not contain the answer. question is the caller's question as one short English sentence. The organization's owner will see it and can write the answer."""
         self._flag(f"Could not answer: {question}")
-        return _speak(self._box.report_unanswered(question))
+        return _speak(await _off(self._box.report_unanswered, question))
 
     @function_tool
     async def resolve_transfer(self, context: RunContext, intent: str) -> str:
         """Find who the caller may be connected to right now for this intent, such as general."""
-        return _speak(self._box.resolve_transfer(intent))
+        return _speak(await _off(self._box.resolve_transfer, intent))
 
     @function_tool
     async def transfer_to_contact(self, context: RunContext, contact_id: str) -> str:
@@ -307,7 +370,7 @@ class Receptionist(Agent):
     @function_tool
     async def team_directory(self, context: RunContext) -> str:
         """Who on the team callers can be put through to: names and extensions. Never read out phone numbers."""
-        return _speak(self._box.team_directory())
+        return _speak(await _off(self._box.team_directory))
 
     @function_tool
     async def connect_to_team_member(self, context: RunContext, who: str) -> str:
@@ -336,12 +399,12 @@ class Receptionist(Agent):
     @function_tool
     async def check_callback(self, context: RunContext, callback: str) -> str:
         """Check a callback phone number or email before saving a message. For a phone number it returns read_back_en and read_back_ar: say the one in the caller's language, exactly as written, and ask if it is right."""
-        return _speak(self._box.check_callback(callback))
+        return _speak(await _off(self._box.check_callback, callback))
 
     @function_tool
     async def create_message(self, context: RunContext, name: str, callback: str, summary: str, urgency: str) -> str:
         """Save a message for staff. urgency is normal or urgent. Callback is a phone number or email."""
-        result = self._box.create_message(name, callback, summary, urgency)
+        result = await _off(self._box.create_message, name, callback, summary, urgency)
         if result.ok and self._on_name is not None:
             self._on_name(name)
         return _speak(result)
@@ -403,7 +466,7 @@ class Receptionist(Agent):
         """Save a phone order after the caller confirmed it. items lists each item with its quantity. notes holds pickup or delivery details and requests, or an empty string."""
         if not (self._config and self._config.orders_enabled):
             return _speak(ToolResult(ok=False, data={"reason": "orders_not_taken", "next": "take a message instead"}))
-        result = self._box.take_order(name, callback, items, notes)
+        result = await _off(self._box.take_order, name, callback, items, notes)
         if result.ok:
             self.tags.add("order")
             if self._on_name is not None:
@@ -630,14 +693,16 @@ async def entrypoint(ctx: JobContext) -> None:
         try:
             if finish_call is not None:
                 await asyncio.to_thread(finish_call, org, call_id, int(time.monotonic() - started), "completed")
+        except Exception:
+            logger.exception("could not save the call length")
+        try:
             if save_details is not None:
                 kept = transcript.turns if config.transcripts_enabled else None
-                summary = await _summary() if config.transcripts_enabled else None
                 tags = clean_tags(agent_ref["agent"].tags) if agent_ref.get("agent") else []
-                try:
-                    await asyncio.to_thread(save_details, org, call_id, kept, summary, ended["reason"], tags)
-                except TypeError:
-                    await asyncio.to_thread(save_details, org, call_id, kept, summary, ended["reason"])
+                summary = await save_call_end(
+                    save_details, org, call_id, kept, ended["reason"], tags,
+                    _summary if config.transcripts_enabled else None,
+                )
                 if config.webhook_url:
                     payload = call_payload(
                         call_id=call_id, organization_name=config.organization_name, caller=caller,
@@ -690,6 +755,10 @@ async def entrypoint(ctx: JobContext) -> None:
         dialer = NoCarrierDialer()
     box = ToolBox(repo, resolved, dialer=dialer)
     box.call_id = call_id
+    # Read the organization's knowledge while the greeting plays, so the first question does not
+    # wait for it. Shared between calls of the same worker (see tools.KnowledgeCache).
+    preload = asyncio.create_task(asyncio.to_thread(box.preload))
+    preload.add_done_callback(lambda t: t.cancelled() or (t.exception() and logger.warning("knowledge preload failed: %s", t.exception())))
 
     # Team lines (team.py): ring a person's browser and cell at once. Test calls never ring anyone.
     lines = await asyncio.to_thread(box.team) if not web_test else []
@@ -743,20 +812,34 @@ async def entrypoint(ctx: JobContext) -> None:
     if lines and hasattr(repo, "start_ring"):
         box.ringer = _ring
     direct_line = line_for_direct_number(lines, dialed)
-    reasons_for = getattr(repo, "call_reasons", None)
-    reasons = []
-    if reasons_for is not None:
+    async def _quiet(fn, *args, what: str, default=None):
+        """One start-of-call lookup. A failure is logged and the call goes on with the default."""
+        if fn is None:
+            return default
         try:
-            reasons = await asyncio.to_thread(reasons_for, org)
+            return await asyncio.wait_for(asyncio.to_thread(fn, *args), TOOL_TIMEOUT_SECONDS)
         except Exception:
-            logger.exception("could not load call reasons")
+            logger.exception("could not %s", what)
+            return default
+
+    caller_name = getattr(repo, "caller_name", None)
+    remember = getattr(repo, "record_caller", None)
     hours_for = getattr(repo, "hours", None)
     exceptions_for = getattr(repo, "exceptions", None)
+    # These used to run one after another before the greeting. Together, the caller hears the
+    # greeting after the slowest one instead of after all of them added up.
+    reasons, windows, exceptions, known_name, _ = await asyncio.gather(
+        _quiet(getattr(repo, "call_reasons", None), org, what="load call reasons", default=[]),
+        _quiet(hours_for, org, what="load the hours"),
+        _quiet(exceptions_for, org, what="load the closures"),
+        _quiet(caller_name if caller else None, org, caller, what="look up the caller", default=""),
+        _quiet(remember if caller else None, org, caller, "", what="count the caller"),
+    )
+    reasons = reasons or []
+    known_name = known_name or ""
     greeting = config.greeting
     try:
-        if hours_for is not None and exceptions_for is not None:
-            windows = await asyncio.to_thread(hours_for, org)
-            exceptions = await asyncio.to_thread(exceptions_for, org)
+        if windows is not None and exceptions is not None:
             greeting = choose_greeting(config, windows, exceptions, datetime.now(timezone.utc))
     except Exception:
         logger.exception("could not choose the greeting, using the usual one")
@@ -774,20 +857,7 @@ async def entrypoint(ctx: JobContext) -> None:
     if config.transcripts_enabled:
         greeting = f"{greeting} This call is transcribed."
 
-    # A returning caller is greeted by name. Only a name already on file is used.
-    known_name = ""
-    caller_name = getattr(repo, "caller_name", None)
-    remember = getattr(repo, "record_caller", None)
-    if caller and caller_name is not None:
-        try:
-            known_name = await asyncio.to_thread(caller_name, org, caller)
-        except Exception:
-            logger.exception("could not look up the caller")
-    if caller and remember is not None:
-        try:
-            await asyncio.to_thread(remember, org, caller, "")
-        except Exception:
-            logger.exception("could not count the caller")
+    # A returning caller is greeted by name (looked up above). Only a name already on file is used.
 
     def _remember_name(name: str) -> None:
         if caller and remember is not None and not known_name:
@@ -1077,10 +1147,13 @@ async def run_outbound(ctx: JobContext, job: OutboundJob) -> None:
             if finish_call is not None:
                 await asyncio.to_thread(finish_call, org, call_id, seconds, "completed")
             tags = clean_tags(agent_ref["agent"].tags) if agent_ref.get("agent") else []
-            summary = await summarize(transcript) if config.transcripts_enabled else None
+            summary = None
             if save_details is not None:
                 kept = transcript.turns if config.transcripts_enabled else None
-                await asyncio.to_thread(save_details, org, call_id, kept, summary, ended["reason"], tags)
+                summary = await save_call_end(
+                    save_details, org, call_id, kept, ended["reason"], tags,
+                    (lambda: summarize(transcript)) if config.transcripts_enabled else None,
+                )
             if config.webhook_url:
                 payload = call_payload(
                     call_id=call_id, organization_name=business, caller=call.to_e164, started_at=started_at,

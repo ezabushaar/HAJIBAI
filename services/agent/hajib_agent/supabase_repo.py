@@ -50,6 +50,11 @@ def _d(value: str | None) -> date | None:
     return date.fromisoformat(value) if value else None
 
 
+# A safety ceiling, far above any real business, so one tenant can never stall a call by size.
+MAX_KNOWLEDGE_ROWS = 20000
+_KNOWLEDGE_COLUMNS = "id,category,question,answer,approved,source,updated_at,valid_from,valid_to,event_type"
+
+
 class SupabaseRepository:
     def __init__(
         self,
@@ -75,14 +80,27 @@ class SupabaseRepository:
         self._on_message_saved = on_message_saved
 
     # -- plumbing --------------------------------------------------------------------------
-    def _get(self, table: str, organization_id: str, **filters: str) -> list[dict]:
+    def _get(self, table: str, organization_id: str, select: str = "*", **filters: str) -> list[dict]:
         if not organization_id:
             raise ValueError("organization_id is required")
-        params = {"select": "*", "organization_id": f"eq.{organization_id}"}
+        params = {"select": select, "organization_id": f"eq.{organization_id}"}
         params.update({k: f"eq.{v}" for k, v in filters.items()})
         url = f"{self._base}/{table}?{urllib.parse.urlencode(params)}"
         rows = self._send("GET", url, self._headers, None)
         return list(rows or [])  # type: ignore[arg-type]
+
+    def _get_all(self, table: str, organization_id: str, select: str = "*", page: int = 1000, **filters: str) -> list[dict]:
+        """Every matching row. The database returns at most 1000 rows per request, so read in pages."""
+        if not organization_id:
+            raise ValueError("organization_id is required")
+        out: list[dict] = []
+        while True:
+            params = {"select": select, "organization_id": f"eq.{organization_id}", "order": "id", "limit": str(page), "offset": str(len(out))}
+            params.update({k: f"eq.{v}" for k, v in filters.items()})
+            rows = list(self._send("GET", f"{self._base}/{table}?{urllib.parse.urlencode(params)}", self._headers, None) or [])
+            out.extend(rows)
+            if len(rows) < page or len(out) >= MAX_KNOWLEDGE_ROWS:
+                return out[:MAX_KNOWLEDGE_ROWS]
 
     def _post(self, table: str, row: dict) -> list[dict]:
         headers = {**self._headers, "Prefer": "return=representation"}
@@ -215,7 +233,9 @@ class SupabaseRepository:
                 valid_to=_d(r.get("valid_to")),
                 event_type=r.get("event_type"),
             )
-            for r in self._get("knowledge_items", organization_id)
+            # Only what a call can use: approved entries, and only the columns read above. Unapproved
+            # drafts and website pages never leave the database during a call.
+            for r in self._get_all("knowledge_items", organization_id, select=_KNOWLEDGE_COLUMNS, approved="true")
         ]
 
     def contacts(self, organization_id: str) -> list[Contact]:

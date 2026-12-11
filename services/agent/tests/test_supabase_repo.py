@@ -297,3 +297,30 @@ def test_test_config_needs_a_greeting(repo, api):
     api.tables["receptionist_configs"] = [
         {"organization_id": ORG_A, "display_name": "A", "timezone": "UTC", "greeting": "", "languages": ["en"], "version": 1}]
     assert repo.get_test_config(ORG_A) is None
+
+class TestKnowledgeReading:
+    """A call reads only approved knowledge, only the columns it uses, and every page of it."""
+
+    def _rows(self, n):
+        return [
+            {"id": f"{i:05d}", "category": "note", "question": f"Q{i}", "answer": f"A{i}", "approved": True,
+             "source": "", "updated_at": "2026-12-10T00:00:00+00:00", "valid_from": None, "valid_to": None, "event_type": None}
+            for i in range(n)
+        ]
+
+    def test_reads_every_page_and_only_approved_columns(self):
+        rows = self._rows(2500)
+        seen = []
+
+        def send(method, url, headers, body):
+            query = parse_qs(urlparse(url).query)
+            seen.append(query)
+            start, size = int(query["offset"][0]), int(query["limit"][0])
+            return rows[start : start + size]
+
+        repo = SupabaseRepository("https://example.supabase.co", "service-key", transport=send)
+        items = repo.knowledge(ORG_A)
+        assert len(items) == 2500
+        assert len(seen) == 3
+        assert all(q["approved"] == ["eq.true"] for q in seen)
+        assert "answer" in seen[0]["select"][0] and "*" not in seen[0]["select"][0]
