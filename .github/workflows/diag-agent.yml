@@ -1,0 +1,29 @@
+name: Diagnose receptionist start-up (read-only)
+on:
+  push:
+    branches: [diag-agent]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SECRET_LIST: ${{ secrets.SECRET_LIST || (secrets.SUPABASE_SERVICE_ROLE_KEY && format('SUPABASE_SERVICE_ROLE_KEY={0}', secrets.SUPABASE_SERVICE_ROLE_KEY)) || '' }}
+      SUPABASE_URL: https://anrzankfpmzxuclleakb.supabase.co
+      HAJIB_STT_MODEL: deepgram/nova-3:multi
+      HAJIB_LLM_MODEL: openai/gpt-4.1-mini
+      HAJIB_TTS_MODEL: cartesia/sonic-3:9626c31c-bec5-4cca-baa8-f8ba9e84c8bc
+      LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+      LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - working-directory: services/agent
+        run: |
+          pip install --quiet ".[dev]"
+          export SUPABASE_SERVICE_ROLE_KEY="$(echo "$SECRET_LIST" | tr ',' '\n' | grep '^SUPABASE_SERVICE_ROLE_KEY=' | head -1 | cut -d= -f2-)"
+          echo "::add-mask::$SUPABASE_SERVICE_ROLE_KEY"
+          python scripts/diag_startup.py +16292967244 +12027904210
