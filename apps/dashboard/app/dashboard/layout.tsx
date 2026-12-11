@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { signOut } from "@/app/actions/auth";
 import { setLanguage } from "@/app/actions/language";
 import { AppNav, type LineStatus, type NavGroup } from "@/components/app-nav";
@@ -83,7 +84,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const trialEnded = setup.trial.onTrial && !setup.trial.active;
   const email = user.email ?? "";
   return (
-    <div className="min-h-screen bg-neutral-50" lang={locale} dir={dir}>
+    <div className="hj-canvas min-h-screen" lang={locale} dir={dir}>
       <HtmlLang lang={locale} dir={dir} />
       <a
         href="#main"
@@ -114,6 +115,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           },
         }}
         trial={<TrialCard trial={setup.trial} compact locale={locale} />}
+        tryCall={{ text: t("shell.tryText"), button: t("shell.tryButton"), href: "/dashboard#test-call" }}
         account={
           <div className="space-y-2">
             <form action={setLanguage} className="px-1">
@@ -121,7 +123,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <button
                 lang={locale === "ar" ? "en" : "ar"}
                 title={t("nav.switchLanguage")}
-                className="flex h-8 w-full items-center justify-center rounded-md border border-neutral-300 bg-white text-[13px] font-medium text-carbon hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+                className="flex h-8 w-full items-center justify-center rounded-full bg-white text-[13px] font-medium text-carbon hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
               >
                 {t("nav.otherLanguage")}
               </button>
@@ -136,8 +138,24 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
         }
       />
-      <main id="main" className="min-w-0 pb-24 lg:ps-[17rem] lg:pb-0">
+      {/* Direction F: on wide screens the app sits in one white rounded frame on the mint canvas,
+          the sidebar inside it. Phones keep the full-width layout with the tab bar. */}
+      <main id="main" className="min-w-0 pb-24 lg:ps-[calc(17rem+1.5rem)] lg:pe-6 lg:pb-6 lg:pt-6">
+        <div className="lg:min-h-[calc(100vh-3rem)] lg:rounded-e-[2.5rem] lg:bg-white lg:shadow-[30px_30px_80px_-20px_rgba(0,184,156,0.18)]">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+          <div className="mb-6 hidden items-center justify-end gap-3 lg:flex">
+            <span className="inline-flex h-11 items-center gap-2 rounded-2xl bg-[#f1f4f5] px-4 text-[15px]" dir="auto">
+              <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="M5 9v6M9.5 5v14M14.5 8v8M19 10.5v3" /></svg>
+              {new Date().toLocaleDateString(locale === "ar" ? "ar" : "en-US", { month: "short", day: "numeric", year: "numeric" })}
+            </span>
+            <span className="inline-flex items-center gap-2 text-sm text-neutral-700">
+              <span aria-hidden className={`h-2.5 w-2.5 rounded-full ring-4 ${status === "live" ? "hj-pulse bg-teal-500 ring-teal-100" : status === "pending" ? "bg-warning ring-warning-subtle" : "bg-neutral-400 ring-neutral-100"}`} />
+              {status === "live" ? t("nav.status.live") : status === "pending" ? t("common.approvedNotAnswering") : t("nav.status.draft")}
+            </span>
+            <Link href="/dashboard/account" aria-label={t("nav.account")} className="rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
+              <Avatar name={email.split("@")[0]?.replace(/[._-]+/g, " ")} seed={email} />
+            </Link>
+          </div>
           {settings.announcement ? (
             <div className="mb-6" dir="auto"><Notice tone={settings.tone === "warning" ? "warn" : "info"}>{settings.announcement}</Notice></div>
           ) : null}
@@ -147,6 +165,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             tabs={SETTINGS_TABS.map((tab) => ({ ...tab, label: navLabel(t, tab.href, tab.label) }))}
           />
           {children}
+        </div>
         </div>
       </main>
       <PhoneBar locale={locale} orgId={org.id} userId={user.id} />

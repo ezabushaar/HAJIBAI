@@ -191,3 +191,29 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
+
+/* Direction F canvas: soft mint light pooling at the corners behind the white app frame. */
+.hj-canvas {
+  background:
+    radial-gradient(800px 560px at 0 0, #a6efe0 0, transparent 70%),
+    radial-gradient(800px 600px at 100% 35%, #d4f1ec 0, transparent 70%),
+    radial-gradient(700px 500px at 100% 100%, #bdebe2 0, transparent 70%),
+    #f4f7f7;
+  background-attachment: fixed;
+}
+@media (max-width: 1023px) {
+  .hj-canvas { background: #f6f9f9; }
+}
+/* The teal orb in the sidebar's test-call card. */
+.hj-orb {
+  background: radial-gradient(circle at 35% 30%, #a6f5e6 0, #1ac7aa 45%, #007a69 100%);
+  box-shadow: 0 12px 28px -8px rgba(0, 184, 156, 0.6);
+  animation: hj-floaty 5s ease-in-out infinite;
+}
+@keyframes hj-floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hj-orb { animation: none; }
+}

@@ -67,9 +67,9 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
           {t("calls.emptyBody")}
         </EmptyState>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(11,16,21,0.04)] lg:grid lg:h-[calc(100vh-13rem)] lg:min-h-[32rem] lg:grid-cols-[23rem_1fr]">
-          <nav aria-label={t("calls.title")} className={`overflow-y-auto border-neutral-200 lg:border-e ${picked ? "hidden lg:block" : ""}`}>
-            <ul className="space-y-0.5 p-2">
+        <div className="lg:grid lg:h-[calc(100vh-15rem)] lg:min-h-[32rem] lg:grid-cols-[23rem_1fr] lg:gap-5">
+          <nav aria-label={t("calls.title")} className={`overflow-y-auto rounded-3xl border border-[#e6ecec] bg-white ${picked ? "hidden lg:block" : ""}`}>
+            <ul className="space-y-1 p-3">
               {calls.map((c) => {
                 const on = c.id === openId;
                 const name = c.caller_e164 ? names.get(c.caller_e164) : undefined;
@@ -78,8 +78,8 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
                     <Link
                       href={`/dashboard/calls?${onlyCheck ? "check=1&" : ""}id=${c.id}`}
                       aria-current={on ? "true" : undefined}
-                      className={`flex gap-3 rounded-lg px-3 py-3 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-600 ${
-                        on ? "lg:bg-neutral-100" : "hover:bg-neutral-50"
+                      className={`flex gap-3 rounded-2xl px-3 py-3 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-600 ${
+                        on ? "lg:bg-[#e3f6f1]" : "hover:bg-[#f4f7f7]"
                       }`}
                     >
                       <Avatar name={name} seed={c.caller_e164} />
@@ -105,9 +105,9 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
               })}
             </ul>
           </nav>
-          <div className={`overflow-y-auto p-5 sm:p-7 ${picked ? "" : "hidden lg:block"}`}>
+          <div className={`overflow-y-auto rounded-3xl bg-carbon p-6 text-white sm:p-7 ${picked ? "" : "hidden lg:block"}`}>
             {picked ? (
-              <Link href={onlyCheck ? "/dashboard/calls?check=1" : "/dashboard/calls"} className={`${btnSmall} mb-5 lg:hidden`}>{onlyCheck ? t("review.backToList") : t("calls.backToAll")}</Link>
+              <Link href={onlyCheck ? "/dashboard/calls?check=1" : "/dashboard/calls"} className={`${btnSmall} mb-5 !bg-white/10 !text-white lg:hidden`}>{onlyCheck ? t("review.backToList") : t("calls.backToAll")}</Link>
             ) : null}
             {open && open.direction !== "outbound" && open.duration_seconds == null && Date.now() - Date.parse(open.started_at) < 90 * 60_000 ? (
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50/60 px-4 py-3">
@@ -121,9 +121,9 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
             {open && toCheck.has(open.id) ? <CheckCall id={open.id} reason={toCheck.get(open.id) ?? ""} locale={locale} /> : null}
             {open?.direction === "outbound" ? <span className={`${pill.idle} mb-3`}>{t("calls.outbound")}</span> : null}
             {open ? (
-              <CallDetail call={open as CallFull} name={open.caller_e164 ? names.get(open.caller_e164) : undefined} locale={locale} />
+              <CallDetail call={open as CallFull} name={open.caller_e164 ? names.get(open.caller_e164) : undefined} locale={locale} tone="dark" />
             ) : (
-              <p className="text-sm text-neutral-600">{t("calls.notFound")}</p>
+              <p className="text-sm text-white/60">{t("calls.notFound")}</p>
             )}
           </div>
         </div>

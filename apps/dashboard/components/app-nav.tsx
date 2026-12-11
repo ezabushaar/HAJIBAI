@@ -53,6 +53,7 @@ export function AppNav({
   status,
   admin,
   trial,
+  tryCall,
   account,
   labels = ENGLISH,
 }: {
@@ -61,6 +62,7 @@ export function AppNav({
   status: LineStatus;
   admin: boolean;
   trial: React.ReactNode;
+  tryCall?: { text: string; button: string; href: string };
   account: React.ReactNode;
   labels?: NavLabels;
 }) {
@@ -109,7 +111,7 @@ export function AppNav({
   return (
     <>
       {/* Phone and tablet top bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-neutral-200 bg-white/90 px-4 backdrop-blur-md lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 bg-[#f6f9f9]/90 px-4 backdrop-blur-md lg:hidden">
         <Link href="/dashboard" aria-label={labels.home} className={`rounded p-1 ${focus}`}>
           <CompactMark className="h-4 w-auto text-carbon" />
         </Link>
@@ -125,37 +127,37 @@ export function AppNav({
       <aside
         id="app-sidebar"
         aria-label={labels.menu}
-        className={`fixed inset-y-0 start-0 z-50 flex w-[17rem] flex-col border-e border-neutral-200 bg-white transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.2,0,0,1)] lg:z-20 lg:translate-x-0 ${
+        className={`fixed inset-y-0 start-0 z-50 flex w-[17rem] flex-col bg-[#f4f7f7] transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.2,0,0,1)] lg:inset-y-6 lg:start-6 lg:z-20 lg:translate-x-0 lg:rounded-s-[2.5rem] lg:shadow-[-10px_30px_80px_-20px_rgba(0,184,156,0.18)] ${
           open ? "translate-x-0 shadow-2xl" : "max-lg:invisible max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full"
         }`}
       >
-        <div className="flex items-center gap-3 px-4 pb-3 pt-4">
-          <Link href="/dashboard" aria-label={labels.home} className={`flex h-9 w-9 items-center justify-center rounded-lg bg-carbon ${focus}`}>
-            <CompactMark className="h-3.5 w-auto text-white" />
+        <div className="flex items-center gap-3 px-5 pb-2 pt-7">
+          <Link href="/dashboard" aria-label={labels.home} className={`flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[linear-gradient(135deg,#00d4b4,#007a69)] ${focus}`}>
+            <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round"><path d="M5 9v6M9.5 5v14M14.5 8v8M19 10.5v3" /></svg>
           </Link>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[15px] font-semibold tracking-[-0.01em]" dir="auto">{orgName}</div>
-            <div className="flex items-center gap-1.5 text-xs text-neutral-600">
-              <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${s.dot} ${status === "live" ? "hj-pulse" : ""}`} />
-              {s.text}
+            <div className="text-[22px] font-semibold leading-none tracking-[-0.03em]" dir="ltr">HAJIB.AI</div>
+            <div className="mt-1.5 flex items-center gap-1.5 text-xs text-neutral-600">
+              <span aria-hidden className={`h-1.5 w-1.5 shrink-0 rounded-full ${s.dot} ${status === "live" ? "hj-pulse" : ""}`} />
+              <span className="truncate" dir="auto">{orgName}</span>
             </div>
           </div>
           <button
             ref={closeRef}
             type="button"
             onClick={() => setOpen(false)}
-            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-neutral-100 lg:hidden ${focus}`}
+            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white lg:hidden ${focus}`}
           >
             <Icon name="close" />
             <span className="sr-only">{labels.closeMenu}</span>
           </button>
         </div>
 
-        <nav aria-label={labels.main} className="flex-1 overflow-y-auto px-3 pb-4">
+        <nav aria-label={labels.main} className="flex-1 overflow-y-auto px-4 pb-4">
           {groups.map((group, gi) => (
             <div key={gi} className={gi ? "mt-5" : "mt-2"}>
-              {group.label ? <div className="mb-1 px-3 text-xs font-medium text-neutral-500">{group.label}</div> : null}
-              <ul className="space-y-0.5">
+              {group.label ? <div className="mb-1.5 px-4 text-xs font-medium text-neutral-500">{group.label}</div> : null}
+              <ul className="space-y-1">
                 {group.items.map((item) => {
                   const on = active(item);
                   return (
@@ -163,14 +165,14 @@ export function AppNav({
                       <Link
                         href={item.href}
                         aria-current={on ? "page" : undefined}
-                        className={`group flex h-10 items-center gap-3 rounded-lg px-3 text-[14px] transition-colors ${focus} ${
-                          on ? "bg-neutral-100 font-medium text-carbon" : "text-neutral-700 hover:bg-neutral-50 hover:text-carbon"
+                        className={`group flex h-11 items-center gap-3.5 rounded-xl px-4 text-[15px] font-medium transition-colors ${focus} ${
+                          on ? "bg-carbon text-white" : "text-neutral-600 hover:bg-white hover:text-carbon"
                         }`}
                       >
-                        <Icon name={item.icon} className={on ? "text-carbon" : "text-neutral-500 group-hover:text-neutral-700"} />
+                        <Icon name={item.icon} className={on ? "text-white" : "text-neutral-500 group-hover:text-carbon"} />
                         <span className="flex-1 truncate">{item.label}</span>
                         {item.badge ? (
-                          <span className={`min-w-5 rounded-full px-1.5 py-px text-center text-[11px] font-semibold tabular-nums ${item.badgeTone === "warning" ? "bg-warning-subtle text-warning-text" : "bg-teal-500 text-carbon"}`}>
+                          <span className={`min-w-6 rounded-full px-1.5 py-0.5 text-center text-[11px] font-semibold tabular-nums ${item.badgeTone === "warning" ? "bg-warning-subtle text-warning-text" : on ? "bg-white text-carbon" : "bg-carbon text-white"}`}>
                             {item.badge > 99 ? "99+" : item.badge}
                             <span className="sr-only"> {item.badgeLabel ?? labels.new}</span>
                           </span>
@@ -183,8 +185,8 @@ export function AppNav({
             </div>
           ))}
           {admin ? (
-            <div className="mt-5 border-t border-neutral-200 pt-4">
-              <Link href="/admin" className={`flex h-10 items-center gap-3 rounded-lg px-3 text-[14px] font-medium text-carbon hover:bg-neutral-50 ${focus}`}>
+            <div className="mt-5 border-t border-neutral-200/70 pt-4">
+              <Link href="/admin" className={`flex h-12 items-center gap-3.5 rounded-xl px-4 text-[15px] font-medium text-neutral-600 hover:bg-white hover:text-carbon ${focus}`}>
                 <Icon name="shield" className="text-neutral-500" />
                 {labels.admin}
               </Link>
@@ -192,16 +194,25 @@ export function AppNav({
           ) : null}
         </nav>
 
-        <div className="space-y-3 border-t border-neutral-200 p-3 max-lg:pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+        <div className="space-y-3 p-4 max-lg:pb-[calc(1rem+env(safe-area-inset-bottom))]">
+          {tryCall ? (
+            <div className="flex items-center gap-3 rounded-3xl bg-[#e3f1ee] p-3 [@media(min-height:900px)]:flex-col [@media(min-height:900px)]:px-4 [@media(min-height:900px)]:pt-5 [@media(min-height:900px)]:text-center">
+              <span aria-hidden className="hj-orb h-10 w-10 shrink-0 rounded-full [@media(min-height:900px)]:h-14 [@media(min-height:900px)]:w-14" />
+              <p className="min-w-0 flex-1 text-[13px] leading-snug text-neutral-700 [@media(min-height:900px)]:flex-none">{tryCall.text}</p>
+              <Link href={tryCall.href} className={`inline-flex h-9 shrink-0 items-center rounded-full bg-teal-500 px-4 text-sm font-medium text-carbon hover:bg-teal-400 ${focus}`}>
+                {tryCall.button}
+              </Link>
+            </div>
+          ) : null}
           {trial}
           {account}
         </div>
       </aside>
 
-      {/* Phone and tablet tab bar */}
+      {/* Phone and tablet tab bar: a floating Carbon pill, the open page in a teal circle. */}
       <nav
         aria-label={labels.quick}
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 rounded-full bg-carbon shadow-[0_12px_30px_-10px_rgba(11,16,21,0.6)] lg:hidden"
       >
         <ul className="mx-auto grid max-w-lg grid-cols-5">
           {tabs.map((t) => (
@@ -209,14 +220,14 @@ export function AppNav({
               <Link
                 href={t.href}
                 aria-current={t.on ? "page" : undefined}
-                className={`relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] ${focus} ${t.on ? "font-semibold text-carbon" : "text-neutral-500"}`}
+                className={`relative flex h-16 items-center justify-center rounded-full ${focus}`}
               >
-                <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${t.on ? "bg-neutral-100" : ""}`}>
+                <span className={`flex h-12 w-12 items-center justify-center rounded-full transition-colors ${t.on ? "bg-teal-500 text-carbon" : "text-white/80"}`}>
                   <Icon name={t.icon} className="h-5 w-5" />
                 </span>
-                {t.label}
+                <span className="sr-only">{t.label}</span>
                 {t.badge ? (
-                  <span className={`absolute end-[calc(50%-1.4rem)] top-2 min-w-4 rounded-full px-1 text-center text-[10px] font-semibold leading-4 ${t.badgeTone === "warning" ? "bg-warning-subtle text-warning-text ring-1 ring-white" : "bg-teal-500 text-carbon"}`}>
+                  <span className={`absolute end-[calc(50%-1.5rem)] top-2.5 min-w-4 rounded-full px-1 text-center text-[10px] font-semibold leading-4 ring-2 ring-carbon ${t.badgeTone === "warning" ? "bg-warning-subtle text-warning-text" : "bg-white text-carbon"}`}>
                     {t.badge > 9 ? "9+" : t.badge}
                     <span className="sr-only"> {t.badgeLabel ?? labels.new}</span>
                   </span>
@@ -230,12 +241,10 @@ export function AppNav({
               onClick={() => setOpen(true)}
               aria-expanded={open}
               aria-controls="app-sidebar"
-              className={`flex h-16 w-full flex-col items-center justify-center gap-1 text-[11px] text-neutral-500 ${focus}`}
+              className={`flex h-16 w-full items-center justify-center rounded-full text-white/80 ${focus}`}
             >
-              <span className="flex h-7 w-12 items-center justify-center rounded-full">
-                <Icon name="menu" className="h-5 w-5" />
-              </span>
-              {labels.more}
+              <Icon name="menu" className="h-5 w-5" />
+              <span className="sr-only">{labels.more}</span>
             </button>
           </li>
         </ul>

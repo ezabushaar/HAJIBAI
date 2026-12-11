@@ -3,8 +3,8 @@ import { Avatar } from "@/components/avatar";
 import { endedText, lengthOf, when, type CallSummary } from "@/components/call-detail";
 import { LiveCall } from "@/components/live-call";
 import { TestCall } from "@/components/test-call";
-import { btn, link, panel, pill, segment, segmentItem } from "@/components/ui";
-import { callBuckets, callStats, clock, parsePeriod, periodStart, PERIODS, type CallRow } from "@/lib/core/analytics";
+import { btn, caption, link, panel, pill, segment, segmentItem, tile, tileGrey, tileSoft } from "@/components/ui";
+import { callBuckets, callsByHour, HANG_UP_SECONDS, callStats, clock, parsePeriod, periodStart, PERIODS, smoothPath, type CallRow } from "@/lib/core/analytics";
 import { callbackScore, healthScore, money, revenueEstimate } from "@/lib/core/insights";
 import { formatPhone } from "@/lib/core/phone";
 import { dateLocale, ltr, type MessageKey } from "@/lib/i18n/messages";
@@ -117,17 +117,191 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     { done: setup.steps.number, label: t("home.step.number"), href: "/dashboard/number" },
     { done: setup.steps.live, label: t("home.step.live"), href: "/dashboard/settings" },
   ];
+  const hours = callsByHour(rows, timeZone);
+  // Business hours only on the chart (first to last hour with a call, at least 8 AM to 6 PM).
+  const busy = hours.map((n, h) => (n ? h : -1)).filter((h) => h >= 0);
+  const fromHour = Math.min(8, ...busy);
+  const toHour = Math.max(18, ...busy);
+  const shown = hours.slice(fromHour, toHour + 1);
+  const hourPeak = Math.max(1, ...shown);
+  const hourPoints: Array<[number, number]> = shown.map((n, i) => [(i / Math.max(1, shown.length - 1)) * 300, 110 - (n / hourPeak) * 95]);
+  const hourLine = smoothPath(hourPoints);
+  const hourLabel = (h: number) => new Date(Date.UTC(2026, 0, 1, h)).toLocaleTimeString(dateLocale(locale), { hour: "numeric", timeZone: "UTC" });
+  const spark = (values: number[], height = 34) => {
+    const top = Math.max(1, ...values);
+    return smoothPath(values.map((v, i) => [(i / Math.max(1, values.length - 1)) * 250, height - 4 - (v / top) * (height - 10)]));
+  };
+  const counts = buckets.map((b) => b.count);
+  // Answered calls per slot, from the same rows: a call that lasted past the hang-up threshold.
+  const answeredCounts = callBuckets(rows.filter((r) => (r.duration_seconds ?? 0) >= HANG_UP_SECONDS), period, Date.now(), timeZone, dateLocale(locale)).map((b) => b.count);
+  const answeredShare = stats.total ? Math.round((stats.answered / stats.total) * 100) : null;
+  const peakIndex = counts.indexOf(Math.max(...counts));
   const remaining = steps.filter((s) => !s.done).length;
   const next = steps.find((s) => !s.done);
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[1.625rem] font-semibold leading-tight tracking-[-0.025em] sm:text-[1.875rem]">{t(greeting(timeZone))}</h1>
+        <h1 className="text-[1.875rem] font-medium leading-tight tracking-[-0.035em] sm:text-[2.25rem]">{t(greeting(timeZone))}</h1>
         <p className="mt-1 text-[15px] text-neutral-600" dir="auto">{t("home.howDoing", { org: org.name })}</p>
       </div>
 
       <UsageNotice usage={usage} locale={locale} />
+
+      {/* Phones: the one thing that matters, in a dark card. */}
+      <Link href="/dashboard/messages" className="block rounded-3xl bg-[linear-gradient(110deg,#0b1015_35%,#007a69)] p-5 text-white focus-visible:outline-2 focus-visible:outline-teal-600 lg:hidden">
+        <p className="text-[1.6rem] font-medium leading-tight tracking-[-0.03em]">
+          {newCount ? t(newCount === 1 ? "home.f.waitingOne" : "home.f.waitingMany", { n: newCount }) : t("home.f.nobodyWaiting")}
+        </p>
+        <p className="mt-1 text-[15px] text-white/80">{t("home.f.answeredIn", { n: stats.answered, period: periodName })}</p>
+      </Link>
+
+      {/* Direction F: three tinted figures, then the week and the people waiting. */}
+      <section aria-label={t("home.results")} className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+        <Link href="/dashboard/messages" className={`${tile} block transition-transform max-sm:hidden hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-teal-600`}>
+          <div className="flex items-start justify-between">
+            <IconBox name="phone" />
+            <span className="text-[2rem] font-medium tabular-nums leading-none tracking-[-0.03em]">{newCount}</span>
+          </div>
+          <div className="mt-4 flex items-center justify-between gap-2">
+            <span className={caption}>{t("home.f.waiting")}</span>
+            {callbacks.overdue ? <span className="text-[13px] font-medium uppercase tracking-[0.08em] text-teal-800">{t("home.f.overDay", { n: callbacks.overdue })}</span> : null}
+          </div>
+          <svg aria-hidden viewBox="0 0 250 34" className="mt-3 h-9 w-full" preserveAspectRatio="none"><path d={spark(counts)} fill="none" stroke="#007a69" strokeWidth={2.2} strokeLinecap="round" /></svg>
+        </Link>
+        <Link href="/dashboard/results" className={`${tile} block transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-teal-600`}>
+          <div className="flex items-start justify-between">
+            <IconBox name="inbox" />
+            <span className="text-[2rem] font-medium tabular-nums leading-none tracking-[-0.03em]">{answeredShare == null ? "–" : `${answeredShare}%`}</span>
+          </div>
+          <div className="mt-4"><span className={caption}>{t("home.f.answered")}</span></div>
+          <svg aria-hidden viewBox="0 0 250 34" className="mt-3 h-9 w-full" preserveAspectRatio="none"><path d={spark(answeredCounts)} fill="none" stroke="#1ac7aa" strokeWidth={2.2} strokeLinecap="round" /></svg>
+        </Link>
+        <Link href="/dashboard/calls" className={`${tileGrey} block transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-teal-600`}>
+          <div className="flex items-start justify-between">
+            <IconBox name="voice" />
+            <span className="text-[2rem] font-medium tabular-nums leading-none tracking-[-0.03em]">{stats.total}</span>
+          </div>
+          <div className="mt-4"><span className={caption}>{t("home.f.callsIn", { period: periodName })}</span></div>
+          <svg aria-hidden viewBox="0 0 250 34" className="mt-3 h-9 w-full" preserveAspectRatio="none">
+            <polyline fill="none" stroke="#0b1015" strokeWidth={2.4} strokeLinejoin="round" points={counts.flatMap((c, i) => {
+              const top = Math.max(1, ...counts);
+              const x0 = (i / counts.length) * 250;
+              const x1 = ((i + 1) / counts.length) * 250;
+              const y = 30 - (c / top) * 24;
+              return [`${x0.toFixed(1)},${y.toFixed(1)}`, `${x1.toFixed(1)},${y.toFixed(1)}`];
+            }).join(" ")} />
+          </svg>
+        </Link>
+      </section>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <section aria-labelledby="calls-title" className="max-lg:order-2">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="calls-title" className="text-xl font-medium tracking-[-0.02em]">{t("home.f.callsWeek")}</h2>
+              <nav className={`${segment} text-sm`} aria-label={t("overview.period")}>
+                {PERIODS.map(([key, english]) => (
+                  <Link key={key} href={key === "7d" ? "/dashboard" : `/dashboard?p=${key}`} aria-current={key === period ? "page" : undefined} className={`${segmentItem(key === period)} !py-1.5 !text-sm`}>
+                    {t.maybe(`period.${key}`) ?? english}
+                  </Link>
+                ))}
+              </nav>
+            </div>
+            <figure className={`${panel} mt-3 px-4 pb-4 pt-12 sm:px-6`}>
+              <div className="flex h-40 items-end gap-1 sm:gap-2" role="img" aria-label={t(period === "24h" ? "home.chartHour" : "home.chartDay", { list: buckets.map((b) => `${b.label} ${b.count}`).join(t("home.listSep")) })}>
+                {buckets.map((b, i) => {
+                  const isPeak = i === peakIndex && b.count > 0;
+                  return (
+                    <div key={b.start} className="group relative flex h-full flex-1 flex-col items-center justify-end">
+                      <span className={`pointer-events-none absolute -top-9 whitespace-nowrap rounded-lg bg-carbon px-2 py-1 text-xs text-white ${isPeak ? "block" : "hidden group-hover:block"}`}>
+                        {b.label} {b.count}
+                      </span>
+                      <div
+                        className={`w-full max-w-[12px] rounded-full ${isPeak ? "bg-[linear-gradient(180deg,#00d4b4,#007a69)]" : b.count ? "bg-[#bfeee4] group-hover:bg-teal-300" : "bg-[#e6efee]"}`}
+                        style={{ height: b.count ? `${Math.max(10, (b.count / peak) * 100)}%` : "6px" }}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+              <div aria-hidden className="mt-3 flex gap-1 text-[13px] text-neutral-500 sm:gap-2">
+                {buckets.map((b, i) => {
+                  const every = buckets.length > 12 ? Math.ceil(buckets.length / 6) : 1;
+                  return <span key={b.start} className="flex-1 truncate text-center">{(buckets.length - 1 - i) % every === 0 ? b.label : ""}</span>;
+                })}
+              </div>
+            </figure>
+          </section>
+
+          <section aria-labelledby="todo-title">
+            <div className="flex items-center justify-between gap-3 border-b border-[#e6ecec] pb-2">
+              <h2 id="todo-title" className="text-xl font-medium tracking-[-0.02em]">{t("home.f.waitingForYou")}</h2>
+              {newCount ? <Link href="/dashboard/messages" className="text-[13px] font-medium uppercase tracking-[0.08em] text-teal-800 hover:underline">{t("home.seeAll")}</Link> : null}
+            </div>
+            {messages.length ? (
+              <ul className="divide-y divide-[#e6ecec]">
+                {messages.map((m) => (
+                  <li key={m.id} className="flex items-center gap-3 py-3">
+                    <Avatar name={m.caller_name} seed={m.callback_phone ?? m.id} />
+                    <Link href="/dashboard/messages" className="min-w-0 flex-1 rounded-lg focus-visible:outline-2 focus-visible:outline-teal-600">
+                      <span className="block truncate font-medium" dir="auto">{m.caller_name || t("common.unknownCaller")}</span>
+                      <span className="line-clamp-2 text-[15px] text-neutral-600" dir="auto">{m.body}</span>
+                    </Link>
+                    <time dateTime={m.created_at} className="hidden shrink-0 text-[15px] text-neutral-600 sm:block">{when(m.created_at, locale)}</time>
+                    {m.urgency === "urgent" ? <span className={`${pill.danger} hidden sm:inline-flex`}>{t("common.urgent")}</span> : null}
+                    {m.callback_phone ? (
+                      <a href={`tel:${m.callback_phone}`} className={`${btn} shrink-0`}>{t("home.f.callBack")}</a>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="py-4 text-[15px] text-neutral-600">{t("home.caughtUp")}</p>
+            )}
+          </section>
+        </div>
+
+        <div className="min-w-0 space-y-4">
+          <section aria-labelledby="hours-title">
+            <h2 id="hours-title" className="text-xl font-medium tracking-[-0.02em]">{t("home.f.byHour")}</h2>
+            {rows.length ? (
+              <figure className="mt-3">
+                <svg role="img" aria-label={t("home.f.byHour")} viewBox="0 0 300 115" className="h-36 w-full" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="hj-hour-fill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stopColor="#00b89c" stopOpacity="0.55" />
+                      <stop offset="1" stopColor="#00b89c" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path d={`${hourLine} L300,115 L0,115 Z`} fill="url(#hj-hour-fill)" />
+                  <path d={hourLine} fill="none" stroke="#00b89c" strokeWidth={2.4} />
+                </svg>
+                <div aria-hidden className="mt-2 flex justify-between text-[13px] text-neutral-500" dir="ltr">
+                  {[fromHour, Math.round(fromHour + (toHour - fromHour) / 3), Math.round(fromHour + (2 * (toHour - fromHour)) / 3), toHour].map((h) => (
+                    <span key={h}>{hourLabel(h)}</span>
+                  ))}
+                </div>
+              </figure>
+            ) : (
+              <p className="mt-3 text-[15px] text-neutral-600">{t("home.f.noHours")}</p>
+            )}
+          </section>
+          <dl className="grid grid-cols-2 gap-3">
+            <SmallTile icon="clock" label={t("home.avgLength")} value={clock(stats.avgSeconds)} />
+            <SmallTile icon="people" label={t("home.f.leads")} value={String(leads)} />
+            <SmallTile icon="inbox" label={t("home.f.messages")} value={String(taken.count ?? 0)} />
+            <SmallTile icon="voice" label={t("home.f.missed")} value={String(stats.hangUps)} grey />
+          </dl>
+          {canTest ? (
+            <div className="[&_button]:h-14 [&_button]:w-full [&_button]:rounded-full [&_button]:text-[17px]">
+              <TestCall locale={locale} label={t("home.f.testReceptionist")} />
+            </div>
+          ) : (
+            <Link href={next?.href ?? "/dashboard/settings"} className={`${btn} h-14 w-full text-[17px]`}>{next?.label ?? t("home.f.testReceptionist")}</Link>
+          )}
+        </div>
+      </div>
 
       <section aria-labelledby="needs-title" className={`${panel} p-5 sm:p-6`}>
         <h2 id="needs-title" className="text-[17px] font-semibold tracking-[-0.015em]">{t("needs.title")}</h2>
@@ -156,7 +330,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 
 
       {/* The one dark card: is the line answering, and how to hear it. */}
-      <section aria-label={t("home.yourReceptionist")} className="relative overflow-hidden rounded-2xl bg-carbon p-5 text-white sm:p-7">
+      <section id="test-call" aria-label={t("home.yourReceptionist")} className="relative scroll-mt-6 overflow-hidden rounded-3xl bg-carbon p-5 text-white sm:p-7">
         <div aria-hidden className="pointer-events-none absolute -end-16 -top-24 h-72 w-72 rounded-full border border-white/5" />
         <div aria-hidden className="pointer-events-none absolute -end-4 -top-12 h-48 w-48 rounded-full border border-white/5" />
         <div className="relative flex flex-wrap items-end justify-between gap-6">
@@ -266,51 +440,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         </section>
       ) : null}
 
-      <section aria-labelledby="calls-title" className={`${panel} p-5 sm:p-6`}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="calls-title" className="text-[17px] font-semibold tracking-[-0.015em]">{t("nav.calls")}</h2>
-          <nav className={segment} aria-label={t("overview.period")}>
-            {PERIODS.map(([key, english]) => (
-              <Link key={key} href={key === "7d" ? "/dashboard" : `/dashboard?p=${key}`} aria-current={key === period ? "page" : undefined} className={segmentItem(key === period)}>
-                {t.maybe(`period.${key}`) ?? english}
-              </Link>
-            ))}
-          </nav>
-        </div>
-        <dl className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Figure label={t("nav.calls")} value={String(stats.total)} note={stats.hangUps ? t("home.hungUp", { n: stats.hangUps }) : undefined} />
-          <Figure label={t("overview.answered")} value={String(stats.answered)} note={stats.total ? t("home.ofCalls", { n: Math.round((stats.answered / stats.total) * 100) }) : undefined} />
-          <Figure label={t("home.avgLength")} value={clock(stats.avgSeconds)} note={t("home.minutesAll", { n: stats.minutes })} />
-          <Figure label={t("overview.taken")} value={String(taken.count ?? 0)} />
-        </dl>
-        <figure className="mt-6">
-          <div className="flex h-36 items-end gap-[3px] sm:gap-1.5" role="img" aria-label={t(period === "24h" ? "home.chartHour" : "home.chartDay", { list: buckets.map((b) => `${b.label} ${b.count}`).join(t("home.listSep")) })}>
-            {buckets.map((b, i) => (
-              <div key={b.start} className="group relative flex h-full flex-1 flex-col justify-end">
-                <div
-                  className={`w-full rounded-t-[4px] transition-colors ${b.count ? (i === buckets.length - 1 ? "bg-teal-500" : "bg-carbon group-hover:bg-graphite") : "bg-neutral-100"}`}
-                  style={{ height: b.count ? `${Math.max(6, (b.count / peak) * 100)}%` : "4px" }}
-                />
-                <span className="pointer-events-none absolute -top-6 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded bg-carbon px-1.5 py-0.5 text-[11px] text-white group-hover:block">
-                  {b.count}
-                </span>
-              </div>
-            ))}
-          </div>
-          <div aria-hidden className="mt-2 flex gap-[3px] text-[11px] text-slate sm:gap-1.5">
-            {buckets.map((b, i) => {
-              const every = buckets.length > 12 ? Math.ceil(buckets.length / 6) : 1;
-              const show = (buckets.length - 1 - i) % every === 0;
-              return (
-                <span key={b.start} className="flex-1 truncate text-center">
-                  {show ? b.label : ""}
-                </span>
-              );
-            })}
-          </div>
-        </figure>
-      </section>
-
       <section aria-label={t("home.results")} className={`grid grid-cols-1 gap-4 ${estimate != null ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
         {estimate != null ? (
         <Link href="/dashboard/settings/smart#revenue" className={`${panel} block p-5 transition-colors hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-teal-600`}>
@@ -342,7 +471,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       </section>
 
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div>
         <section aria-labelledby="latest-title" className={panel}>
           <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-5">
             <h2 id="latest-title" className="text-[17px] font-semibold tracking-[-0.015em]">{t("overview.latest")}</h2>
@@ -384,43 +513,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           )}
         </section>
 
-        <section aria-labelledby="todo-title" className={panel}>
-          <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-5">
-            <h2 id="todo-title" className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.015em]">
-              {t("home.toCallBack")}
-              {newCount ? <span className={pill.live}>{t("home.newCount", { n: newCount })}</span> : null}
-            </h2>
-            {newCount ? <Link href="/dashboard/messages" className={`${link} text-sm`}>{t("home.openMessages")}</Link> : null}
-          </div>
-          {messages.length ? (
-            <ul className="px-2 pb-2">
-              {messages.map((m) => (
-                <li key={m.id}>
-                  <Link
-                    href="/dashboard/messages"
-                    className="flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-600"
-                  >
-                    <Avatar name={m.caller_name} seed={m.callback_phone ?? m.id} size="sm" />
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-2">
-                        <span className="truncate text-sm font-medium" dir="auto">{m.caller_name || t("common.unknownCaller")}</span>
-                        {m.urgency === "urgent" ? <span className={pill.danger}>{t("common.urgent")}</span> : null}
-                      </span>
-                      <span className="mt-0.5 line-clamp-2 text-sm text-neutral-600" dir="auto">{m.body}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="px-5 pb-6 pt-2">
-              <p className="text-sm text-neutral-600">{t("home.caughtUp")}</p>
-              {!published ? (
-                <Link href="/dashboard/settings" className={`${btn} mt-4`}>{t("home.review")}</Link>
-              ) : null}
-            </div>
-          )}
-        </section>
       </div>
 
       {health.todo.length ? (
@@ -466,5 +558,31 @@ function CheckGlyph() {
     <svg aria-hidden viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
       <path d="m5 12 5 5 9-10" />
     </svg>
+  );
+}
+
+const GLYPHS = {
+  phone: "M5 4h3.5l1.5 4.5-2 1.5a11 11 0 0 0 6 6l1.5-2L20 15.5V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z",
+  inbox: "M3 13h5l1.5 3h5L16 13h5M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z",
+  voice: "M5 9v6M9.5 5v14M14.5 8v8M19 10.5v3",
+  people: "M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8",
+  clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
+};
+
+function IconBox({ name, tone = "white" }: { name: keyof typeof GLYPHS; tone?: "white" | "mint" | "grey" }) {
+  return (
+    <span aria-hidden className={`flex h-12 w-12 items-center justify-center rounded-2xl ${tone === "white" ? "border border-black/5 bg-white" : tone === "mint" ? "bg-[#d4f1ec]" : "bg-[#e6eaec]"} text-teal-800`}>
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d={GLYPHS[name]} /></svg>
+    </span>
+  );
+}
+
+function SmallTile({ icon, label, value, grey }: { icon: keyof typeof GLYPHS; label: string; value: string; grey?: boolean }) {
+  return (
+    <div className={`${tileSoft} !p-4`}>
+      <IconBox name={icon} tone={grey ? "grey" : "mint"} />
+      <dt className={`${caption} mt-4 !text-xs`}>{label}</dt>
+      <dd className="mt-1 text-[1.4rem] font-medium tabular-nums tracking-[-0.02em]">{value}</dd>
+    </div>
   );
 }
