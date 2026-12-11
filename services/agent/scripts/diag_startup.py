@@ -59,3 +59,39 @@ def main(dialed: str, caller: str) -> None:
 
 if __name__ == "__main__":
     main(sys.argv[1], sys.argv[2])
+
+
+async def synth(name: str, tts, text: str) -> None:
+    t = time.perf_counter()
+    first = None
+    frames = 0
+    try:
+        async with tts.synthesize(text) as stream:
+            async for ev in stream:
+                frames += 1
+                if first is None:
+                    first = time.perf_counter() - t
+        print(f"OK   tts {name}: first audio {first if first is None else round(first, 2)}s, total {time.perf_counter() - t:.2f}s, frames {frames}", flush=True)
+    except Exception as e:  # noqa: BLE001
+        print(f"FAIL tts {name}: {time.perf_counter() - t:.2f}s {type(e).__name__}: {str(e)[:300]}", flush=True)
+
+
+def voices() -> None:
+    from livekit.agents import inference
+
+    text = "Thank you for calling Brothers Wholesale. I am the AI receptionist. How can I help you today?"
+    lulwa = tts_for("lulwa", "slow")
+    if isinstance(lulwa, str):
+        m, _, v = lulwa.partition(":")
+        lulwa = inference.TTS(model=m, voice=v)
+
+    async def run():
+        await synth("lulwa as configured", lulwa, text)
+        await synth("lulwa alone (no fallback)", inference.TTS(model="gradium/default", voice="DjFqCfJnU00O0JE8"), text)
+        await synth("jacqueline default", inference.TTS(model="cartesia/sonic-3", voice="9626c31c-bec5-4cca-baa8-f8ba9e84c8bc"), text)
+
+    asyncio.run(run())
+
+
+if __name__ == "__main__" and len(sys.argv) > 3 and sys.argv[3] == "voices":
+    voices()

@@ -26,4 +26,4 @@ jobs:
           pip install --quiet ".[dev]"
           export SUPABASE_SERVICE_ROLE_KEY="$(echo "$SECRET_LIST" | tr ',' '\n' | grep '^SUPABASE_SERVICE_ROLE_KEY=' | head -1 | cut -d= -f2-)"
           echo "::add-mask::$SUPABASE_SERVICE_ROLE_KEY"
-          python scripts/diag_startup.py +16292967244 +12027904210
+          python scripts/diag_startup.py +16292967244 +12027904210 voices
