@@ -20,7 +20,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
   return (
     <main className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+        <h1 className="text-[1.875rem] font-medium leading-tight tracking-[-0.035em] sm:text-[2.25rem]">Settings</h1>
         <p className="mt-1 text-sm text-neutral-600">Platform-wide choices. Every save asks for a reason and appears in the activity feed.</p>
       </div>
       <ResultNotice sp={sp} />

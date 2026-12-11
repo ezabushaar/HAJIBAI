@@ -16,15 +16,15 @@ const pct = (part: number, whole: number) => `${Math.round((part / whole) * 100)
 function Kpi({ label, value, note, href }: { label: string; value: React.ReactNode; note?: React.ReactNode; href?: string }) {
   const body = (
     <>
-      <div className={overline}>{label}</div>
-      <div className={`${mono} mt-1 text-2xl font-semibold`}>{value}</div>
+      <div className="text-[13px] font-medium uppercase tracking-[0.08em] text-neutral-600">{label}</div>
+      <div className="mt-2 text-[1.75rem] font-medium tabular-nums leading-tight tracking-[-0.03em]">{value}</div>
       {note ? <div className="mt-1 text-xs text-neutral-600">{note}</div> : null}
     </>
   );
   return href ? (
-    <Link href={href} className={`${panel} block p-4 hover:border-neutral-400`}>{body}</Link>
+    <Link href={href} className="block rounded-3xl bg-[#e3f6f1] p-5 transition-transform hover:-translate-y-0.5">{body}</Link>
   ) : (
-    <div className={`${panel} p-4`}>{body}</div>
+    <div className="rounded-3xl bg-[#eef1f3] p-5">{body}</div>
   );
 }
 
@@ -78,7 +78,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
     <main className="space-y-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
+          <h1 className="text-[1.875rem] font-medium leading-tight tracking-[-0.035em] sm:text-[2.25rem]">Overview</h1>
           <p className="mt-1 text-sm text-neutral-600">Counted from the database and Stripe. Days are UTC.</p>
         </div>
         <nav aria-label="Period" className="flex gap-1 text-sm">
@@ -87,7 +87,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
               key={r}
               href={`/admin?range=${r}`}
               aria-current={r === range ? "page" : undefined}
-              className={`rounded-md border px-3 py-1.5 ${r === range ? "border-carbon bg-carbon text-white" : "border-neutral-300 bg-white hover:bg-neutral-50"}`}
+              className={`rounded-full px-4 py-1.5 font-medium ${r === range ? "bg-carbon text-white" : "bg-[#eef2f2] text-carbon hover:bg-[#e3e9e9]"}`}
             >
               {r} days
             </Link>

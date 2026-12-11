@@ -53,7 +53,7 @@ export default async function PlatformStatus({ searchParams }: { searchParams: P
   return (
     <main className="space-y-10">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Platform status</h1>
+        <h1 className="text-[1.875rem] font-medium leading-tight tracking-[-0.035em] sm:text-[2.25rem]">Platform status</h1>
         <p className="mt-1 text-sm text-neutral-600">Settings are shown as present or missing, never their values.</p>
       </div>
 

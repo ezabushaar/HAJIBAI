@@ -138,7 +138,7 @@ export default async function AdminOrg({
       <div>
         <Link className={link} href="/admin/orgs">All organizations</Link>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">{d.org.name}</h1>
+          <h1 className="text-[1.875rem] font-medium leading-tight tracking-[-0.035em] sm:text-[2.25rem]">{d.org.name}</h1>
           <span className={seg === "paying" ? pill.success : seg === "trial" ? pill.live : seg === "pilot" ? pill.idle : pill.warning}>
             {SEGMENTS.find(([s]) => s === seg)?.[1]}
           </span>

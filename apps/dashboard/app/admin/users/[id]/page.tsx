@@ -46,7 +46,7 @@ export default async function AdminUser({
       <div>
         <Link className={link} href="/admin/users">All users</Link>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">{u.email ?? "No email"}</h1>
+          <h1 className="text-[1.875rem] font-medium leading-tight tracking-[-0.035em] sm:text-[2.25rem]">{u.email ?? "No email"}</h1>
           {role ? <span className={pill.live}>{role === "owner" ? "Owner" : "Staff admin"}</span> : null}
           {disabled ? <span className={pill.danger}>Login disabled</span> : null}
         </div>

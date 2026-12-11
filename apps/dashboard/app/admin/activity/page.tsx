@@ -47,7 +47,7 @@ export default async function AdminActivity({ searchParams }: { searchParams: Pr
     <main className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Activity</h1>
+          <h1 className="text-[1.875rem] font-medium leading-tight tracking-[-0.035em] sm:text-[2.25rem]">Activity</h1>
           <p className="mt-1 text-sm text-neutral-600">Everything recorded in the audit trail, newest first. Times are UTC.</p>
         </div>
         <nav className={segment} aria-label="Who">

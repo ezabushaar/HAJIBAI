@@ -66,7 +66,7 @@ export default async function AdminOrgs({ searchParams }: { searchParams: Promis
     <main className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Organizations</h1>
+          <h1 className="text-[1.875rem] font-medium leading-tight tracking-[-0.035em] sm:text-[2.25rem]">Organizations</h1>
           <p className="mt-1 text-sm text-neutral-600">Search by name, slug, id or phone number. Call numbers cover the last 30 days.</p>
         </div>
         <a href="/admin/export/orgs" className={btnQuiet} download>Export CSV</a>

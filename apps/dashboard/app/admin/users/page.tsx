@@ -37,7 +37,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
   return (
     <main className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Users</h1>
+        <h1 className="text-[1.875rem] font-medium leading-tight tracking-[-0.035em] sm:text-[2.25rem]">Users</h1>
         <p className="mt-1 text-sm text-neutral-600">Everyone who can sign in, with the organizations they belong to.</p>
       </div>
       <form method="get" role="search" className={`${panel} grid gap-3 p-4 sm:grid-cols-[1fr_12rem_auto]`}>

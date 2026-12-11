@@ -20,7 +20,7 @@ export default async function AdminHealth() {
   return (
     <main className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Health</h1>
+        <h1 className="text-[1.875rem] font-medium leading-tight tracking-[-0.035em] sm:text-[2.25rem]">Health</h1>
         <p className="mt-1 text-sm text-neutral-600">
           Customers who may need a person to look at them, most urgent first. Worked out from billing, the trial, the phone line and calls.
         </p>

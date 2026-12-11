@@ -50,7 +50,7 @@ export default async function AdminCrm({ searchParams }: { searchParams: Promise
     <main className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">CRM</h1>
+          <h1 className="text-[1.875rem] font-medium leading-tight tracking-[-0.035em] sm:text-[2.25rem]">CRM</h1>
           <p className="mt-1 text-sm text-neutral-600">Sales stage, follow-ups and tasks for every customer. Edit a card on the customer&apos;s page.</p>
         </div>
         <nav className={segment} aria-label="View">
