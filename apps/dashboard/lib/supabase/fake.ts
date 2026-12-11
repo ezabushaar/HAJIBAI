@@ -24,7 +24,14 @@ const TABLES: Record<string, unknown[]> = {
   callers: [{ e164: "+13175550198", name: "Layla H." }, { e164: "+13175550131", name: "Omar" }, { e164: "+13175550177", name: "Sara K." }],
   receptionist_configs: [{ published: true, greeting: "Thanks for calling Bayt Grill. I'm the AI assistant. How can I help?", timezone: "America/Indiana/Indianapolis", job_value_cents: 0, close_rate: 0, live_listen: false, about: "", ask_reason_first: true }],
   hours_windows: [],
-  knowledge_items: Array.from({ length: 12 }, (_, i) => ({ id: `k${i}`, approved: true })),
+  knowledge_items: [
+    { id: "k1", approved: true, category: "faq", question: "When are you open?", answer: "Monday to Saturday 11 AM to 10 PM, Sunday noon to 9 PM.", source: "", source_id: null },
+    { id: "k2", approved: true, category: "faq", question: "Do you deliver?", answer: "Yes, through our own drivers within 5 miles, and on DoorDash. Orders over 40 dollars deliver free.", source: "", source_id: null },
+    { id: "k3", approved: true, category: "page", question: "Menu: Grill plates", answer: "Chicken shawarma plate 14.99; Beef kofta plate 16.99; Mixed grill for two 34.99; Falafel plate 11.99; Lamb chops 24.99; Kids plate 8.99; Family tray for six 79.99; Extra rice 2.99; Extra hummus 3.99", source: "https://baytgrill.example/menu", source_id: "s1" },
+    { id: "k4", approved: false, category: "page", question: "About us: Our story", answer: "Bayt Grill opened in 2014 on the west side of Indianapolis. Everything is cooked over charcoal and our meat is halal.", source: "https://baytgrill.example/about", source_id: "s1" },
+    { id: "k5", approved: true, category: "note", question: "Catering", answer: "Catering for 20 people or more needs two days notice. Ask for Huda.", source: "Catering note", source_id: "s2" },
+    { id: "k6", approved: false, category: "note", question: "Parking", answer: "Free parking behind the building, entrance on 10th Street.", source: "Directions note", source_id: "s3" },
+  ],
   knowledge_gaps: [
     { id: "g1", status: "open", question: "Do you deliver to Carmel?", times: 7 },
     { id: "g2", status: "open", question: "Is there parking behind the restaurant?", times: 4 },

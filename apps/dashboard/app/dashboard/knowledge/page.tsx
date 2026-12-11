@@ -1,9 +1,11 @@
-import { addNote, answerGap, dismissGap, readSite, removePiece, removeSource, setApproval } from "@/app/actions/knowledge";
+import Link from "next/link";
+import { addNote, answerGap, dismissGap, readSite, removePiece, removeSource, setApproval, setManyApproval, setPriority, updatePiece } from "@/app/actions/knowledge";
 import { addAnswer } from "@/app/actions/settings";
 import { ReceptionistTabs } from "@/components/receptionist-tabs";
 import { SubmitButton } from "@/components/submit-button";
 import { FormError, Notice } from "@/components/notice";
-import { btn, btnQuiet, btnSmall, input, label, panel, pill } from "@/components/ui";
+import { btn, btnQuiet, btnSmall, input, label, panel, pill, segment, segmentItem } from "@/components/ui";
+import { PageHeader } from "@/components/page";
 import { dateLocale, ltr, type Locale, type Translate } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
 import { rich } from "@/lib/i18n/rich";
@@ -69,12 +71,38 @@ function Piece({ item, canEdit, title, t }: { item: Item; canEdit: boolean; titl
   );
 }
 
-export default async function Knowledge({ searchParams }: { searchParams: Promise<{ error?: string; read?: string }> }) {
+const PER_PAGE = 25;
+type Tab = "all" | "questions" | "add";
+type Status = "all" | "on" | "off";
+type Kind = "all" | "faq" | "page" | "note";
+
+export default async function Knowledge({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; read?: string; tab?: string; q?: string; status?: string; kind?: string; p?: string }>;
+}) {
   const sp = await searchParams;
   const { supabase, org } = await requireOrg();
   const { t, locale } = await getT();
   const canEdit = canManage(org.role);
-  const [gaps, sources, items] = await Promise.all([
+  const tab: Tab = sp.tab === "questions" || sp.tab === "add" ? sp.tab : "all";
+  const status: Status = sp.status === "on" || sp.status === "off" ? sp.status : "all";
+  const kind: Kind = sp.kind === "faq" || sp.kind === "page" || sp.kind === "note" ? sp.kind : "all";
+  // Search words only: characters that mean something to the database filter are dropped.
+  const q = (sp.q ?? "").replace(/[,()%*\\:"']/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+  const pageNo = Math.max(1, Math.min(200, Number(sp.p) || 1));
+
+  let list = supabase
+    .from("knowledge_items")
+    .select("id, question, answer, approved, category, source, source_id", { count: "exact" })
+    .order("approved", { ascending: true })
+    .order("position")
+    .range((pageNo - 1) * PER_PAGE, pageNo * PER_PAGE - 1);
+  if (q) list = list.or(`question.ilike.%${q}%,answer.ilike.%${q}%`);
+  if (status !== "all") list = list.eq("approved", status === "on");
+  if (kind !== "all") list = list.eq("category", kind);
+
+  const [gaps, sources, shown, onCount, offCount] = await Promise.all([
     supabase
       .from("knowledge_gaps")
       .select("id, question, times")
@@ -83,31 +111,176 @@ export default async function Knowledge({ searchParams }: { searchParams: Promis
       .order("last_asked_at", { ascending: false })
       .limit(30),
     supabase.from("knowledge_sources").select("id, kind, title, url, refreshed_at").order("created_at"),
-    supabase.from("knowledge_items").select("id, question, answer, approved, category, source, source_id").order("position").limit(600),
+    list,
+    supabase.from("knowledge_items").select("id", { count: "exact", head: true }).eq("approved", true),
+    supabase.from("knowledge_items").select("id", { count: "exact", head: true }).eq("approved", false),
   ]);
-  const all = (items.data ?? []) as Item[];
-  const answers = all.filter((i) => !i.source_id);
+  const items = (shown.data ?? []) as Item[];
+  const total = shown.count ?? items.length;
+  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+  const live = onCount.count ?? 0;
+  const off = offCount.count ?? 0;
+  const waiting = gaps.data?.length ?? 0;
+  const allSources = (sources.data ?? []) as Source[];
+  const websites = allSources.filter((s) => s.kind === "website");
+  const notes = allSources.filter((s) => s.kind === "note");
+  // The add-tab sections still list a source's pieces by count, read separately and only there.
+  const { data: piecesForSources } = tab === "add" && allSources.length
+    ? await supabase.from("knowledge_items").select("id, question, answer, approved, category, source, source_id").not("source_id", "is", null).order("position").limit(2000)
+    : { data: [] };
+  const all = (piecesForSources ?? []) as Item[];
   const of = (source: Source) => all.filter((i) => i.source_id === source.id);
-  const websites = ((sources.data ?? []) as Source[]).filter((s) => s.kind === "website");
-  const notes = ((sources.data ?? []) as Source[]).filter((s) => s.kind === "note");
-  const approved = all.filter((i) => i.approved).length;
   const pagesRead = Number(sp.read);
 
+  const link = (change: Partial<Record<"tab" | "q" | "status" | "kind" | "p", string>>) => {
+    const next = { tab, q, status, kind, p: "1", ...change };
+    const params = new URLSearchParams();
+    if (next.tab !== "all") params.set("tab", next.tab);
+    if (next.q) params.set("q", next.q);
+    if (next.status !== "all") params.set("status", next.status);
+    if (next.kind !== "all") params.set("kind", next.kind);
+    if (next.p !== "1") params.set("p", next.p);
+    const s = params.toString();
+    return `/dashboard/knowledge${s ? `?${s}` : ""}`;
+  };
+  const here = link({ p: String(pageNo) });
+  const kindName: Record<string, string> = { faq: t("kx.kind.faq"), page: t("kx.kind.page"), note: t("kx.kind.note"), schedule: t("kx.kind.schedule") };
+
   return (
-    <div className="space-y-12">
+    <div className="space-y-8">
       <FormError code={sp.error} locale={locale} />
-
-      <section>
+      <div>
         <ReceptionistTabs />
-        <h1 className="text-[1.625rem] font-semibold leading-tight tracking-[-0.025em] sm:text-[1.875rem]">{t("knowledge.title")}</h1>
-        <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-neutral-600">
-          {rich(t("knowledge.intro"), {
-            approved: <span className="font-mono text-[13px] text-carbon">{approved}</span>,
-            total: <span className="font-mono text-[13px] text-carbon">{all.length}</span>,
-          })}
-        </p>
-      </section>
+        <PageHeader title={t("knowledge.title")}>{t("kx.intro")}</PageHeader>
+        <dl className="-mt-2 grid grid-cols-3 gap-3 sm:max-w-xl">
+          <Link href={link({ tab: "all", status: "on" })} className="rounded-3xl bg-[#e3f6f1] p-4 hover:-translate-y-0.5 transition-transform">
+            <dt className="text-[13px] font-medium uppercase tracking-[0.08em] text-neutral-600">{t("kx.live")}</dt>
+            <dd className="mt-1 text-[1.6rem] font-medium tabular-nums">{live}</dd>
+          </Link>
+          <Link href={link({ tab: "all", status: "off" })} className="rounded-3xl bg-[#eef1f3] p-4 hover:-translate-y-0.5 transition-transform">
+            <dt className="text-[13px] font-medium uppercase tracking-[0.08em] text-neutral-600">{t("kx.off")}</dt>
+            <dd className="mt-1 text-[1.6rem] font-medium tabular-nums">{off}</dd>
+          </Link>
+          <Link href={link({ tab: "questions" })} className={`rounded-3xl p-4 hover:-translate-y-0.5 transition-transform ${waiting ? "bg-warning-subtle" : "bg-[#eef1f3]"}`}>
+            <dt className="text-[13px] font-medium uppercase tracking-[0.08em] text-neutral-600">{t("kx.unanswered")}</dt>
+            <dd className="mt-1 text-[1.6rem] font-medium tabular-nums">{waiting}</dd>
+          </Link>
+        </dl>
+      </div>
 
+      <nav aria-label={t("knowledge.title")} className={segment}>
+        <Link href={link({ tab: "all" })} aria-current={tab === "all" ? "page" : undefined} className={segmentItem(tab === "all")}>{t("kx.tab.all")}</Link>
+        <Link href={link({ tab: "questions" })} aria-current={tab === "questions" ? "page" : undefined} className={segmentItem(tab === "questions")}>
+          {t("kx.tab.questions")}{waiting ? <span className="ms-2 rounded-full bg-warning px-1.5 text-xs text-white">{waiting}</span> : null}
+        </Link>
+        {canEdit ? <Link href={link({ tab: "add" })} aria-current={tab === "add" ? "page" : undefined} className={segmentItem(tab === "add")}>{t("kx.tab.add")}</Link> : null}
+      </nav>
+
+      {tab === "all" ? (
+        <section aria-label={t("kx.tab.all")} className="space-y-4">
+          <form action="/dashboard/knowledge" className="flex flex-wrap items-center gap-2">
+            {status !== "all" ? <input type="hidden" name="status" value={status} /> : null}
+            {kind !== "all" ? <input type="hidden" name="kind" value={kind} /> : null}
+            <label htmlFor="kq" className="sr-only">{t("kx.search")}</label>
+            <div className="relative min-w-64 flex-1">
+              <svg aria-hidden viewBox="0 0 24 24" className="pointer-events-none absolute start-4 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-500" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              <input id="kq" name="q" defaultValue={q} dir="auto" type="search" placeholder={t("kx.searchPlaceholder")} className={`${input} !rounded-full ps-12`} />
+            </div>
+            <button className={btn}>{t("kx.search")}</button>
+            {q ? <Link href={link({ q: "" })} className={btnQuiet}>{t("kx.clear")}</Link> : null}
+          </form>
+
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              {(["all", "on", "off"] as Status[]).map((s) => (
+                <Link key={s} href={link({ status: s })} aria-current={status === s ? "true" : undefined} className={`${segmentItem(status === s)} !py-1.5 !text-sm`}>{t(`kx.status.${s}`)}</Link>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              {(["all", "faq", "page", "note"] as Kind[]).map((k) => (
+                <Link key={k} href={link({ kind: k })} aria-current={kind === k ? "true" : undefined} className={`${segmentItem(kind === k)} !py-1.5 !text-sm`}>{k === "all" ? t("kx.kind.all") : kindName[k]}</Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-neutral-600">
+            <span>{q ? t("kx.foundFor", { n: total, q }) : t("kx.found", { n: total })}</span>
+            {canEdit && items.length ? (
+              <span className="flex flex-wrap gap-2">
+                {[true, false].map((on) => (
+                  <form key={String(on)} action={setManyApproval}>
+                    {items.map((i) => <input key={i.id} type="hidden" name="piece" value={i.id} />)}
+                    <input type="hidden" name="approve" value={on ? "1" : "0"} />
+                    <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{on ? t("kx.allOn", { n: items.length }) : t("kx.allOff", { n: items.length })}</SubmitButton>
+                  </form>
+                ))}
+              </span>
+            ) : null}
+          </div>
+
+          {items.length ? (
+            <ul className="space-y-3">
+              {items.map((item) => (
+                <li key={item.id} className={`rounded-3xl border bg-white p-5 ${item.approved ? "border-[#e6ecec]" : "border-dashed border-neutral-300 bg-[#fafbfb]"}`}>
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <h3 dir="auto" className="min-w-0 flex-1 text-[16px] font-medium">{item.question}</h3>
+                    <span className="flex shrink-0 flex-wrap gap-1.5">
+                      {item.category === "faq" ? <span className={pill.live}>★ {t("kx.main")}</span> : <span className={pill.idle}>{kindName[item.category] ?? item.category}</span>}
+                      <span className={item.approved ? pill.success : pill.warning}>{item.approved ? t("kx.isLive") : t("kx.isOff")}</span>
+                    </span>
+                  </div>
+                  <p dir="auto" className="mt-2 line-clamp-4 whitespace-pre-line text-[15px] leading-relaxed text-neutral-700">{item.answer}</p>
+                  {item.source && !item.source.startsWith("answered") ? <p className="mt-2 truncate text-xs text-neutral-500" dir="auto">{t("kx.from", { source: item.source })}</p> : null}
+                  {canEdit ? (
+                    <div className="mt-4 flex flex-wrap items-center gap-2">
+                      <form action={setApproval}>
+                        <input type="hidden" name="piece" value={item.id} />
+                        <input type="hidden" name="approve" value={item.approved ? "0" : "1"} />
+                        <SubmitButton className={item.approved ? btnSmall : `${btn} !h-9 !text-[13px]`} pendingText={t("common.saving")}>{item.approved ? t("kx.turnOff") : t("kx.turnOn")}</SubmitButton>
+                      </form>
+                      <form action={setPriority}>
+                        <input type="hidden" name="piece" value={item.id} />
+                        <input type="hidden" name="on" value={item.category === "faq" ? "0" : "1"} />
+                        <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{item.category === "faq" ? t("kx.unmain") : t("kx.makeMain")}</SubmitButton>
+                      </form>
+                      <details className="group w-full sm:w-auto sm:flex-1">
+                        <summary className={`${btnSmall} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>{t("kx.edit")}</summary>
+                        <form action={updatePiece} className="mt-3 grid gap-2 rounded-2xl bg-[#f4f7f7] p-4">
+                          <input type="hidden" name="piece" value={item.id} />
+                          <input type="hidden" name="back" value={here} />
+                          <label className={label} htmlFor={`kq-${item.id}`}>{t("knowledge.question")}</label>
+                          <input id={`kq-${item.id}`} name="question" dir="auto" defaultValue={item.question} required maxLength={300} className={input} />
+                          <label className={label} htmlFor={`ka-${item.id}`}>{t("knowledge.answerLabel")}</label>
+                          <textarea id={`ka-${item.id}`} name="answer" dir="auto" defaultValue={item.answer} required maxLength={4000} rows={5} className={input} />
+                          <p className="text-xs text-neutral-600">{t("kx.editNote")}</p>
+                          <div><SubmitButton className={btn} pendingText={t("common.saving")}>{t("kx.saveEdit")}</SubmitButton></div>
+                        </form>
+                      </details>
+                      <form action={removePiece} className="ms-auto">
+                        <input type="hidden" name="piece" value={item.id} />
+                        <SubmitButton className="h-9 rounded-full px-3 text-[13px] text-danger-text hover:bg-danger-subtle focus-visible:outline-2 focus-visible:outline-teal-600" pendingText={t("common.removing")}>{t("common.remove")}</SubmitButton>
+                      </form>
+                    </div>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={`${panel} p-6 text-[15px] text-neutral-600`}>{q ? t("kx.noneFor", { q }) : t("kx.none")}</p>
+          )}
+
+          {pages > 1 ? (
+            <nav aria-label={t("kx.pages")} className="flex items-center justify-center gap-3 pt-2">
+              {pageNo > 1 ? <Link href={link({ p: String(pageNo - 1) })} className={btnQuiet}>{t("kx.prev")}</Link> : null}
+              <span className="text-sm text-neutral-600">{t("kx.pageOf", { n: pageNo, total: pages })}</span>
+              {pageNo < pages ? <Link href={link({ p: String(pageNo + 1) })} className={btnQuiet}>{t("kx.next")}</Link> : null}
+            </nav>
+          ) : null}
+          <p className="text-xs text-neutral-500">{t("kx.minute")}</p>
+        </section>
+      ) : null}
+
+      {tab === "questions" ? (
       <section id="questions">
         <h2 className="text-lg font-semibold tracking-[-0.01em]">{t("knowledge.questionsTitle")}</h2>
         <p className="mt-1 max-w-2xl text-sm text-neutral-600">{t("knowledge.questionsIntro")}</p>
@@ -141,6 +314,26 @@ export default async function Knowledge({ searchParams }: { searchParams: Promis
         )}
       </section>
 
+      ) : null}
+
+      {tab === "add" && canEdit ? (
+        <div className="space-y-12">
+          <section id="answers">
+            <h2 className="text-xl font-medium tracking-[-0.02em]">{t("knowledge.answersTitle")}</h2>
+            <p className="mt-1 max-w-2xl text-sm text-neutral-600">{t("knowledge.answersIntro")}</p>
+        {canEdit ? (
+          <form action={addAnswer} className="mt-4 space-y-2">
+            <label htmlFor="question" className={label}>{t("knowledge.question")}</label>
+            <input id="question" dir="auto" name="question" required maxLength={300} placeholder={t("knowledge.questionPlaceholder")} className={input} />
+            <label htmlFor="answer" className={label}>{t("knowledge.answerLabel")}</label>
+            <textarea dir="auto" id="answer" name="answer" required maxLength={1000} rows={2} placeholder={t("knowledge.answerPlaceholder")} className={input} />
+            <div className="flex flex-wrap gap-3 pt-1">
+              <SubmitButton name="intent" value="approve" className={btn} pendingText={t("common.saving")}>{t("knowledge.saveApprove")}</SubmitButton>
+              <SubmitButton name="intent" value="draft" className={btnQuiet} pendingText={t("common.saving")}>{t("knowledge.saveDraft")}</SubmitButton>
+            </div>
+          </form>
+        ) : null}
+          </section>
       <section id="website">
         <h2 className="text-lg font-semibold tracking-[-0.01em]">{t("knowledge.websiteTitle")}</h2>
         <p className="mt-1 max-w-2xl text-sm text-neutral-600">{t("knowledge.websiteIntro")}</p>
@@ -263,35 +456,14 @@ export default async function Knowledge({ searchParams }: { searchParams: Promis
                   </form>
                 ) : null}
               </div>
-              <ul className="divide-y divide-neutral-200">
-                {pieces.map((item) => <Piece key={item.id} item={item} canEdit={canEdit} title="none" t={t} />)}
-              </ul>
+              <p className="px-4 py-3 text-sm text-neutral-600">{t("kx.notePieces", { n: pieces.length })} <Link href={`/dashboard/knowledge?kind=note&q=${encodeURIComponent(source.title)}`} className="text-teal-800 underline underline-offset-2">{t("kx.seeThem")}</Link></p>
             </div>
           );
         })}
       </section>
 
-      <section id="answers">
-        <h2 className="text-lg font-semibold tracking-[-0.01em]">{t("knowledge.answersTitle")}</h2>
-        <p className="mt-1 max-w-2xl text-sm text-neutral-600">{t("knowledge.answersIntro")}</p>
-        {answers.length ? (
-          <ul className={`${panel} mt-4 divide-y divide-neutral-200`}>
-            {answers.map((item) => <Piece key={item.id} item={item} canEdit={canEdit} title="strong" t={t} />)}
-          </ul>
-        ) : null}
-        {canEdit ? (
-          <form action={addAnswer} className="mt-4 space-y-2">
-            <label htmlFor="question" className={label}>{t("knowledge.question")}</label>
-            <input id="question" dir="auto" name="question" required maxLength={300} placeholder={t("knowledge.questionPlaceholder")} className={input} />
-            <label htmlFor="answer" className={label}>{t("knowledge.answerLabel")}</label>
-            <textarea dir="auto" id="answer" name="answer" required maxLength={1000} rows={2} placeholder={t("knowledge.answerPlaceholder")} className={input} />
-            <div className="flex flex-wrap gap-3 pt-1">
-              <SubmitButton name="intent" value="approve" className={btn} pendingText={t("common.saving")}>{t("knowledge.saveApprove")}</SubmitButton>
-              <SubmitButton name="intent" value="draft" className={btnQuiet} pendingText={t("common.saving")}>{t("knowledge.saveDraft")}</SubmitButton>
-            </div>
-          </form>
-        ) : null}
-      </section>
+        </div>
+      ) : null}
     </div>
   );
 }

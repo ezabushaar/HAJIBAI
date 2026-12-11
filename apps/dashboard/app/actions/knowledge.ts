@@ -117,3 +117,61 @@ export async function dismissGap(formData: FormData) {
   await supabase.from("knowledge_gaps").update({ status: "dismissed" }).eq("id", String(formData.get("gap")));
   refresh();
 }
+
+// Edit one piece in place: the owner's own wording replaces what was read or typed before. Saving
+// an edit approves it, because the owner just wrote it. Back to the same view (search kept).
+export async function updatePiece(formData: FormData) {
+  const { supabase, user } = await manager();
+  const id = String(formData.get("piece") ?? "");
+  const question = String(formData.get("question") ?? "").trim().slice(0, 300);
+  const answer = String(formData.get("answer") ?? "").trim().slice(0, 4000);
+  const back = safeBack(formData.get("back"));
+  if (!id || !question || !answer) redirect(`${back}${back.includes("?") ? "&" : "?"}error=answer`);
+  const { error } = await supabase
+    .from("knowledge_items")
+    .update({ question, answer, approved: true, approved_by: user.id, updated_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) redirect(`${back}${back.includes("?") ? "&" : "?"}error=failed`);
+  refresh();
+  redirect(back);
+}
+
+// "Main answer": the receptionist prefers it over other matches (the search boosts category faq).
+export async function setPriority(formData: FormData) {
+  const { supabase } = await manager();
+  const id = String(formData.get("piece") ?? "");
+  const on = formData.get("on") === "1";
+  const { data } = await supabase.from("knowledge_items").select("source_id").eq("id", id).maybeSingle();
+  if (!data) return;
+  // Off again: back to what it was, a website piece or a note.
+  let category = "faq";
+  if (!on) {
+    if (!data.source_id) category = "note";
+    else {
+      const { data: src } = await supabase.from("knowledge_sources").select("kind").eq("id", data.source_id).maybeSingle();
+      category = src?.kind === "website" ? "page" : "note";
+    }
+  }
+  await supabase.from("knowledge_items").update({ category, updated_at: new Date().toISOString() }).eq("id", id);
+  refresh();
+}
+
+// Turn many pieces on or off at once: every piece shown on the current page of results.
+export async function setManyApproval(formData: FormData) {
+  const { supabase, user } = await manager();
+  const ids = formData.getAll("piece").map(String).filter((v) => /^[0-9a-f-]{36}$/i.test(v)).slice(0, 200);
+  const approved = formData.get("approve") === "1";
+  if (ids.length) {
+    await supabase
+      .from("knowledge_items")
+      .update({ approved, approved_by: approved ? user.id : null, updated_at: new Date().toISOString() })
+      .in("id", ids);
+  }
+  refresh();
+}
+
+// Only a path inside the knowledge page may be returned to.
+function safeBack(value: FormDataEntryValue | null): string {
+  const s = typeof value === "string" ? value : "";
+  return s.startsWith(`${PAGE}`) && !s.includes("//") ? s.slice(0, 300) : PAGE;
+}
