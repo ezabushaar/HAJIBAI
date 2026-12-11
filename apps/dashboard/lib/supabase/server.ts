@@ -1,14 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { fakeOn, fakeSupabase } from "./fake";
 
 // Browser-user client: uses the publishable key and the signed-in user's session, so row level
 // security decides what is visible. The service key never goes through this file.
-export async function supabaseServer() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !anon) throw new Error("Supabase settings are missing");
-  const store = await cookies();
+function connect(url: string, anon: string, store: Awaited<ReturnType<typeof cookies>>) {
   return createServerClient(url, anon, {
     cookies: {
       getAll: () => store.getAll(),
@@ -21,6 +18,14 @@ export async function supabaseServer() {
       },
     },
   });
+}
+
+export async function supabaseServer(): Promise<ReturnType<typeof connect>> {
+  if (fakeOn()) return fakeSupabase() as unknown as ReturnType<typeof connect>;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anon) throw new Error("Supabase settings are missing");
+  return connect(url, anon, await cookies());
 }
 
 export type OrgContext = { id: string; name: string; role: string; businessType: string };

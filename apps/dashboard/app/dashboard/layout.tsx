@@ -13,6 +13,8 @@ import { publicSettings } from "@/lib/server/platform";
 import { loadSetup } from "@/lib/setup";
 import { requireOrg } from "@/lib/supabase/server";
 import { PhoneBar } from "@/components/phone-bar";
+import { SettingsTabs } from "@/components/settings-tabs";
+import { SETTINGS_TABS } from "@/lib/settings-tabs";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { org, user, supabase } = await requireOrg();
@@ -30,7 +32,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // "Live" is only said when the phone service is really answering, not just because it is approved.
   const status: LineStatus = !setup.config?.published ? "draft" : integrationStatus().voiceServiceLive ? "live" : "pending";
   const english: NavGroup[] = [
-    { items: [{ href: "/dashboard", label: "Home", icon: "home" }] },
+    {
+      items: [
+        { href: "/dashboard", label: "Home", icon: "home" },
+        { href: "/dashboard/results", label: "AI results", icon: "chart" },
+      ],
+    },
     {
       label: "Inbox",
       items: [
@@ -41,32 +48,37 @@ export default async function DashboardLayout({ children }: { children: React.Re
       ],
     },
     {
-      label: "Receptionist",
+      label: "Setup",
       items: [
-        { href: "/dashboard/settings", label: "Greeting and voice", icon: "voice" },
-        { href: "/dashboard/knowledge", label: "Knowledge", icon: "book" },
-        { href: "/dashboard/settings/hours", label: "Hours", icon: "clock" },
-        { href: "/dashboard/settings/calls", label: "Call handling", icon: "route" },
-        { href: "/dashboard/settings/staff", label: "Staff", icon: "team" },
-        { href: "/dashboard/settings/smart", label: "Smart features", icon: "spark" },
-        { href: "/dashboard/settings/notifications", label: "Notifications", icon: "bell" },
-      ],
-    },
-    {
-      label: "Account",
-      items: [
-        { href: "/dashboard/number", label: "Phone number", icon: "hash" },
-        { href: "/dashboard/billing", label: "Plan and billing", icon: "card" },
-        { href: "/dashboard/settings/team", label: "Team", icon: "people" },
-        { href: "/dashboard/settings/phone", label: "Team phone settings", icon: "hash" },
-        { href: "/dashboard/integrations", label: "API and integrations", icon: "plug" },
-        { href: "/dashboard/account", label: "Your account", icon: "key" },
+        {
+          href: "/dashboard/settings",
+          label: "Receptionist",
+          icon: "voice",
+          also: ["/dashboard/knowledge"],
+          exclude: ["/dashboard/settings/team", "/dashboard/settings/phone"],
+        },
+        {
+          href: "/dashboard/number",
+          label: "Settings",
+          icon: "gear",
+          also: ["/dashboard/billing", "/dashboard/settings/team", "/dashboard/settings/phone", "/dashboard/integrations", "/dashboard/account"],
+        },
       ],
     },
   ];
   const groups: NavGroup[] = english.map((group) => ({
     label: group.label ? groupLabel(t, group.label) : undefined,
-    items: group.items.map((item) => ({ ...item, label: navLabel(t, item.href, item.label) })),
+    items: group.items.map((item) => ({
+      ...item,
+      label:
+        item.label === "Receptionist"
+          ? t("nav.receptionist")
+          : item.label === "Settings"
+            ? t("nav.settings")
+            : item.label === "AI results"
+              ? t("nav.results")
+              : navLabel(t, item.href, item.label),
+    })),
   }));
   const trialEnded = setup.trial.onTrial && !setup.trial.active;
   const email = user.email ?? "";
@@ -130,6 +142,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
             <div className="mb-6" dir="auto"><Notice tone={settings.tone === "warning" ? "warn" : "info"}>{settings.announcement}</Notice></div>
           ) : null}
           {trialEnded ? <TrialCard trial={setup.trial} locale={locale} /> : null}
+          <SettingsTabs
+            label={t("nav.settingsPages")}
+            tabs={SETTINGS_TABS.map((tab) => ({ ...tab, label: navLabel(t, tab.href, tab.label) }))}
+          />
           {children}
         </div>
       </main>

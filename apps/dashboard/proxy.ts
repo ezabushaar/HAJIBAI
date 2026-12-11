@@ -4,6 +4,8 @@ import { NextResponse, type NextRequest } from "next/server";
 // Runs before the signed-in parts of the site. It refreshes the session cookie so people are not
 // signed out after an hour, and sends visitors without a session to the sign-in page.
 export async function proxy(request: NextRequest) {
+  // Sample-data mode on a laptop (lib/supabase/fake.ts): no session to refresh.
+  if (process.env.HAJIB_FAKE_DATA === "1" && process.env.NODE_ENV !== "production") return NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anon) return NextResponse.next({ request });

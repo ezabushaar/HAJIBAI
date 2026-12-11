@@ -47,45 +47,49 @@ export default async function DialerPage({ searchParams }: { searchParams: Promi
       <PageHeader title={t("phone.title")}>
         {t("phone.intro")} {business ? t("dialer.intro", { number: ltr(formatPhone(business)) }) : t("dialer.noNumber")}
       </PageHeader>
-      <TeamPhone locale={locale} orgId={org.id} initialTo={to} contacts={(people ?? []).map((p) => ({ e164: p.e164 as string, name: (p.name as string) ?? "" }))} />
-      <p className="text-xs leading-relaxed text-neutral-600">{t("dialer.rules")}</p>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className={`${panel} p-5`}>
-          <h2 className="font-semibold">{t("dialer.aiTitle")}</h2>
-          <p className="mt-1 text-sm leading-relaxed text-neutral-600">{t("dialer.aiIntro")}</p>
-          {to ? (
-            <div className="mt-3">
-              <div className="font-mono text-sm tabular-nums">{ltr(formatPhone(to))}</div>
-              <AiCallButton to={to} locale={locale} />
-            </div>
-          ) : (
-            <p className="mt-3 text-sm text-neutral-600">{t("dialer.aiHow")}</p>
-          )}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
+        <div className="space-y-4">
+          <TeamPhone locale={locale} orgId={org.id} initialTo={to} contacts={(people ?? []).map((p) => ({ e164: p.e164 as string, name: (p.name as string) ?? "" }))} />
+          <p className="text-xs leading-relaxed text-neutral-600">{t("dialer.rules")}</p>
         </div>
-      </div>
-      <div>
-        <h2 className="mb-3 font-semibold">{t("dialer.recent")}</h2>
-        {!recent?.length ? (
-          <p className="text-sm text-neutral-600">{t("dialer.recentEmpty")}</p>
-        ) : (
-          <ul className={`${panel} divide-y divide-neutral-100`}>
-            {recent.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium" dir="auto">{names.get(r.to_e164 as string) ?? ltr(formatPhone(r.to_e164 as string))}</span>
-                  <span className="text-xs text-slate">
-                    {t(r.kind === "ai" ? "dialer.byAi" : "dialer.byTeam")}
-                    {" · "}
-                    {new Date(r.created_at as string).toLocaleString(dateLocale(locale), { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
-                  </span>
-                </span>
-                <span className={TONE[r.status as string] ?? pill.idle}>
-                  {t.maybe(`outbound.status.${r.status}`) ?? (r.status as string)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
+        <div className="space-y-6">
+          <div>
+            <h2 className="mb-3 font-semibold">{t("dialer.recent")}</h2>
+            {!recent?.length ? (
+              <p className={`${panel} px-4 py-6 text-sm text-neutral-600`}>{t("dialer.recentEmpty")}</p>
+            ) : (
+              <ul className={`${panel} divide-y divide-neutral-100`}>
+                {recent.map((r) => (
+                  <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium" dir="auto">{names.get(r.to_e164 as string) ?? ltr(formatPhone(r.to_e164 as string))}</span>
+                      <span className="text-xs text-slate">
+                        {t(r.kind === "ai" ? "dialer.byAi" : "dialer.byTeam")}
+                        {" · "}
+                        {new Date(r.created_at as string).toLocaleString(dateLocale(locale), { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+                      </span>
+                    </span>
+                    <span className={TONE[r.status as string] ?? pill.idle}>
+                      {t.maybe(`outbound.status.${r.status}`) ?? (r.status as string)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div className={`${panel} p-5`}>
+            <h2 className="font-semibold">{t("dialer.aiTitle")}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-neutral-600">{t("dialer.aiIntro")}</p>
+            {to ? (
+              <div className="mt-3">
+                <div className="font-mono text-sm tabular-nums">{ltr(formatPhone(to))}</div>
+                <AiCallButton to={to} locale={locale} />
+              </div>
+            ) : (
+              <p className="mt-3 text-sm text-neutral-600">{t("dialer.aiHow")}</p>
+            )}
+          </div>
+        </div>
       </div>
     </section>
   );

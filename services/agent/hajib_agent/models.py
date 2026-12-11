@@ -30,6 +30,7 @@ class ReceptionistConfig:
     prayer_city: str = ""  # for masjids: city used to calculate daily prayer times
     prayer_country: str = ""
     background_sound: str = "off"  # off, office or busy: a quiet room sound under the voice
+    ask_reason_first: bool = True  # ask what the call is about before connecting a person
 
 
 @dataclass(frozen=True)
@@ -78,6 +79,8 @@ class Contact:
     phone_e164: str  # restricted: never shown to the model or the caller
     enabled: bool
     approved: bool
+    handles: str = ""  # what calls this person takes, in the owner's words ("new or existing orders")
+    is_default: bool = False  # who gets the call when no one's handles match the reason
 
 
 @dataclass(frozen=True)

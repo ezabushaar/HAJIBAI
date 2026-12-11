@@ -10,7 +10,7 @@ from typing import AsyncContextManager, Callable
 
 from .dialer import OUTCOMES, DialResult, Dialer, NoCarrierDialer
 from .hours import WEEKDAYS, describe_hours, evaluate_hours
-from .models import Message, ToolResult, TransferAttempt, KnowledgeItem
+from .models import Contact, KnowledgeItem, Message, ToolResult, TransferAttempt
 from .repository import TenantRepository
 from .search import Index, focused_snippet, rank
 from .speech import ascii_digits, phone_digits, read_back_number
@@ -254,7 +254,7 @@ class ToolBox:
                 return ToolResult(
                     ok=True,
                     data={
-                        "contacts": [{"id": c.id, "label": c.label} for c in allowed],
+                        "contacts": [_offer(c) for c in sorted(allowed, key=lambda c: not c.is_default)],
                         "transfer_available": self._dialer.live,
                     },
                 )
@@ -413,3 +413,14 @@ class ToolBox:
             return ToolResult(ok=True, data={"outcome": "connected", "person": line.name})
         return ToolResult(ok=False, data={"outcome": "no_answer", "person": line.name, "next": "take_message",
                                           "say": f"{line.name} did not pick up. Say so plainly and offer to take a message for them."})
+
+
+def _offer(contact: Contact) -> dict:
+    """What the model sees about a person it may connect: id, name, what calls they take, and
+    whether they are the default. Never the number."""
+    offer: dict = {"id": contact.id, "label": contact.label}
+    if contact.handles:
+        offer["handles"] = contact.handles
+    if contact.is_default:
+        offer["default"] = True
+    return offer

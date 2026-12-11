@@ -27,6 +27,7 @@ const GROUP_KEYS: Record<string, string> = {
   Inbox: "nav.group.inbox",
   Receptionist: "nav.receptionist",
   Account: "nav.group.account",
+  Setup: "nav.group.setup",
 };
 
 export const navLabel = (t: Translate, href: string, fallback: string) => t.maybe(NAV_KEYS[href] ?? "") ?? fallback;
