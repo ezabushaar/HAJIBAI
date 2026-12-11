@@ -6,7 +6,7 @@ export function PageHeader({ title, children, actions }: { title: React.ReactNod
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 sm:mb-8">
       <div className="min-w-0">
-        <h1 className="flex flex-wrap items-center gap-3 text-[1.875rem] font-medium leading-tight tracking-[-0.035em] sm:text-[2.25rem]">{title}</h1>
+        <h1 className="flex flex-wrap items-center gap-3 text-[1.875rem] font-medium leading-tight tracking-[-0.035em] sm:text-[2.25rem] [&_span]:tracking-normal">{title}</h1>
         {children ? <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-neutral-600">{children}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
