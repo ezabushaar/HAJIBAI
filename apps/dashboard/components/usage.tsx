@@ -66,3 +66,30 @@ export function UsagePanel({ usage, locale = "en" }: { usage: UsageView | null; 
     </div>
   );
 }
+
+// The sidebar's plan card: minutes used this billing period, at a glance, linking to billing.
+export function UsageMini({ usage, locale = "en" }: { usage: UsageView | null; locale?: Locale }) {
+  if (!usage) return null;
+  const t = translator(locale);
+  const capped = usage.allowanceMinutes != null;
+  const bar = usage.state === "over" ? "bg-danger-text" : usage.state === "warning" ? "bg-warning" : "bg-[linear-gradient(90deg,#00d4b4,#007a69)]";
+  return (
+    <a
+      href="/dashboard/billing"
+      className="block rounded-3xl bg-[#e3f1ee] p-4 transition-colors hover:bg-[#d8ece7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+    >
+      <div className="text-[13px] font-medium uppercase tracking-[0.08em] text-neutral-600">{t("usage.title")}</div>
+      <div className="mt-1 text-[15px] font-medium tabular-nums">
+        {capped ? t("usage.usedOf", { used: usage.usedMinutes, allow: usage.allowanceMinutes ?? 0 }) : t("usage.used", { used: usage.usedMinutes })}
+      </div>
+      {capped ? (
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-white" role="progressbar" aria-label={t("usage.barLabel")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={usage.bar}>
+          <div className={`h-2 rounded-full ${bar}`} style={{ width: `${Math.max(usage.bar, usage.usedMinutes ? 3 : 0)}%` }} />
+        </div>
+      ) : null}
+      <div className="mt-2 text-xs text-neutral-600">
+        {usage.minutesLeft != null ? t("usage.left", { n: usage.minutesLeft }) : t("usage.period", { start: day(usage.periodStart, locale), end: day(usage.periodEnd, locale) })}
+      </div>
+    </a>
+  );
+}

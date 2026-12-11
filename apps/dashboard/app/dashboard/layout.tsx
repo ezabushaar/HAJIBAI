@@ -5,6 +5,8 @@ import { AppNav, type LineStatus, type NavGroup } from "@/components/app-nav";
 import { Avatar } from "@/components/avatar";
 import { HtmlLang } from "@/components/html-lang";
 import { TrialCard } from "@/components/trial-card";
+import { UsageMini } from "@/components/usage";
+import { loadUsage } from "@/lib/usage";
 import { Notice } from "@/components/notice";
 import { groupLabel, navLabel } from "@/lib/i18n/nav";
 import { getT } from "@/lib/i18n/server";
@@ -20,13 +22,14 @@ import { SETTINGS_TABS } from "@/lib/settings-tabs";
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { org, user, supabase } = await requireOrg();
   const { t, locale, dir } = await getT();
-  const [setup, unread, settings, adminRole, toCheck] = await Promise.all([
+  const [setup, unread, settings, adminRole, toCheck, usage] = await Promise.all([
     loadSetup(supabase),
     supabase.from("messages").select("id", { count: "exact", head: true }).eq("status", "new"),
     publicSettings(supabase),
     platformAdminRole(user.email),
     // Calls the receptionist asked the owner to check. An error (no column yet) just means no badge.
     supabase.from("calls").select("id", { count: "exact", head: true }).not("review_reason", "is", null).is("reviewed_at", null),
+    loadUsage(supabase, org.id).catch(() => null),
   ]);
   // The platform owner gets a way into the platform page. Nobody else sees that it exists.
   const platformAdmin = !!adminRole;
@@ -115,7 +118,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           },
         }}
         trial={<TrialCard trial={setup.trial} compact locale={locale} />}
-        tryCall={{ text: t("shell.tryText"), button: t("shell.tryButton"), href: "/dashboard#test-call" }}
+        plan={<UsageMini usage={usage} locale={locale} />}
         account={
           <div className="space-y-2">
             <form action={setLanguage} className="px-1">
@@ -144,6 +147,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <div className="lg:min-h-[calc(100vh-3rem)] lg:rounded-e-[2.5rem] lg:bg-white lg:shadow-[30px_30px_80px_-20px_rgba(0,184,156,0.18)]">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
           <div className="mb-6 hidden items-center justify-end gap-3 lg:flex">
+            <Link href="/dashboard#test-call" className="me-auto inline-flex h-11 items-center gap-2.5 rounded-full bg-[#e3f1ee] ps-1.5 pe-5 text-[15px] font-medium hover:bg-[#d8ece7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
+              <span aria-hidden className="hj-orb h-8 w-8 rounded-full" />
+              {t("shell.talk")}
+            </Link>
             <span className="inline-flex h-11 items-center gap-2 rounded-2xl bg-[#f1f4f5] px-4 text-[15px]" dir="auto">
               <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="M5 9v6M9.5 5v14M14.5 8v8M19 10.5v3" /></svg>
               {new Date().toLocaleDateString(locale === "ar" ? "ar" : "en-US", { month: "short", day: "numeric", year: "numeric" })}

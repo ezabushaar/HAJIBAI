@@ -53,7 +53,7 @@ export function AppNav({
   status,
   admin,
   trial,
-  tryCall,
+  plan,
   account,
   labels = ENGLISH,
 }: {
@@ -62,7 +62,7 @@ export function AppNav({
   status: LineStatus;
   admin: boolean;
   trial: React.ReactNode;
-  tryCall?: { text: string; button: string; href: string };
+  plan?: React.ReactNode;
   account: React.ReactNode;
   labels?: NavLabels;
 }) {
@@ -195,16 +195,7 @@ export function AppNav({
         </nav>
 
         <div className="space-y-3 p-4 max-lg:pb-[calc(1rem+env(safe-area-inset-bottom))]">
-          {tryCall ? (
-            <div className="flex items-center gap-3 rounded-3xl bg-[#e3f1ee] p-3 [@media(min-height:900px)]:flex-col [@media(min-height:900px)]:px-4 [@media(min-height:900px)]:pt-5 [@media(min-height:900px)]:text-center">
-              <span aria-hidden className="hj-orb h-10 w-10 shrink-0 rounded-full [@media(min-height:900px)]:h-14 [@media(min-height:900px)]:w-14" />
-              {/* Short screens: orb and button only; the sentence is kept for screen readers. */}
-              <p className="text-[13px] leading-snug text-neutral-700 [@media(max-height:899px)]:sr-only">{tryCall.text}</p>
-              <Link href={tryCall.href} className={`inline-flex h-10 flex-1 items-center justify-center rounded-full bg-teal-500 px-4 text-[15px] font-medium text-carbon hover:bg-teal-400 [@media(min-height:900px)]:flex-none ${focus}`}>
-                {tryCall.button}
-              </Link>
-            </div>
-          ) : null}
+          {plan}
           {trial}
           {account}
         </div>

@@ -75,7 +75,10 @@ export function fakeSupabase() {
   return {
     auth: { getUser: async () => ({ data: { user }, error: null }) },
     from: (table: string) => builder(table),
-    rpc: async () => ({ data: null, error: null }),
+    rpc: async (name: string) =>
+      name === "org_usage"
+        ? { data: [{ period_start: ago(60 * 24 * 10), period_end: ago(-60 * 24 * 20), used_seconds: 7440, unfinished_calls: 0, allowance_minutes: 500, allowance_source: "plan", at_limit: "continue", state: "ok" }], error: null }
+        : { data: null, error: null },
   };
 }
 
