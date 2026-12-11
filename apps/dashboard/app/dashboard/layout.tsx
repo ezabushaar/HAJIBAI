@@ -157,7 +157,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             </span>
             <span className="inline-flex items-center gap-2 text-sm text-neutral-700">
               <span aria-hidden className={`h-2.5 w-2.5 rounded-full ring-4 ${status === "live" ? "hj-pulse bg-teal-500 ring-teal-100" : status === "pending" ? "bg-warning ring-warning-subtle" : "bg-neutral-400 ring-neutral-100"}`} />
-              {status === "live" ? t("nav.status.live") : status === "pending" ? t("common.approvedNotAnswering") : t("nav.status.draft")}
+              {status === "live" ? t("shell.live") : status === "pending" ? t("common.approvedNotAnswering") : t("nav.status.draft")}
             </span>
             <Link href="/dashboard/account" aria-label={t("nav.account")} className="rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
               <Avatar name={email.split("@")[0]?.replace(/[._-]+/g, " ")} seed={email} />
