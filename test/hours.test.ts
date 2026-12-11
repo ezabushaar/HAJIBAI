@@ -28,3 +28,20 @@ describe("smoothPath", () => {
     expect(smoothPath([])).toBe("");
   });
 });
+
+import { plausibleCallback } from "../apps/dashboard/lib/core/phone.js";
+
+describe("plausibleCallback", () => {
+  it("accepts ordinary US numbers", () => {
+    expect(plausibleCallback("3133352491")).toBe(true);
+    expect(plausibleCallback("13133352491")).toBe(true);
+    expect(plausibleCallback("(313) 335-2491")).toBe(true);
+    expect(plausibleCallback("+13133352491")).toBe(true);
+  });
+  it("flags a number with a digit too many or too few", () => {
+    expect(plausibleCallback("31333352491")).toBe(false);
+    expect(plausibleCallback("313335249")).toBe(false);
+    expect(plausibleCallback("")).toBe(false);
+    expect(plausibleCallback(null)).toBe(false);
+  });
+});

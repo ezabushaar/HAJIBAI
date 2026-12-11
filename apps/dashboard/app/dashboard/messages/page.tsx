@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { setMessageStatus } from "@/app/actions/settings";
-import { AiCallButton } from "@/components/ai-call";
+import { CallBackOptions, type CallBackNumber } from "@/components/call-back";
 import { Avatar } from "@/components/avatar";
 import { EmptyState, PageHeader } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
-import { btnAccent, btnSmall, link, panel, pill, segment, segmentItem } from "@/components/ui";
+import { btnSmall, link, pill, segment, segmentItem } from "@/components/ui";
 import { isOverdue } from "@/lib/core/insights";
-import { formatPhone } from "@/lib/core/phone";
-import { dateLocale, ltr } from "@/lib/i18n/messages";
+import { formatPhone, plausibleCallback } from "@/lib/core/phone";
+import { dateLocale } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
 import { requireOrg } from "@/lib/supabase/server";
 
@@ -20,13 +20,14 @@ const VIEWS = [
   ["done", "messages.done"],
 ] as const;
 
-export default async function Messages({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
-  const view = (await searchParams).show === "done" ? "done" : "open";
+export default async function Messages({ searchParams }: { searchParams: Promise<{ show?: string; id?: string }> }) {
+  const params = await searchParams;
+  const view = params.show === "done" ? "done" : "open";
   const { supabase } = await requireOrg();
   const { t, locale } = await getT();
   const base = supabase
     .from("messages")
-    .select("id, caller_name, callback_phone, callback_email, body, urgency, status, created_at, kind")
+    .select("id, caller_name, callback_phone, callback_email, body, urgency, status, created_at, kind, call_id")
     .order("created_at", { ascending: false })
     .limit(100);
   const { data } = await (view === "done" ? base.eq("status", "done") : base.neq("status", "done"));
@@ -57,61 +58,139 @@ export default async function Messages({ searchParams }: { searchParams: Promise
           <EmptyState title={t("messages.doneEmptyTitle")}>{t("messages.doneEmptyBody")}</EmptyState>
         )
       ) : (
-        <ul className="space-y-3">
+        <MessageInbox data={data} view={view} picked={params.id} locale={locale} />
+      )}
+    </div>
+  );
+}
+
+type Row = {
+  id: string;
+  caller_name: string | null;
+  callback_phone: string | null;
+  callback_email: string | null;
+  body: string;
+  urgency: string;
+  status: string;
+  created_at: string;
+  kind: string | null;
+  call_id: string | null;
+};
+
+// Direction F inbox: the list on the left, the open message on the right with three ways to call back.
+async function MessageInbox({ data, view, picked, locale }: { data: Row[]; view: "open" | "done"; picked?: string; locale: "en" | "ar" }) {
+  const { supabase } = await requireOrg();
+  const { t } = await getT();
+  const open = data.find((m) => m.id === picked) ?? data[0];
+  const chosen = !!picked && open?.id === picked;
+  const { data: call } = open?.call_id
+    ? await supabase.from("calls").select("caller_e164").eq("id", open.call_id).maybeSingle()
+    : { data: null };
+  const callerId = (call?.caller_e164 as string | undefined) ?? null;
+  const numbers: CallBackNumber[] = [];
+  if (open?.callback_phone) {
+    numbers.push({
+      value: open.callback_phone,
+      shown: formatPhone(open.callback_phone),
+      label: t("mx.gave"),
+      warn: plausibleCallback(open.callback_phone) ? undefined : t("mx.looksWrong"),
+      fromMessage: true,
+    });
+  }
+  const same = (a: string, b: string) => a.replace(/\D/g, "").slice(-10) === b.replace(/\D/g, "").slice(-10);
+  if (callerId && !(open?.callback_phone && same(open.callback_phone, callerId))) {
+    numbers.push({ value: callerId, shown: formatPhone(callerId), label: t("mx.calledFrom"), fromMessage: false });
+  }
+  const href = (id: string) => `/dashboard/messages?${view === "done" ? "show=done&" : ""}id=${id}`;
+  const time = (iso: string) => new Date(iso).toLocaleString(dateLocale(locale), { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+
+  return (
+    <div className="lg:grid lg:grid-cols-[22rem_1fr] lg:items-start lg:gap-5">
+      <nav aria-label={t("mx.list")} className={`rounded-3xl border border-[#e6ecec] bg-white lg:sticky lg:top-6 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto ${chosen ? "hidden lg:block" : ""}`}>
+        <ul className="space-y-1 p-3">
           {data.map((m) => {
-            const phone = m.callback_phone ? ltr(formatPhone(m.callback_phone)) : null;
+            const on = m.id === open?.id;
             return (
-              <li key={m.id} id={`m-${m.id}`} className={`${panel} scroll-mt-4 p-4 sm:p-5 ${m.status === "new" ? "border-s-4 border-s-teal-500" : ""}`}>
-                <div className="flex items-start gap-3">
+              <li key={m.id}>
+                <Link
+                  href={href(m.id)}
+                  aria-current={on ? "true" : undefined}
+                  className={`flex gap-3 rounded-2xl px-3 py-3 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-600 ${on ? "lg:bg-[#e3f6f1]" : "hover:bg-[#f4f7f7]"}`}
+                >
                   <Avatar name={m.caller_name} seed={m.callback_phone ?? m.id} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold" dir="auto">{m.caller_name || t("common.unknownCaller")}</span>
-                        {m.status === "new" ? <span className={pill.live}>{t("messages.new")}</span> : null}
-                        {m.kind === "order" ? <span className={pill.live}>{t("messages.order")}</span> : null}
-                        {m.urgency === "urgent" ? <span className={pill.danger}>{t("common.urgent")}</span> : null}
-                        {isOverdue(m) ? <span className={pill.warning}>{t("messages.overdue")}</span> : null}
-                      </div>
-                      <time className="text-xs text-neutral-600" dateTime={m.created_at}>
-                        {new Date(m.created_at).toLocaleString(dateLocale(locale), { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
-                      </time>
-                    </div>
-                    {phone ? <div className="font-mono text-sm tabular-nums text-neutral-600">{phone}</div> : null}
-                  </div>
-                </div>
-                <p className="mt-3 rounded-lg bg-neutral-50 px-4 py-3 text-[15px] leading-relaxed" dir="auto">{m.body}</p>
-                {/* One main action per message: call back. The rest sit quietly beside it. */}
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  {m.callback_phone ? (
-                    <a href={`/dashboard/dialer?to=${encodeURIComponent(m.callback_phone)}`} className={`${btnAccent} h-9 px-4 text-[14px]`}>{t("call.callBack")}</a>
-                  ) : m.callback_email ? (
-                    <a href={`mailto:${m.callback_email}`} className={`${btnAccent} h-9 px-4 text-[14px]`}>{t("messages.emailBack")}</a>
-                  ) : (
-                    <span className="text-sm text-neutral-600">{t("messages.noContactGiven")}</span>
-                  )}
-                  <form action={setMessageStatus} className="contents">
-                    <input type="hidden" name="id" value={m.id} />
-                    {m.status !== "done" ? (
-                      <SubmitButton name="status" value="done" className={btnSmall} pendingText={t("common.saving")}>{t("messages.markDone")}</SubmitButton>
-                    ) : (
-                      <SubmitButton name="status" value="seen" className={btnSmall} pendingText={t("common.saving")}>{t("messages.reopen")}</SubmitButton>
-                    )}
-                    {m.status === "new" ? (
-                      <SubmitButton name="status" value="seen" className="h-8 rounded-full px-2 text-[13px] text-neutral-600 hover:text-carbon focus-visible:outline-2 focus-visible:outline-teal-600" pendingText={t("common.saving")}>{t("messages.markSeen")}</SubmitButton>
-                    ) : null}
-                  </form>
-                  {m.callback_email && m.callback_phone ? <a href={`mailto:${m.callback_email}`} className={link + " self-center text-sm"} dir="ltr">{m.callback_email}</a> : null}
-                  {m.callback_phone && m.status !== "done" ? (
-                    <div className="w-full sm:ms-auto sm:w-auto">
-                      <AiCallButton messageId={m.id} defaultPurpose="follow_up_message" locale={locale} />
-                    </div>
-                  ) : null}
-                </div>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline justify-between gap-3">
+                      <span className="truncate font-medium" dir="auto">{m.caller_name || t("common.unknownCaller")}</span>
+                      <time dateTime={m.created_at} className="shrink-0 text-xs text-neutral-500">{time(m.created_at)}</time>
+                    </span>
+                    <span className="mt-0.5 line-clamp-2 text-sm text-neutral-600" dir="auto">{m.body}</span>
+                    <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                      {m.status === "new" ? <span className={pill.live}>{t("messages.new")}</span> : null}
+                      {m.urgency === "urgent" ? <span className={pill.danger}>{t("common.urgent")}</span> : null}
+                      {isOverdue(m) ? <span className={pill.warning}>{t("messages.overdue")}</span> : null}
+                      {m.kind === "order" ? <span className={pill.idle}>{t("messages.order")}</span> : null}
+                    </span>
+                  </span>
+                </Link>
               </li>
             );
           })}
         </ul>
+      </nav>
+
+      {open ? (
+        <article className={`rounded-3xl border border-[#e6ecec] bg-white p-5 sm:p-7 ${chosen ? "" : "hidden lg:block"}`}>
+          {chosen ? <Link href={view === "done" ? "/dashboard/messages?show=done" : "/dashboard/messages"} className={`${btnSmall} mb-5 lg:hidden`}>{t("messages.title")}</Link> : null}
+          <header className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <Avatar name={open.caller_name} seed={open.callback_phone ?? open.id} size="lg" />
+              <div>
+                <h2 className="text-[1.5rem] font-medium tracking-[-0.02em]" dir="auto">{open.caller_name || t("common.unknownCaller")}</h2>
+                <time dateTime={open.created_at} className="text-sm text-neutral-600">{time(open.created_at)}</time>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {open.status === "new" ? <span className={pill.live}>{t("messages.new")}</span> : null}
+              {open.urgency === "urgent" ? <span className={pill.danger}>{t("common.urgent")}</span> : null}
+              {isOverdue(open) ? <span className={pill.warning}>{t("messages.overdue")}</span> : null}
+            </div>
+          </header>
+
+          <p className="mt-5 rounded-2xl bg-[#f4f7f7] px-5 py-4 text-[1.1rem] leading-relaxed" dir="auto">{open.body}</p>
+          {open.callback_email ? (
+            <p className="mt-3 text-sm">
+              <a href={`mailto:${open.callback_email}`} className={link} dir="ltr">{open.callback_email}</a>
+            </p>
+          ) : null}
+
+          <section aria-labelledby="cb-title" className="mt-7">
+            <h3 id="cb-title" className="mb-3 text-xl font-medium tracking-[-0.02em]">{t("mx.callBackTitle")}</h3>
+            {numbers.length ? (
+              <CallBackOptions numbers={numbers} messageId={open.id} locale={locale} />
+            ) : open.callback_email ? (
+              <a href={`mailto:${open.callback_email}`} className={btnSmall}>{t("messages.emailBack")}</a>
+            ) : (
+              <p className="text-[15px] text-neutral-600">{t("messages.noContactGiven")}</p>
+            )}
+          </section>
+
+          <div className="mt-7 flex flex-wrap items-center gap-2 border-t border-[#e6ecec] pt-5">
+            <form action={setMessageStatus} className="contents">
+              <input type="hidden" name="id" value={open.id} />
+              {open.status !== "done" ? (
+                <SubmitButton name="status" value="done" className={btnSmall} pendingText={t("common.saving")}>{t("messages.markDone")}</SubmitButton>
+              ) : (
+                <SubmitButton name="status" value="seen" className={btnSmall} pendingText={t("common.saving")}>{t("messages.reopen")}</SubmitButton>
+              )}
+              {open.status === "new" ? (
+                <SubmitButton name="status" value="seen" className="h-9 rounded-full px-3 text-[13px] text-neutral-600 hover:text-carbon focus-visible:outline-2 focus-visible:outline-teal-600" pendingText={t("common.saving")}>{t("messages.markSeen")}</SubmitButton>
+              ) : null}
+            </form>
+            {open.call_id ? <Link href={`/dashboard/calls?id=${open.call_id}`} className={`${link} ms-auto text-sm`}>{t("mx.openCall")}</Link> : null}
+          </div>
+        </article>
+      ) : (
+        <p className="text-sm text-neutral-600">{t("mx.pick")}</p>
       )}
     </div>
   );

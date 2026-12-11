@@ -64,3 +64,18 @@ export function toE164(input: string): string | null {
   return null;
 }
 
+
+/**
+ * Whether a callback number a caller said looks like a real number for a business in this country.
+ * Speech-to-text sometimes adds or drops a digit ("31333352491"); such a number is flagged so the
+ * owner calls the number the caller rang from instead. Numbers written with + are trusted.
+ */
+export function plausibleCallback(raw: string | null | undefined, country = "US"): boolean {
+  if (!raw) return false;
+  const text = raw.trim();
+  if (text.startsWith("+")) return /^\+[1-9]\d{6,14}$/.test(text.replace(/[\s().-]/g, ""));
+  const digits = text.replace(/[\s().-]/g, "");
+  if (!/^\d+$/.test(digits)) return false;
+  if (country === "US" || country === "CA") return /^1?[2-9]\d{2}[2-9]\d{6}$/.test(digits);
+  return digits.length >= 7 && digits.length <= 15;
+}

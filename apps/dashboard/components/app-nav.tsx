@@ -198,8 +198,9 @@ export function AppNav({
           {tryCall ? (
             <div className="flex items-center gap-3 rounded-3xl bg-[#e3f1ee] p-3 [@media(min-height:900px)]:flex-col [@media(min-height:900px)]:px-4 [@media(min-height:900px)]:pt-5 [@media(min-height:900px)]:text-center">
               <span aria-hidden className="hj-orb h-10 w-10 shrink-0 rounded-full [@media(min-height:900px)]:h-14 [@media(min-height:900px)]:w-14" />
-              <p className="min-w-0 flex-1 text-[13px] leading-snug text-neutral-700 [@media(min-height:900px)]:flex-none">{tryCall.text}</p>
-              <Link href={tryCall.href} className={`inline-flex h-9 shrink-0 items-center rounded-full bg-teal-500 px-4 text-sm font-medium text-carbon hover:bg-teal-400 ${focus}`}>
+              {/* Short screens: orb and button only; the sentence is kept for screen readers. */}
+              <p className="text-[13px] leading-snug text-neutral-700 [@media(max-height:899px)]:sr-only">{tryCall.text}</p>
+              <Link href={tryCall.href} className={`inline-flex h-10 flex-1 items-center justify-center rounded-full bg-teal-500 px-4 text-[15px] font-medium text-carbon hover:bg-teal-400 [@media(min-height:900px)]:flex-none ${focus}`}>
                 {tryCall.button}
               </Link>
             </div>

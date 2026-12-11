@@ -18,12 +18,16 @@ export function AiCallButton({
   locale = "en",
   defaultPurpose = "return_missed_call",
   open: startOpen = false,
+  buttonClass,
+  buttonLabel,
 }: {
   to?: string;
   messageId?: string;
   locale?: Locale;
   defaultPurpose?: Purpose;
   open?: boolean;
+  buttonClass?: string;
+  buttonLabel?: string;
 }) {
   const t = translator(locale);
   const router = useRouter();
@@ -66,11 +70,11 @@ export function AiCallButton({
   return (
     <div className="w-full">
       {!open ? (
-        <button type="button" className={btnSmall} onClick={() => setOpen(true)}>
-          {t("aiCall.button")}
+        <button type="button" className={buttonClass ?? btnSmall} onClick={() => setOpen(true)}>
+          {buttonLabel ?? t("aiCall.button")}
         </button>
       ) : (
-        <form onSubmit={start} className="mt-2 grid max-w-md gap-3 rounded-lg border border-neutral-200 bg-neutral-50 p-3">
+        <form onSubmit={start} className="mt-2 grid gap-3 rounded-2xl bg-[#f4f7f7] p-4">
           <div>
             <label htmlFor={`${id}-why`} className={label}>{t("aiCall.why")}</label>
             <select id={`${id}-why`} value={purpose} onChange={(e) => setPurpose(e.target.value as Purpose)} className={`${input} mt-1`}>
@@ -79,23 +83,22 @@ export function AiCallButton({
               ))}
             </select>
           </div>
-          {purpose === "custom" ? (
-            <div>
-              <label htmlFor={`${id}-note`} className={label}>{t("aiCall.note")}</label>
-              <textarea
-                id={`${id}-note`}
-                dir="auto"
-                rows={2}
-                maxLength={NOTE_MAX}
-                required
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder={t("aiCall.notePlaceholder")}
-                className={`${input} mt-1`}
-              />
-              <p className="mt-1 text-xs text-neutral-600">{t("aiCall.noteHelp")}</p>
-            </div>
-          ) : null}
+          {/* What Hajib should say or ask. Needed for "something else", useful for every reason. */}
+          <div>
+            <label htmlFor={`${id}-note`} className={label}>{purpose === "custom" ? t("aiCall.note") : t("aiCall.instructions")}</label>
+            <textarea
+              id={`${id}-note`}
+              dir="auto"
+              rows={3}
+              maxLength={NOTE_MAX}
+              required={purpose === "custom"}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder={t("aiCall.notePlaceholder")}
+              className={`${input} mt-1`}
+            />
+            <p className="mt-1 text-xs text-neutral-600">{t("aiCall.noteHelp")}</p>
+          </div>
           <div className="flex gap-2">
             <button className={btn} disabled={busy}>{busy ? t("aiCall.starting") : t("aiCall.start")}</button>
             <button type="button" className={btnSmall + " h-10"} onClick={() => setOpen(false)}>{t("aiCall.cancel")}</button>

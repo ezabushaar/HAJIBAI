@@ -9,7 +9,7 @@ const TABLES: Record<string, unknown[]> = {
   memberships: [{ organization_id: ORG, role: "owner", organizations: { name: "Bayt Grill", business_type: "restaurant" } }],
   organizations: [{ id: ORG, name: "Bayt Grill", business_type: "restaurant" }],
   messages: [
-    { id: "m1", caller_name: "Layla H.", callback_phone: "3175550198", callback_email: null, body: "Wants catering for 40 people on Saturday. Please call back tomorrow morning.", urgency: "normal", status: "new", created_at: ago(14), kind: "message", done_at: null, call_id: "c1" },
+    { id: "m1", caller_name: "Layla H.", callback_phone: "31755501988", callback_email: null, body: "Wants catering for 40 people on Saturday. Please call back tomorrow morning.", urgency: "normal", status: "new", created_at: ago(14), kind: "message", done_at: null, call_id: "c1" },
     { id: "m2", caller_name: "Omar", callback_phone: "+13175550131", callback_email: null, body: "2 chicken shawarma plates for pickup at 7:00.", urgency: "normal", status: "new", created_at: ago(40), kind: "order", done_at: null, call_id: "c2" },
     { id: "m3", caller_name: "Sara K.", callback_phone: "+13175550177", callback_email: "sara@example.com", body: "Nut allergy question about the baklava, for the manager.", urgency: "urgent", status: "seen", created_at: ago(1600), kind: "message", done_at: null, call_id: "c6" },
   ],
