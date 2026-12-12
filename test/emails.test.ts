@@ -94,16 +94,24 @@ describe("email identity", () => {
 
   it("every email carries the wordmark, a plain text part and a way to stop it", () => {
     for (const [name, m] of Object.entries(all)) {
-      expect(m.html, name).toContain('HAJIB<span style="color:#00b89c">.</span>AI');
+      expect(m.html, name).toContain('HAJIB<span class="hb-dot" style="color:#007a69">.</span>AI');
       expect(m.html, name).toContain("#f4f7f7");
       expect(m.text.length, name).toBeGreaterThan(40);
       expect(m.html, name).toMatch(/You get this|Every owner and admin/);
+      expect(m.html, name).toContain("prefers-color-scheme:dark");
+      expect(m.html, name).toContain('aria-label="HAJIB.AI"');
     }
   });
 
   it("has no em or en dashes in what people read", () => {
     for (const [name, m] of Object.entries(all)) expect(`${m.subject}${m.text}${m.html}`, name).not.toMatch(/[–—]/);
     for (const kind of AUTH_EMAIL_KINDS) expect(authEmail(kind).html + authEmail(kind).subject, kind).not.toMatch(/[–—]/);
+  });
+
+  it("every email a person can switch off links straight to the setting", () => {
+    expect(all.call.html).toContain("/dashboard/settings/calls");
+    expect(all.digest.html).toContain("/dashboard/settings/smart");
+    expect(all.message.html).toContain("/dashboard/settings/notifications");
   });
 
   it("urgent mail looks urgent and calm mail does not", () => {

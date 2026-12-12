@@ -73,8 +73,9 @@ export function callEmail(call: CallForEmail, orgName: string, siteUrl: string) 
   const body = [
     // "Urgent" is already the badge at the top, so it is not repeated as a tag.
     tags.filter((t) => t !== "Urgent").length ? section(chips(tags.filter((t) => t !== "Urgent"), ["Upset caller"]), 14) : "",
-    call.reviewReason ? section(panel(`<strong>Check this call:</strong> ${esc(oneLine(call.reviewReason, 300))}`, "check")) : "",
     section(panel(esc(summary), upset ? "urgent" : "normal"), 20),
+    // One callout: the summary. What the owner should check follows as a single amber line.
+    call.reviewReason ? section(`<div class="hb-red" style="font-size:14px;line-height:1.5;color:#b54708" dir="auto"><strong>Check this call:</strong> ${esc(oneLine(call.reviewReason, 300))}</div>`, 14) : "",
   ].join("");
   const html = emailLayout({
     preheader: clipText(summary, 110),
@@ -83,8 +84,9 @@ export function callEmail(call: CallForEmail, orgName: string, siteUrl: string) 
     tone,
     meta: `${when}${call.seconds != null ? ` · ${length(call.seconds)}` : ""}`,
     body,
-    actions: `${button(link, "Open the call", urgent ? "urgent" : "normal")}${call.caller ? `&nbsp;&nbsp;&nbsp;${textLink(`tel:${call.caller.replace(/[^\d+]/g, "")}`, `Call back ${call.caller}`)}` : ""}`,
-    footnote: "You get this email after each call. Switch it off in Receptionist, Call handling.",
+    actions: `${button(link, "Open the call", urgent ? "urgent" : "normal")}${call.caller ? `${textLink(`tel:${call.caller.replace(/[^\d+]/g, "")}`, call.callerName ? `Call back ${call.caller}` : "Call back")}` : ""}`,
+    footnote: "You get this email after each call.",
+    settings: { href: `${siteUrl.replace(/\/$/, "")}/dashboard/settings/calls`, label: "Turn off call emails" },
     siteUrl,
   });
   return { subject, text: lines.join("\n"), html };

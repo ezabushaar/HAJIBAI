@@ -1,6 +1,6 @@
 // The numbers that show an owner what HAJIB is worth: the revenue estimate, how fast callers are
 // called back, a health score for the receptionist, and the morning briefing email. Pure.
-import { BRAND, button, emailLayout, esc, panel, section, textLink } from "./email-layout";
+import { BRAND, button, emailLayout, esc, panel, section } from "./email-layout";
 
 export const OVERDUE_HOURS = 24;
 
@@ -123,6 +123,7 @@ export function briefingEmail(b: BriefingInput) {
     title: m.name,
     note: m.overdue ? "Over a day" : undefined,
     body: clip(m.body, 160),
+    href: `${base}/dashboard/messages`,
   });
   const sections: Section[] = [];
   if (b.orders) sections.push({ heading: plural(b.orders, "order taken", "orders taken"), rows: [], link: { href: `${base}/dashboard/messages`, label: "See orders" } });
@@ -149,7 +150,7 @@ export function briefingEmail(b: BriefingInput) {
     ...sections.flatMap((sec) => [
       "",
       `${sec.heading}`,
-      ...sec.rows.map((r) => `- ${r.title}${r.note ? ` (${r.note.toLowerCase()})` : ""}${r.body ? `: ${r.body}` : ""}${r.href ? ` ${r.href}` : ""}`),
+      ...sec.rows.map((r) => `- ${r.title}${r.note ? ` (${r.note.toLowerCase()})` : ""}${r.body ? `: ${r.body}` : ""}${r.href && r.href !== sec.link?.href ? ` ${r.href}` : ""}`),
       sec.link ? sec.link.href : "",
     ]),
     owed ? "" : "\nNobody is waiting for a call back.",
@@ -161,23 +162,32 @@ export function briefingEmail(b: BriefingInput) {
     .filter((line, i, all) => !(line === "" && all[i - 1] === ""))
     .join("\n");
 
+  const tiles: Array<[number, string, boolean]> = [
+    [b.calls, b.calls === 1 ? "call answered" : "calls answered", false],
+    [b.leads, b.leads === 1 ? "new lead" : "new leads", false],
+    ...(b.orders ? ([[b.orders, b.orders === 1 ? "order" : "orders", false]] as Array<[number, string, boolean]>) : []),
+    [owed, "waiting on you", urgent.length > 0],
+  ];
+  const tileWidth = `${Math.floor(100 / tiles.length)}%`;
   const kpi = (n: number, label: string, hot = false) =>
-    `<td width="33%" style="padding:12px 10px;background:${hot ? BRAND.redSoft : BRAND.ground};border-radius:12px;text-align:center"><div style="font-size:24px;font-weight:700;letter-spacing:-0.02em;color:${hot ? BRAND.red : BRAND.ink}">${n}</div><div style="font-size:12px;color:${BRAND.muted}">${esc(label)}</div></td>`;
-  const gap = '<td width="8" style="font-size:0">&nbsp;</td>';
-  const stats = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${kpi(b.calls, b.calls === 1 ? "call answered" : "calls answered")}${gap}${kpi(b.leads, b.leads === 1 ? "new lead" : "new leads")}${gap}${kpi(owed, "waiting on you", urgent.length > 0)}</tr></table>`;
+    `<td class="${hot ? "hb-tile-hot" : "hb-tile"}" width="${tileWidth}" style="padding:14px 8px;background:${hot ? BRAND.redSoft : BRAND.ground};border-radius:16px;text-align:center"><div class="${hot ? "hb-red" : "hb-ink"}" style="font-size:28px;font-weight:500;letter-spacing:-0.035em;color:${hot ? BRAND.red : BRAND.ink}">${n}</div><div class="hb-muted" style="font-size:12px;color:${BRAND.muted}">${esc(label)}</div></td>`;
+  const gap = '<td width="8" style="width:8px;min-width:8px;font-size:0;line-height:0">&nbsp;</td>';
+  const stats = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${tiles.map(([n, l, hot]) => kpi(n, l, hot)).join(gap)}</tr></table>`;
+  // In the email the orders count is a tile and each row opens its own page, so the sections carry no extra links.
   const sectionHtml = sections
+    .filter((sec) => sec.rows.length)
     .map((sec) =>
       section(
-        `<div style="font-size:16px;font-weight:600;color:${sec.urgent ? BRAND.red : BRAND.ink}">${esc(sec.heading)}</div>${sec.rows
+        `<div class="${sec.urgent ? "hb-red" : "hb-faint"}" style="font-size:13px;font-weight:600;color:${sec.urgent ? BRAND.red : BRAND.faint}">${esc(sec.heading)}</div>${sec.rows
           .map(
             (r) =>
-              `<div style="border-top:1px solid ${BRAND.line};margin-top:10px;padding-top:10px"><div style="font-size:15px;font-weight:600" dir="auto">${
-                r.href ? `<a href="${esc(r.href)}" style="color:${BRAND.tealInk};text-decoration:none">${esc(r.title)}</a>` : esc(r.title)
+              `<div class="hb-rule" style="border-top:1px solid ${BRAND.line};margin-top:10px;padding-top:10px"><div class="hb-ink" style="font-size:15px;font-weight:600" dir="auto">${
+                r.href ? `<a class="hb-link" href="${esc(r.href)}" style="color:${BRAND.tealInk};text-decoration:none">${esc(r.title)}</a>` : esc(r.title)
               }${r.note ? ` <span style="display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;background:${BRAND.amberSoft};color:${BRAND.amber};font-size:11px;font-weight:600">${esc(r.note)}</span>` : ""}</div>${
-                r.body ? `<div style="font-size:14px;line-height:1.5;color:${BRAND.muted};padding-top:2px" dir="auto">${esc(r.body)}</div>` : ""
+                r.body ? `<div class="hb-muted" style="font-size:14px;line-height:1.5;color:${BRAND.muted};padding-top:2px" dir="auto">${esc(r.body)}</div>` : ""
               }</div>`,
           )
-          .join("")}${sec.link ? `<div style="padding-top:10px">${textLink(sec.link.href, sec.link.label)}</div>` : ""}`,
+          .join("")}`,
         24,
       ),
     )
@@ -190,11 +200,12 @@ export function briefingEmail(b: BriefingInput) {
     preheader: `Caught: ${caught.join(", ")}.`,
     eyebrow: `${b.orgName} · Daily digest`,
     title: subject,
-    tone: urgent.length ? "urgent" : "normal",
+    tone: "normal",
     meta: extra.length ? `Also: ${extra.join(", ")}.` : undefined,
     body: `${section(stats, 20)}${sectionHtml}${owed ? "" : section(panel("Nobody is waiting for a call back."), 20)}`,
-    actions: button(`${base}/dashboard`, "Open your dashboard", urgent.length ? "urgent" : "normal"),
-    footnote: "You get this digest each morning. Switch it off in Receptionist, Smart features.",
+    actions: button(`${base}/dashboard`, "Open your dashboard"),
+    footnote: "You get this digest each morning.",
+    settings: { href: `${base}/dashboard/settings/smart`, label: "Turn off the morning digest" },
     siteUrl: base,
   });
   return { subject, text, html };

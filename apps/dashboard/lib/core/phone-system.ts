@@ -1,6 +1,7 @@
 // The team phone system's rules, with no database or network, so every rule is tested.
 // See supabase/migrations/0033_phone_system.sql for the tables.
 import { emailLayout, facts, panel, section } from "./email-layout";
+import { formatPhone } from "./phone";
 
 // The plain-language 911 notice. A new version (new date) asks everyone to accept it again.
 export const E911_NOTICE_VERSION = "2026-12-09";
@@ -201,7 +202,7 @@ export function emergencyEmail(input: {
   ];
   const rows: Array<[string, string]> = [
     ["Time", input.when],
-    ["Callback sent to 911", input.callback ?? "none"],
+    ["Callback sent to 911", input.callback ? formatPhone(input.callback) : "none"],
     ["Location on file", input.location || "none on file"],
   ];
   const html = emailLayout({

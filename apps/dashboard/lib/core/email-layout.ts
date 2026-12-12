@@ -1,6 +1,7 @@
-// The one look every HAJIB.AI email shares, built from the site's own identity: the ink and
-// teal of the logo, the soft sky ground, the pill button and the HAJIB.AI wordmark with its teal
-// dot. Pure: no network, no secrets. Email clients ignore most CSS, so everything is inline,
+// The one look every HAJIB.AI email shares, copied from the landing page (public/home.html and
+// its assets): Geist, medium weight headings with tight tracking, the HAJIB.AI wordmark with its
+// teal dot, the hairline under the header, the hero pill, 48px pill buttons and the big wordmark
+// that closes the page. Pure: no network, no secrets. Email clients ignore most CSS, so everything is inline,
 // laid out with tables, and the wordmark is text so it shows even when images are blocked.
 
 export const BRAND = {
@@ -9,7 +10,8 @@ export const BRAND = {
   faint: "#667085",
   ground: "#f4f7f7",
   surface: "#e8efee",
-  line: "#dde5e4",
+  line: "#dadede", // ink at 11% over the ground, the landing page hairline
+  lineStrong: "#c3c8ca",
   teal: "#00b89c",
   tealInk: "#007a69",
   tealSoft: "#e6f8f4",
@@ -18,11 +20,12 @@ export const BRAND = {
   amber: "#b54708",
   amberSoft: "#fffaeb",
   // Single quotes only: this sits inside style="..." attributes.
-  font: "Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, 'IBM Plex Sans Arabic', sans-serif",
+  font: "Geist, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, 'IBM Plex Sans Arabic', sans-serif",
 } as const;
 
-// The app icon, served from the live site. A blocked image leaves the text wordmark on its own.
-const ICON = "https://hajib.ai/app-icon-192.png";
+// The landing page's own font file. Clients that load web fonts (Apple Mail, iOS) get Geist;
+// the rest fall back to the system sans in the stack above.
+const FONT_URL = "https://hajib.ai/assets/fonts/geist-latin-wght-normal.woff2";
 
 export type Tone = "normal" | "urgent" | "check";
 
@@ -33,8 +36,8 @@ const toneColor = (tone: Tone) => (tone === "urgent" ? BRAND.red : tone === "che
 
 // A soft box for the main thing the email says: a call summary, a caller's message.
 export function panel(html: string, tone: Tone = "normal") {
-  const bg = tone === "urgent" ? BRAND.redSoft : tone === "check" ? BRAND.amberSoft : BRAND.tealSoft;
-  return `<div style="background:${bg};border-left:3px solid ${toneColor(tone)};border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.6;color:${BRAND.ink}" dir="auto">${html}</div>`;
+  const bg = tone === "urgent" ? BRAND.redSoft : tone === "check" ? BRAND.amberSoft : BRAND.ground;
+  return `<div class="hb-panel-${tone}" style="background:${bg};border-radius:16px;padding:16px 18px;font-size:15px;line-height:1.6;color:${BRAND.ink}" dir="auto">${html}</div>`;
 }
 
 // Small rounded labels, like the tags on a call.
@@ -42,7 +45,7 @@ export function chips(labels: string[], urgent: string[] = []) {
   return labels
     .map((t) => {
       const hot = urgent.includes(t);
-      return `<span style="display:inline-block;margin:0 6px 6px 0;padding:3px 10px;border-radius:999px;background:${hot ? BRAND.redSoft : BRAND.surface};color:${hot ? BRAND.red : BRAND.ink};font-size:12px;font-weight:600">${esc(t)}</span>`;
+      return `<span class="${hot ? "hb-chip-hot" : "hb-chip"}" style="display:inline-block;margin:0 6px 6px 0;padding:3px 10px;border-radius:999px;background:${hot ? BRAND.redSoft : BRAND.surface};color:${hot ? BRAND.red : BRAND.ink};font-size:12px;font-weight:600">${esc(t)}</span>`;
     })
     .join("");
 }
@@ -52,7 +55,7 @@ export function facts(rows: Array<[string, string]>) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;line-height:1.5">${rows
     .map(
       ([k, v]) =>
-        `<tr><td style="padding:4px 12px 4px 0;color:${BRAND.faint};white-space:nowrap;vertical-align:top;width:1%">${esc(k)}</td><td style="padding:4px 0;color:${BRAND.ink};font-weight:500" dir="auto">${esc(v)}</td></tr>`,
+        `<tr><td class="hb-faint" style="padding:4px 12px 4px 0;color:${BRAND.faint};white-space:nowrap;vertical-align:top;width:1%">${esc(k)}</td><td class="hb-ink" style="padding:4px 0;color:${BRAND.ink};font-weight:500" dir="auto">${esc(v)}</td></tr>`,
     )
     .join("")}</table>`;
 }
@@ -60,11 +63,13 @@ export function facts(rows: Array<[string, string]>) {
 export function button(href: string, label: string, tone: Tone = "normal") {
   const bg = tone === "urgent" ? BRAND.red : BRAND.teal;
   const fg = tone === "urgent" ? "#ffffff" : BRAND.ink;
-  return `<a href="${esc(href)}" style="display:inline-block;background:${bg};color:${fg};text-decoration:none;padding:12px 22px;border-radius:999px;font-size:15px;font-weight:600;line-height:1">${esc(label)}</a>`;
+  // The landing page button: a 48px pill, medium weight, with its small chevron.
+  return `<a href="${esc(href)}" style="display:inline-block;margin:0 8px 8px 0;background:${bg};color:${fg};text-decoration:none;padding:16px 24px;border-radius:999px;font-size:15px;font-weight:500;line-height:16px;white-space:nowrap;mso-padding-alt:0">${esc(label)}&nbsp;&nbsp;&#8250;</a>`;
 }
 
+// The landing page's second button: the same pill on a quiet grey.
 export function textLink(href: string, label: string) {
-  return `<a href="${esc(href)}" style="color:${BRAND.tealInk};font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;display:inline-block;padding:8px 0">${esc(label)}</a>`;
+  return `<a class="hb-btn2" href="${esc(href)}" style="display:inline-block;margin:0 8px 8px 0;background:${BRAND.surface};color:${BRAND.ink};text-decoration:none;padding:16px 24px;border-radius:999px;font-size:15px;font-weight:500;line-height:16px;white-space:nowrap">${esc(label)}</a>`;
 }
 
 export type Layout = {
@@ -75,35 +80,75 @@ export type Layout = {
   meta?: string; // one muted line under the title
   body: string; // already-escaped HTML blocks, each wrapped by section()
   actions?: string; // buttons and links
-  footnote: string; // why they get this email and how to switch it off
+  footnote: string; // why they get this email
+  settings?: { href: string; label: string }; // where to switch it off or change who gets it
   siteUrl?: string;
 };
 
-export const section = (html: string, top = 16) => `<tr><td style="padding:${top}px 28px 0">${html}</td></tr>`;
+export const section = (html: string, top = 16) => `<tr><td class="hb-s" style="padding:${top}px 32px 0">${html}</td></tr>`;
+
+// Dark mode for the clients that honour it (Apple Mail, iOS, Outlook for Mac, some Gmail apps).
+// Inline styles stay the light look; these rules only repaint by class. A phone gets tighter edges.
+const DARK = { ground: "#0b1015", card: "#151a20", line: "#2c343c", ink: "#f4f7f7", muted: "#b4b9bd", faint: "#919598", link: "#3fd6bb" };
+const STYLE = `<style>
+@font-face{font-family:'Geist';src:url('${FONT_URL}') format('woff2');font-weight:100 900;font-style:normal}
+:root{color-scheme:light dark;supported-color-schemes:light dark}
+@media (max-width:600px){.hb-s{padding-left:20px!important;padding-right:20px!important}.hb-title{font-size:26px!important}.hb-outer{padding:0 8px 28px!important}.hb-mark{font-size:44px!important}}
+@media (prefers-color-scheme:dark){
+body,.hb-ground{background:${DARK.ground}!important}
+.hb-card{background:${DARK.card}!important;border-color:${DARK.line}!important}
+.hb-ink,.hb-title{color:${DARK.ink}!important}
+.hb-muted{color:${DARK.muted}!important}
+.hb-faint{color:${DARK.faint}!important}
+.hb-link{color:${DARK.link}!important}
+.hb-panel-normal{background:#1c2228!important;color:${DARK.ink}!important}
+.hb-panel-urgent{background:#33160f!important;color:${DARK.ink}!important}
+.hb-panel-check{background:#33240c!important;color:${DARK.ink}!important}
+.hb-chip,.hb-tile{background:#232a31!important;color:${DARK.ink}!important}
+.hb-chip-hot,.hb-tile-hot{background:#33160f!important}
+.hb-rule{border-color:${DARK.line}!important}
+.hb-red{color:#ff8a66!important}
+.hb-btn2{background:#232a31!important;color:${DARK.ink}!important}
+.hb-pill{border-color:#3a434c!important}
+.hb-head{border-color:${DARK.line}!important}
+.hb-dot{color:${DARK.link}!important}
+.hb-badge-urgent{background:#33160f!important;color:#ff8a66!important}
+.hb-badge-check{background:#33240c!important;color:#f5b84d!important}
+}
+</style>`;
 
 export function emailLayout(o: Layout) {
   const tone = o.tone ?? "normal";
   const site = (o.siteUrl || "https://hajib.ai").replace(/\/+$/, "");
   const label = tone === "urgent" ? "Urgent" : tone === "check" ? "Needs a look" : "";
+  // The eyebrow is the landing page's hero pill: the first part in ink, the rest muted.
+  const [lead, ...rest] = o.eyebrow.split(" · ");
+  const wordmark = (size: number, cls = "") =>
+    `<span class="hb-ink ${cls}" style="font-size:${size}px;font-weight:500;letter-spacing:${size > 30 ? "-0.045em" : "-0.02em"};line-height:1;color:${BRAND.ink}">HAJIB<span class="hb-dot" style="color:${BRAND.tealInk}">.</span>AI</span>`;
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(o.title)}</title></head>
-<body style="margin:0;padding:0;background:${BRAND.ground};font-family:${BRAND.font};color:${BRAND.ink};-webkit-font-smoothing:antialiased">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${BRAND.ground}">${esc(o.preheader)}&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.ground}"><tr><td align="center" style="padding:28px 12px 36px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
-<tr><td style="padding:0 4px 16px"><a href="${esc(site)}" style="text-decoration:none;color:${BRAND.ink}"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="padding-right:10px;vertical-align:middle"><img src="${ICON}" width="30" height="30" alt="" style="display:block;border:0;border-radius:8px"></td><td style="vertical-align:middle;font-size:19px;font-weight:700;letter-spacing:-0.02em;color:${BRAND.ink}">HAJIB<span style="color:${BRAND.teal}">.</span>AI</td></tr></table></a></td></tr>
-<tr><td style="background:#ffffff;border:1px solid ${BRAND.line};border-radius:18px;overflow:hidden">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-<tr><td style="height:4px;line-height:4px;font-size:0;background:${toneColor(tone)}">&nbsp;</td></tr>
-<tr><td style="padding:24px 28px 0;font-size:13px;color:${BRAND.faint}">${
-    label ? `<span style="display:inline-block;margin-right:8px;padding:2px 9px;border-radius:999px;background:${tone === "urgent" ? BRAND.redSoft : BRAND.amberSoft};color:${toneColor(tone)};font-weight:600">${label}</span>` : ""
-  }${esc(o.eyebrow)}</td></tr>
-<tr><td style="padding:8px 28px 0;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:${BRAND.ink}" dir="auto">${esc(o.title)}</td></tr>
-${o.meta ? `<tr><td style="padding:8px 28px 0;font-size:14px;color:${BRAND.muted}">${esc(o.meta)}</td></tr>` : ""}
-${o.body}
-${o.actions ? `<tr><td style="padding:24px 28px 0">${o.actions}</td></tr>` : ""}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${esc(o.title)}</title>${STYLE}</head>
+<body class="hb-ground" style="margin:0;padding:0;background:${BRAND.ground};font-family:${BRAND.font};color:${BRAND.ink};-webkit-font-smoothing:antialiased">
+<div class="preheader" style="display:none;max-height:0;overflow:hidden;opacity:0;color:${BRAND.ground}">${esc(o.preheader)}&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
+<table class="hb-ground" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.ground}"><tr><td class="hb-outer" align="center" style="padding:0 12px 40px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
+<tr><td class="hb-head" style="padding:22px 8px;border-bottom:1px solid ${BRAND.line}"><a href="${esc(site)}" aria-label="HAJIB.AI" style="text-decoration:none">${wordmark(22)}</a></td></tr>
 <tr><td style="height:28px;line-height:28px;font-size:0">&nbsp;</td></tr>
+<tr><td class="hb-card" style="background:#ffffff;border:1px solid ${BRAND.line};border-radius:24px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr><td class="hb-s" style="padding:32px 32px 0;font-size:13px;line-height:1">${
+    label ? `<span class="hb-badge-${tone}" style="display:inline-block;margin:0 6px 6px 0;padding:6px 12px;border-radius:999px;background:${tone === "urgent" ? BRAND.redSoft : BRAND.amberSoft};color:${toneColor(tone)};font-weight:500">${label}</span>` : ""
+  }<span class="hb-pill" style="display:inline-block;margin:0 0 6px;padding:5px 12px;border:1px solid ${BRAND.lineStrong};border-radius:999px;white-space:nowrap"><span class="hb-ink" style="color:${BRAND.ink}">${esc(lead)}</span>${
+    rest.length ? `<span class="hb-muted" style="color:${BRAND.muted}">&nbsp;&nbsp;${esc(rest.join(" · "))}</span>` : ""
+  }</span></td></tr>
+<tr><td class="hb-s hb-title" style="padding:14px 32px 0;font-size:32px;line-height:1.1;font-weight:500;letter-spacing:-0.035em;color:${BRAND.ink}" dir="auto">${esc(o.title)}</td></tr>
+${o.meta ? `<tr><td class="hb-s hb-muted" style="padding:12px 32px 0;font-size:16px;line-height:1.5;color:${BRAND.muted}">${esc(o.meta)}</td></tr>` : ""}
+${o.body}
+${o.actions ? `<tr><td class="hb-s" style="padding:28px 32px 0">${o.actions}</td></tr>` : ""}
+<tr><td style="height:24px;line-height:24px;font-size:0">&nbsp;</td></tr>
 </table></td></tr>
-<tr><td style="padding:20px 6px 0;font-size:12px;line-height:1.6;color:${BRAND.faint}">${esc(o.footnote)}<br>Sent by <a href="${esc(site)}" style="color:${BRAND.faint};text-decoration:underline">HAJIB.AI</a>.</td></tr>
+<tr><td style="padding:44px 8px 0"><a href="${esc(site)}" aria-label="HAJIB.AI" style="text-decoration:none">${wordmark(56, "hb-mark")}</a></td></tr>
+<tr><td class="hb-faint" style="padding:20px 8px 0;font-size:13px;line-height:1.6;color:${BRAND.faint}">${esc(o.footnote)}${
+    o.settings ? ` <a class="hb-faint" href="${esc(o.settings.href)}" style="color:${BRAND.faint};text-decoration:underline">${esc(o.settings.label)}</a>` : ""
+  }<br>Sent by <a class="hb-faint" href="${esc(site)}" style="color:${BRAND.faint};text-decoration:underline">HAJIB.AI</a>.</td></tr>
 </table></td></tr></table></body></html>`;
 }

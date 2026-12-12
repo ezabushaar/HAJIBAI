@@ -1,19 +1,45 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>Confirm your new email</title></head>
-<body style="margin:0;padding:0;background:#f4f7f7;font-family:Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, 'IBM Plex Sans Arabic', sans-serif;color:#0b1015;-webkit-font-smoothing:antialiased">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f4f7f7">Confirm the change of your sign-in email.&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f7f7"><tr><td align="center" style="padding:28px 12px 36px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
-<tr><td style="padding:0 4px 16px"><a href="{{ .SiteURL }}" style="text-decoration:none;color:#0b1015"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="padding-right:10px;vertical-align:middle"><img src="https://hajib.ai/app-icon-192.png" width="30" height="30" alt="" style="display:block;border:0;border-radius:8px"></td><td style="vertical-align:middle;font-size:19px;font-weight:700;letter-spacing:-0.02em;color:#0b1015">HAJIB<span style="color:#00b89c">.</span>AI</td></tr></table></a></td></tr>
-<tr><td style="background:#ffffff;border:1px solid #dde5e4;border-radius:18px;overflow:hidden">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-<tr><td style="height:4px;line-height:4px;font-size:0;background:#00b89c">&nbsp;</td></tr>
-<tr><td style="padding:24px 28px 0;font-size:13px;color:#667085">Your account</td></tr>
-<tr><td style="padding:8px 28px 0;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:#0b1015" dir="auto">Confirm your new email</td></tr>
-<tr><td style="padding:8px 28px 0;font-size:14px;color:#475467">Press the button to use {{ .NewEmail }} to sign in to HAJIB.AI from now on.</td></tr>
-<tr><td style="padding:24px 28px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#00b89c;color:#0b1015;text-decoration:none;padding:12px 22px;border-radius:999px;font-size:15px;font-weight:600;line-height:1">Confirm the change</a></td></tr><tr><td style="padding:20px 28px 0"><div style="font-size:13px;line-height:1.6;color:#667085">If the button does not work, copy this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#007a69;word-break:break-all">{{ .ConfirmationURL }}</a></div></td></tr>
-
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>Confirm your new email</title><style>
+@font-face{font-family:'Geist';src:url('https://hajib.ai/assets/fonts/geist-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-style:normal}
+:root{color-scheme:light dark;supported-color-schemes:light dark}
+@media (max-width:600px){.hb-s{padding-left:20px!important;padding-right:20px!important}.hb-title{font-size:26px!important}.hb-outer{padding:0 8px 28px!important}.hb-mark{font-size:44px!important}}
+@media (prefers-color-scheme:dark){
+body,.hb-ground{background:#0b1015!important}
+.hb-card{background:#151a20!important;border-color:#2c343c!important}
+.hb-ink,.hb-title{color:#f4f7f7!important}
+.hb-muted{color:#b4b9bd!important}
+.hb-faint{color:#919598!important}
+.hb-link{color:#3fd6bb!important}
+.hb-panel-normal{background:#1c2228!important;color:#f4f7f7!important}
+.hb-panel-urgent{background:#33160f!important;color:#f4f7f7!important}
+.hb-panel-check{background:#33240c!important;color:#f4f7f7!important}
+.hb-chip,.hb-tile{background:#232a31!important;color:#f4f7f7!important}
+.hb-chip-hot,.hb-tile-hot{background:#33160f!important}
+.hb-rule{border-color:#2c343c!important}
+.hb-red{color:#ff8a66!important}
+.hb-btn2{background:#232a31!important;color:#f4f7f7!important}
+.hb-pill{border-color:#3a434c!important}
+.hb-head{border-color:#2c343c!important}
+.hb-dot{color:#3fd6bb!important}
+.hb-badge-urgent{background:#33160f!important;color:#ff8a66!important}
+.hb-badge-check{background:#33240c!important;color:#f5b84d!important}
+}
+</style></head>
+<body class="hb-ground" style="margin:0;padding:0;background:#f4f7f7;font-family:Geist, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, 'IBM Plex Sans Arabic', sans-serif;color:#0b1015;-webkit-font-smoothing:antialiased">
+<div class="preheader" style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f4f7f7">Confirm the change of your sign-in email.&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
+<table class="hb-ground" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f7f7"><tr><td class="hb-outer" align="center" style="padding:0 12px 40px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
+<tr><td class="hb-head" style="padding:22px 8px;border-bottom:1px solid #dadede"><a href="{{ .SiteURL }}" aria-label="HAJIB.AI" style="text-decoration:none"><span class="hb-ink " style="font-size:22px;font-weight:500;letter-spacing:-0.02em;line-height:1;color:#0b1015">HAJIB<span class="hb-dot" style="color:#007a69">.</span>AI</span></a></td></tr>
 <tr><td style="height:28px;line-height:28px;font-size:0">&nbsp;</td></tr>
+<tr><td class="hb-card" style="background:#ffffff;border:1px solid #dadede;border-radius:24px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr><td class="hb-s" style="padding:32px 32px 0;font-size:13px;line-height:1"><span class="hb-pill" style="display:inline-block;margin:0 0 6px;padding:5px 12px;border:1px solid #c3c8ca;border-radius:999px;white-space:nowrap"><span class="hb-ink" style="color:#0b1015">Your account</span></span></td></tr>
+<tr><td class="hb-s hb-title" style="padding:14px 32px 0;font-size:32px;line-height:1.1;font-weight:500;letter-spacing:-0.035em;color:#0b1015" dir="auto">Confirm your new email</td></tr>
+<tr><td class="hb-s hb-muted" style="padding:12px 32px 0;font-size:16px;line-height:1.5;color:#475467">Press the button to use {{ .NewEmail }} to sign in to HAJIB.AI from now on.</td></tr>
+<tr><td class="hb-s" style="padding:24px 32px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;margin:0 8px 8px 0;background:#00b89c;color:#0b1015;text-decoration:none;padding:16px 24px;border-radius:999px;font-size:15px;font-weight:500;line-height:16px;white-space:nowrap;mso-padding-alt:0">Confirm the change&nbsp;&nbsp;&#8250;</a></td></tr><tr><td class="hb-s" style="padding:20px 32px 0"><div style="font-size:13px;line-height:1.6;color:#667085">If the button does not work, copy this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#007a69;word-break:break-all">{{ .ConfirmationURL }}</a></div></td></tr>
+
+<tr><td style="height:24px;line-height:24px;font-size:0">&nbsp;</td></tr>
 </table></td></tr>
-<tr><td style="padding:20px 6px 0;font-size:12px;line-height:1.6;color:#667085">You asked to change the email you sign in with. If it was not you, ignore this email and your sign-in email stays the same.<br>Sent by <a href="{{ .SiteURL }}" style="color:#667085;text-decoration:underline">HAJIB.AI</a>.</td></tr>
+<tr><td style="padding:44px 8px 0"><a href="{{ .SiteURL }}" aria-label="HAJIB.AI" style="text-decoration:none"><span class="hb-ink hb-mark" style="font-size:56px;font-weight:500;letter-spacing:-0.045em;line-height:1;color:#0b1015">HAJIB<span class="hb-dot" style="color:#007a69">.</span>AI</span></a></td></tr>
+<tr><td class="hb-faint" style="padding:20px 8px 0;font-size:13px;line-height:1.6;color:#667085">You asked to change the email you sign in with. If it was not you, ignore this email and your sign-in email stays the same.<br>Sent by <a class="hb-faint" href="{{ .SiteURL }}" style="color:#667085;text-decoration:underline">HAJIB.AI</a>.</td></tr>
 </table></td></tr></table></body></html>

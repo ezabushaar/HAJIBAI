@@ -92,13 +92,14 @@ export function composeNotification(n: Claimed, siteUrl: string): { subject: str
     eyebrow: `${org} · New message`,
     title: `${name} left a message`,
     tone: urgent ? "urgent" : "normal",
-    meta: "A caller left a message with your receptionist.",
     body: [
       section(panel(esc(clip(reason, 2000)) || "No details given.", urgent ? "urgent" : "normal"), 20),
-      section(facts([["Caller", name], ["Call back", callback], ["Urgency", urgent ? "Urgent" : "Normal"]]), 18),
+      // A phone number is the call back link below; anything else is shown here.
+      phone ? "" : section(facts([["Call back", callback]]), 18),
     ].join(""),
-    actions: `${button(link, "Open the message", urgent ? "urgent" : "normal")}${phone ? `&nbsp;&nbsp;&nbsp;${textLink(`tel:${phone}`, `Call ${callback}`)}` : ""}`,
-    footnote: "You get this email because you are on this business's message alerts. Change who gets them in Receptionist, Notifications.",
+    actions: `${button(link, "Open the message", urgent ? "urgent" : "normal")}${phone ? `${textLink(`tel:${phone}`, `Call ${callback}`)}` : ""}`,
+    footnote: "You get this email because you are on this business's message alerts.",
+    settings: { href: `${siteUrl.replace(/\/+$/, "")}/dashboard/settings/notifications`, label: "Change who gets message alerts" },
     siteUrl,
   });
   return { subject, text, html, sms };
