@@ -3,6 +3,7 @@ import { adminDb } from "@/lib/server/admin-db";
 import { config } from "@/lib/server/env";
 import { billingStore } from "@/lib/server/stores";
 import { stripe } from "@/lib/server/stripe";
+import { webhookSecret } from "@/lib/server/stripe-setup";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,14 +12,15 @@ export const dynamic = "force-dynamic";
 // their signature is verified against the webhook secret. A failure returns 500 so Stripe retries.
 export async function POST(request: Request) {
   const s = stripe();
-  const { stripeWebhookSecret, serviceKey } = config();
-  if (!s || !stripeWebhookSecret || !serviceKey) return new Response("billing is not configured", { status: 503 });
+  const { serviceKey } = config();
+  const secret = s && serviceKey ? await webhookSecret().catch(() => null) : null;
+  if (!s || !secret || !serviceKey) return new Response("billing is not configured", { status: 503 });
   const signature = request.headers.get("stripe-signature");
   if (!signature) return new Response("missing signature", { status: 400 });
   const payload = await request.text();
   let event;
   try {
-    event = s.webhooks.constructEvent(payload, signature, stripeWebhookSecret);
+    event = s.webhooks.constructEvent(payload, signature, secret);
   } catch {
     return new Response("invalid signature", { status: 400 });
   }

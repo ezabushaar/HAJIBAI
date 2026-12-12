@@ -26,7 +26,8 @@ export function config() {
     siteUrl: (v("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000").replace(/\/$/, ""),
     supabaseUrl: v("NEXT_PUBLIC_SUPABASE_URL"),
     serviceKey: v("SUPABASE_SERVICE_ROLE_KEY") ?? v("SUPABASE_SECRET_KEY"),
-    stripeSecret: v("STRIPE_SECRET_KEY"),
+    // HAJIB_STRIPE_SECRET_KEY is put here by the Vercel Stripe integration (nobody copies it by hand).
+    stripeSecret: v("HAJIB_STRIPE_SECRET_KEY") ?? v("STRIPE_SECRET_KEY"),
     stripeWebhookSecret: v("STRIPE_WEBHOOK_SECRET"),
     stripePrice: v("STRIPE_PRICE_ID"),
     // One Stripe price per plan (lib/core/plans.ts). Price ids, not secrets.
@@ -119,7 +120,8 @@ export function integrationStatus() {
     realOutbound: c.allowRealOutbound,
     outboundCalls: !!(c.allowRealOutbound && c.outboundTrunkId && c.livekitWeb && c.serviceKey),
     maxPlatformNumbers: c.maxPlatformNumbers,
-    billingReady: !!(c.stripeSecret && (c.stripePrice || c.stripePrices.starter || c.stripePrices.growth || c.stripePrices.pro) && c.stripeWebhookSecret && c.serviceKey),
+    // Plan prices and the webhook are set up in Stripe by the site itself (lib/server/stripe-setup.ts).
+    billingReady: !!(c.stripeSecret && c.serviceKey),
     numberSetupReady: !!(c.provisioningEnabled && c.twilio && c.livekit && c.serviceKey),
   };
 }

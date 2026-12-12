@@ -3,6 +3,7 @@ import "server-only";
 import Stripe from "stripe";
 import { config } from "./env";
 import { requestOrigin } from "./origin";
+import { ensureWebhook, planPriceId } from "./stripe-setup";
 
 let client: Stripe | null = null;
 
@@ -55,9 +56,12 @@ export async function createCheckoutUrl(input: {
 }): Promise<string | null> {
   const s = stripe();
   const c = config();
-  // The chosen plan's price; the single older price only when no plan was named.
-  const price = input.plan ? c.stripePrices[input.plan] : c.stripePrice;
-  if (!s || !price) return null;
+  if (!s) return null;
+  // The chosen plan's price (found or created in Stripe); the single older price only when no plan was named.
+  const price = input.plan ? await planPriceId(s, input.plan) : c.stripePrice;
+  if (!price) return null;
+  // Stripe must know where to send the payment result before anyone pays.
+  await ensureWebhook(s);
   const origin = await requestOrigin();
   const session = await s.checkout.sessions.create({
     mode: "subscription",

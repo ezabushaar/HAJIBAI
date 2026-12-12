@@ -19,9 +19,8 @@ export default async function PlatformStatus({ searchParams }: { searchParams: P
   const allowances = await loadPlanAllowances();
   const checks: Array<[string, boolean, string]> = [
     ["Server database key", s.serverDatabase, "SUPABASE_SERVICE_ROLE_KEY. Needed by billing, number setup and the admin panel."],
-    ["Stripe secret key", s.stripeKey, `STRIPE_SECRET_KEY. Also used to read MRR.${s.stripeMode ? ` Current mode: ${s.stripeMode}.` : ""}`],
-    ["Stripe price", s.stripePrice, "STRIPE_PRICE_ID. The monthly plan customers subscribe to."],
-    ["Stripe webhook secret", s.stripeWebhook, "STRIPE_WEBHOOK_SECRET. Endpoint: /api/stripe/webhook"],
+    ["Stripe secret key", s.stripeKey, `HAJIB_STRIPE_SECRET_KEY (from the Vercel Stripe integration) or STRIPE_SECRET_KEY. Also used to read MRR.${s.stripeMode ? ` Current mode: ${s.stripeMode}.` : ""}`],
+    ["Stripe plans and webhook", s.stripeKey, "Set up automatically: the site creates the Starter, Growth and Pro prices and its own webhook (/api/stripe/webhook) in Stripe the first time they are needed."],
     ["Twilio", s.carrier, "TWILIO_ACCOUNT_SID, TWILIO_API_KEY_SID, TWILIO_API_KEY_SECRET, TWILIO_TRUNK_SID."],
     ["LiveKit", s.voicePlatform, "LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LIVEKIT_INBOUND_TRUNK_ID."],
     ["Voice service marked live", s.voiceServiceLive, "VOICE_SERVICE_LIVE=1 once the voice agent is deployed and a real test call was answered. Until then customers are told that calls are not answered yet."],
