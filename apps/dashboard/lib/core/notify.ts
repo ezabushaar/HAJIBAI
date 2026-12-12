@@ -94,7 +94,7 @@ export function composeNotification(n: Claimed, siteUrl: string): { subject: str
     tone: urgent ? "urgent" : "normal",
     meta: "A caller left a message with your receptionist.",
     body: [
-      section(`<div style="font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#667085;padding-bottom:8px">Their message</div>${panel(esc(clip(reason, 2000)) || "No details given.", urgent ? "urgent" : "normal")}`, 20),
+      section(panel(esc(clip(reason, 2000)) || "No details given.", urgent ? "urgent" : "normal"), 20),
       section(facts([["Caller", name], ["Call back", callback], ["Urgency", urgent ? "Urgent" : "Normal"]]), 18),
     ].join(""),
     actions: `${button(link, "Open the message", urgent ? "urgent" : "normal")}${phone ? `&nbsp;&nbsp;&nbsp;${textLink(`tel:${phone}`, `Call ${callback}`)}` : ""}`,

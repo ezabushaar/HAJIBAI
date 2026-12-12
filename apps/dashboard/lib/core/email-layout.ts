@@ -95,8 +95,8 @@ export function emailLayout(o: Layout) {
 <tr><td style="background:#ffffff;border:1px solid ${BRAND.line};border-radius:18px;overflow:hidden">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 <tr><td style="height:4px;line-height:4px;font-size:0;background:${toneColor(tone)}">&nbsp;</td></tr>
-<tr><td style="padding:24px 28px 0;font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:${BRAND.faint}">${
-    label ? `<span style="color:${toneColor(tone)}">${label}</span> &middot; ` : ""
+<tr><td style="padding:24px 28px 0;font-size:13px;color:${BRAND.faint}">${
+    label ? `<span style="display:inline-block;margin-right:8px;padding:2px 9px;border-radius:999px;background:${tone === "urgent" ? BRAND.redSoft : BRAND.amberSoft};color:${toneColor(tone)};font-weight:600">${label}</span>` : ""
   }${esc(o.eyebrow)}</td></tr>
 <tr><td style="padding:8px 28px 0;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:${BRAND.ink}" dir="auto">${esc(o.title)}</td></tr>
 ${o.meta ? `<tr><td style="padding:8px 28px 0;font-size:14px;color:${BRAND.muted}">${esc(o.meta)}</td></tr>` : ""}
@@ -104,6 +104,6 @@ ${o.body}
 ${o.actions ? `<tr><td style="padding:24px 28px 0">${o.actions}</td></tr>` : ""}
 <tr><td style="height:28px;line-height:28px;font-size:0">&nbsp;</td></tr>
 </table></td></tr>
-<tr><td style="padding:20px 6px 0;font-size:12px;line-height:1.6;color:${BRAND.faint}">${esc(o.footnote)}<br><a href="${esc(site)}" style="color:${BRAND.faint};text-decoration:underline">HAJIB.AI</a>, the AI receptionist that answers your business phone in English and Arabic.</td></tr>
+<tr><td style="padding:20px 6px 0;font-size:12px;line-height:1.6;color:${BRAND.faint}">${esc(o.footnote)}<br>Sent by <a href="${esc(site)}" style="color:${BRAND.faint};text-decoration:underline">HAJIB.AI</a>.</td></tr>
 </table></td></tr></table></body></html>`;
 }

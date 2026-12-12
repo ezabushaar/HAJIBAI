@@ -63,7 +63,7 @@ describe("morning briefing", () => {
       estimateCents: null, siteUrl: "https://hajib.ai",
       toCheck: [{ id: "c1", name: "(317) 555-0134", reason: "Could not answer: do you deliver to Carmel?" }],
     });
-    const order = ["Caught: 6 calls answered.", "Orders: 2", "Urgent", "Call back: 1", "Check: 1"].map((s) => m.text.indexOf(s));
+    const order = ["Caught: 6 calls answered.", "2 orders taken", "urgent caller", "1 caller to call back", "1 call to check"].map((s) => m.text.indexOf(s));
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(m.text).toContain("(over a day)");
@@ -71,7 +71,7 @@ describe("morning briefing", () => {
     expect(m.text).not.toContain("estimate");
     const quiet = briefingEmail({ orgName: "A", calls: 3, leads: 0, complaints: 0, orders: 0, newMessages: [], estimateCents: null, siteUrl: "https://hajib.ai", toCheck: [{ id: "c2", name: "x", reason: "Upset caller" }] });
     expect(quiet.subject).toBe("1 call to check");
-    expect(quiet.text).not.toContain("Orders");
+    expect(quiet.text).not.toContain("orders taken");
   });
   it("is due once a day after 7 in the morning local time", () => {
     const at = new Date("2026-12-09T13:30:00Z"); // 8:30 in Indianapolis

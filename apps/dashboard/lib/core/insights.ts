@@ -118,25 +118,25 @@ export function briefingEmail(b: BriefingInput) {
   ].filter(Boolean) as string[];
 
   type Row = { title: string; note?: string; body?: string; href?: string };
-  type Section = { heading: string; rows: Row[]; link?: { href: string; label: string } };
+  type Section = { heading: string; urgent?: boolean; rows: Row[]; link?: { href: string; label: string } };
   const msgRow = (m: BriefingInput["newMessages"][number]): Row => ({
     title: m.name,
     note: m.overdue ? "Over a day" : undefined,
     body: clip(m.body, 160),
   });
   const sections: Section[] = [];
-  if (b.orders) sections.push({ heading: `Orders: ${b.orders}`, rows: [], link: { href: `${base}/dashboard/messages`, label: "See orders" } });
-  if (urgent.length) sections.push({ heading: "Urgent", rows: urgent.slice(0, 5).map(msgRow), link: { href: `${base}/dashboard/messages`, label: "Open messages" } });
+  if (b.orders) sections.push({ heading: plural(b.orders, "order taken", "orders taken"), rows: [], link: { href: `${base}/dashboard/messages`, label: "See orders" } });
+  if (urgent.length) sections.push({ heading: plural(urgent.length, "urgent caller", "urgent callers"), urgent: true, rows: urgent.slice(0, 5).map(msgRow), link: { href: `${base}/dashboard/messages`, label: "Open urgent messages" } });
   if (later.length) {
     sections.push({
-      heading: `Call back: ${later.length}`,
+      heading: plural(later.length, "caller to call back", "callers to call back"),
       rows: later.slice(0, 6).map(msgRow),
       link: { href: `${base}/dashboard/messages`, label: "Open messages" },
     });
   }
   if (check.length) {
     sections.push({
-      heading: `Check: ${check.length}`,
+      heading: plural(check.length, "call to check", "calls to check"),
       rows: check.map((c) => ({ title: c.name, body: clip(c.reason, 160), href: `${base}/dashboard/calls?id=${c.id}` })),
       link: { href: `${base}/dashboard/calls?check=1`, label: "See calls to check" },
     });
@@ -168,16 +168,16 @@ export function briefingEmail(b: BriefingInput) {
   const sectionHtml = sections
     .map((sec) =>
       section(
-        `<div style="font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:${sec.heading === "Urgent" ? BRAND.red : BRAND.faint}">${esc(sec.heading)}</div>${sec.rows
+        `<div style="font-size:16px;font-weight:600;color:${sec.urgent ? BRAND.red : BRAND.ink}">${esc(sec.heading)}</div>${sec.rows
           .map(
             (r) =>
               `<div style="border-top:1px solid ${BRAND.line};margin-top:10px;padding-top:10px"><div style="font-size:15px;font-weight:600" dir="auto">${
-                r.href ? `<a href="${esc(r.href)}" style="color:${BRAND.ink};text-decoration:none">${esc(r.title)}</a>` : esc(r.title)
+                r.href ? `<a href="${esc(r.href)}" style="color:${BRAND.tealInk};text-decoration:none">${esc(r.title)}</a>` : esc(r.title)
               }${r.note ? ` <span style="display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;background:${BRAND.amberSoft};color:${BRAND.amber};font-size:11px;font-weight:600">${esc(r.note)}</span>` : ""}</div>${
                 r.body ? `<div style="font-size:14px;line-height:1.5;color:${BRAND.muted};padding-top:2px" dir="auto">${esc(r.body)}</div>` : ""
               }</div>`,
           )
-          .join("")}${sec.link ? `<div style="padding-top:10px">${textLink(sec.link.href, `${sec.link.label} →`)}</div>` : ""}`,
+          .join("")}${sec.link ? `<div style="padding-top:10px">${textLink(sec.link.href, sec.link.label)}</div>` : ""}`,
         24,
       ),
     )
@@ -192,7 +192,7 @@ export function briefingEmail(b: BriefingInput) {
     title: subject,
     tone: urgent.length ? "urgent" : "normal",
     meta: extra.length ? `Also: ${extra.join(", ")}.` : undefined,
-    body: `${section(stats, 20)}${sectionHtml}${owed ? "" : section(panel("Nobody is waiting for a call back. Nice work."), 20)}`,
+    body: `${section(stats, 20)}${sectionHtml}${owed ? "" : section(panel("Nobody is waiting for a call back."), 20)}`,
     actions: button(`${base}/dashboard`, "Open your dashboard", urgent.length ? "urgent" : "normal"),
     footnote: "You get this digest each morning. Switch it off in Receptionist, Smart features.",
     siteUrl: base,

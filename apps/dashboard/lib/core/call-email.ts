@@ -1,6 +1,6 @@
 // The email an owner gets after each call, and the daily allowance of dashboard test calls.
 // Pure: no network, no secrets. The server fills these in and sends them.
-import { BRAND, button, chips, emailLayout, esc, facts, panel, section, textLink } from "./email-layout";
+import { button, chips, emailLayout, esc, panel, section, textLink } from "./email-layout";
 
 // No platform-wide caps on test calls for now; limits will come per plan later.
 export const TEST_CALLS_PER_DAY = Number.POSITIVE_INFINITY;
@@ -70,20 +70,16 @@ export function callEmail(call: CallForEmail, orgName: string, siteUrl: string) 
     "You get this email after each call. Switch it off in Receptionist, Call handling.",
   ].filter((l) => l !== null);
   const tone = urgent ? "urgent" : call.reviewReason ? "check" : "normal";
-  const factRows: Array<[string, string]> = [
-    ["From", who],
-    ...(call.callerName && call.caller ? ([["Number", call.caller]] as Array<[string, string]>) : []),
-  ];
   const body = [
-    tags.length ? section(chips(tags, ["Urgent", "Upset caller"]), 14) : "",
+    // "Urgent" is already the badge at the top, so it is not repeated as a tag.
+    tags.filter((t) => t !== "Urgent").length ? section(chips(tags.filter((t) => t !== "Urgent"), ["Upset caller"]), 14) : "",
     call.reviewReason ? section(panel(`<strong>Check this call:</strong> ${esc(oneLine(call.reviewReason, 300))}`, "check")) : "",
-    section(`<div style="font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:${BRAND.faint};padding-bottom:8px">What the caller wanted</div>${panel(esc(summary), upset ? "urgent" : "normal")}`, 20),
-    section(facts(factRows), 18),
+    section(panel(esc(summary), upset ? "urgent" : "normal"), 20),
   ].join("");
   const html = emailLayout({
     preheader: clipText(summary, 110),
     eyebrow: `${orgName} · New call`,
-    title: `${upset ? "Upset caller: " : ""}${who}`,
+    title: who,
     tone,
     meta: `${when}${call.seconds != null ? ` · ${length(call.seconds)}` : ""}`,
     body,
