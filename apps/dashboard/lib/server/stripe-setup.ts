@@ -108,3 +108,19 @@ export async function ensureWebhook(s: Stripe): Promise<void> {
     throw new Error(error.message);
   }
 }
+
+// Run from the admin Status page: sets up (or confirms) the three plan prices and the webhook,
+// and says what happened in plain words. Never returns a key or a secret.
+export async function runStripeSetup(s: Stripe | null): Promise<{ ok: boolean; mode: string; detail: string }> {
+  if (!s) return { ok: false, mode: mode(), detail: "No Stripe key on this site." };
+  try {
+    const ids: string[] = [];
+    for (const p of PLANS) ids.push(`${NAMES[p.key]} ${await planPriceId(s, p.key)}`);
+    await ensureWebhook(s);
+    const row = config().stripeWebhookSecret ? null : await readRow();
+    const hook = config().stripeWebhookSecret ? "webhook secret from STRIPE_WEBHOOK_SECRET" : `webhook ${row?.webhook_endpoint_id ?? "missing"}`;
+    return { ok: true, mode: mode(), detail: `${ids.join(", ")}; ${hook}.` };
+  } catch (e) {
+    return { ok: false, mode: mode(), detail: e instanceof Error ? e.message : "Stripe setup failed." };
+  }
+}

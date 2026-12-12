@@ -7,6 +7,8 @@ import { adminDb } from "@/lib/server/admin-db";
 import { integrationStatus } from "@/lib/server/env";
 import { PlanAllowances } from "@/components/admin/plan-allowances";
 import { loadPlanAllowances } from "@/lib/server/admin-usage";
+import { stripe } from "@/lib/server/stripe";
+import { runStripeSetup } from "@/lib/server/stripe-setup";
 
 export const metadata: Metadata = { title: "Platform status" };
 export const dynamic = "force-dynamic";
@@ -17,10 +19,11 @@ export default async function PlatformStatus({ searchParams }: { searchParams: P
   const sp = await searchParams;
   const s = integrationStatus();
   const allowances = await loadPlanAllowances();
+  const stripeSetup = s.stripeKey && s.serverDatabase ? await runStripeSetup(stripe()) : null;
   const checks: Array<[string, boolean, string]> = [
     ["Server database key", s.serverDatabase, "SUPABASE_SERVICE_ROLE_KEY. Needed by billing, number setup and the admin panel."],
     ["Stripe secret key", s.stripeKey, `HAJIB_STRIPE_SECRET_KEY (from the Vercel Stripe integration) or STRIPE_SECRET_KEY. Also used to read MRR.${s.stripeMode ? ` Current mode: ${s.stripeMode}.` : ""}`],
-    ["Stripe plans and webhook", s.stripeKey, "Set up automatically: the site creates the Starter, Growth and Pro prices and its own webhook (/api/stripe/webhook) in Stripe the first time they are needed."],
+    ["Stripe plans and webhook", !!stripeSetup?.ok, stripeSetup ? `Set up automatically (${stripeSetup.mode} mode): ${stripeSetup.detail}` : "Needs the Stripe key and the server database key."],
     ["Twilio", s.carrier, "TWILIO_ACCOUNT_SID, TWILIO_API_KEY_SID, TWILIO_API_KEY_SECRET, TWILIO_TRUNK_SID."],
     ["LiveKit", s.voicePlatform, "LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LIVEKIT_INBOUND_TRUNK_ID."],
     ["Voice service marked live", s.voiceServiceLive, "VOICE_SERVICE_LIVE=1 once the voice agent is deployed and a real test call was answered. Until then customers are told that calls are not answered yet."],
