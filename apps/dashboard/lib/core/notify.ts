@@ -88,6 +88,7 @@ export function composeNotification(n: Claimed, siteUrl: string): { subject: str
   const sms = room > 10 ? `${head} ${clip(reason, room)} ${link}` : `${clip(head, 320 - link.length - 1)} ${link}`;
   const phone = n.callback_phone ? n.callback_phone.replace(/[^\d+]/g, "") : null;
   const html = emailLayout({
+    live: true,
     preheader: clip(reason, 110) || `${name} left a message.`,
     eyebrow: `${org} · New message`,
     title: `${name} left a message`,

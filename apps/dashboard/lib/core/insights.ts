@@ -169,10 +169,10 @@ export function briefingEmail(b: BriefingInput) {
     [owed, "waiting on you", urgent.length > 0],
   ];
   const tileWidth = `${Math.floor(100 / tiles.length)}%`;
-  const kpi = (n: number, label: string, hot = false) =>
-    `<td class="${hot ? "hb-tile-hot" : "hb-tile"}" width="${tileWidth}" style="padding:14px 8px;background:${hot ? BRAND.redSoft : BRAND.ground};border-radius:16px;text-align:center"><div class="${hot ? "hb-red" : "hb-ink"}" style="font-size:28px;font-weight:500;letter-spacing:-0.035em;color:${hot ? BRAND.red : BRAND.ink}">${n}</div><div class="hb-muted" style="font-size:12px;color:${BRAND.muted}">${esc(label)}</div></td>`;
+  const kpi = (n: number, label: string, hot: boolean, i: number) =>
+    `<td class="${hot ? "hb-tile-hot" : "hb-tile"} hb-t${i + 1}" width="${tileWidth}" style="padding:14px 8px;background:${hot ? BRAND.redSoft : BRAND.ground};border-radius:16px;text-align:center"><div class="${hot ? "hb-red" : "hb-ink"}" style="font-size:28px;font-weight:500;letter-spacing:-0.035em;color:${hot ? BRAND.red : BRAND.ink}">${n}</div><div class="hb-muted" style="font-size:12px;color:${BRAND.muted}">${esc(label)}</div></td>`;
   const gap = '<td width="8" style="width:8px;min-width:8px;font-size:0;line-height:0">&nbsp;</td>';
-  const stats = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${tiles.map(([n, l, hot]) => kpi(n, l, hot)).join(gap)}</tr></table>`;
+  const stats = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${tiles.map(([n, l, hot], i) => kpi(n, l, hot, i)).join(gap)}</tr></table>`;
   // In the email the orders count is a tile and each row opens its own page, so the sections carry no extra links.
   const sectionHtml = sections
     .filter((sec) => sec.rows.length)
@@ -181,7 +181,7 @@ export function briefingEmail(b: BriefingInput) {
         `<div class="${sec.urgent ? "hb-red" : "hb-faint"}" style="font-size:13px;font-weight:600;color:${sec.urgent ? BRAND.red : BRAND.faint}">${esc(sec.heading)}</div>${sec.rows
           .map(
             (r) =>
-              `<div class="hb-rule" style="border-top:1px solid ${BRAND.line};margin-top:10px;padding-top:10px"><div class="hb-ink" style="font-size:15px;font-weight:600" dir="auto">${
+              `<div class="hb-rule hb-row" style="border-top:1px solid ${BRAND.line};margin-top:10px;padding-top:10px"><div class="hb-ink" style="font-size:15px;font-weight:600" dir="auto">${
                 r.href ? `<a class="hb-link" href="${esc(r.href)}" style="color:${BRAND.tealInk};text-decoration:none">${esc(r.title)}</a>` : esc(r.title)
               }${r.note ? ` <span style="display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;background:${BRAND.amberSoft};color:${BRAND.amber};font-size:11px;font-weight:600">${esc(r.note)}</span>` : ""}</div>${
                 r.body ? `<div class="hb-muted" style="font-size:14px;line-height:1.5;color:${BRAND.muted};padding-top:2px" dir="auto">${esc(r.body)}</div>` : ""
@@ -197,6 +197,7 @@ export function briefingEmail(b: BriefingInput) {
     b.estimateCents != null ? `about ${money(b.estimateCents)} in leads (estimate)` : null,
   ].filter(Boolean) as string[];
   const html = emailLayout({
+    live: true,
     preheader: `Caught: ${caught.join(", ")}.`,
     eyebrow: `${b.orgName} · Daily digest`,
     title: subject,

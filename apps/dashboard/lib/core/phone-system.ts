@@ -206,6 +206,7 @@ export function emergencyEmail(input: {
     ["Location on file", input.location || "none on file"],
   ];
   const html = emailLayout({
+    live: true,
     preheader: test ? "A 911 test call was placed. No one was sent." : `${who} just dialed 911. Check on them now.`,
     eyebrow: `${input.business} · ${test ? "911 test" : "Emergency call"}`,
     title: test ? `${who} placed a 911 test call` : `${who} just dialed 911`,

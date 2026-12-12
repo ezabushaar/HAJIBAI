@@ -78,6 +78,8 @@ export function callEmail(call: CallForEmail, orgName: string, siteUrl: string) 
     call.reviewReason ? section(`<div class="hb-red" style="font-size:14px;line-height:1.5;color:#b54708" dir="auto"><strong>Check this call:</strong> ${esc(oneLine(call.reviewReason, 300))}</div>`, 14) : "",
   ].join("");
   const html = emailLayout({
+    live: true,
+    wave: true,
     preheader: clipText(summary, 110),
     eyebrow: `${orgName} · New call`,
     title: who,

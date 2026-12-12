@@ -99,6 +99,11 @@ describe("email identity", () => {
       expect(m.text.length, name).toBeGreaterThan(40);
       expect(m.html, name).toMatch(/You get this|Every owner and admin/);
       expect(m.html, name).toContain("prefers-color-scheme:dark");
+      // Motion only for readers who have not asked for reduced motion, and never on the hidden content of a client without it.
+      const motion = m.html.split("<style>")[2] ?? "";
+      expect(motion, name).toContain("@media (prefers-reduced-motion:no-preference){");
+      expect(m.html.split("<style>")[1], name).not.toContain("@keyframes");
+      expect(m.html.replace(motion, ""), name).not.toContain("animation:");
       expect(m.html, name).toContain('aria-label="HAJIB.AI"');
     }
   });

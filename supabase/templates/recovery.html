@@ -3,6 +3,12 @@
 @font-face{font-family:'Geist';src:url('https://hajib.ai/assets/fonts/geist-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-style:normal}
 :root{color-scheme:light dark;supported-color-schemes:light dark}
 @media (max-width:600px){.hb-s{padding-left:20px!important;padding-right:20px!important}.hb-title{font-size:26px!important}.hb-outer{padding:0 8px 28px!important}.hb-mark{font-size:44px!important}}
+.hb-btn,.hb-btn2{transition:transform 180ms cubic-bezier(.2,.8,.2,1),filter 180ms,background-color 180ms}
+.hb-btn:hover{filter:brightness(.93);transform:translateY(-1px)}
+.hb-btn2:hover{background:#dde5e4!important;transform:translateY(-1px)}
+.hb-chev{transition:transform 180ms cubic-bezier(.2,.8,.2,1)}
+.hb-btn:hover .hb-chev{transform:translateX(3px)}
+.hb-row .hb-link:hover{text-decoration:underline!important}
 @media (prefers-color-scheme:dark){
 body,.hb-ground{background:#0b1015!important}
 .hb-card{background:#151a20!important;border-color:#2c343c!important}
@@ -24,6 +30,31 @@ body,.hb-ground{background:#0b1015!important}
 .hb-badge-urgent{background:#33160f!important;color:#ff8a66!important}
 .hb-badge-check{background:#33240c!important;color:#f5b84d!important}
 }
+</style><style>
+@media (prefers-reduced-motion:no-preference){
+@keyframes hb-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes hb-fade{from{opacity:0}to{opacity:1}}
+@keyframes hb-ring{0%{box-shadow:0 0 0 0 rgba(0,184,156,.5)}70%,100%{box-shadow:0 0 0 7px rgba(0,184,156,0)}}
+@keyframes hb-ring-red{0%{box-shadow:0 0 0 0 rgba(196,50,10,.5)}70%,100%{box-shadow:0 0 0 7px rgba(196,50,10,0)}}
+@keyframes hb-voice{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
+.hb-card{animation:hb-rise 700ms cubic-bezier(.2,.8,.2,1) both}
+.hb-rise{animation:hb-rise 600ms cubic-bezier(.2,.8,.2,1) both}
+.hb-card tr:nth-child(1) .hb-rise{animation-delay:120ms}
+.hb-card tr:nth-child(2) .hb-rise{animation-delay:200ms}
+.hb-card tr:nth-child(3) .hb-rise{animation-delay:280ms}
+.hb-card tr:nth-child(4) .hb-rise{animation-delay:360ms}
+.hb-card tr:nth-child(5) .hb-rise{animation-delay:440ms}
+.hb-card tr:nth-child(6) .hb-rise{animation-delay:520ms}
+.hb-card tr:nth-child(7) .hb-rise{animation-delay:600ms}
+.hb-card tr:nth-child(n+8) .hb-rise{animation-delay:680ms}
+.hb-tile,.hb-tile-hot{animation:hb-fade 500ms ease-out both}
+.hb-t1{animation-delay:420ms}.hb-t2{animation-delay:500ms}.hb-t3{animation-delay:580ms}.hb-t4{animation-delay:660ms}
+.hb-pulse{animation:hb-ring 2.4s cubic-bezier(.2,0,0,1) infinite}
+.hb-pulse-urgent{animation:hb-ring-red 1.6s cubic-bezier(.2,0,0,1) infinite}
+.hb-bar{transform-origin:center;animation:hb-voice 1.6s cubic-bezier(.2,0,0,1) infinite}
+.hb-bar:nth-child(2){animation-delay:-.2s}.hb-bar:nth-child(3){animation-delay:-.5s}.hb-bar:nth-child(4){animation-delay:-.8s}.hb-bar:nth-child(5){animation-delay:-1.1s}
+.hb-mark{display:inline-block;animation:hb-fade 900ms ease-out 700ms both}
+}
 </style></head>
 <body class="hb-ground" style="margin:0;padding:0;background:#f4f7f7;font-family:Geist, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, 'IBM Plex Sans Arabic', sans-serif;color:#0b1015;-webkit-font-smoothing:antialiased">
 <div class="preheader" style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f4f7f7">Choose a new password for HAJIB.AI.&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
@@ -33,10 +64,10 @@ body,.hb-ground{background:#0b1015!important}
 <tr><td style="height:28px;line-height:28px;font-size:0">&nbsp;</td></tr>
 <tr><td class="hb-card" style="background:#ffffff;border:1px solid #dadede;border-radius:24px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-<tr><td class="hb-s" style="padding:32px 32px 0;font-size:13px;line-height:1"><span class="hb-pill" style="display:inline-block;margin:0 0 6px;padding:5px 12px;border:1px solid #c3c8ca;border-radius:999px;white-space:nowrap"><span class="hb-ink" style="color:#0b1015">Your account</span></span></td></tr>
-<tr><td class="hb-s hb-title" style="padding:14px 32px 0;font-size:32px;line-height:1.1;font-weight:500;letter-spacing:-0.035em;color:#0b1015" dir="auto">Reset your password</td></tr>
-<tr><td class="hb-s hb-muted" style="padding:12px 32px 0;font-size:16px;line-height:1.5;color:#475467">Press the button to choose a new password. The link works once and expires soon.</td></tr>
-<tr><td class="hb-s" style="padding:24px 32px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;margin:0 8px 8px 0;background:#00b89c;color:#0b1015;text-decoration:none;padding:16px 24px;border-radius:999px;font-size:15px;font-weight:500;line-height:16px;white-space:nowrap;mso-padding-alt:0">Choose a new password&nbsp;&nbsp;&#8250;</a></td></tr><tr><td class="hb-s" style="padding:20px 32px 0"><div style="font-size:13px;line-height:1.6;color:#667085">If the button does not work, copy this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#007a69;word-break:break-all">{{ .ConfirmationURL }}</a></div></td></tr>
+<tr><td class="hb-s hb-rise" style="padding:32px 32px 0;font-size:13px;line-height:1"><span class="hb-pill" style="display:inline-block;margin:0 0 6px;padding:5px 12px;border:1px solid #c3c8ca;border-radius:999px;white-space:nowrap"><span class="hb-ink" style="color:#0b1015">Your account</span></span></td></tr>
+<tr><td class="hb-s hb-title hb-rise" style="padding:14px 32px 0;font-size:32px;line-height:1.1;font-weight:500;letter-spacing:-0.035em;color:#0b1015" dir="auto">Reset your password</td></tr>
+<tr><td class="hb-s hb-muted hb-rise" style="padding:12px 32px 0;font-size:16px;line-height:1.5;color:#475467">Press the button to choose a new password. The link works once and expires soon.</td></tr>
+<tr><td class="hb-s hb-rise" style="padding:24px 32px 0"><a class="hb-btn" href="{{ .ConfirmationURL }}" style="display:inline-block;margin:0 8px 8px 0;background:#00b89c;color:#0b1015;text-decoration:none;padding:16px 24px;border-radius:999px;font-size:15px;font-weight:500;line-height:16px;white-space:nowrap;mso-padding-alt:0">Choose a new password&nbsp;&nbsp;<span class="hb-chev" style="display:inline-block">&#8250;</span></a></td></tr><tr><td class="hb-s hb-rise" style="padding:20px 32px 0"><div style="font-size:13px;line-height:1.6;color:#667085">If the button does not work, copy this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#007a69;word-break:break-all">{{ .ConfirmationURL }}</a></div></td></tr>
 
 <tr><td style="height:24px;line-height:24px;font-size:0">&nbsp;</td></tr>
 </table></td></tr>
