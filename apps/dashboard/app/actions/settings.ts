@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { checkBusinessProfile } from "@/lib/core/business-profile";
 import { fixRange } from "@/lib/core/hour-range";
 import { redirect } from "next/navigation";
 import { toE164 } from "@/lib/core/phone";
@@ -40,7 +41,18 @@ export async function createOrg(formData: FormData) {
   const supabase = await supabaseServer();
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) redirect("/login");
-  const { error } = await supabase.rpc("create_organization", {
+  const profile = checkBusinessProfile({
+    legal_name: formData.get("legal_name"),
+    ein: formData.get("ein"),
+    owner_name: formData.get("owner_name"),
+    contact_phone: formData.get("contact_phone"),
+    street: formData.get("street"),
+    city: formData.get("city"),
+    state: formData.get("state"),
+    postal: formData.get("postal"),
+  });
+  if (!profile.ok) redirect(`/onboarding?error=${profile.error}`);
+  const { data: orgId, error } = await supabase.rpc("create_organization", {
     p_name: String(formData.get("name") ?? ""),
     p_business_type: String(formData.get("business_type") ?? "other"),
     p_timezone: String(formData.get("timezone") ?? ""),
@@ -49,6 +61,18 @@ export async function createOrg(formData: FormData) {
     const code = error.code === "55000" ? "signups_closed" : error.code === "23505" ? "exists" : error.code === "22023" || error.code === "23514" ? "input" : "failed";
     redirect(`/onboarding?error=${code}`);
   }
+  const p = profile.value;
+  const org = orgId as string;
+  // The business record and its main address. A failure here does not undo the account: the
+  // owner can finish both from Settings, and the address is also asked before a number is bought.
+  const saved = await supabase.from("business_profiles").upsert({
+    organization_id: org, legal_name: p.legal_name, ein: p.ein, owner_name: p.owner_name, contact_phone: p.contact_phone,
+  });
+  if (saved.error) console.error("business profile not saved", saved.error.code);
+  const place = await supabase.rpc("add_emergency_location", {
+    p_org: org, p_label: "Main office", p_street: p.street, p_detail: "", p_city: p.city, p_state: p.state, p_postal: p.postal, p_personal: false,
+  });
+  if (place.error) console.error("business address not saved", place.error.code);
   refresh();
   // The website typed on the first screen is carried to the next step, where it is read once the
   // owner confirms it is theirs.

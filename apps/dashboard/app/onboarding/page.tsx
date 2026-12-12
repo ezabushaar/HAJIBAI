@@ -17,7 +17,7 @@ import { translator, type Locale, type MessageKey } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
 import { btn, btnAccent, btnQuiet, input, label, link, panel } from "@/components/ui";
 import { greetingFor } from "@/lib/core/greeting";
-import { formatPhone } from "@/lib/core/phone";
+import { formatPhone, US_STATES } from "@/lib/core/phone";
 import { integrationStatus } from "@/lib/server/env";
 import { planPrice } from "@/lib/server/stripe";
 import { confirmedEmail, invitesForEmail } from "@/lib/server/team";
@@ -53,6 +53,8 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
 
   if (!ctx.org) {
     const zones = Intl.supportedValuesOf("timeZone");
+    // Filled in from the sign-up page (business name, mobile) or the Google account (name).
+    const meta = (ctx.user.user_metadata ?? {}) as Record<string, unknown>;
     // Someone invited as staff who signed in without the invitation link joins from here.
     const email = confirmedEmail(ctx.user);
     const invites = email ? await invitesForEmail(email) : [];
@@ -87,6 +89,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
           <div className="mt-4"><FormError code={inviteError ? undefined : sp.error} locale={locale} /></div>
           <form action={createOrg} className="mt-6 space-y-6">
             <BusinessStart
+              defaultName={typeof meta.business_name === "string" ? meta.business_name : ""}
               kinds={kinds}
               locale={locale}
               text={{
@@ -101,6 +104,28 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
               }}
               zoneSelect={<TimezoneSelect zones={zones} className={`${input} mt-1`} />}
             />
+            <fieldset className="space-y-4 rounded-2xl border border-neutral-200 bg-white p-5">
+              <legend className="px-1 text-sm font-semibold">{t("onb.profile.title")}</legend>
+              <p className="text-sm text-neutral-600">{t("onb.profile.intro")}</p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field id="legal_name" label={t("onb.profile.legalName")} hint={t("onb.profile.legalHint")} autoComplete="organization" />
+                <Field id="ein" label={t("onb.profile.ein")} hint={t("onb.profile.einHint")} placeholder="12-3456789" inputMode="numeric" pattern="[0-9]{2}-?[0-9]{7}" ltr />
+                <Field id="owner_name" label={t("onb.profile.owner")} autoComplete="name" defaultValue={typeof meta.full_name === "string" ? meta.full_name : typeof meta.name === "string" ? meta.name : ""} />
+                <Field id="contact_phone" label={t("onb.profile.phone")} type="tel" autoComplete="tel" placeholder="(317) 555-0142" ltr defaultValue={typeof meta.phone === "string" ? formatPhone(meta.phone) : ""} />
+              </div>
+              <Field id="street" label={t("onb.profile.street")} autoComplete="street-address" />
+              <div className="grid gap-4 sm:grid-cols-[1fr_7rem_8rem]">
+                <Field id="city" label={t("onb.profile.city")} autoComplete="address-level2" />
+                <div>
+                  <label htmlFor="state" className={label}>{t("onb.profile.state")}</label>
+                  <select id="state" name="state" required className={`${input} mt-1 h-12`} defaultValue="">
+                    <option value="" disabled>{"--"}</option>
+                    {US_STATES.map((st) => <option key={st} value={st}>{st}</option>)}
+                  </select>
+                </div>
+                <Field id="postal" label={t("onb.profile.zip")} inputMode="numeric" pattern="[0-9]{5}" autoComplete="postal-code" ltr />
+              </div>
+            </fieldset>
             <SubmitButton className={`${btn} h-11 px-6`} pendingText={t("onb.creating")}>{t("onb.continue")}</SubmitButton>
           </form>
         </div>
@@ -386,5 +411,15 @@ function Step({ n, t, title, done, open, summary, skipped, children }: {
         </div>
       </div>
     </li>
+  );
+}
+
+function Field({ id, label: text, hint, ltr, ...rest }: { id: string; label: string; hint?: string; ltr?: boolean } & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <div>
+      <label htmlFor={id} className={label}>{text}</label>
+      <input id={id} name={id} required maxLength={120} dir={ltr ? "ltr" : "auto"} className={`${input} mt-1 h-12`} {...rest} />
+      {hint ? <p className="mt-1 text-xs text-neutral-600">{hint}</p> : null}
+    </div>
   );
 }

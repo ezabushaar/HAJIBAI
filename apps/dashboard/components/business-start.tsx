@@ -13,7 +13,9 @@ export function BusinessStart({
   locale,
   text,
   zoneSelect,
+  defaultName = "",
 }: {
+  defaultName?: string;
   kinds: BusinessKind[];
   locale: "en" | "ar";
   text: {
@@ -29,7 +31,7 @@ export function BusinessStart({
   zoneSelect: React.ReactNode;
 }) {
   const [kind, setKind] = useState("restaurant");
-  const [name, setName] = useState("");
+  const [name, setName] = useState(defaultName);
   const greeting = name.trim().length >= 2 ? greetingFor(locale, name.trim(), kind) : null;
   return (
     <div className="space-y-6">

@@ -26,6 +26,22 @@ function Sent({ title, body }: { title: string; body: string }) {
   );
 }
 
+// Asked first on sign-up, so the person is a lead even if they stop before confirming the email.
+function SignupFields({ t }: { t: ReturnType<typeof translator> }) {
+  return (
+    <>
+      <div>
+        <label htmlFor="business_name" className={label}>{t("auth.businessName")}</label>
+        <input id="business_name" name="business_name" required minLength={2} maxLength={80} autoComplete="organization" dir="auto" className={`${input} mt-1.5 h-12`} />
+      </div>
+      <div>
+        <label htmlFor="phone" className={label}>{t("auth.mobile")}</label>
+        <input id="phone" name="phone" type="tel" required autoComplete="tel" inputMode="tel" placeholder="(317) 555-0142" dir="ltr" className={`${input} mt-1.5 h-12`} />
+      </div>
+    </>
+  );
+}
+
 function EmailField({ t }: { t: ReturnType<typeof translator> }) {
   return (
     <div>
@@ -89,6 +105,7 @@ export function AuthCard({
     body = (
       <form action={sendLink} className="mt-8 space-y-4">
         <input type="hidden" name="from" value={mode} />
+        {mode === "signup" ? <SignupFields t={t} /> : null}
         <EmailField t={t} />
         <SubmitButton className={primary} pendingText={t("auth.sending")}>{t("auth.sendLink")}</SubmitButton>
       </form>
@@ -97,6 +114,7 @@ export function AuthCard({
     const signup = mode === "signup";
     body = (
       <form action={signup ? signUpWithPassword : signInWithPassword} className="mt-8 space-y-4">
+        {signup ? <SignupFields t={t} /> : null}
         <EmailField t={t} />
         <PasswordField
           id="password"
