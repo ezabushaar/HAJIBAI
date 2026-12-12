@@ -38,8 +38,8 @@ export function notifySenders(): Senders {
       greetingTimeout: 10_000,
       socketTimeout: 20_000,
     });
-    senders.email = async (to, subject, text) => {
-      const info = await mailer.sendMail({ from: smtp.from, to, subject, text });
+    senders.email = async (to, subject, text, html) => {
+      const info = await mailer.sendMail({ from: smtp.from, to, subject, text, ...(html ? { html } : {}) });
       return info.messageId;
     };
   }

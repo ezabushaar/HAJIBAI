@@ -76,7 +76,7 @@ export function phoneDeps(): PhoneDeps | null {
     async updateEmergency(orgId, id, patch) {
       await db.from("emergency_calls").update(patch).eq("organization_id", orgId).eq("id", id);
     },
-    sendMail: (to, mail) => sendMail(to, { ...mail, html: `<pre style="font:15px/1.5 system-ui">${escapeHtml(mail.text)}</pre>` }),
+    sendMail: (to, mail) => sendMail(to, mail),
     background(work) {
       // Started now, so it runs alongside the call; after() keeps the function alive until it ends.
       const running = work().catch((e) => console.error("background step failed", e instanceof Error ? e.message : "unknown"));
@@ -118,7 +118,6 @@ export function phoneDeps(): PhoneDeps | null {
   };
 }
 
-const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
 
 // ---- 911 addresses at the carrier ----------------------------------------------------------
 

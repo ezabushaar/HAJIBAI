@@ -1,5 +1,6 @@
 // The numbers that show an owner what HAJIB is worth: the revenue estimate, how fast callers are
 // called back, a health score for the receptionist, and the morning briefing email. Pure.
+import { BRAND, button, emailLayout, esc, panel, section, textLink } from "./email-layout";
 
 export const OVERDUE_HOURS = 24;
 
@@ -88,7 +89,6 @@ export type BriefingInput = {
   toCheck?: Array<{ id: string; name: string; reason: string }>;
 };
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const clip = (s: string, n: number) => {
   const t = s.replace(/\s+/g, " ").trim();
   return t.length > n ? `${t.slice(0, n - 1)}…` : t;
@@ -161,29 +161,42 @@ export function briefingEmail(b: BriefingInput) {
     .filter((line, i, all) => !(line === "" && all[i - 1] === ""))
     .join("\n");
 
+  const kpi = (n: number, label: string, hot = false) =>
+    `<td width="33%" style="padding:12px 10px;background:${hot ? BRAND.redSoft : BRAND.ground};border-radius:12px;text-align:center"><div style="font-size:24px;font-weight:700;letter-spacing:-0.02em;color:${hot ? BRAND.red : BRAND.ink}">${n}</div><div style="font-size:12px;color:${BRAND.muted}">${esc(label)}</div></td>`;
+  const gap = '<td width="8" style="font-size:0">&nbsp;</td>';
+  const stats = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${kpi(b.calls, b.calls === 1 ? "call answered" : "calls answered")}${gap}${kpi(b.leads, b.leads === 1 ? "new lead" : "new leads")}${gap}${kpi(owed, "waiting on you", urgent.length > 0)}</tr></table>`;
   const sectionHtml = sections
-    .map(
-      (sec) => `<tr><td style="padding:18px 24px 0"><div style="font-size:13px;font-weight:600;color:#0b1015">${esc(sec.heading)}</div>${sec.rows
-        .map(
-          (r) =>
-            `<div style="border-top:1px solid #eff1f4;margin-top:8px;padding-top:8px"><div style="font-size:14px;font-weight:600" dir="auto">${
-              r.href ? `<a href="${esc(r.href)}" style="color:#0b1015">${esc(r.title)}</a>` : esc(r.title)
-            }${r.note ? ` <span style="color:#9a5b05;font-weight:500">${esc(r.note)}</span>` : ""}</div>${
-              r.body ? `<div style="font-size:14px;color:#475467" dir="auto">${esc(r.body)}</div>` : ""
-            }</div>`,
-        )
-        .join("")}${sec.link ? `<div style="padding-top:8px"><a href="${esc(sec.link.href)}" style="font-size:13px;color:#0b1015">${esc(sec.link.label)}</a></div>` : ""}</td></tr>`,
+    .map((sec) =>
+      section(
+        `<div style="font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:${sec.heading === "Urgent" ? BRAND.red : BRAND.faint}">${esc(sec.heading)}</div>${sec.rows
+          .map(
+            (r) =>
+              `<div style="border-top:1px solid ${BRAND.line};margin-top:10px;padding-top:10px"><div style="font-size:15px;font-weight:600" dir="auto">${
+                r.href ? `<a href="${esc(r.href)}" style="color:${BRAND.ink};text-decoration:none">${esc(r.title)}</a>` : esc(r.title)
+              }${r.note ? ` <span style="display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;background:${BRAND.amberSoft};color:${BRAND.amber};font-size:11px;font-weight:600">${esc(r.note)}</span>` : ""}</div>${
+                r.body ? `<div style="font-size:14px;line-height:1.5;color:${BRAND.muted};padding-top:2px" dir="auto">${esc(r.body)}</div>` : ""
+              }</div>`,
+          )
+          .join("")}${sec.link ? `<div style="padding-top:10px">${textLink(sec.link.href, `${sec.link.label} →`)}</div>` : ""}`,
+        24,
+      ),
     )
     .join("");
-  const html = `<!doctype html><html><body style="margin:0;background:#f7f8fa;font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#0b1015">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border:1px solid #e2e6eb;border-radius:12px">
-<tr><td style="padding:24px 24px 4px;font-size:13px;color:#667085">${esc(b.orgName)} &middot; Daily digest</td></tr>
-<tr><td style="padding:0 24px;font-size:20px;font-weight:600">${esc(subject)}</td></tr>
-<tr><td style="padding:8px 24px 0;font-size:14px;color:#475467">Caught: ${esc(caught.join(", "))}.</td></tr>
-${sectionHtml}${owed ? "" : '<tr><td style="padding:16px 24px 0;font-size:14px;color:#475467">Nobody is waiting for a call back.</td></tr>'}
-<tr><td style="padding:20px 24px 24px"><a href="${esc(base)}/dashboard" style="display:inline-block;background:#0b1015;color:#fff;text-decoration:none;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600">Open dashboard</a></td></tr>
-</table><p style="font-size:12px;color:#667085">Switch this email off in Receptionist, Smart features.</p></td></tr></table></body></html>`;
+  const extra = [
+    b.complaints ? plural(b.complaints, "upset caller", "upset callers") : null,
+    b.estimateCents != null ? `about ${money(b.estimateCents)} in leads (estimate)` : null,
+  ].filter(Boolean) as string[];
+  const html = emailLayout({
+    preheader: `Caught: ${caught.join(", ")}.`,
+    eyebrow: `${b.orgName} · Daily digest`,
+    title: subject,
+    tone: urgent.length ? "urgent" : "normal",
+    meta: extra.length ? `Also: ${extra.join(", ")}.` : undefined,
+    body: `${section(stats, 20)}${sectionHtml}${owed ? "" : section(panel("Nobody is waiting for a call back. Nice work."), 20)}`,
+    actions: button(`${base}/dashboard`, "Open your dashboard", urgent.length ? "urgent" : "normal"),
+    footnote: "You get this digest each morning. Switch it off in Receptionist, Smart features.",
+    siteUrl: base,
+  });
   return { subject, text, html };
 }
 

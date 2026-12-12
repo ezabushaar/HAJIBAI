@@ -37,7 +37,7 @@ export type PhoneDeps = OutboundDeps & {
   phoneContext(orgId: string, userId: string): Promise<PhoneContext>;
   insertEmergency(row: Record<string, unknown>): Promise<void>;
   updateEmergency(orgId: string, id: string, patch: Record<string, unknown>): Promise<void>;
-  sendMail(to: string[], mail: { subject: string; text: string }): Promise<boolean>;
+  sendMail(to: string[], mail: { subject: string; text: string; html: string }): Promise<boolean>;
   // Keeps work going after the response is sent (Next's after()); in tests it just runs it.
   background(work: () => Promise<void>): void;
   insertRing(row: Record<string, unknown>): Promise<string>;
