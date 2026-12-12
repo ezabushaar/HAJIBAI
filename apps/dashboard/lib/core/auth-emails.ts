@@ -65,7 +65,7 @@ const SPECS: Record<AuthEmailKind, Spec> = {
     meta: "Enter this code to confirm it is you.",
     preheader: "Your HAJIB.AI confirmation code is inside.",
     body: section(
-      `<div style="font-size:32px;font-weight:700;letter-spacing:0.3em;color:#0b1015;background:#f4f7f7;border-radius:12px;padding:16px;text-align:center">{{ .Token }}</div>`,
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="hb-panel-normal" bgcolor="#f4f7f7" style="background:#f4f7f7;border-radius:16px;padding:20px 16px;text-align:center;font-family:'Geist Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:34px;font-weight:500;letter-spacing:0.28em;color:#0b1015">{{ .Token }}</td></tr></table>`,
       20,
     ),
     footnote: "You asked for a code to confirm a change to your account. If it was not you, ignore this email.",

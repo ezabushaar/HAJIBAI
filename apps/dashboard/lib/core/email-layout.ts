@@ -37,7 +37,8 @@ const toneColor = (tone: Tone) => (tone === "urgent" ? BRAND.red : tone === "che
 // A soft box for the main thing the email says: a call summary, a caller's message.
 export function panel(html: string, tone: Tone = "normal") {
   const bg = tone === "urgent" ? BRAND.redSoft : tone === "check" ? BRAND.amberSoft : BRAND.ground;
-  return `<div class="hb-panel-${tone}" style="background:${bg};border-radius:16px;padding:16px 18px;font-size:15px;line-height:1.6;color:${BRAND.ink}" dir="auto">${html}</div>`;
+  // A table cell with bgcolor as well as the CSS background: strict mail cleaners drop CSS backgrounds but keep bgcolor.
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="hb-panel-${tone}" bgcolor="${bg}" style="background:${bg};border-radius:16px;padding:16px 18px;font-size:15px;line-height:1.6;color:${BRAND.ink}" dir="auto">${html}</td></tr></table>`;
 }
 
 // Small rounded labels, like the tags on a call.
@@ -45,7 +46,7 @@ export function chips(labels: string[], urgent: string[] = []) {
   return labels
     .map((t) => {
       const hot = urgent.includes(t);
-      return `<span class="${hot ? "hb-chip-hot" : "hb-chip"}" style="display:inline-block;margin:0 6px 6px 0;padding:3px 10px;border-radius:999px;background:${hot ? BRAND.redSoft : BRAND.surface};color:${hot ? BRAND.red : BRAND.ink};font-size:12px;font-weight:600">${esc(t)}</span>`;
+      return `<span class="${hot ? "hb-chip-hot" : "hb-chip"}" style="display:inline-block;margin:0 6px 6px 0;padding:2px 9px;border-radius:999px;border:1px solid ${hot ? "#f6c9bb" : BRAND.line};background:${hot ? BRAND.redSoft : BRAND.surface};color:${hot ? BRAND.red : BRAND.ink};font-size:12px;font-weight:600">${esc(t)}</span>`;
     })
     .join("");
 }
@@ -63,13 +64,14 @@ export function facts(rows: Array<[string, string]>) {
 export function button(href: string, label: string, tone: Tone = "normal") {
   const bg = tone === "urgent" ? BRAND.red : BRAND.teal;
   const fg = tone === "urgent" ? "#ffffff" : BRAND.ink;
-  // The landing page button: a 48px pill, medium weight, with its small chevron.
-  return `<a class="hb-btn" href="${esc(href)}" style="display:inline-block;margin:0 8px 8px 0;background:${bg};color:${fg};text-decoration:none;padding:16px 24px;border-radius:999px;font-size:15px;font-weight:500;line-height:16px;white-space:nowrap;mso-padding-alt:0">${esc(label)}&nbsp;&nbsp;<span class="hb-chev" style="display:inline-block">&#8250;</span></a>`;
+  // The landing page button: a 48px pill, medium weight, with its small chevron. Built as a
+  // coloured table cell around the link (a bulletproof button), so the colour survives mail cleaners.
+  return `<table class="hb-lift" role="presentation" cellpadding="0" cellspacing="0" style="display:inline-table;margin:0 8px 8px 0"><tr><td class="hb-btn-cell" bgcolor="${bg}" style="background:${bg};border-radius:999px"><a class="hb-btn" href="${esc(href)}" style="display:inline-block;background:${bg};color:${fg};text-decoration:none;padding:16px 24px;border-radius:999px;font-size:15px;font-weight:500;line-height:16px;white-space:nowrap;mso-padding-alt:0">${esc(label)}&nbsp;&nbsp;<span class="hb-chev" style="display:inline-block">&#8250;</span></a></td></tr></table>`;
 }
 
 // The landing page's second button: the same pill on a quiet grey.
 export function textLink(href: string, label: string) {
-  return `<a class="hb-btn2" href="${esc(href)}" style="display:inline-block;margin:0 8px 8px 0;background:${BRAND.surface};color:${BRAND.ink};text-decoration:none;padding:16px 24px;border-radius:999px;font-size:15px;font-weight:500;line-height:16px;white-space:nowrap">${esc(label)}</a>`;
+  return `<table class="hb-lift" role="presentation" cellpadding="0" cellspacing="0" style="display:inline-table;margin:0 8px 8px 0"><tr><td class="hb-btn2" bgcolor="${BRAND.surface}" style="background:${BRAND.surface};border-radius:999px"><a class="hb-btn2" href="${esc(href)}" style="display:inline-block;background:${BRAND.surface};color:${BRAND.ink};text-decoration:none;padding:16px 24px;border-radius:999px;font-size:15px;font-weight:500;line-height:16px;white-space:nowrap">${esc(label)}</a></td></tr></table>`;
 }
 
 export type Layout = {
@@ -96,11 +98,10 @@ const STYLE = `<style>
 @font-face{font-family:'Geist';src:url('${FONT_URL}') format('woff2');font-weight:100 900;font-style:normal}
 :root{color-scheme:light dark;supported-color-schemes:light dark}
 @media (max-width:600px){.hb-s{padding-left:20px!important;padding-right:20px!important}.hb-title{font-size:26px!important}.hb-outer{padding:0 8px 28px!important}.hb-mark{font-size:44px!important}}
-.hb-btn,.hb-btn2{transition:transform 180ms cubic-bezier(.2,.8,.2,1),filter 180ms,background-color 180ms}
-.hb-btn:hover{filter:brightness(.93);transform:translateY(-1px)}
-.hb-btn2:hover{background:#dde5e4!important;transform:translateY(-1px)}
+.hb-lift{transition:transform 180ms cubic-bezier(.2,.8,.2,1),filter 180ms}
+.hb-lift:hover{filter:brightness(.94);transform:translateY(-1px)}
 .hb-chev{transition:transform 180ms cubic-bezier(.2,.8,.2,1)}
-.hb-btn:hover .hb-chev{transform:translateX(3px)}
+.hb-lift:hover .hb-chev{transform:translateX(3px)}
 .hb-row .hb-link:hover{text-decoration:underline!important}
 @media (prefers-color-scheme:dark){
 body,.hb-ground{background:${DARK.ground}!important}
@@ -112,16 +113,16 @@ body,.hb-ground{background:${DARK.ground}!important}
 .hb-panel-normal{background:#1c2228!important;color:${DARK.ink}!important}
 .hb-panel-urgent{background:#33160f!important;color:${DARK.ink}!important}
 .hb-panel-check{background:#33240c!important;color:${DARK.ink}!important}
-.hb-chip,.hb-tile{background:#232a31!important;color:${DARK.ink}!important}
-.hb-chip-hot,.hb-tile-hot{background:#33160f!important}
+.hb-chip,.hb-tile{background:#232a31!important;color:${DARK.ink}!important;border-color:#2c343c!important}
+.hb-chip-hot,.hb-tile-hot{background:#33160f!important;border-color:#5a2516!important}
 .hb-rule{border-color:${DARK.line}!important}
 .hb-red{color:#ff8a66!important}
 .hb-btn2{background:#232a31!important;color:${DARK.ink}!important}
 .hb-pill{border-color:#3a434c!important}
 .hb-head{border-color:${DARK.line}!important}
 .hb-dot{color:${DARK.link}!important}
-.hb-badge-urgent{background:#33160f!important;color:#ff8a66!important}
-.hb-badge-check{background:#33240c!important;color:#f5b84d!important}
+.hb-badge-urgent{background:#33160f!important;color:#ff8a66!important;border-color:#5a2516!important}
+.hb-badge-check{background:#33240c!important;color:#f5b84d!important;border-color:#5a4214!important}
 }
 </style>`;
 
@@ -158,7 +159,7 @@ const MOTION = `<style>
 // The landing page's voice bars. Standing still they read as a small waveform.
 const waveBars = () =>
   `<span aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:10px;height:18px;line-height:18px">${[8, 14, 18, 12, 7]
-    .map((h) => `<span class="hb-bar" style="display:inline-block;vertical-align:middle;width:3px;height:${h}px;margin-right:2px;border-radius:2px;background:${BRAND.teal}"></span>`)
+    .map((h) => `<span class="hb-bar" style="display:inline-block;vertical-align:middle;width:0;height:${h}px;border-left:3px solid ${BRAND.teal};margin-right:2px;border-radius:2px"></span>`)
     .join("")}</span>`;
 
 export function emailLayout(o: Layout) {
@@ -171,18 +172,18 @@ export function emailLayout(o: Layout) {
     `<span class="hb-ink ${cls}" style="font-size:${size}px;font-weight:500;letter-spacing:${size > 30 ? "-0.045em" : "-0.02em"};line-height:1;color:${BRAND.ink}">HAJIB<span class="hb-dot" style="color:${BRAND.tealInk}">.</span>AI</span>`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${esc(o.title)}</title>${STYLE}${MOTION}</head>
-<body class="hb-ground" style="margin:0;padding:0;background:${BRAND.ground};font-family:${BRAND.font};color:${BRAND.ink};-webkit-font-smoothing:antialiased">
+<body class="hb-ground" bgcolor="${BRAND.ground}" style="margin:0;padding:0;background:${BRAND.ground};font-family:${BRAND.font};color:${BRAND.ink};-webkit-font-smoothing:antialiased">
 <div class="preheader" style="display:none;max-height:0;overflow:hidden;opacity:0;color:${BRAND.ground}">${esc(o.preheader)}&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
-<table class="hb-ground" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.ground}"><tr><td class="hb-outer" align="center" style="padding:0 12px 40px">
+<table class="hb-ground" role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${BRAND.ground}" style="background:${BRAND.ground}"><tr><td class="hb-outer" align="center" style="padding:0 12px 40px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
 <tr><td class="hb-head" style="padding:22px 8px;border-bottom:1px solid ${BRAND.line}"><a href="${esc(site)}" aria-label="HAJIB.AI" style="text-decoration:none">${wordmark(22)}</a></td></tr>
 <tr><td style="height:28px;line-height:28px;font-size:0">&nbsp;</td></tr>
-<tr><td class="hb-card" style="background:#ffffff;border:1px solid ${BRAND.line};border-radius:24px">
+<tr><td class="hb-card" bgcolor="#ffffff" style="background:#ffffff;border:1px solid ${BRAND.line};border-radius:24px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 <tr><td class="hb-s hb-rise" style="padding:32px 32px 0;font-size:13px;line-height:1">${
-    label ? `<span class="hb-badge-${tone}" style="display:inline-block;margin:0 6px 6px 0;padding:6px 12px;border-radius:999px;background:${tone === "urgent" ? BRAND.redSoft : BRAND.amberSoft};color:${toneColor(tone)};font-weight:500">${label}</span>` : ""
+    label ? `<span class="hb-badge-${tone}" style="display:inline-block;margin:0 6px 6px 0;padding:5px 11px;border-radius:999px;border:1px solid ${tone === "urgent" ? "#f6c9bb" : "#f7dc9c"};background:${tone === "urgent" ? BRAND.redSoft : BRAND.amberSoft};color:${toneColor(tone)};font-weight:500">${label}</span>` : ""
   }<span class="hb-pill" style="display:inline-block;margin:0 0 6px;padding:5px 12px;border:1px solid ${BRAND.lineStrong};border-radius:999px;white-space:nowrap">${
-    o.live ? `<span class="${tone === "urgent" ? "hb-pulse-urgent" : "hb-pulse"}" style="display:inline-block;width:7px;height:7px;margin-right:8px;vertical-align:1px;border-radius:999px;background:${tone === "urgent" ? BRAND.red : BRAND.teal}"></span>` : ""
+    o.live ? `<span class="${tone === "urgent" ? "hb-pulse-urgent" : "hb-pulse"}" style="display:inline-block;width:0;height:0;border:3.5px solid ${tone === "urgent" ? BRAND.red : BRAND.teal};margin-right:8px;vertical-align:1px;border-radius:999px"></span>` : ""
   }<span class="hb-ink" style="color:${BRAND.ink}">${esc(lead)}</span>${
     rest.length ? `<span class="hb-muted" style="color:${BRAND.muted}">&nbsp;&nbsp;${esc(rest.join(" · "))}</span>` : ""
   }</span></td></tr>

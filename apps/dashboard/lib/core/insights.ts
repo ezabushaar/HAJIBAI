@@ -170,7 +170,7 @@ export function briefingEmail(b: BriefingInput) {
   ];
   const tileWidth = `${Math.floor(100 / tiles.length)}%`;
   const kpi = (n: number, label: string, hot: boolean, i: number) =>
-    `<td class="${hot ? "hb-tile-hot" : "hb-tile"} hb-t${i + 1}" width="${tileWidth}" style="padding:14px 8px;background:${hot ? BRAND.redSoft : BRAND.ground};border-radius:16px;text-align:center"><div class="${hot ? "hb-red" : "hb-ink"}" style="font-size:28px;font-weight:500;letter-spacing:-0.035em;color:${hot ? BRAND.red : BRAND.ink}">${n}</div><div class="hb-muted" style="font-size:12px;color:${BRAND.muted}">${esc(label)}</div></td>`;
+    `<td class="${hot ? "hb-tile-hot" : "hb-tile"} hb-t${i + 1}" width="${tileWidth}" bgcolor="${hot ? BRAND.redSoft : BRAND.ground}" style="padding:14px 8px;background:${hot ? BRAND.redSoft : BRAND.ground};border-radius:16px;text-align:center"><div class="${hot ? "hb-red" : "hb-ink"}" style="font-size:28px;font-weight:500;letter-spacing:-0.035em;color:${hot ? BRAND.red : BRAND.ink}">${n}</div><div class="hb-muted" style="font-size:12px;color:${BRAND.muted}">${esc(label)}</div></td>`;
   const gap = '<td width="8" style="width:8px;min-width:8px;font-size:0;line-height:0">&nbsp;</td>';
   const stats = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${tiles.map(([n, l, hot], i) => kpi(n, l, hot, i)).join(gap)}</tr></table>`;
   // In the email the orders count is a tile and each row opens its own page, so the sections carry no extra links.
@@ -183,7 +183,7 @@ export function briefingEmail(b: BriefingInput) {
             (r) =>
               `<div class="hb-rule hb-row" style="border-top:1px solid ${BRAND.line};margin-top:10px;padding-top:10px"><div class="hb-ink" style="font-size:15px;font-weight:600" dir="auto">${
                 r.href ? `<a class="hb-link" href="${esc(r.href)}" style="color:${BRAND.tealInk};text-decoration:none">${esc(r.title)}</a>` : esc(r.title)
-              }${r.note ? ` <span style="display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;background:${BRAND.amberSoft};color:${BRAND.amber};font-size:11px;font-weight:600">${esc(r.note)}</span>` : ""}</div>${
+              }${r.note ? ` <span class="hb-badge-check" style="display:inline-block;margin-left:4px;padding:0 7px;border-radius:999px;border:1px solid #f7dc9c;background:${BRAND.amberSoft};color:${BRAND.amber};font-size:11px;font-weight:600">${esc(r.note)}</span>` : ""}</div>${
                 r.body ? `<div class="hb-muted" style="font-size:14px;line-height:1.5;color:${BRAND.muted};padding-top:2px" dir="auto">${esc(r.body)}</div>` : ""
               }</div>`,
           )

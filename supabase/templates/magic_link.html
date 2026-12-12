@@ -3,11 +3,10 @@
 @font-face{font-family:'Geist';src:url('https://hajib.ai/assets/fonts/geist-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-style:normal}
 :root{color-scheme:light dark;supported-color-schemes:light dark}
 @media (max-width:600px){.hb-s{padding-left:20px!important;padding-right:20px!important}.hb-title{font-size:26px!important}.hb-outer{padding:0 8px 28px!important}.hb-mark{font-size:44px!important}}
-.hb-btn,.hb-btn2{transition:transform 180ms cubic-bezier(.2,.8,.2,1),filter 180ms,background-color 180ms}
-.hb-btn:hover{filter:brightness(.93);transform:translateY(-1px)}
-.hb-btn2:hover{background:#dde5e4!important;transform:translateY(-1px)}
+.hb-lift{transition:transform 180ms cubic-bezier(.2,.8,.2,1),filter 180ms}
+.hb-lift:hover{filter:brightness(.94);transform:translateY(-1px)}
 .hb-chev{transition:transform 180ms cubic-bezier(.2,.8,.2,1)}
-.hb-btn:hover .hb-chev{transform:translateX(3px)}
+.hb-lift:hover .hb-chev{transform:translateX(3px)}
 .hb-row .hb-link:hover{text-decoration:underline!important}
 @media (prefers-color-scheme:dark){
 body,.hb-ground{background:#0b1015!important}
@@ -19,16 +18,16 @@ body,.hb-ground{background:#0b1015!important}
 .hb-panel-normal{background:#1c2228!important;color:#f4f7f7!important}
 .hb-panel-urgent{background:#33160f!important;color:#f4f7f7!important}
 .hb-panel-check{background:#33240c!important;color:#f4f7f7!important}
-.hb-chip,.hb-tile{background:#232a31!important;color:#f4f7f7!important}
-.hb-chip-hot,.hb-tile-hot{background:#33160f!important}
+.hb-chip,.hb-tile{background:#232a31!important;color:#f4f7f7!important;border-color:#2c343c!important}
+.hb-chip-hot,.hb-tile-hot{background:#33160f!important;border-color:#5a2516!important}
 .hb-rule{border-color:#2c343c!important}
 .hb-red{color:#ff8a66!important}
 .hb-btn2{background:#232a31!important;color:#f4f7f7!important}
 .hb-pill{border-color:#3a434c!important}
 .hb-head{border-color:#2c343c!important}
 .hb-dot{color:#3fd6bb!important}
-.hb-badge-urgent{background:#33160f!important;color:#ff8a66!important}
-.hb-badge-check{background:#33240c!important;color:#f5b84d!important}
+.hb-badge-urgent{background:#33160f!important;color:#ff8a66!important;border-color:#5a2516!important}
+.hb-badge-check{background:#33240c!important;color:#f5b84d!important;border-color:#5a4214!important}
 }
 </style><style>
 @media (prefers-reduced-motion:no-preference){
@@ -56,18 +55,18 @@ body,.hb-ground{background:#0b1015!important}
 .hb-mark{display:inline-block;animation:hb-fade 900ms ease-out 700ms both}
 }
 </style></head>
-<body class="hb-ground" style="margin:0;padding:0;background:#f4f7f7;font-family:Geist, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, 'IBM Plex Sans Arabic', sans-serif;color:#0b1015;-webkit-font-smoothing:antialiased">
+<body class="hb-ground" bgcolor="#f4f7f7" style="margin:0;padding:0;background:#f4f7f7;font-family:Geist, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, 'IBM Plex Sans Arabic', sans-serif;color:#0b1015;-webkit-font-smoothing:antialiased">
 <div class="preheader" style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f4f7f7">Your sign-in link is inside. It works once.&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
-<table class="hb-ground" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f7f7"><tr><td class="hb-outer" align="center" style="padding:0 12px 40px">
+<table class="hb-ground" role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#f4f7f7" style="background:#f4f7f7"><tr><td class="hb-outer" align="center" style="padding:0 12px 40px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
 <tr><td class="hb-head" style="padding:22px 8px;border-bottom:1px solid #dadede"><a href="{{ .SiteURL }}" aria-label="HAJIB.AI" style="text-decoration:none"><span class="hb-ink " style="font-size:22px;font-weight:500;letter-spacing:-0.02em;line-height:1;color:#0b1015">HAJIB<span class="hb-dot" style="color:#007a69">.</span>AI</span></a></td></tr>
 <tr><td style="height:28px;line-height:28px;font-size:0">&nbsp;</td></tr>
-<tr><td class="hb-card" style="background:#ffffff;border:1px solid #dadede;border-radius:24px">
+<tr><td class="hb-card" bgcolor="#ffffff" style="background:#ffffff;border:1px solid #dadede;border-radius:24px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 <tr><td class="hb-s hb-rise" style="padding:32px 32px 0;font-size:13px;line-height:1"><span class="hb-pill" style="display:inline-block;margin:0 0 6px;padding:5px 12px;border:1px solid #c3c8ca;border-radius:999px;white-space:nowrap"><span class="hb-ink" style="color:#0b1015">Your account</span></span></td></tr>
 <tr><td class="hb-s hb-title hb-rise" style="padding:14px 32px 0;font-size:32px;line-height:1.1;font-weight:500;letter-spacing:-0.035em;color:#0b1015" dir="auto">Sign in to HAJIB.AI</td></tr>
 <tr><td class="hb-s hb-muted hb-rise" style="padding:12px 32px 0;font-size:16px;line-height:1.5;color:#475467">Press the button to sign in. The link works once and expires soon.</td></tr>
-<tr><td class="hb-s hb-rise" style="padding:24px 32px 0"><a class="hb-btn" href="{{ .ConfirmationURL }}" style="display:inline-block;margin:0 8px 8px 0;background:#00b89c;color:#0b1015;text-decoration:none;padding:16px 24px;border-radius:999px;font-size:15px;font-weight:500;line-height:16px;white-space:nowrap;mso-padding-alt:0">Sign in&nbsp;&nbsp;<span class="hb-chev" style="display:inline-block">&#8250;</span></a></td></tr><tr><td class="hb-s hb-rise" style="padding:20px 32px 0"><div style="font-size:13px;line-height:1.6;color:#667085">If the button does not work, copy this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#007a69;word-break:break-all">{{ .ConfirmationURL }}</a></div></td></tr>
+<tr><td class="hb-s hb-rise" style="padding:24px 32px 0"><table class="hb-lift" role="presentation" cellpadding="0" cellspacing="0" style="display:inline-table;margin:0 8px 8px 0"><tr><td class="hb-btn-cell" bgcolor="#00b89c" style="background:#00b89c;border-radius:999px"><a class="hb-btn" href="{{ .ConfirmationURL }}" style="display:inline-block;background:#00b89c;color:#0b1015;text-decoration:none;padding:16px 24px;border-radius:999px;font-size:15px;font-weight:500;line-height:16px;white-space:nowrap;mso-padding-alt:0">Sign in&nbsp;&nbsp;<span class="hb-chev" style="display:inline-block">&#8250;</span></a></td></tr></table></td></tr><tr><td class="hb-s hb-rise" style="padding:20px 32px 0"><div style="font-size:13px;line-height:1.6;color:#667085">If the button does not work, copy this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#007a69;word-break:break-all">{{ .ConfirmationURL }}</a></div></td></tr>
 
 <tr><td style="height:24px;line-height:24px;font-size:0">&nbsp;</td></tr>
 </table></td></tr>
