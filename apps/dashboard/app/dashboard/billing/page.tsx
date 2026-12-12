@@ -9,6 +9,7 @@ import { planPrice } from "@/lib/server/stripe";
 import { loadSetup } from "@/lib/setup";
 import { canManage, requireOrg } from "@/lib/supabase/server";
 import { UsagePanel } from "@/components/usage";
+import { PlanCards, planName } from "@/components/plan-cards";
 import { loadUsage } from "@/lib/usage";
 
 export async function generateMetadata() {
@@ -39,8 +40,12 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
   const manager = canManage(org.role);
   const ready = integrationStatus().billingReady;
   return (
-    <section className="max-w-2xl space-y-4">
-      <h1 className="text-2xl font-semibold tracking-[-0.02em]">{t("billing.title")}</h1>
+    <section className="space-y-6">
+      <h1 className="text-[1.875rem] font-medium leading-tight tracking-[-0.035em] sm:text-[2.25rem]">{t("billing.title")}</h1>
+      {planName(billing?.plan, locale) ? (
+        <p className="text-[15px] text-neutral-700">{t("billing.yourPlan", { plan: planName(billing?.plan, locale) ?? "" })}</p>
+      ) : null}
+      <div className="max-w-2xl space-y-4">
       <FormError code={sp.error} locale={locale} />
       {billing?.plan === "pilot" ? (
         <Notice>{t("billing.pilot")}</Notice>
@@ -114,7 +119,39 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
           ) : null}
         </div>
       )}
-      <UsagePanel usage={usage} locale={locale} />
+      </div>
+      {billing?.plan !== "pilot" ? (
+        <section aria-labelledby="plans-title" className="space-y-4">
+          <h2 id="plans-title" className="text-xl font-medium tracking-[-0.02em]">{t("billing.plansTitle")}</h2>
+          <PlanCards
+            locale={locale}
+            current={billing?.plan}
+            action={(plan) => {
+              const paying = billing?.plan !== "trial" && (billing?.status === "active" || billing?.status === "past_due");
+              if (!manager) return null;
+              if (paying) {
+                return (
+                  <form action={openPortal}>
+                    <SubmitButton className={`${btnQuiet} w-full`} pendingText={t("billing.opening")}>{t("billing.switchPlan")}</SubmitButton>
+                  </form>
+                );
+              }
+              return ready ? (
+                <form action={startCheckout}>
+                  <input type="hidden" name="from" value="billing" />
+                  <input type="hidden" name="plan" value={plan} />
+                  <SubmitButton className={`${btn} w-full`} pendingText={t("billing.openingCheckout")}>{t("billing.choosePlan")}</SubmitButton>
+                </form>
+              ) : (
+                <span className={`${btnQuiet} w-full cursor-not-allowed opacity-60`} aria-disabled="true">{t("billing.plansSoon")}</span>
+              );
+            }}
+          />
+        </section>
+      ) : null}
+      <div className="max-w-2xl">
+        <UsagePanel usage={usage} locale={locale} />
+      </div>
     </section>
   );
 }

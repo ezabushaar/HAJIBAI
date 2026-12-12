@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { needsCheckout, type BillingState } from "@/lib/core/billing";
+import { isPlanKey } from "@/lib/core/plans";
 import { createCheckoutUrl, createPortalUrl } from "@/lib/server/stripe";
 import { canManage, requireOrg } from "@/lib/supabase/server";
 
@@ -23,6 +24,7 @@ export async function startCheckout(formData: FormData) {
     organizationId: org.id,
     email: user.email ?? null,
     customerId: (billing.stripe_customer_id as string | null) ?? null,
+    plan: isPlanKey(formData.get("plan")) ? (formData.get("plan") as "starter" | "growth" | "pro") : null,
   }).catch(() => null);
   if (!url) redirect(`${from}?error=billing_closed`);
   redirect(url);

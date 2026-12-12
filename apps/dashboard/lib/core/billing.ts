@@ -1,6 +1,6 @@
 // Billing rules and Stripe webhook handling. Pure: the database and the Stripe API are passed in.
 
-export type Plan = "pilot" | "standard" | "trial";
+export type Plan = "pilot" | "standard" | "trial" | "starter" | "growth" | "pro";
 export type BillingState = {
   plan: Plan;
   status: string;
@@ -81,6 +81,8 @@ export type SubscriptionPatch = {
   stripe_subscription_id: string;
   current_period_end: string | null;
   cancel_at_period_end: boolean;
+  // Set when checkout named a plan (subscription metadata): the usage cap follows it.
+  plan?: "starter" | "growth" | "pro";
 };
 
 export type BillingStore = {
@@ -113,7 +115,13 @@ export function subscriptionPatch(sub: SubscriptionLike): SubscriptionPatch {
     stripe_subscription_id: sub.id,
     current_period_end: typeof end === "number" ? new Date(end * 1000).toISOString() : null,
     cancel_at_period_end: !!sub.cancel_at_period_end,
+    ...(planFromMetadata(sub.metadata) ? { plan: planFromMetadata(sub.metadata) } : {}),
   };
+}
+
+function planFromMetadata(meta: Record<string, string> | null | undefined): "starter" | "growth" | "pro" | undefined {
+  const p = meta?.plan;
+  return p === "starter" || p === "growth" || p === "pro" ? p : undefined;
 }
 
 // Events can arrive late, twice or out of order. So an event is only a hint: the subscription is

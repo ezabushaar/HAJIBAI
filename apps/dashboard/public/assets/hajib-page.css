@@ -65,3 +65,25 @@
 #does .panel { --p-h: 336px; }
 @media (max-width: 639px) { #does .panel { --p-h: 200px; } }
 [lang="ar"] .hero h1 { font-size: clamp(40px, 5.2vw, 68px); }
+
+/* plans */
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--card-gap); }
+.plan { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 28px; border-radius: 24px; background: var(--p-bg); border: 1px solid #e3e9e9; }
+.plan h3 { font-size: 20px; font-weight: 600; }
+.plan__fit { color: var(--p-muted); font-size: 15px; min-height: 2.6em; }
+.plan__price { display: flex; align-items: baseline; gap: 6px; margin-top: 14px; }
+.plan__price b { font: 600 48px/1 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.plan__price span { color: var(--p-muted); font-size: 15px; letter-spacing: 0; font-family: var(--font-text); }
+.plan__min { margin-top: 14px; font-size: 17px; font-weight: 500; }
+.plan__note { color: var(--p-muted); font-size: 13px; }
+.plan .btn { margin-top: 24px; justify-content: center; width: 100%; }
+.plan--top { background: linear-gradient(160deg, #0b1015 55%, #007a69); color: #f4f7f7; border-color: #00b89c; box-shadow: 0 0 0 1px #00b89c; }
+.plan--top .plan__fit, .plan--top .plan__price span, .plan--top .plan__note { color: rgb(244 247 247 / .72); }
+.plan__tag { position: absolute; top: -13px; inset-inline-start: 24px; padding: 4px 12px; border-radius: 99px; background: #00b89c; color: #0b1015; font-size: 13px; font-weight: 600; }
+.plans__all { margin-top: var(--card-gap); padding: 28px; border-radius: 24px; background: #eef3f3; }
+.plans__all h3 { font-size: 17px; font-weight: 600; }
+.plans__all ul { margin: 14px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 24px; }
+.plans__all li { display: flex; gap: 8px; align-items: flex-start; font-size: 15px; }
+.plans__all li::before { content: ""; flex: none; width: 16px; height: 16px; margin-top: 3px; background: no-repeat center / 16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23007a69' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 4.5 4.5L19 7'/%3E%3C/svg%3E"); }
+.plans__all p { margin-top: 14px; color: var(--p-muted); font-size: 15px; }
+@media (max-width: 1023px) { .plans { grid-template-columns: minmax(0, 1fr); } .plan__fit { min-height: 0; } .plans__all ul { grid-template-columns: minmax(0, 1fr); } }

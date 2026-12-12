@@ -15,7 +15,7 @@ export const USAGE_ERRORS: Record<string, string> = {
   failed: "That did not save. Nothing was changed. Try again.",
 };
 
-const PLAN_NAMES: Record<string, string> = { standard: "Paying (standard)", trial: "Free trial", pilot: "Pilot" };
+const PLAN_NAMES: Record<string, string> = { starter: "Starter ($49)", growth: "Growth ($99)", pro: "Pro ($199)", standard: "Paying (old single plan)", trial: "Free trial", pilot: "Pilot" };
 
 // Included minutes per plan, on the platform status page. Empty means no cap for that plan.
 export function PlanAllowances({ res, done, error }: { res: Loaded<PlanAllowance[]>; done?: string | string[]; error?: string | string[] }) {

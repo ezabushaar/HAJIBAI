@@ -1,3 +1,4 @@
+import type { PlanKey } from "@/lib/core/plans";
 import "server-only";
 import Stripe from "stripe";
 import { config } from "./env";
@@ -50,17 +51,20 @@ export async function createCheckoutUrl(input: {
   organizationId: string;
   email: string | null;
   customerId: string | null;
+  plan?: PlanKey | null;
 }): Promise<string | null> {
   const s = stripe();
   const c = config();
-  if (!s || !c.stripePrice) return null;
+  // The chosen plan's price; the single older price only when no plan was named.
+  const price = input.plan ? c.stripePrices[input.plan] : c.stripePrice;
+  if (!s || !price) return null;
   const origin = await requestOrigin();
   const session = await s.checkout.sessions.create({
     mode: "subscription",
-    line_items: [{ price: c.stripePrice, quantity: 1 }],
+    line_items: [{ price, quantity: 1 }],
     client_reference_id: input.organizationId,
     ...(input.customerId ? { customer: input.customerId } : input.email ? { customer_email: input.email } : {}),
-    subscription_data: { metadata: { organization_id: input.organizationId } },
+    subscription_data: { metadata: { organization_id: input.organizationId, ...(input.plan ? { plan: input.plan } : {}) } },
     allow_promotion_codes: true,
     success_url: `${origin}/onboarding?paid=1`,
     cancel_url: `${origin}/onboarding?paid=0`,

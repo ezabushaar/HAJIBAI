@@ -115,7 +115,7 @@ export function checkUsageAction(form: { minutes: unknown; at_limit: unknown; no
   return { ok: true, value: { minutes, atLimit: form.at_limit, note } };
 }
 
-export const PLANS_WITH_MINUTES = ["standard", "trial", "pilot"] as const;
+export const PLANS_WITH_MINUTES = ["starter", "growth", "pro", "standard", "trial", "pilot"] as const;
 export type PlanWithMinutes = (typeof PLANS_WITH_MINUTES)[number];
 
 export function checkPlanMinutesAction(form: { plan: unknown; minutes: unknown; note: unknown; confirm: unknown }): Checked<{

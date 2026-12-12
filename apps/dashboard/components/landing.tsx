@@ -4,10 +4,11 @@ import { TestCall } from "@/components/test-call";
 import { INDUSTRIES } from "@/lib/industries";
 import type { Locale } from "@/lib/landing-copy";
 import type { PlanPrice } from "@/lib/server/stripe";
+import { PlanCards } from "@/components/plan-cards";
 
 // The public page, product first: a short promise, then a wall of real-looking HAJIB screens.
 // The wall is the one bold thing. Everything after it is short. Numbers on the wall are labelled
-// "Sample"; the price is read from Stripe and never written here.
+// "Sample". Plan prices come from lib/core/plans.ts, the one list Stripe prices are set to match.
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600";
 const primary = `inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-teal-500 px-6 text-[15px] font-semibold text-carbon transition-[transform,background-color] hover:bg-teal-400 active:scale-[0.98] ${focus}`;
 const secondary = `inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-neutral-300 bg-white px-6 text-[15px] font-semibold text-carbon transition-colors hover:bg-neutral-50 ${focus}`;
@@ -42,6 +43,9 @@ const COPY = {
     priceLine: "One plan. You see the price before you pay.",
     terms: "Terms",
     privacy: "Privacy",
+    plansTitle: "Simple plans. Pick your minutes.",
+    plansSub: "Start with a free trial, no card needed. Pick a plan when you are ready.",
+    choose: "Start free trial",
   },
   ar: {
     nav: { product: "المنتج", industries: "القطاعات", pricing: "الأسعار", other: "English", signIn: "تسجيل الدخول", start: "ابدأ الآن" },
@@ -71,6 +75,9 @@ const COPY = {
     priceLine: "خطة واحدة. تشوف السعر قبل الدفع.",
     terms: "الشروط",
     privacy: "الخصوصية",
+    plansTitle: "خطط بسيطة. اختر دقائقك.",
+    plansSub: "ابدأ بتجربة مجانية بدون بطاقة. اختر خطتك لما تكون جاهز.",
+    choose: "ابدأ التجربة المجانية",
   },
 } as const;
 
@@ -249,7 +256,8 @@ function ProductWall({ sample, demo }: { sample: string; demo: React.ReactNode }
   );
 }
 
-export function Landing({ locale, price }: { locale: Locale; price: PlanPrice | null }) {
+// `price` (the single Stripe price) is no longer shown: the plans come from lib/core/plans.ts.
+export function Landing({ locale }: { locale: Locale; price?: PlanPrice | null }) {
   const t = COPY[locale];
   const ar = locale === "ar";
   const base = ar ? "/ar" : "";
@@ -355,17 +363,26 @@ export function Landing({ locale, price }: { locale: Locale; price: PlanPrice | 
           </div>
         </section>
 
-        <section id="pricing" className="scroll-mt-24 px-4 pb-10 sm:px-8">
+        <section id="pricing" className={`${wrap} scroll-mt-24 pb-16`}>
+          <h2 className={h2}>{t.plansTitle}</h2>
+          <p className="mt-2 max-w-2xl text-lg text-neutral-600">{t.plansSub}</p>
+          <div className="mt-8">
+            <PlanCards
+              locale={locale}
+              action={(plan) => (
+                <Link href={`/signup?plan=${plan}`} className={`inline-flex h-12 w-full items-center justify-center rounded-full bg-teal-500 px-6 text-[15px] font-semibold text-carbon hover:bg-teal-400 ${focus}`}>
+                  {t.choose}
+                </Link>
+              )}
+            />
+          </div>
+        </section>
+
+        <section className="px-4 pb-10 sm:px-8">
           <div className="mx-auto flex max-w-[1400px] flex-col items-start justify-between gap-8 rounded-[28px] bg-carbon p-8 text-white sm:p-14 lg:flex-row lg:items-center">
             <div className="flex flex-col gap-3">
               <h2 className={h2}>{t.finalTitle}</h2>
-              {price ? (
-                <p className="text-lg text-white/70">
-                  <span className="text-3xl font-semibold tabular-nums text-white">{price.amountLabel}</span> {t.per} {price.interval}. {t.pending}
-                </p>
-              ) : (
-                <p className="text-lg text-white/70">{t.priceLine}</p>
-              )}
+              <p className="text-lg text-white/70">{t.plansSub}</p>
             </div>
             <div className="flex shrink-0 flex-wrap gap-3">
               <a href="#demo" className={primary}>{t.cta1}</a>

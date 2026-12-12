@@ -29,6 +29,12 @@ export function config() {
     stripeSecret: v("STRIPE_SECRET_KEY"),
     stripeWebhookSecret: v("STRIPE_WEBHOOK_SECRET"),
     stripePrice: v("STRIPE_PRICE_ID"),
+    // One Stripe price per plan (lib/core/plans.ts). Price ids, not secrets.
+    stripePrices: {
+      starter: v("STRIPE_PRICE_STARTER"),
+      growth: v("STRIPE_PRICE_GROWTH"),
+      pro: v("STRIPE_PRICE_PRO"),
+    },
     twilio:
       twilioAccount && twilioUser && twilioSecret && twilioTrunk
         ? { accountSid: twilioAccount, user: twilioUser, secret: twilioSecret, trunkSid: twilioTrunk }
@@ -113,7 +119,7 @@ export function integrationStatus() {
     realOutbound: c.allowRealOutbound,
     outboundCalls: !!(c.allowRealOutbound && c.outboundTrunkId && c.livekitWeb && c.serviceKey),
     maxPlatformNumbers: c.maxPlatformNumbers,
-    billingReady: !!(c.stripeSecret && c.stripePrice && c.stripeWebhookSecret && c.serviceKey),
+    billingReady: !!(c.stripeSecret && (c.stripePrice || c.stripePrices.starter || c.stripePrices.growth || c.stripePrices.pro) && c.stripeWebhookSecret && c.serviceKey),
     numberSetupReady: !!(c.provisioningEnabled && c.twilio && c.livekit && c.serviceKey),
   };
 }
