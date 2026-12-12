@@ -1,4 +1,5 @@
 import "server-only";
+import { overlaysOf, stateOf } from "@/lib/core/area-codes";
 import { ListUpdate } from "@livekit/protocol";
 import { SipClient } from "livekit-server-sdk";
 import type { Carrier, ProvisionDeps, SipWiring } from "../core/provisioning";
@@ -25,10 +26,32 @@ export function numberSearchReady(): boolean {
   return !!config().twilio;
 }
 
-export async function searchNumbers(query: { areaCode: string | null; state: string | null }): Promise<AvailableNumber[]> {
+// Searches the asked area code first. When it has no numbers, it tries the codes that share the
+// same place, then the whole state, so the page is rarely empty. With only a ZIP code (from the
+// business address) it searches numbers near that ZIP first.
+// Each search logs how many numbers the carrier returned (no credentials), to check the carrier.
+export async function searchNumbers(query: { areaCode: string | null; state: string | null; postalCode?: string | null }): Promise<AvailableNumber[]> {
   const t = config().twilio;
   if (!t) return [];
-  return searchLocalNumbers(t, timedFetch, query, 12);
+  const run = async (q: { areaCode?: string | null; state?: string | null; postalCode?: string | null }) => {
+    const found = await searchLocalNumbers(t, timedFetch, q, 12);
+    console.info("number search", JSON.stringify({ ...q, found: found.length }));
+    return found;
+  };
+  if (query.postalCode && !query.areaCode) {
+    const near = await run({ postalCode: query.postalCode });
+    if (near.length) return near;
+  }
+  if (query.areaCode) {
+    const first = await run({ areaCode: query.areaCode, state: query.state });
+    if (first.length) return first;
+    for (const code of overlaysOf(query.areaCode)) {
+      const next = await run({ areaCode: code, state: query.state });
+      if (next.length) return next;
+    }
+  }
+  const state = query.state ?? (query.areaCode ? stateOf(query.areaCode) : null);
+  return state ? run({ state }) : [];
 }
 
 // Everything the provisioning flow needs, or null when the platform is not set up for it.
