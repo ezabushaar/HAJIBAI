@@ -2,6 +2,7 @@ import { normalizeNumber } from "./outbound";
 import { startStaffCall, type FlowResult, type OutboundDeps, type Who } from "./outbound-flow";
 import {
   emergencyEmail,
+  emergencyTime,
   emergencyNumber,
   emergencyNumberFor,
   emergencyRecipients,
@@ -31,6 +32,7 @@ export type PhoneContext = {
   adminEmails: string[];
   extraEmails: string[];
   ringSeconds: number;
+  timeZone?: string | null; // the business's time zone, for the time in the 911 alert
 };
 
 export type PhoneDeps = OutboundDeps & {
@@ -88,7 +90,7 @@ export async function placeEmergency(deps: PhoneDeps, who: PhoneWho, ctx: PhoneC
   const notify = async () => {
     const mail = emergencyEmail({
       business: ctx.business, caller: callerName, extension: ctx.line?.extension ?? null, dialed,
-      callback: from, location: loc ? locationText(loc) : "", registered, when: now.toUTCString(),
+      callback: from, location: loc ? locationText(loc) : "", registered, when: emergencyTime(now, ctx.timeZone),
     });
     const to = emergencyRecipients(ctx.adminEmails, ctx.extraEmails);
     const sent = await deps.sendMail(to, mail).catch(() => false);

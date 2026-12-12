@@ -27,7 +27,7 @@ export async function loadPhoneContext(orgId: string, userId: string): Promise<P
   const db = adminDb();
   const [org, cfg, lines, notice, locs, nums, members, settings] = await Promise.all([
     db.from("organizations").select("name").eq("id", orgId).maybeSingle(),
-    db.from("receptionist_configs").select("display_name").eq("organization_id", orgId).maybeSingle(),
+    db.from("receptionist_configs").select("display_name, timezone").eq("organization_id", orgId).maybeSingle(),
     db.from("team_lines").select(LINE_COLS).eq("organization_id", orgId),
     db.from("e911_notices").select("version").eq("organization_id", orgId).eq("user_id", userId).eq("version", E911_NOTICE_VERSION).maybeSingle(),
     db.from("emergency_locations").select(LOC_COLS).eq("organization_id", orgId),
@@ -58,6 +58,7 @@ export async function loadPhoneContext(orgId: string, userId: string): Promise<P
     adminEmails: emails,
     extraEmails: (settings.data?.e911_notify_emails as string[] | undefined) ?? [],
     ringSeconds: (settings.data?.ring_seconds as number | undefined) ?? 25,
+    timeZone: (cfg.data?.timezone as string | undefined) ?? null,
   };
 }
 

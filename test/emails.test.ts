@@ -84,7 +84,7 @@ const samples = () => ({
     callback: "+13175550100",
     location: "1200 W Main St, Carmel, IN 46032",
     registered: true,
-    when: "Sat, 12 Dec 2026 02:10:00 GMT",
+    when: "Fri, Dec 11, 2026, 9:10 PM EST",
     siteUrl: SITE,
   }),
 });

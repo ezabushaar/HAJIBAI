@@ -176,6 +176,20 @@ export function emergencyRecipients(adminEmails: string[], extra: string[]): str
   return [...seen].slice(0, 20);
 }
 
+// When someone dialed 911, in the business's own time zone and with the zone named, so nobody
+// has to convert from server time in an emergency. Falls back to UTC (still named) if unknown.
+export function emergencyTime(at: Date, timeZone: string | null | undefined): string {
+  const opts: Intl.DateTimeFormatOptions = {
+    weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
+  };
+  try {
+    if (timeZone) return at.toLocaleString("en-US", { ...opts, timeZone });
+  } catch {
+    // An unknown zone name: use UTC below.
+  }
+  return at.toLocaleString("en-US", { ...opts, timeZone: "UTC" });
+}
+
 export function emergencyEmail(input: {
   business: string;
   caller: string;

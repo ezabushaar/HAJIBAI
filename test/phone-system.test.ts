@@ -8,6 +8,7 @@ import {
   emergencyEmail,
   emergencyNumber,
   emergencyRecipients,
+  emergencyTime,
   extensionNumber,
   nextCarrierStep,
   outsideCallReadiness,
@@ -125,6 +126,16 @@ describe("911 notification (Kari's Law)", () => {
     expect(m.text).toContain(MAIN);
     expect(m.text).toContain("42 Oak St, Suite 2");
   });
+  it("gives the time in the business's own time zone, with the zone named", () => {
+    const at = new Date("2026-12-12T02:10:00Z");
+    expect(emergencyTime(at, "America/Indiana/Indianapolis")).toBe("Fri, Dec 11, 2026, 9:10 PM EST");
+    expect(emergencyTime(at, "America/Los_Angeles")).toBe("Fri, Dec 11, 2026, 6:10 PM PST");
+  });
+  it("falls back to UTC, still named, when the zone is missing or unknown", () => {
+    const at = new Date("2026-12-12T02:10:00Z");
+    expect(emergencyTime(at, null)).toBe("Sat, Dec 12, 2026, 2:10 AM UTC");
+    expect(emergencyTime(at, "Mars/Olympus")).toBe("Sat, Dec 12, 2026, 2:10 AM UTC");
+  });
 });
 
 // ---- the flow, with fakes ----
@@ -133,13 +144,14 @@ function fakes(opts: { on?: boolean; ctx?: Partial<PhoneContext>; facts?: Partia
   const dialed: Array<{ to: string; room: string; opts: DialOptions }> = [];
   const emergencies: Array<Record<string, unknown>> = [];
   const mails: Array<{ to: string[]; subject: string }> = [];
+  const texts: string[] = [];
   const rings: Array<Record<string, unknown>> = [];
   const order: string[] = [];
   let n = 0;
   const ctx: PhoneContext = {
     business: "Bayt Grill", line: line(), lines: [line(), line({ id: "22222222-bbbb-4bbb-8bbb-222222222222", user_id: "u2", extension: "102", display_name: "Sara" })],
     noticeAccepted: true, locations: [SHOP], numbers: [{ e164: MAIN, e911_location_id: SHOP.id, e911_status: "registered" }],
-    company: MAIN, adminEmails: ["owner@x.com"], extraEmails: [], ringSeconds: 25, ...opts.ctx,
+    company: MAIN, adminEmails: ["owner@x.com"], extraEmails: [], ringSeconds: 25, timeZone: "America/Indiana/Indianapolis", ...opts.ctx,
   };
   const deps = {
     switch: opts.on === false ? { on: false } : { on: true, trunkId: "ST_test" },
@@ -167,9 +179,10 @@ function fakes(opts: { on?: boolean; ctx?: Partial<PhoneContext>; facts?: Partia
     phoneContext: async () => ctx,
     insertEmergency: async (row: Record<string, unknown>) => void emergencies.push(row),
     updateEmergency: async () => undefined,
-    sendMail: async (to: string[], m: { subject: string }) => {
+    sendMail: async (to: string[], m: { subject: string; text: string }) => {
       order.push("mail");
       mails.push({ to, subject: m.subject });
+      texts.push(m.text);
       return true;
     },
     background: (work: () => Promise<void>) => void work(),
@@ -181,7 +194,7 @@ function fakes(opts: { on?: boolean; ctx?: Partial<PhoneContext>; facts?: Partia
     setRing: async () => undefined,
     lineToken: async (room: string, identity: string) => ({ url: "wss://x", token: `${identity}@${room}` }),
   } as unknown as PhoneDeps;
-  return { deps, dialed, emergencies, mails, rings, order };
+  return { deps, dialed, emergencies, mails, texts, rings, order };
 }
 
 const WHO = { orgId: ORG, userId: USER, role: "staff", ipHash: "a".repeat(64) };
@@ -194,6 +207,8 @@ describe("placing calls", () => {
     expect(f.dialed).toEqual([expect.objectContaining({ to: "911", opts: expect.objectContaining({ fromNumber: MAIN }) })]);
     expect(f.emergencies[0]).toMatchObject({ dialed: "911", from_e164: MAIN, location_registered: true, caller_name: "Omar" });
     expect(f.mails).toEqual([{ to: ["owner@x.com"], subject: "911 CALL from Omar (extension 101) at Bayt Grill" }]);
+    expect(f.texts[0]).toContain("Time: Wed, Dec 9, 2026, 10:00 AM EST");
+    expect(f.texts[0]).not.toContain("GMT");
   });
 
   it("911 still dials with no notice accepted, no location and no line at all", async () => {
