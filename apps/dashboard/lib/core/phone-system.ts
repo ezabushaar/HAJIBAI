@@ -1,5 +1,7 @@
 // The team phone system's rules, with no database or network, so every rule is tested.
 // See supabase/migrations/0033_phone_system.sql for the tables.
+import { emailLayout, facts, panel, section } from "./email-layout";
+import { formatPhone } from "./phone";
 
 // The plain-language 911 notice. A new version (new date) asks everyone to accept it again.
 export const E911_NOTICE_VERSION = "2026-12-09";
@@ -183,7 +185,8 @@ export function emergencyEmail(input: {
   location: string;
   registered: boolean;
   when: string;
-}): { subject: string; text: string } {
+  siteUrl?: string;
+}): { subject: string; text: string; html: string } {
   const test = input.dialed === "933";
   const who = input.extension ? `${input.caller} (extension ${input.extension})` : input.caller;
   const subject = test ? `911 test call (933) from ${who}` : `911 CALL from ${who} at ${input.business}`;
@@ -197,7 +200,27 @@ export function emergencyEmail(input: {
     "",
     test ? "This was a test. No one was sent." : "Check on them now, and send someone to meet the responders if you can.",
   ];
-  return { subject, text: lines.filter((l, i) => l !== "" || lines[i - 1] !== "").join("\n") };
+  const rows: Array<[string, string]> = [
+    ["Time", input.when],
+    ["Callback sent to 911", input.callback ? formatPhone(input.callback) : "none"],
+    ["Location on file", input.location || "none on file"],
+  ];
+  const html = emailLayout({
+    live: true,
+    preheader: test ? "A 911 test call was placed. No one was sent." : `${who} just dialed 911. Check on them now.`,
+    eyebrow: `${input.business} · ${test ? "911 test" : "Emergency call"}`,
+    title: test ? `${who} placed a 911 test call` : `${who} just dialed 911`,
+    tone: test ? "check" : "urgent",
+    meta: test ? "Dialed 933, the 911 test number, from the HAJIB phone." : "Dialed from the HAJIB phone.",
+    body: [
+      section(panel(test ? "This was a test. No one was sent." : "<strong>Check on them now</strong>, and send someone to meet the responders if you can.", test ? "check" : "urgent"), 20),
+      section(facts(rows), 18),
+      input.registered ? "" : section(panel("This line's address was not registered with the carrier, so the dispatcher may ask where they are.", "check"), 16),
+    ].join(""),
+    footnote: "Every owner and admin of this business gets this email when someone on the HAJIB phone dials 911 or 933.",
+    siteUrl: input.siteUrl,
+  });
+  return { subject, text: lines.filter((l, i) => l !== "" || lines[i - 1] !== "").join("\n"), html };
 }
 
 // A ring that is still ringing and has not timed out.

@@ -2,6 +2,7 @@
 // in, so this file never reads the environment, never opens a connection and can be tested alone.
 import { CarrierError } from "./twilio";
 import { formatPhone, toE164 } from "./phone";
+import { button, emailLayout, esc, facts, panel, section, textLink } from "./email-layout";
 
 export type Channel = "email" | "sms";
 export const MAX_RECIPIENTS = 10;
@@ -32,7 +33,7 @@ export type OutboxStore = {
 
 // Each sender returns the provider's id for what it sent.
 export type Senders = {
-  email?: (to: string, subject: string, text: string) => Promise<string>;
+  email?: (to: string, subject: string, text: string, html?: string) => Promise<string>;
   sms?: (to: string, body: string) => Promise<string>;
 };
 
@@ -63,7 +64,7 @@ export function messageLink(siteUrl: string, messageId: string): string {
   return `${siteUrl.replace(/\/+$/, "")}/dashboard/messages#m-${messageId}`;
 }
 
-export function composeNotification(n: Claimed, siteUrl: string): { subject: string; text: string; sms: string } {
+export function composeNotification(n: Claimed, siteUrl: string): { subject: string; text: string; html: string; sms: string } {
   const name = clip(oneLine(n.caller_name), 80) || "Unknown caller";
   const org = clip(oneLine(n.org_name), 80);
   const callback = n.callback_phone ? formatPhone(n.callback_phone) : n.callback_email ? oneLine(n.callback_email) : "no contact given";
@@ -85,7 +86,24 @@ export function composeNotification(n: Claimed, siteUrl: string): { subject: str
   const head = `${urgent ? "URGENT " : ""}New message for ${org}: ${name}, call back ${callback}.`;
   const room = 320 - head.length - link.length - 2;
   const sms = room > 10 ? `${head} ${clip(reason, room)} ${link}` : `${clip(head, 320 - link.length - 1)} ${link}`;
-  return { subject, text, sms };
+  const phone = n.callback_phone ? n.callback_phone.replace(/[^\d+]/g, "") : null;
+  const html = emailLayout({
+    live: true,
+    preheader: clip(reason, 110) || `${name} left a message.`,
+    eyebrow: `${org} · New message`,
+    title: `${name} left a message`,
+    tone: urgent ? "urgent" : "normal",
+    body: [
+      section(panel(esc(clip(reason, 2000)) || "No details given.", urgent ? "urgent" : "normal"), 20),
+      // A phone number is the call back link below; anything else is shown here.
+      phone ? "" : section(facts([["Call back", callback]]), 18),
+    ].join(""),
+    actions: `${button(link, "Open the message", urgent ? "urgent" : "normal")}${phone ? `${textLink(`tel:${phone}`, `Call ${callback}`)}` : ""}`,
+    footnote: "You get this email because you are on this business's message alerts.",
+    settings: { href: `${siteUrl.replace(/\/+$/, "")}/dashboard/settings/notifications`, label: "Change who gets message alerts" },
+    siteUrl,
+  });
+  return { subject, text, html, sms };
 }
 
 // A failure that will not change on a retry: the carrier refused the request (4xx other than
@@ -118,7 +136,7 @@ export async function deliverPending(input: {
     const note = composeNotification(row, input.siteUrl);
     const send =
       row.channel === "email"
-        ? input.senders.email && (() => input.senders.email!(row.address, note.subject, note.text))
+        ? input.senders.email && (() => input.senders.email!(row.address, note.subject, note.text, note.html))
         : input.senders.sms && (() => input.senders.sms!(row.address, note.sms));
     if (!send) {
       await input.store.finish(row.id, "failed", `${row.channel === "email" ? "email" : "text message"} sending is not set up`);
