@@ -166,7 +166,13 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
 
   const areaCode = sp.area ? parseAreaCode(sp.area) : null;
   const state = sp.state ? parseState(sp.state) : null;
-  const searched = sp.area !== undefined || sp.state !== undefined;
+  // The business address (if added) suggests numbers near it before anyone types an area code.
+  const { data: place } = await supabase
+    .from("emergency_locations").select("city, state, postal").eq("organization_id", org.id).is("owned_by", null)
+    .order("created_at").limit(1).maybeSingle();
+  const home = place as { city: string; state: string; postal: string } | null;
+  const nearHome = !!home && sp.area === undefined && sp.state === undefined;
+  const searched = sp.area !== undefined || sp.state !== undefined || nearHome;
   let results: AvailableNumber[] = [];
   let searchError: string | null = null;
   if (searched) {
@@ -178,7 +184,7 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
         searchError = t("number.tooMany");
       } else {
         try {
-          results = await searchNumbers({ areaCode, state });
+          results = await searchNumbers(nearHome && home ? { areaCode: null, state: home.state, postalCode: home.postal.slice(0, 5) } : { areaCode, state });
         } catch {
           searchError = t("number.searchDown");
         }
@@ -209,6 +215,16 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
       {searchError ? <Notice tone="bad">{searchError}</Notice> : null}
       {searched && !searchError && !results.length ? (
         <Notice>{t("number.noResults")}</Notice>
+      ) : null}
+      {nearHome && home && results.length ? (
+        <div className="space-y-2">
+          <p className="text-sm text-neutral-700">{t("number.nearHome", { place: `${home.city}, ${home.state} ${home.postal.slice(0, 5)}` })}</p>
+          <div className="flex flex-wrap gap-2">
+            {[...new Set(results.map((n) => n.e164.slice(2, 5)))].map((code) => (
+              <Link key={code} href={`/dashboard/number?area=${code}${keep}`} className={btnQuiet} dir="ltr">{code}</Link>
+            ))}
+          </div>
+        </div>
       ) : null}
       {areaCode && results.length && !results.some((n) => n.e164.startsWith(`+1${areaCode}`)) ? (
         <Notice>{t("number.nearby", { area: areaCode })}</Notice>
