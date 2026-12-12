@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="pill">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to Take a Phone Message That Actually Gets Returned | HAJIB.AI</title>
+<meta name="description" content="The fields every phone message needs, how to mark urgency and route it, a template you can copy, common mistakes, and how to close the loop with the caller.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to Take a Phone Message That Actually Gets Returned | HAJIB.AI">
+<meta property="og:description" content="The fields every phone message needs, how to mark urgency and route it, a template you can copy, common mistakes, and how to close the loop with the caller.">
+<meta property="og:url" content="https://hajib.ai/blog/take-phone-messages-that-get-returned">
+<meta property="og:image" content="https://hajib.ai/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f4f7f7">
+<link rel="canonical" href="https://hajib.ai/blog/take-phone-messages-that-get-returned">
+<link rel="alternate" type="text/plain" href="https://hajib.ai/llms.txt" title="llms.txt">
+<link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Geist"; src: url("/assets/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans Arabic"; src: url("/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+</style>
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/assets/ui/base.css">
+<style>
+:root {
+  --p-bg: #f4f7f7; --p-surface: #e8efee; --p-ink: #0b1015; --p-muted: #475467;
+  --p-accent: #00b89c; --p-accent-ink: #0b1015; --p-action: #00b89c; --p-action-ink: #0b1015;
+  --p-inv-bg: #0b1015; --p-inv-surface: #181d22; --p-inv-ink: #f4f7f7; --p-inv-muted: #919598;
+  --p-inv-accent: #00b89c; --p-inv-accent-ink: #0b1015; --p-inv-action: #00b89c; --p-inv-action-ink: #0b1015;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-text: "Geist", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --display-weight: 500; --display-tracking: -0.035em;
+}
+.blog { padding: clamp(40px, 7vw, 96px) 0; }
+.blog__crumbs { font-size: 14px; color: var(--p-muted); margin-bottom: 20px; }
+.blog__crumbs a { color: inherit; }
+.blog__title { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: clamp(34px, 5vw, 56px); line-height: 1.05; max-width: 20ch; margin: 0; }
+.blog__lead { color: var(--p-muted); font-size: clamp(18px, 2vw, 21px); line-height: 1.5; max-width: 60ch; margin-top: 18px; }
+.blog__meta { color: var(--p-muted); font-size: 14px; margin-top: 18px; }
+.blog__grid { display: grid; gap: 48px; grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
+@media (min-width: 1000px) { .blog__grid { grid-template-columns: minmax(0, 68ch) 260px; justify-content: space-between; } }
+.prose { font-size: 18px; line-height: 1.7; color: var(--p-ink); }
+.prose h2 { font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; margin: 48px 0 12px; scroll-margin-top: 96px; }
+.prose h3 { font-size: 21px; line-height: 1.3; font-weight: 600; margin: 32px 0 8px; }
+.prose p, .prose ul, .prose ol { margin: 0 0 18px; }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose li { margin: 6px 0; }
+.prose a { color: inherit; text-decoration-color: var(--p-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.prose blockquote { margin: 24px 0; padding: 16px 20px; background: var(--p-surface); border-left: 3px solid var(--p-accent); border-radius: 10px; }
+.prose blockquote p { margin: 0; }
+.toc { position: sticky; top: 96px; font-size: 14px; }
+.toc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--p-muted); margin: 0 0 12px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.toc a { color: var(--p-muted); text-decoration: none; }
+.toc a:hover { color: var(--p-ink); }
+.cta { margin-top: 56px; padding: 28px; border-radius: 18px; background: var(--p-inv-bg); color: var(--p-inv-ink); }
+.cta h2 { margin: 0 0 8px; font-size: 24px; font-weight: 600; }
+.cta p { color: var(--p-inv-muted); margin: 0 0 18px; }
+.posts { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-top: 48px; }
+.post-card { display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 18px; background: var(--p-surface); color: inherit; text-decoration: none; }
+.post-card:hover { outline: 2px solid var(--p-accent); }
+.post-card h2 { font-size: 21px; line-height: 1.25; font-weight: 600; margin: 0; }
+.post-card p { color: var(--p-muted); margin: 0; font-size: 15px; line-height: 1.5; }
+.post-card span { color: var(--p-muted); font-size: 13px; margin-top: auto; }
+.related { margin-top: 56px; }
+.related h2 { font-size: 22px; font-weight: 600; }
+</style>
+<link rel="stylesheet" href="/assets/hajib-page.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"How to Take a Phone Message That Actually Gets Returned","description":"The fields every phone message needs, how to mark urgency and route it, a template you can copy, common mistakes, and how to close the loop with the caller.","datePublished":"2026-12-12","dateModified":"2026-12-12","mainEntityOfPage":"https://hajib.ai/blog/take-phone-messages-that-get-returned","url":"https://hajib.ai/blog/take-phone-messages-that-get-returned","image":"https://hajib.ai/share.jpg","wordCount":1674,"keywords":"phone messages, customer service, how-to","inLanguage":"en","author":{"@type":"Organization","name":"HAJIB.AI","url":"https://hajib.ai"},"publisher":{"@type":"Organization","name":"HAJIB.AI","url":"https://hajib.ai"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://hajib.ai"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://hajib.ai/blog"},{"@type":"ListItem","position":3,"name":"How to Take a Phone Message That Actually Gets Returned","item":"https://hajib.ai/blog/take-phone-messages-that-get-returned"}]}</script>
+</head>
+<body>
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="/"><span>HAJIB<b>.</b>AI</span></a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="/#inbox">Inbox</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#team">Team phone</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#pricing">Pricing</a></div>
+      <div class="nav__item"><a class="nav__link" href="/blog">Blog</a></div>
+      <div class="nav__item"><a class="nav__link" href="/ar" lang="ar">العربية</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/login">Sign in</a>
+      <a class="btn btn--primary" href="/signup">Start your receptionist</a>
+    </div>
+  </div>
+</header>
+
+<main id="top" class="blog">
+  <div class="wrap">
+    <p class="blog__crumbs"><a href="/">Home</a> / <a href="/blog">Blog</a></p>
+    <h1 class="blog__title">How to Take a Phone Message That Actually Gets Returned</h1>
+    <p class="blog__lead">The fields every phone message needs, how to mark urgency and route it, a template you can copy, common mistakes, and how to close the loop with the caller.</p>
+    <p class="blog__meta">HAJIB.AI · <time datetime="2026-12-12">December 12, 2026</time> · 7 min read</p>
+    <div class="blog__grid">
+      <article class="prose">
+<p>A phone message is a promise. When someone on your team says &quot;I'll have them call you back,&quot; the caller trusts that it will happen. Too often it does not: the note has no number, it sits on the wrong desk, or nobody knows it was urgent. This guide shows you how to take messages that are complete, reach the right person, and get returned, with a template you can start using today.</p>
+<h2 id="why-messages-get-lost">Why messages get lost</h2>
+<p>Before fixing the process, it helps to see where it breaks. Most lost messages fail in one of these ways:</p>
+<ul><li><strong>Missing details.</strong> No callback number, a misspelled name, or &quot;called about the thing.&quot;</li><li><strong>No owner.</strong> The message does not say who should call back, so everyone assumes someone else will.</li><li><strong>Wrong place.</strong> It is on a sticky note, in a personal phone, or in a notebook nobody checks.</li><li><strong>No urgency.</strong> A burst pipe and a question about parking look the same on paper.</li><li><strong>No follow-up.</strong> Nobody checks whether the callback actually happened.</li></ul>
+<p>Every part of a good message process fixes one of these.</p>
+<h2 id="the-fields-every-message-needs">The fields every message needs</h2>
+<p>Use the same fields every time, no matter who takes the message. Consistency is what makes messages easy to act on.</p>
+<h3>1. Caller's name</h3>
+<p>Ask for the full name and confirm the spelling when it is unclear. &quot;Could you spell your last name for me?&quot; is always fine to ask.</p>
+<h3>2. Callback number</h3>
+<p>The most important field. Read it back to the caller digit by digit. A message without a working number is not a message.</p>
+<h3>3. Best time to call back</h3>
+<p>&quot;When is a good time to reach you?&quot; saves both sides a round of phone tag.</p>
+<h3>4. Reason for the call</h3>
+<p>One or two clear sentences in plain words. Not &quot;question&quot; but &quot;wants to know if we can replace a water heater this week.&quot;</p>
+<h3>5. Details the callback person needs</h3>
+<p>These depend on your business. For an auto shop, the car's make and model. For a clinic, whether they are a new or existing patient. For a wholesaler, the account name and items. For a home service, the address.</p>
+<h3>6. Urgency</h3>
+<p>Mark every message as urgent or not urgent, using rules you decided in advance (more below).</p>
+<h3>7. Who should call back</h3>
+<p>A name or a role, such as &quot;Ahmed&quot; or &quot;service manager.&quot; Never &quot;someone.&quot;</p>
+<h3>8. Date and time of the call</h3>
+<p>So the callback person knows how long the caller has been waiting.</p>
+<h3>9. Who took the message</h3>
+<p>So questions about the message can go to the right person.</p>
+<h3>10. Language preference</h3>
+<p>If the caller prefers Arabic or another language, note it so the right person calls back.</p>
+<h2 id="a-message-template-you-can-copy">A message template you can copy</h2>
+<p>Print this, put it in a shared document, or set it up in whatever tool your team uses.</p>
+<ul><li><strong>Date and time:</strong></li><li><strong>Taken by:</strong></li><li><strong>Caller name:</strong></li><li><strong>Callback number:</strong></li><li><strong>Best time to call:</strong></li><li><strong>Preferred language:</strong></li><li><strong>Reason for call:</strong></li><li><strong>Details (address, account, vehicle, patient status, items):</strong></li><li><strong>Urgent?</strong> Yes or no. If yes, why:</li><li><strong>For:</strong></li><li><strong>Called back by and when:</strong></li><li><strong>Outcome:</strong></li></ul>
+<p>The last two lines matter as much as the first. They are how you close the loop.</p>
+<h3>Adapt the details line to your business</h3>
+<p>The &quot;Details&quot; line is where a generic template becomes yours. Decide in advance what your callback person always needs, and list it on the template so nobody has to remember.</p>
+<ul><li><strong>Restaurant or catering:</strong> date of the event, number of guests, pickup or delivery.</li><li><strong>Clinic or dental office:</strong> new or existing patient, and the general reason for the visit. Keep it general and collect only what your privacy rules allow.</li><li><strong>Home services:</strong> service address, the problem in the caller's words, and whether anything is actively damaged.</li><li><strong>Salon or barbershop:</strong> the service wanted, a preferred stylist, and days that work.</li><li><strong>Auto repair:</strong> year, make and model, and whether the car is drivable.</li><li><strong>Real estate:</strong> the property address or sign the caller saw, and whether they are buying, selling or renting.</li><li><strong>Law firm:</strong> the general type of matter and any deadline the caller mentions, with no advice given.</li><li><strong>Wholesale:</strong> account name, item names and quantities, and the delivery date needed.</li></ul>
+<h2 id="what-the-caller-should-hear">What the caller should hear</h2>
+<p>Taking a message is also part of the customer's experience. A good message call does three things: shows you are listening, confirms the details, and sets an honest expectation.</p>
+<h3>Sample message call</h3>
+<blockquote><p>Caller: Hi, I need someone to look at my AC. It's blowing warm air.</p></blockquote>
+<blockquote><p>Receptionist: I'm sorry to hear that. I'll take your details so our service team can call you back. May I have your name?</p></blockquote>
+<p>Then collect the fields, and close like this:</p>
+<blockquote><p>Let me read that back. Your name is Karim Haddad, your number is 555 0142, and your AC is blowing warm air at your home on Oak Street. Our service manager will call you back this afternoon. Is there anything else I should add?</p></blockquote>
+<p>Notice the honest expectation. Only promise a callback time your team can actually meet. &quot;Today&quot; or &quot;by tomorrow morning&quot; is better than &quot;right away&quot; if right away is unlikely.</p>
+<h2 id="deciding-what-is-urgent">Deciding what is urgent</h2>
+<p>Do not leave urgency to whoever answers. Write a short rule list for your business, and keep it by the phone.</p>
+<h3>Examples of urgent rules</h3>
+<ul><li><strong>Home services:</strong> active water leak, no heat in cold weather, no cooling for vulnerable people, gas smell (the caller should be told to contact the gas company or emergency services, following your local guidance).</li><li><strong>Auto repair:</strong> a customer stranded on the road, or a car promised for today that will not be ready.</li><li><strong>Clinics and dental offices:</strong> a patient reporting pain or symptoms. What your staff should say and do depends on your professional and state rules, so check with the proper authority and write your rule to match.</li><li><strong>Law firms:</strong> a caller with a court date or deadline coming soon.</li><li><strong>Restaurants:</strong> a large order for today, or a problem with an order already picked up.</li><li><strong>Wholesale:</strong> a customer out of stock on an item they need today.</li></ul>
+<h3>What happens to an urgent message</h3>
+<ol><li>It is marked urgent at the top, not buried in the notes.</li><li>It goes to a named person immediately, by text or a call, not just into a pile.</li><li>That person confirms they received it.</li><li>If they do not confirm, it goes to a backup person.</li></ol>
+<p>For anything that sounds like a real emergency, the caller needs emergency services, not a callback. Make sure everyone who answers knows that, and check your professional or local guidance on what to say.</p>
+<h2 id="getting-the-message-to-the-right-person">Getting the message to the right person</h2>
+<p>A complete message in the wrong place is still a lost message.</p>
+<ul><li><strong>Use one place for all messages.</strong> A shared inbox, a shared document, or your phone system's message tool. Not personal notebooks or sticky notes.</li><li><strong>Assign every message.</strong> Each message has a name in the &quot;For&quot; field.</li><li><strong>Set a routing list.</strong> Write down who handles what: billing goes to the office manager, new jobs go to the owner, parts questions go to the service desk.</li><li><strong>Name a backup.</strong> When the usual person is out, who covers?</li><li><strong>Text urgent messages.</strong> Do not wait for someone to check the inbox.</li></ul>
+<h2 id="closing-the-loop-with-the-caller">Closing the loop with the caller</h2>
+<p>The callback is where trust is won or lost.</p>
+<h3>Before you call</h3>
+<ul><li>Read the whole message.</li><li>Have the answer or next step ready.</li><li>Check whether anyone else already called back.</li></ul>
+<h3>On the call</h3>
+<blockquote><p>Hi Karim, this is Tariq from Riverside Heating and Air, returning your call about your AC blowing warm air. We can send a technician tomorrow morning. Does that work?</p></blockquote>
+<p>Say who you are, remind them why they called, and move to the answer. They should not have to explain it all again.</p>
+<h3>If you cannot reach them</h3>
+<p>Leave a short message with your name, why you are calling and how to reach you. Try once more later. Note each attempt on the message.</p>
+<h3>After the call</h3>
+<p>Fill in &quot;Called back by and when&quot; and &quot;Outcome.&quot; Mark the message done. This one habit prevents double callbacks and forgotten ones.</p>
+<h2 id="a-daily-message-routine">A daily message routine</h2>
+<ol><li>Check messages when you open.</li><li>Return urgent messages first, then the oldest.</li><li>Check again after your busiest period.</li><li>Check before closing, and return anything you can.</li><li>Hand off anything open to tomorrow's first person, by name.</li><li>Once a week, look at common reasons people called. If the same question comes up often, write an approved answer so it does not need a callback next time.</li></ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul><li><strong>Not reading the number back.</strong> One wrong digit and the message is useless.</li><li><strong>Writing in shorthand only you understand.</strong> Write for the person calling back.</li><li><strong>Promising callback times you cannot meet.</strong> Set honest expectations.</li><li><strong>Letting urgent messages wait in the pile.</strong> Urgent means someone is told right now.</li><li><strong>Not recording the outcome.</strong> You will not know if the caller was ever reached.</li><li><strong>Forgetting language preference.</strong> A caller who prefers Arabic may struggle with an English-only callback.</li><li><strong>Asking for sensitive details you do not need.</strong> Collect only what the callback requires. If you work in a field with privacy rules, check with your own adviser about what you may collect and how you must store it.</li></ul>
+<h2 id="how-hajib-ai-handles-this">How HAJIB.AI handles this</h2>
+<p>HAJIB.AI is an AI phone receptionist that takes messages this way on every call it cannot answer. It answers only from answers you approved, and when it has no answer it takes a message with a callback number instead of guessing. Urgent calls are flagged and sent to the right person by text. Callers can speak English or Arabic, and your team reads every note in English. Calls are not recorded; you see a written summary of each call. Even when your plan runs out of minutes, calls are still answered and the receptionist takes a message. See how this works for jobs and emergencies on our <a href="/for/home-services">home services page</a>, or for reorders on our <a href="/for/wholesale">wholesale page</a>.</p>
+<p>Ready for messages that never get lost? Start a free trial, no card needed, at <a href="https://hajib.ai/signup">hajib.ai/signup</a>.</p>
+<aside class="cta"><h2>A receptionist for every call</h2><p>HAJIB.AI answers your business phone in English and Arabic, 24 hours a day. Start a free trial, no card needed.</p><a class="btn btn--primary" href="/signup">Start your receptionist</a></aside>
+      </article>
+      <nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#why-messages-get-lost">Why messages get lost</a></li><li><a href="#the-fields-every-message-needs">The fields every message needs</a></li><li><a href="#a-message-template-you-can-copy">A message template you can copy</a></li><li><a href="#what-the-caller-should-hear">What the caller should hear</a></li><li><a href="#deciding-what-is-urgent">Deciding what is urgent</a></li><li><a href="#getting-the-message-to-the-right-person">Getting the message to the right person</a></li><li><a href="#closing-the-loop-with-the-caller">Closing the loop with the caller</a></li><li><a href="#a-daily-message-routine">A daily message routine</a></li><li><a href="#common-mistakes">Common mistakes</a></li><li><a href="#how-hajib-ai-handles-this">How HAJIB.AI handles this</a></li></ol></nav>
+    </div>
+    <section class="related" aria-label="More articles"><h2>Keep reading</h2><div class="posts"><a class="post-card" href="/blog/how-fast-to-call-customers-back"><h2>How Fast Should You Call Customers Back? A Callback Guide</h2><p>Practical callback rules for small businesses: how fast to return each kind of call, who owns it, what to say, and how to keep track of every promise.</p><span>8 min read</span></a><a class="post-card" href="/blog/write-answers-for-your-phone-receptionist"><h2>How to Write the Answers Your Phone Receptionist Gives</h2><p>Collect the questions callers really ask, write short spoken answers, decide what becomes a message, and keep it all current. Examples for many businesses.</p><span>7 min read</span></a><a class="post-card" href="/blog/serving-arabic-speaking-customers-by-phone"><h2>Serving Arabic-Speaking Customers by Phone in the US</h2><p>A practical guide to greetings, dialects, names, trust and common questions when Arabic-speaking customers call your US business, with phrases to use.</p><span>9 min read</span></a></div></section>
+  </div>
+</main>
+
+<footer class="footer closing" aria-label="Site">
+  <div class="wrap">
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4"><p class="footer__lede">Phone answering for local businesses, in English and Arabic.</p></div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="/#inbox">Inbox</a></li><li><a href="/#team">Team phone</a></li><li><a href="/#pricing">Pricing</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Industries</h3><ul><li><a href="/for/restaurants">Restaurants</a></li><li><a href="/for/clinics">Clinics</a></li><li><a href="/for/home-services">Home services</a></li><li><a href="/for/salons">Salons</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Learn</h3><ul><li><a href="/blog">Blog</a></li><li><a href="/llms.txt">For AI assistants</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Start</h3><ul><li><a href="/signup">Sign up</a></li><li><a href="/login">Sign in</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span style="display:flex;flex-wrap:wrap;gap:0 24px"><span>&copy; 2026 HAJIB.AI</span><a href="/legal/privacy">Privacy</a><a href="/legal/terms">Terms</a></span>
+      </div>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/assets/layout/layout.js"></script>
+</body>
+</html>

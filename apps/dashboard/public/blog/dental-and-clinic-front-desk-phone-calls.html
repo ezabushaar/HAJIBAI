@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="pill">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to Tame the Clinic and Dental Office Front Desk Phone | HAJIB.AI</title>
+<meta name="description" content="A guide to clinic and dental front desk calls: common patient questions, what staff should never answer, privacy, and triage for urgent calls.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to Tame the Clinic and Dental Office Front Desk Phone | HAJIB.AI">
+<meta property="og:description" content="A guide to clinic and dental front desk calls: common patient questions, what staff should never answer, privacy, and triage for urgent calls.">
+<meta property="og:url" content="https://hajib.ai/blog/dental-and-clinic-front-desk-phone-calls">
+<meta property="og:image" content="https://hajib.ai/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f4f7f7">
+<link rel="canonical" href="https://hajib.ai/blog/dental-and-clinic-front-desk-phone-calls">
+<link rel="alternate" type="text/plain" href="https://hajib.ai/llms.txt" title="llms.txt">
+<link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Geist"; src: url("/assets/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans Arabic"; src: url("/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+</style>
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/assets/ui/base.css">
+<style>
+:root {
+  --p-bg: #f4f7f7; --p-surface: #e8efee; --p-ink: #0b1015; --p-muted: #475467;
+  --p-accent: #00b89c; --p-accent-ink: #0b1015; --p-action: #00b89c; --p-action-ink: #0b1015;
+  --p-inv-bg: #0b1015; --p-inv-surface: #181d22; --p-inv-ink: #f4f7f7; --p-inv-muted: #919598;
+  --p-inv-accent: #00b89c; --p-inv-accent-ink: #0b1015; --p-inv-action: #00b89c; --p-inv-action-ink: #0b1015;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-text: "Geist", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --display-weight: 500; --display-tracking: -0.035em;
+}
+.blog { padding: clamp(40px, 7vw, 96px) 0; }
+.blog__crumbs { font-size: 14px; color: var(--p-muted); margin-bottom: 20px; }
+.blog__crumbs a { color: inherit; }
+.blog__title { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: clamp(34px, 5vw, 56px); line-height: 1.05; max-width: 20ch; margin: 0; }
+.blog__lead { color: var(--p-muted); font-size: clamp(18px, 2vw, 21px); line-height: 1.5; max-width: 60ch; margin-top: 18px; }
+.blog__meta { color: var(--p-muted); font-size: 14px; margin-top: 18px; }
+.blog__grid { display: grid; gap: 48px; grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
+@media (min-width: 1000px) { .blog__grid { grid-template-columns: minmax(0, 68ch) 260px; justify-content: space-between; } }
+.prose { font-size: 18px; line-height: 1.7; color: var(--p-ink); }
+.prose h2 { font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; margin: 48px 0 12px; scroll-margin-top: 96px; }
+.prose h3 { font-size: 21px; line-height: 1.3; font-weight: 600; margin: 32px 0 8px; }
+.prose p, .prose ul, .prose ol { margin: 0 0 18px; }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose li { margin: 6px 0; }
+.prose a { color: inherit; text-decoration-color: var(--p-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.prose blockquote { margin: 24px 0; padding: 16px 20px; background: var(--p-surface); border-left: 3px solid var(--p-accent); border-radius: 10px; }
+.prose blockquote p { margin: 0; }
+.toc { position: sticky; top: 96px; font-size: 14px; }
+.toc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--p-muted); margin: 0 0 12px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.toc a { color: var(--p-muted); text-decoration: none; }
+.toc a:hover { color: var(--p-ink); }
+.cta { margin-top: 56px; padding: 28px; border-radius: 18px; background: var(--p-inv-bg); color: var(--p-inv-ink); }
+.cta h2 { margin: 0 0 8px; font-size: 24px; font-weight: 600; }
+.cta p { color: var(--p-inv-muted); margin: 0 0 18px; }
+.posts { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-top: 48px; }
+.post-card { display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 18px; background: var(--p-surface); color: inherit; text-decoration: none; }
+.post-card:hover { outline: 2px solid var(--p-accent); }
+.post-card h2 { font-size: 21px; line-height: 1.25; font-weight: 600; margin: 0; }
+.post-card p { color: var(--p-muted); margin: 0; font-size: 15px; line-height: 1.5; }
+.post-card span { color: var(--p-muted); font-size: 13px; margin-top: auto; }
+.related { margin-top: 56px; }
+.related h2 { font-size: 22px; font-weight: 600; }
+</style>
+<link rel="stylesheet" href="/assets/hajib-page.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"How to Tame the Clinic and Dental Office Front Desk Phone","description":"A guide to clinic and dental front desk calls: common patient questions, what staff should never answer, privacy, and triage for urgent calls.","datePublished":"2026-12-12","dateModified":"2026-12-12","mainEntityOfPage":"https://hajib.ai/blog/dental-and-clinic-front-desk-phone-calls","url":"https://hajib.ai/blog/dental-and-clinic-front-desk-phone-calls","image":"https://hajib.ai/share.jpg","wordCount":1754,"keywords":"clinics, dental offices, front desk","inLanguage":"en","author":{"@type":"Organization","name":"HAJIB.AI","url":"https://hajib.ai"},"publisher":{"@type":"Organization","name":"HAJIB.AI","url":"https://hajib.ai"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://hajib.ai"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://hajib.ai/blog"},{"@type":"ListItem","position":3,"name":"How to Tame the Clinic and Dental Office Front Desk Phone","item":"https://hajib.ai/blog/dental-and-clinic-front-desk-phone-calls"}]}</script>
+</head>
+<body>
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="/"><span>HAJIB<b>.</b>AI</span></a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="/#inbox">Inbox</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#team">Team phone</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#pricing">Pricing</a></div>
+      <div class="nav__item"><a class="nav__link" href="/blog">Blog</a></div>
+      <div class="nav__item"><a class="nav__link" href="/ar" lang="ar">العربية</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/login">Sign in</a>
+      <a class="btn btn--primary" href="/signup">Start your receptionist</a>
+    </div>
+  </div>
+</header>
+
+<main id="top" class="blog">
+  <div class="wrap">
+    <p class="blog__crumbs"><a href="/">Home</a> / <a href="/blog">Blog</a></p>
+    <h1 class="blog__title">How to Tame the Clinic and Dental Office Front Desk Phone</h1>
+    <p class="blog__lead">A guide to clinic and dental front desk calls: common patient questions, what staff should never answer, privacy, and triage for urgent calls.</p>
+    <p class="blog__meta">HAJIB.AI · <time datetime="2026-12-12">December 12, 2026</time> · 8 min read</p>
+    <div class="blog__grid">
+      <article class="prose">
+<p>The front desk at a clinic or dental office has two jobs at once. Someone has to greet the patient standing at the counter, check insurance cards and collect copays, while the phone keeps ringing with people who want an appointment, directions, or help with a tooth that started hurting last night. When the phone wins, the patient in front of you waits. When the patient in front of you wins, the caller hears ringing. This guide helps you sort the calls, set clear rules for what the front desk answers, and make sure urgent calls reach the right person.</p>
+<p>This article is about running the phones. It is not medical advice, legal advice or privacy compliance advice. For anything clinical, follow your providers. For privacy and records rules, check with your compliance adviser or attorney, because rules vary by state and by type of practice.</p>
+<h2 id="the-calls-your-front-desk-gets-every-day">The calls your front desk gets every day</h2>
+<p>When you look at a week of calls, most of them fall into a handful of groups. Naming them helps you decide which ones the front desk handles, which ones go to someone else, and which ones can be answered the same way every time.</p>
+<ul><li><strong>Appointments.</strong> New patients, existing patients booking a follow-up, rescheduling and cancellations.</li><li><strong>Hours and closures.</strong> &quot;Are you open Saturday?&quot; &quot;Are you closed for the holiday?&quot;</li><li><strong>Location and directions.</strong> Where to park, which entrance, which floor, whether there is an elevator.</li><li><strong>Insurance questions.</strong> &quot;Do you take my insurance?&quot; &quot;How much will a cleaning cost?&quot;</li><li><strong>What to bring.</strong> Insurance card, photo ID, forms, a list of medications.</li><li><strong>Records and forms.</strong> Requests for records, school or work forms, referral paperwork.</li><li><strong>Billing.</strong> Questions about a statement or a balance.</li><li><strong>Symptoms and urgent problems.</strong> Pain, swelling, bleeding, a reaction to a medication, a broken tooth.</li><li><strong>Calls from other offices.</strong> Pharmacies, labs, specialists, insurance companies.</li></ul>
+<p>Some of these calls can be answered from a written sheet. Others must go to a specific person. A few need fast action.</p>
+<h2 id="questions-the-front-desk-can-answer-from-a-script">Questions the front desk can answer from a script</h2>
+<p>The best way to make the front desk calmer is to write down the answers to the questions that never change. Post them at every phone. When every person gives the same answer, patients get clear information and nobody has to stop and look it up.</p>
+<h3>Hours and holidays</h3>
+<blockquote><p>&quot;We're open Monday to Thursday, 8 AM to 5 PM, and Friday 8 AM to noon. We're closed on Saturday and Sunday.&quot;</p></blockquote>
+<p>Update this for holidays and staff training days well ahead of time. Patients plan around what you tell them.</p>
+<h3>Directions and parking</h3>
+<blockquote><p>&quot;We're on the second floor of the medical building on Oak Street. Parking is free in the lot behind the building, and the elevator is to the right of the main entrance.&quot;</p></blockquote>
+<p>Include anything that confuses new patients: a shared entrance, a door code, a separate entrance for wheelchair access.</p>
+<h3>What to bring to a first visit</h3>
+<blockquote><p>&quot;Please bring your insurance card, a photo ID, and a list of any medications you take. If you can, arrive 15 minutes early to fill out forms.&quot;</p></blockquote>
+<h3>General insurance questions</h3>
+<p>The front desk can usually answer &quot;Do you accept this insurance plan?&quot; from an approved list. Be careful with anything more specific. Coverage depends on the patient's own plan, and a wrong answer about what a visit will cost can lead to an unhappy patient and a billing dispute.</p>
+<blockquote><p>&quot;We're in network with the plans on our list, and yours is one of them. For what your plan covers for this visit, the best source is your insurance company. Our billing team can also help after your visit.&quot;</p></blockquote>
+<p>If your office prefers to check benefits before a visit, say so and take a message for the person who does that work.</p>
+<h2 id="what-the-front-desk-should-never-answer">What the front desk should never answer</h2>
+<p>This is the most important part of the guide. Front desk staff are skilled and caring people, and patients often ask them for advice because they are the first voice they hear. But some questions are outside the front desk's role, and answering them can harm a patient or expose your practice.</p>
+<p>The front desk should not:</p>
+<ul><li><strong>Give medical or dental advice.</strong> Not &quot;that sounds like it can wait,&quot; not &quot;try taking this,&quot; not &quot;it's probably nothing.&quot;</li><li><strong>Interpret test results.</strong> Even if the result is in front of them and looks normal.</li><li><strong>Recommend or change medications or doses.</strong></li><li><strong>Tell a caller whether a symptom is serious.</strong> That is a clinical decision.</li><li><strong>Share patient information with someone whose identity and permission have not been confirmed.</strong> This includes family members, employers and callers who say they are &quot;just checking on&quot; someone.</li><li><strong>Promise a specific cost</strong> beyond your approved fee list.</li><li><strong>Promise a same-day appointment</strong> without checking the schedule and the provider's guidance.</li></ul>
+<p>Give your team a simple line they can use whenever a caller asks one of these questions.</p>
+<blockquote><p>&quot;That's a great question for the doctor. Let me take your name and number, and I'll have someone from the clinical team call you back today.&quot;</p></blockquote>
+<p>Then make sure that callback actually happens.</p>
+<h2 id="patient-privacy-on-the-phone">Patient privacy on the phone</h2>
+<p>Patients trust you with sensitive information, and the phone is one of the easiest places for that trust to slip. Privacy rules for health care are strict, and the details depend on your type of practice and your state. Work with your compliance adviser or attorney to write your office's phone rules, and train every new team member on them.</p>
+<p>Questions to settle with your adviser:</p>
+<ul><li>How does the front desk confirm a caller's identity before discussing an appointment or a bill?</li><li>Who is allowed to receive information about a patient, and how is that permission recorded?</li><li>What can you leave in a voicemail, and what should you never leave?</li><li>What can you say if someone calls asking whether a patient is at your office?</li><li>How should messages with patient details be written down, stored and thrown away?</li><li>What does your office do if information is shared with the wrong person by mistake?</li></ul>
+<p>Some practical habits help no matter what the exact rules say:</p>
+<ul><li>Keep conversations at the front desk quiet, and avoid saying full names and reasons for visits where others can hear.</li><li>Do not leave sticky notes with patient information on the counter or the monitor.</li><li>Keep voicemails short and general unless your adviser has approved more.</li><li>Turn computer screens away from the waiting room.</li></ul>
+<h2 id="triage-for-urgent-calls">Triage for urgent calls</h2>
+<p>Some calls cannot wait for a callback at the end of the day. The front desk does not decide what is medically urgent, but it does need a clear, written process so urgent calls reach the right person quickly. Write this process with your providers, and review it with them at least once a year.</p>
+<h3>Step one: life-threatening emergencies</h3>
+<p>Your front desk should know a short list of situations where the only right answer is to tell the caller to call 911 or go to the nearest emergency room. Your providers should write this list. Post it at every phone, and train everyone to say it right away, without asking more questions first.</p>
+<blockquote><p>&quot;Please hang up and call 911 right now.&quot;</p></blockquote>
+<h3>Step two: urgent but not an emergency</h3>
+<p>Agree with your providers which situations need a same-day callback from a clinician. For a dental office, this might include severe pain, swelling, a knocked-out tooth, or bleeding that will not stop. For a medical clinic, your providers will have their own list. The front desk does not judge how serious the problem is. It simply recognizes words on the list and follows the process.</p>
+<ol><li>Take the caller's name, date of birth and callback number, and read the number back.</li><li>Write down what the caller says is happening, in their own words.</li><li>Send the message to the person on your urgent list right away, using the method your office agreed on, such as a text or a page.</li><li>Tell the caller what will happen next and when.</li><li>Write down the time the message was sent and who received it.</li></ol>
+<blockquote><p>&quot;I've sent this to the doctor's team as urgent. Someone will call you back shortly at the number you gave me. If anything gets worse before then, call 911.&quot;</p></blockquote>
+<h3>Step three: everything else</h3>
+<p>Routine calls go into the normal message process: appointment requests, billing questions, form requests. Set a promise for how quickly these are returned, such as the same business day, and keep it.</p>
+<h3>After hours</h3>
+<p>Patients call when they are worried, and that is often at night. Decide with your providers what happens to calls when the office is closed. Your after-hours message should say clearly what to do in an emergency, who to call for urgent problems if you have an on-call provider, and when the office will return routine messages.</p>
+<h2 id="a-front-desk-phone-plan">A front desk phone plan</h2>
+<p>Put these steps in place this week:</p>
+<ol><li>Write a one-page answer sheet for hours, holidays, directions, parking, what to bring and accepted insurance plans.</li><li>Write a short &quot;never answer&quot; list and the redirect line your team uses.</li><li>Sit down with your providers and write the emergency and urgent lists, plus who receives urgent messages.</li><li>Meet with your compliance adviser to set your phone privacy rules.</li><li>Choose one place where every message is recorded, and one person responsible for checking it.</li><li>Set callback promises for routine messages and urgent messages, and tell patients what they are.</li><li>Review missed calls and unanswered messages at the end of each day.</li></ol>
+<h2 id="how-hajib-ai-handles-this">How HAJIB.AI handles this</h2>
+<p>HAJIB.AI is an AI phone receptionist that can answer your office phone 24 hours a day, in English and Arabic. It says it is an AI in its first sentence on every call. It answers only from the answers you approved, such as your hours, directions, parking and accepted insurance plans. It does not give medical advice. A question with no approved answer becomes a message with a callback number, never a guess, and urgent calls are flagged and sent to the right person on your team by text.</p>
+<p>Holidays and closures change the answer on that day only. Calls are not recorded, and you see a written summary of each call. Patients who prefer Arabic can speak Arabic, while your team reads every note in English. Check with your compliance adviser about how any phone service fits your office's privacy rules. You can read more on our <a href="/for/clinics">clinics and dental offices page</a>.</p>
+<p>Start a free trial, no card needed, at <a href="https://hajib.ai/signup">https://hajib.ai/signup</a>.</p>
+<aside class="cta"><h2>A receptionist for every call</h2><p>HAJIB.AI answers your business phone in English and Arabic, 24 hours a day. Start a free trial, no card needed.</p><a class="btn btn--primary" href="/signup">Start your receptionist</a></aside>
+      </article>
+      <nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#the-calls-your-front-desk-gets-every-day">The calls your front desk gets every day</a></li><li><a href="#questions-the-front-desk-can-answer-from-a-script">Questions the front desk can answer from a script</a></li><li><a href="#what-the-front-desk-should-never-answer">What the front desk should never answer</a></li><li><a href="#patient-privacy-on-the-phone">Patient privacy on the phone</a></li><li><a href="#triage-for-urgent-calls">Triage for urgent calls</a></li><li><a href="#a-front-desk-phone-plan">A front desk phone plan</a></li><li><a href="#how-hajib-ai-handles-this">How HAJIB.AI handles this</a></li></ol></nav>
+    </div>
+    <section class="related" aria-label="More articles"><h2>Keep reading</h2><div class="posts"><a class="post-card" href="/blog/small-business-team-phone-extensions-911"><h2>A Team Phone System for a Small Business, Including 911</h2><p>Set up a small business team phone: extensions, direct numbers, transfers, callbacks from the business number, and a 911 address for every line.</p><span>7 min read</span></a><a class="post-card" href="/blog/after-hours-calls-hvac-plumbing"><h2>After-Hours Emergency Calls for HVAC, Plumbing and Home Services</h2><p>How HVAC, plumbing and home service businesses can sort night calls, tell emergencies from routine jobs, decide who gets woken up, and talk to worried callers.</p><span>7 min read</span></a><a class="post-card" href="/blog/ai-receptionist-vs-answering-service-vs-voicemail"><h2>AI Receptionist vs Answering Service vs Voicemail</h2><p>An honest comparison of voicemail, human answering services, AI receptionists and staff answering, with a checklist to pick what fits your business.</p><span>8 min read</span></a></div></section>
+  </div>
+</main>
+
+<footer class="footer closing" aria-label="Site">
+  <div class="wrap">
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4"><p class="footer__lede">Phone answering for local businesses, in English and Arabic.</p></div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="/#inbox">Inbox</a></li><li><a href="/#team">Team phone</a></li><li><a href="/#pricing">Pricing</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Industries</h3><ul><li><a href="/for/restaurants">Restaurants</a></li><li><a href="/for/clinics">Clinics</a></li><li><a href="/for/home-services">Home services</a></li><li><a href="/for/salons">Salons</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Learn</h3><ul><li><a href="/blog">Blog</a></li><li><a href="/llms.txt">For AI assistants</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Start</h3><ul><li><a href="/signup">Sign up</a></li><li><a href="/login">Sign in</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span style="display:flex;flex-wrap:wrap;gap:0 24px"><span>&copy; 2026 HAJIB.AI</span><a href="/legal/privacy">Privacy</a><a href="/legal/terms">Terms</a></span>
+      </div>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/assets/layout/layout.js"></script>
+</body>
+</html>

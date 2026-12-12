@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="pill">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to Write the Answers Your Phone Receptionist Gives | HAJIB.AI</title>
+<meta name="description" content="Collect the questions callers really ask, write short spoken answers, decide what becomes a message, and keep it all current. Examples for many businesses.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to Write the Answers Your Phone Receptionist Gives | HAJIB.AI">
+<meta property="og:description" content="Collect the questions callers really ask, write short spoken answers, decide what becomes a message, and keep it all current. Examples for many businesses.">
+<meta property="og:url" content="https://hajib.ai/blog/write-answers-for-your-phone-receptionist">
+<meta property="og:image" content="https://hajib.ai/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f4f7f7">
+<link rel="canonical" href="https://hajib.ai/blog/write-answers-for-your-phone-receptionist">
+<link rel="alternate" type="text/plain" href="https://hajib.ai/llms.txt" title="llms.txt">
+<link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Geist"; src: url("/assets/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans Arabic"; src: url("/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+</style>
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/assets/ui/base.css">
+<style>
+:root {
+  --p-bg: #f4f7f7; --p-surface: #e8efee; --p-ink: #0b1015; --p-muted: #475467;
+  --p-accent: #00b89c; --p-accent-ink: #0b1015; --p-action: #00b89c; --p-action-ink: #0b1015;
+  --p-inv-bg: #0b1015; --p-inv-surface: #181d22; --p-inv-ink: #f4f7f7; --p-inv-muted: #919598;
+  --p-inv-accent: #00b89c; --p-inv-accent-ink: #0b1015; --p-inv-action: #00b89c; --p-inv-action-ink: #0b1015;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-text: "Geist", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --display-weight: 500; --display-tracking: -0.035em;
+}
+.blog { padding: clamp(40px, 7vw, 96px) 0; }
+.blog__crumbs { font-size: 14px; color: var(--p-muted); margin-bottom: 20px; }
+.blog__crumbs a { color: inherit; }
+.blog__title { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: clamp(34px, 5vw, 56px); line-height: 1.05; max-width: 20ch; margin: 0; }
+.blog__lead { color: var(--p-muted); font-size: clamp(18px, 2vw, 21px); line-height: 1.5; max-width: 60ch; margin-top: 18px; }
+.blog__meta { color: var(--p-muted); font-size: 14px; margin-top: 18px; }
+.blog__grid { display: grid; gap: 48px; grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
+@media (min-width: 1000px) { .blog__grid { grid-template-columns: minmax(0, 68ch) 260px; justify-content: space-between; } }
+.prose { font-size: 18px; line-height: 1.7; color: var(--p-ink); }
+.prose h2 { font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; margin: 48px 0 12px; scroll-margin-top: 96px; }
+.prose h3 { font-size: 21px; line-height: 1.3; font-weight: 600; margin: 32px 0 8px; }
+.prose p, .prose ul, .prose ol { margin: 0 0 18px; }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose li { margin: 6px 0; }
+.prose a { color: inherit; text-decoration-color: var(--p-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.prose blockquote { margin: 24px 0; padding: 16px 20px; background: var(--p-surface); border-left: 3px solid var(--p-accent); border-radius: 10px; }
+.prose blockquote p { margin: 0; }
+.toc { position: sticky; top: 96px; font-size: 14px; }
+.toc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--p-muted); margin: 0 0 12px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.toc a { color: var(--p-muted); text-decoration: none; }
+.toc a:hover { color: var(--p-ink); }
+.cta { margin-top: 56px; padding: 28px; border-radius: 18px; background: var(--p-inv-bg); color: var(--p-inv-ink); }
+.cta h2 { margin: 0 0 8px; font-size: 24px; font-weight: 600; }
+.cta p { color: var(--p-inv-muted); margin: 0 0 18px; }
+.posts { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-top: 48px; }
+.post-card { display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 18px; background: var(--p-surface); color: inherit; text-decoration: none; }
+.post-card:hover { outline: 2px solid var(--p-accent); }
+.post-card h2 { font-size: 21px; line-height: 1.25; font-weight: 600; margin: 0; }
+.post-card p { color: var(--p-muted); margin: 0; font-size: 15px; line-height: 1.5; }
+.post-card span { color: var(--p-muted); font-size: 13px; margin-top: auto; }
+.related { margin-top: 56px; }
+.related h2 { font-size: 22px; font-weight: 600; }
+</style>
+<link rel="stylesheet" href="/assets/hajib-page.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"How to Write the Answers Your Phone Receptionist Gives","description":"Collect the questions callers really ask, write short spoken answers, decide what becomes a message, and keep it all current. Examples for many businesses.","datePublished":"2026-12-12","dateModified":"2026-12-12","mainEntityOfPage":"https://hajib.ai/blog/write-answers-for-your-phone-receptionist","url":"https://hajib.ai/blog/write-answers-for-your-phone-receptionist","image":"https://hajib.ai/share.jpg","wordCount":1670,"keywords":"phone scripts, receptionist, how-to","inLanguage":"en","author":{"@type":"Organization","name":"HAJIB.AI","url":"https://hajib.ai"},"publisher":{"@type":"Organization","name":"HAJIB.AI","url":"https://hajib.ai"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://hajib.ai"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://hajib.ai/blog"},{"@type":"ListItem","position":3,"name":"How to Write the Answers Your Phone Receptionist Gives","item":"https://hajib.ai/blog/write-answers-for-your-phone-receptionist"}]}</script>
+</head>
+<body>
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="/"><span>HAJIB<b>.</b>AI</span></a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="/#inbox">Inbox</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#team">Team phone</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#pricing">Pricing</a></div>
+      <div class="nav__item"><a class="nav__link" href="/blog">Blog</a></div>
+      <div class="nav__item"><a class="nav__link" href="/ar" lang="ar">العربية</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/login">Sign in</a>
+      <a class="btn btn--primary" href="/signup">Start your receptionist</a>
+    </div>
+  </div>
+</header>
+
+<main id="top" class="blog">
+  <div class="wrap">
+    <p class="blog__crumbs"><a href="/">Home</a> / <a href="/blog">Blog</a></p>
+    <h1 class="blog__title">How to Write the Answers Your Phone Receptionist Gives</h1>
+    <p class="blog__lead">Collect the questions callers really ask, write short spoken answers, decide what becomes a message, and keep it all current. Examples for many businesses.</p>
+    <p class="blog__meta">HAJIB.AI · <time datetime="2026-12-12">December 12, 2026</time> · 7 min read</p>
+    <div class="blog__grid">
+      <article class="prose">
+<p>Whoever answers your phone, a new hire, an answering service or an AI receptionist, can only be as good as the answers you give them. Most businesses never write those answers down. They live in the owner's head, and every caller gets a slightly different version. This guide shows you how to build a simple answer sheet that sounds natural on the phone, stays accurate, and knows when to say &quot;let me take a message.&quot;</p>
+<h2 id="why-written-answers-matter">Why written answers matter</h2>
+<p>When answers are written down and approved, three good things happen:</p>
+<ul><li>Every caller hears the same correct information.</li><li>Anyone can cover the phone, even on their first day.</li><li>You decide what is said about prices, policies and promises, instead of whoever happens to pick up.</li></ul>
+<p>It also protects you. A receptionist who guesses can promise a price you do not offer or a time you cannot meet. A receptionist who works from approved answers cannot.</p>
+<h2 id="step-1-collect-the-questions-callers-really-ask">Step 1: Collect the questions callers really ask</h2>
+<p>Do not start by imagining questions. Start by listening.</p>
+<ol><li><strong>Ask your front desk.</strong> Whoever answers most often already knows the top questions. Ask them to list what they hear every day.</li><li><strong>Keep a tally for a week.</strong> Put a sheet by the phone. Every call, write one line: what did they want?</li><li><strong>Read your messages.</strong> Voicemails, texts, emails and website contact forms all show what people want to know.</li><li><strong>Check your reviews and social media.</strong> Questions and complaints there often start as phone calls.</li><li><strong>Think about seasons.</strong> Holiday hours, back-to-school, Ramadan schedules, tax season, winter heating calls. Some questions come only at certain times.</li></ol>
+<p>Group what you collect. Most businesses find the same categories:</p>
+<ul><li>Hours and holidays</li><li>Location, parking and directions</li><li>Services and what is included</li><li>Prices (where they are fixed)</li><li>Booking and appointments</li><li>Policies: cancellations, returns, deposits, payment methods</li><li>Languages spoken</li><li>&quot;Can I talk to someone about...?&quot;</li></ul>
+<h2 id="step-2-write-answers-for-the-ear-not-the-eye">Step 2: Write answers for the ear, not the eye</h2>
+<p>Phone answers are heard, not read. A paragraph that looks fine on your website sounds long and confusing out loud.</p>
+<h3>Rules for spoken answers</h3>
+<ul><li><strong>Keep it short.</strong> One to three sentences. If the caller wants more, they will ask.</li><li><strong>Lead with the answer.</strong> &quot;Yes, we're open Sunday&quot; before any detail.</li><li><strong>Use everyday words.</strong> Say &quot;we fix&quot; not &quot;we provide repair solutions for.&quot;</li><li><strong>One idea per sentence.</strong> Long sentences with many commas get lost.</li><li><strong>Say numbers clearly.</strong> &quot;Nine in the morning to six in the evening&quot; is easier to hear than a string of times.</li><li><strong>End with a next step</strong> when one makes sense: book, come in, or leave a message.</li></ul>
+<h3>Before and after</h3>
+<p>Here is a typical website-style answer:</p>
+<blockquote><p>Our hours of operation are Monday through Friday from 9:00 AM until 6:00 PM, Saturday from 10:00 AM until 4:00 PM, and we are closed on Sundays as well as major holidays unless otherwise noted.</p></blockquote>
+<p>Here is the same answer written for the phone:</p>
+<blockquote><p>We're open Monday to Friday, nine to six, and Saturday, ten to four. We're closed on Sundays.</p></blockquote>
+<p>Read every answer out loud before you approve it. If you run out of breath or stumble, shorten it.</p>
+<h2 id="step-3-decide-what-always-becomes-a-message">Step 3: Decide what always becomes a message</h2>
+<p>Not every question should get an answer on the phone. Some should always become a message for a person. Writing this list is as important as writing the answers.</p>
+<p>Make these &quot;take a message&quot; topics:</p>
+<ul><li><strong>Prices that depend on the job.</strong> A repair, a legal matter, a custom order. A quote needs a person.</li><li><strong>Anything needing professional judgment.</strong> Medical, legal, financial or safety questions. Rules for these vary by profession and state, so check with the proper authority or your own adviser about what your front desk may say.</li><li><strong>Complaints and refunds.</strong> These need a person who can listen and decide.</li><li><strong>Personal or account details.</strong> Test results, case status, balances. Privacy rules may apply.</li><li><strong>Requests to speak to a specific person.</strong> Unless you have a clear rule for transferring.</li><li><strong>Anything you are not sure about.</strong> When in doubt, take a message.</li></ul>
+<p>Then write the message line itself, so the caller knows what happens next:</p>
+<blockquote><p>That's a great question for our team. Let me take your name and number, and someone will call you back today.</p></blockquote>
+<h2 id="examples-by-business-type">Examples by business type</h2>
+<p>Use these as starting points. Replace the details with your own and check every line.</p>
+<h3>Restaurant</h3>
+<ul><li><strong>Hours:</strong> We're open every day from eleven in the morning to ten at night.</li><li><strong>Reservations:</strong> We take reservations for parties of six or more. For smaller groups, just come in.</li><li><strong>Takeout:</strong> Yes, you can order takeout by phone or on our website.</li><li><strong>Dietary needs:</strong> Our menu marks vegetarian dishes. For allergy questions, let me take a message so the kitchen can call you back.</li></ul>
+<p>The allergy answer is a message on purpose. Ingredients and kitchen practices change, and a wrong answer could hurt someone. More ideas on our <a href="/for/restaurants">restaurants page</a>.</p>
+<h3>Dental office or clinic</h3>
+<ul><li><strong>New patients:</strong> Yes, we're accepting new patients. I can take your name and number so the front desk can call you to book.</li><li><strong>Insurance:</strong> We work with many insurance plans. To check yours, let me take your name, number and insurance name, and our office will call you back.</li><li><strong>What to bring:</strong> Please bring a photo ID, your insurance card and a list of any medicines you take.</li><li><strong>Pain or symptoms:</strong> Take a message and flag as urgent, following your office's rules for what to tell callers about emergencies.</li></ul>
+<h3>Plumbing, HVAC and home services</h3>
+<ul><li><strong>Service area:</strong> We serve the city and the surrounding towns. Tell me your zip code and I'll make sure we cover it.</li><li><strong>Emergency:</strong> If water is actively leaking, turn off the main water valve if you can do it safely. I'm marking this as urgent and passing it to our on-call team now.</li><li><strong>Quotes:</strong> Every job is different, so the technician gives a price after looking at it. Can I take your details to set up a visit?</li></ul>
+<p>See more on our <a href="/for/home-services">home services page</a>.</p>
+<h3>Salon or barbershop</h3>
+<ul><li><strong>Walk-ins:</strong> We take walk-ins when a chair is free, but appointments get priority.</li><li><strong>Booking:</strong> I can take your name, number and the service you want, and we'll call or text to confirm a time.</li><li><strong>Cancellations:</strong> Please let us know a day ahead if you need to cancel.</li></ul>
+<h3>Auto repair</h3>
+<ul><li><strong>Diagnostics:</strong> Yes, we can check that warning light. Most checks happen the same day if you drop the car off in the morning.</li><li><strong>Towing:</strong> We don't tow, but we can take your details and let the shop know your car is coming in.</li><li><strong>Status of my car:</strong> Let me take your name and the car, and someone will call you with an update.</li></ul>
+<h3>Masjid or community center</h3>
+<ul><li><strong>Prayer times:</strong> Prayer times change through the year. Please check our website or the posted schedule, or I can take a message.</li><li><strong>Friday prayer:</strong> Our Friday prayer, الجمعة (Jumu'ah, the Friday congregational prayer), starts at the time posted on our website, with the sermon first.</li><li><strong>Hall rental:</strong> Let me take your name, number and the date you're interested in, and the office will call you back.</li></ul>
+<p>If your callers prefer Arabic, write approved Arabic versions too, for example a short welcome such as &quot;أهلاً وسهلاً&quot; (welcome). More on our <a href="/for/masjids">masjids page</a>.</p>
+<h3>Retail or wholesale</h3>
+<ul><li><strong>Stock:</strong> Stock changes daily. Tell me the item and I'll pass it to the team to check and call you back.</li><li><strong>Reorders:</strong> I can take your account name, the items and quantities, and the team will confirm your order.</li><li><strong>Returns:</strong> Returns are accepted with a receipt. For anything else, I'll take a message.</li></ul>
+<h2 id="step-4-organize-your-answer-sheet">Step 4: Organize your answer sheet</h2>
+<p>Keep the answers in one simple document. For each one, write:</p>
+<ul><li>The question, in the caller's words.</li><li>The approved answer, in one to three spoken sentences.</li><li>Who owns it (who checks it is still true).</li><li>When it was last checked.</li></ul>
+<p>Put the most common questions at the top. Keep &quot;take a message&quot; topics in their own clear section so nobody improvises.</p>
+<h2 id="step-5-test-with-real-calls">Step 5: Test with real calls</h2>
+<ol><li>Read each answer out loud to someone who does not work at your business.</li><li>Ask them to repeat back what they heard. If they get it wrong, rewrite it.</li><li>Have a friend call and ask questions in their own words, not yours.</li><li>Try the hard cases: an angry caller, a vague question, a caller who speaks quickly or in another language.</li></ol>
+<h2 id="step-6-keep-answers-current">Step 6: Keep answers current</h2>
+<p>Out-of-date answers are worse than none. A caller who drives over because they were told you are open, and finds you closed, will remember.</p>
+<ul><li><strong>Set a review day.</strong> Once a month, read through every answer.</li><li><strong>Update before changes happen.</strong> New hours, new prices, holiday closures. Change the answer before the day, not after a caller complains.</li><li><strong>Learn from messages.</strong> If the same question keeps turning into a message, write an approved answer for it.</li><li><strong>Remove what no longer applies.</strong> Old specials and discontinued services confuse callers.</li><li><strong>Name an owner.</strong> One person is responsible for the answer sheet.</li></ul>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul><li>Writing answers that are too long to say comfortably.</li><li>Copying website text word for word.</li><li>Giving prices that change without a clear &quot;starting at&quot; or &quot;depends on the job.&quot;</li><li>Forgetting holidays and seasonal hours.</li><li>Having no clear &quot;take a message&quot; list, so people guess.</li><li>Never reviewing the answers after the first week.</li></ul>
+<h2 id="how-hajib-ai-handles-this">How HAJIB.AI handles this</h2>
+<p>HAJIB.AI is built around this exact idea. You write the answers once, approve them, and the receptionist answers only from what you approved. When a caller asks something you have not covered, it takes a message with a callback number instead of guessing, which shows you which answers to add next. Callers can speak English or Arabic, and your team reads every note in English. Business hours, holidays and closures change the answer on that day only, so you do not have to rewrite answers for a one-day closure.</p>
+<p>Ready to put your answer sheet to work? Start a free trial, no card needed, at <a href="https://hajib.ai/signup">hajib.ai/signup</a>.</p>
+<aside class="cta"><h2>A receptionist for every call</h2><p>HAJIB.AI answers your business phone in English and Arabic, 24 hours a day. Start a free trial, no card needed.</p><a class="btn btn--primary" href="/signup">Start your receptionist</a></aside>
+      </article>
+      <nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#why-written-answers-matter">Why written answers matter</a></li><li><a href="#step-1-collect-the-questions-callers-really-ask">Step 1: Collect the questions callers really ask</a></li><li><a href="#step-2-write-answers-for-the-ear-not-the-eye">Step 2: Write answers for the ear, not the eye</a></li><li><a href="#step-3-decide-what-always-becomes-a-message">Step 3: Decide what always becomes a message</a></li><li><a href="#examples-by-business-type">Examples by business type</a></li><li><a href="#step-4-organize-your-answer-sheet">Step 4: Organize your answer sheet</a></li><li><a href="#step-5-test-with-real-calls">Step 5: Test with real calls</a></li><li><a href="#step-6-keep-answers-current">Step 6: Keep answers current</a></li><li><a href="#common-mistakes">Common mistakes</a></li><li><a href="#how-hajib-ai-handles-this">How HAJIB.AI handles this</a></li></ol></nav>
+    </div>
+    <section class="related" aria-label="More articles"><h2>Keep reading</h2><div class="posts"><a class="post-card" href="/blog/take-phone-messages-that-get-returned"><h2>How to Take a Phone Message That Actually Gets Returned</h2><p>The fields every phone message needs, how to mark urgency and route it, a template you can copy, common mistakes, and how to close the loop with the caller.</p><span>7 min read</span></a><a class="post-card" href="/blog/small-business-team-phone-extensions-911"><h2>A Team Phone System for a Small Business, Including 911</h2><p>Set up a small business team phone: extensions, direct numbers, transfers, callbacks from the business number, and a 911 address for every line.</p><span>7 min read</span></a><a class="post-card" href="/blog/after-hours-calls-hvac-plumbing"><h2>After-Hours Emergency Calls for HVAC, Plumbing and Home Services</h2><p>How HVAC, plumbing and home service businesses can sort night calls, tell emergencies from routine jobs, decide who gets woken up, and talk to worried callers.</p><span>7 min read</span></a></div></section>
+  </div>
+</main>
+
+<footer class="footer closing" aria-label="Site">
+  <div class="wrap">
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4"><p class="footer__lede">Phone answering for local businesses, in English and Arabic.</p></div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="/#inbox">Inbox</a></li><li><a href="/#team">Team phone</a></li><li><a href="/#pricing">Pricing</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Industries</h3><ul><li><a href="/for/restaurants">Restaurants</a></li><li><a href="/for/clinics">Clinics</a></li><li><a href="/for/home-services">Home services</a></li><li><a href="/for/salons">Salons</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Learn</h3><ul><li><a href="/blog">Blog</a></li><li><a href="/llms.txt">For AI assistants</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Start</h3><ul><li><a href="/signup">Sign up</a></li><li><a href="/login">Sign in</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span style="display:flex;flex-wrap:wrap;gap:0 24px"><span>&copy; 2026 HAJIB.AI</span><a href="/legal/privacy">Privacy</a><a href="/legal/terms">Terms</a></span>
+      </div>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/assets/layout/layout.js"></script>
+</body>
+</html>

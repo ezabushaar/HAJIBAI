@@ -28,6 +28,9 @@ const nextConfig: NextConfig = {
         { source: "/ar", destination: "/home-ar.html" },
         { source: "/for/:slug([a-z-]+)", destination: "/for/:slug.html" },
         { source: "/ar/for/:slug([a-z-]+)", destination: "/ar/for/:slug.html" },
+        // The blog: static pages built from content/blog by scripts/build-blog.mjs.
+        { source: "/blog", destination: "/blog/index.html" },
+        { source: "/blog/:slug([a-z0-9-]+)", destination: "/blog/:slug.html" },
       ], afterFiles: [], fallback: [] };
   },
   async headers() {

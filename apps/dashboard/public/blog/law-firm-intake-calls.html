@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="pill">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How a Small Law Firm Should Handle New Client Intake Calls | HAJIB.AI</title>
+<meta name="description" content="A practical intake call guide for small law firms covering what to capture, conflict checks, what never to say, urgent calls and follow-up.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How a Small Law Firm Should Handle New Client Intake Calls | HAJIB.AI">
+<meta property="og:description" content="A practical intake call guide for small law firms covering what to capture, conflict checks, what never to say, urgent calls and follow-up.">
+<meta property="og:url" content="https://hajib.ai/blog/law-firm-intake-calls">
+<meta property="og:image" content="https://hajib.ai/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f4f7f7">
+<link rel="canonical" href="https://hajib.ai/blog/law-firm-intake-calls">
+<link rel="alternate" type="text/plain" href="https://hajib.ai/llms.txt" title="llms.txt">
+<link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Geist"; src: url("/assets/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans Arabic"; src: url("/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+</style>
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/assets/ui/base.css">
+<style>
+:root {
+  --p-bg: #f4f7f7; --p-surface: #e8efee; --p-ink: #0b1015; --p-muted: #475467;
+  --p-accent: #00b89c; --p-accent-ink: #0b1015; --p-action: #00b89c; --p-action-ink: #0b1015;
+  --p-inv-bg: #0b1015; --p-inv-surface: #181d22; --p-inv-ink: #f4f7f7; --p-inv-muted: #919598;
+  --p-inv-accent: #00b89c; --p-inv-accent-ink: #0b1015; --p-inv-action: #00b89c; --p-inv-action-ink: #0b1015;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-text: "Geist", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --display-weight: 500; --display-tracking: -0.035em;
+}
+.blog { padding: clamp(40px, 7vw, 96px) 0; }
+.blog__crumbs { font-size: 14px; color: var(--p-muted); margin-bottom: 20px; }
+.blog__crumbs a { color: inherit; }
+.blog__title { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: clamp(34px, 5vw, 56px); line-height: 1.05; max-width: 20ch; margin: 0; }
+.blog__lead { color: var(--p-muted); font-size: clamp(18px, 2vw, 21px); line-height: 1.5; max-width: 60ch; margin-top: 18px; }
+.blog__meta { color: var(--p-muted); font-size: 14px; margin-top: 18px; }
+.blog__grid { display: grid; gap: 48px; grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
+@media (min-width: 1000px) { .blog__grid { grid-template-columns: minmax(0, 68ch) 260px; justify-content: space-between; } }
+.prose { font-size: 18px; line-height: 1.7; color: var(--p-ink); }
+.prose h2 { font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; margin: 48px 0 12px; scroll-margin-top: 96px; }
+.prose h3 { font-size: 21px; line-height: 1.3; font-weight: 600; margin: 32px 0 8px; }
+.prose p, .prose ul, .prose ol { margin: 0 0 18px; }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose li { margin: 6px 0; }
+.prose a { color: inherit; text-decoration-color: var(--p-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.prose blockquote { margin: 24px 0; padding: 16px 20px; background: var(--p-surface); border-left: 3px solid var(--p-accent); border-radius: 10px; }
+.prose blockquote p { margin: 0; }
+.toc { position: sticky; top: 96px; font-size: 14px; }
+.toc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--p-muted); margin: 0 0 12px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.toc a { color: var(--p-muted); text-decoration: none; }
+.toc a:hover { color: var(--p-ink); }
+.cta { margin-top: 56px; padding: 28px; border-radius: 18px; background: var(--p-inv-bg); color: var(--p-inv-ink); }
+.cta h2 { margin: 0 0 8px; font-size: 24px; font-weight: 600; }
+.cta p { color: var(--p-inv-muted); margin: 0 0 18px; }
+.posts { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-top: 48px; }
+.post-card { display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 18px; background: var(--p-surface); color: inherit; text-decoration: none; }
+.post-card:hover { outline: 2px solid var(--p-accent); }
+.post-card h2 { font-size: 21px; line-height: 1.25; font-weight: 600; margin: 0; }
+.post-card p { color: var(--p-muted); margin: 0; font-size: 15px; line-height: 1.5; }
+.post-card span { color: var(--p-muted); font-size: 13px; margin-top: auto; }
+.related { margin-top: 56px; }
+.related h2 { font-size: 22px; font-weight: 600; }
+</style>
+<link rel="stylesheet" href="/assets/hajib-page.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"How a Small Law Firm Should Handle New Client Intake Calls","description":"A practical intake call guide for small law firms covering what to capture, conflict checks, what never to say, urgent calls and follow-up.","datePublished":"2026-12-12","dateModified":"2026-12-12","mainEntityOfPage":"https://hajib.ai/blog/law-firm-intake-calls","url":"https://hajib.ai/blog/law-firm-intake-calls","image":"https://hajib.ai/share.jpg","wordCount":1829,"keywords":"law firms, client intake, phone answering","inLanguage":"en","author":{"@type":"Organization","name":"HAJIB.AI","url":"https://hajib.ai"},"publisher":{"@type":"Organization","name":"HAJIB.AI","url":"https://hajib.ai"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://hajib.ai"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://hajib.ai/blog"},{"@type":"ListItem","position":3,"name":"How a Small Law Firm Should Handle New Client Intake Calls","item":"https://hajib.ai/blog/law-firm-intake-calls"}]}</script>
+</head>
+<body>
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="/"><span>HAJIB<b>.</b>AI</span></a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="/#inbox">Inbox</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#team">Team phone</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#pricing">Pricing</a></div>
+      <div class="nav__item"><a class="nav__link" href="/blog">Blog</a></div>
+      <div class="nav__item"><a class="nav__link" href="/ar" lang="ar">العربية</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/login">Sign in</a>
+      <a class="btn btn--primary" href="/signup">Start your receptionist</a>
+    </div>
+  </div>
+</header>
+
+<main id="top" class="blog">
+  <div class="wrap">
+    <p class="blog__crumbs"><a href="/">Home</a> / <a href="/blog">Blog</a></p>
+    <h1 class="blog__title">How a Small Law Firm Should Handle New Client Intake Calls</h1>
+    <p class="blog__lead">A practical intake call guide for small law firms covering what to capture, conflict checks, what never to say, urgent calls and follow-up.</p>
+    <p class="blog__meta">HAJIB.AI · <time datetime="2026-12-12">December 12, 2026</time> · 8 min read</p>
+    <div class="blog__grid">
+      <article class="prose">
+<p>A new client call is often the first time someone has ever called a lawyer. They are worried, sometimes scared, and they want to know if you can help. If the call is rushed, goes to voicemail, or is handled by someone who says the wrong thing, that person may call the next firm on the list, and your firm may carry risk it never needed to take on.</p>
+<h2 id="why-intake-calls-deserve-a-written-process">Why intake calls deserve a written process</h2>
+<p>In a small firm, the person answering the phone changes during the day. It might be the receptionist in the morning, a paralegal at lunch, and an attorney's cell after hours. Without a written process, each of them asks different questions, writes different notes, and makes different promises.</p>
+<p>A written intake process fixes three problems at once:</p>
+<ul><li>Every caller gets the same respectful, careful experience.</li><li>Every attorney gets the same complete information before calling back.</li><li>Nobody on the phone drifts into giving legal advice or promising results.</li></ul>
+<p>You do not need a thick manual. One page, kept by every phone, is enough to start.</p>
+<h2 id="what-to-capture-on-every-intake-call">What to capture on every intake call</h2>
+<p>Keep the list short enough to finish in a few minutes, and complete enough that the attorney does not have to start over.</p>
+<h3>The basics</h3>
+<ul><li>Full name, spelled out</li><li>Best phone number, read back digit by digit</li><li>Whether it is okay to leave a voicemail or send a text at that number</li><li>Email address, if they want to share one</li><li>How they heard about the firm</li></ul>
+<p>The voicemail question matters more than it looks. Some callers share a phone with a spouse, an employer or a family member who should not hear about the call. Ask, write it down, and follow it.</p>
+<h3>The type of matter</h3>
+<p>Ask a simple, open question: &quot;Can you tell me briefly what you are calling about?&quot; Then sort the answer into the practice areas your firm handles. Keep the caller's own words in the note. &quot;Landlord kept my deposit and won't return calls&quot; is more useful to an attorney than &quot;tenant issue.&quot;</p>
+<p>If the matter is clearly outside what your firm handles, say so kindly and, if your firm has an approved referral list, share it.</p>
+<blockquote><p>Thank you for explaining. Our firm does not handle that kind of case, but I can give you the number for the local bar association's referral service.</p></blockquote>
+<h3>Dates and deadlines</h3>
+<p>Ask whether there is any date coming up: a court date, a hearing, a deadline on a letter they received, a closing, a filing date. Write the date and what it is. Do not comment on what the date means. Just capture it and flag it for the attorney.</p>
+<h3>Who else is involved</h3>
+<p>This is the core of your conflict check, covered next.</p>
+<h2 id="conflict-check-information">Conflict check information</h2>
+<p>Before an attorney can talk with a new client in any depth, the firm generally needs to check for conflicts of interest. The intake call is where that information starts. Ask for:</p>
+<ul><li>The caller's full legal name and any other names they have used</li><li>The names of the other people or companies involved in the matter</li><li>The names of any businesses the caller owns or represents, if relevant</li><li>For family matters, the names of the other party and sometimes other family members</li></ul>
+<p>Be direct and calm about why you are asking:</p>
+<blockquote><p>Before an attorney can speak with you about the details, we need to check that we are able to help. Can you tell me the names of the other people or businesses involved?</p></blockquote>
+<p>Ask for names, not stories. At this stage the person answering the phone should collect enough to run a conflict check and route the call, and avoid gathering the full story of the case. How much detail to take before a conflict check is a judgment your attorneys should make and write into your intake process.</p>
+<p>How your firm runs conflict checks, what counts as a conflict, and what to do when one appears are set by professional rules that vary by state. Check with your state bar or your firm's ethics counsel for the rules that apply to you.</p>
+<h2 id="what-the-receptionist-must-never-say">What the receptionist must never say</h2>
+<p>This is the most important part of the page. Whoever answers your phone, whether staff, a temp, or an outside service, should never give legal advice. Write the limits down and practice them.</p>
+<h3>Phrases to avoid</h3>
+<ul><li>&quot;You definitely have a case.&quot;</li><li>&quot;You do not have a case.&quot;</li><li>&quot;That sounds like it is worth a lot.&quot;</li><li>&quot;You should (or should not) sign that.&quot;</li><li>&quot;You can just ignore that letter.&quot;</li><li>&quot;Don't worry, the attorney will get you out of this.&quot;</li><li>&quot;We will take your case.&quot;</li></ul>
+<p>Each one sounds helpful. Each one can create a false impression, change what the caller decides to do, or suggest a relationship that does not exist yet.</p>
+<h3>Phrases to use instead</h3>
+<ul><li>&quot;I am not an attorney, so I cannot advise you on that, but I will make sure an attorney sees your question.&quot;</li><li>&quot;I have written down that date so the attorney sees it right away.&quot;</li><li>&quot;The attorney will review what you shared and call you back.&quot;</li><li>&quot;I cannot tell you what to do about the letter, but I can mark this as time sensitive.&quot;</li></ul>
+<blockquote><p>I understand this is stressful. I am not able to give legal advice, but I will get your information to an attorney today.</p></blockquote>
+<p>Also be careful with fees and outcomes. If your firm has an approved answer about consultation fees, share exactly that. Do not estimate what a case will cost or how long it will take unless an attorney has written that answer for the phone.</p>
+<p>Rules about attorney advertising, client communications, and what non-lawyer staff can say also come from professional conduct rules that vary by state. Check with your state bar for guidance that fits your firm.</p>
+<h2 id="handling-urgent-calls">Handling urgent calls</h2>
+<p>Some calls cannot wait for tomorrow. Decide in advance what counts as urgent for your practice, and who gets told.</p>
+<h3>Examples of calls your firm might mark urgent</h3>
+<ul><li>Someone has just been arrested, or a family member is calling about an arrest</li><li>A hearing or court date is today or tomorrow</li><li>The caller received papers with a short deadline</li><li>A protective order situation</li><li>An existing client in a matter that is active right now</li></ul>
+<p>For each type, write down who to contact and how: a specific attorney's cell, the on-call attorney, or a group text. Write down what to tell the caller about timing, using words your attorneys approve.</p>
+<blockquote><p>I am marking this as urgent and sending it to the attorney on call now. Please keep your phone nearby.</p></blockquote>
+<p>If a caller says they are in immediate danger, the person answering should tell them to call 911. Make that line part of your written process.</p>
+<h2 id="confidentiality-on-the-phone">Confidentiality on the phone</h2>
+<p>Callers often share sensitive information in the first minutes: health details, money problems, family conflict, immigration status, criminal history. Treat every intake call as confidential from the first word.</p>
+<ul><li>Take calls where others cannot overhear, especially in a shared lobby.</li><li>Do not repeat the caller's details aloud in a busy office.</li><li>Store intake notes where only the people who need them can see them.</li><li>Follow the caller's instructions about voicemail and texting.</li><li>When returning a call, do not leave details in a voicemail. Leave your name, the firm name if the caller said that is okay, and a number.</li></ul>
+<blockquote><p>Hi, this is Jordan returning your call. Please call me back at this number when you have a moment.</p></blockquote>
+<p>Confidentiality duties for lawyers and their staff come from professional rules and other law, and they vary. Your state bar is the right place to confirm what applies to your intake process.</p>
+<h2 id="a-follow-up-routine-that-builds-trust">A follow-up routine that builds trust</h2>
+<p>A person who calls a law firm is usually waiting anxiously for a callback. A clear routine keeps them from calling three other firms in the meantime.</p>
+<ol><li><strong>Tell the caller what happens next.</strong> &quot;An attorney will review this and someone will call you back by the end of the day tomorrow.&quot; Only promise a timeline your firm can keep.</li><li><strong>Run the conflict check promptly.</strong> Do it the same day if you can, so the attorney can call back without delay.</li><li><strong>Call back when you said you would.</strong> If the attorney is not ready, have someone call to say so. Silence feels like rejection.</li><li><strong>Send a written note if you decline.</strong> If your firm cannot take the matter, tell the caller clearly and promptly, so they can look for help elsewhere. Some firms put this in writing; ask your attorneys what your firm's practice is.</li><li><strong>Keep a simple intake log.</strong> Date, name, matter type, conflict check status, who called back and when. This is how you notice calls that slipped through.</li></ol>
+<h2 id="a-sample-intake-script">A sample intake script</h2>
+<p>Print this, adjust it to your practice, and have your attorneys approve every line.</p>
+<ol><li>&quot;Thank you for calling Rivera Law. This is Alex. How can I help you today?&quot;</li><li>&quot;Can I get your full name, and the best number to reach you?&quot;</li><li>&quot;Is it okay to leave a voicemail or send a text at that number?&quot;</li><li>&quot;Can you tell me briefly what this is about?&quot;</li><li>&quot;Is there any date coming up, like a court date or a deadline on a letter?&quot;</li><li>&quot;So we can check that we are able to help, what are the names of the other people or businesses involved?&quot;</li><li>&quot;I am not an attorney, so I cannot advise you, but I will get this to an attorney today.&quot;</li><li>&quot;Someone will call you back by (time). Is there anything else I should pass along?&quot;</li></ol>
+<h2 id="common-mistakes-to-avoid">Common mistakes to avoid</h2>
+<ul><li><strong>Letting new client calls go to a general voicemail box.</strong> A worried caller rarely waits.</li><li><strong>Collecting the whole story before a conflict check.</strong> Collect names and basics first.</li><li><strong>Friendly reassurance that sounds like advice.</strong> Kindness is good; predictions are not.</li><li><strong>Unclear callback promises.</strong> &quot;Soon&quot; means different things to different people. Name a time.</li><li><strong>Notes nobody can find.</strong> Put intake notes in one agreed place.</li></ul>
+<h2 id="how-hajib-ai-handles-this">How HAJIB.AI handles this</h2>
+<p><a href="/for/law-firms">HAJIB.AI</a> is an AI phone receptionist that answers your firm's line 24 hours a day, in English and Arabic. It tells every caller it is an AI in its first sentence, and it only gives answers your firm has approved, like your office hours, your practice areas or how consultations are scheduled. It does not guess. A question without an approved answer, including any request for legal advice, becomes a message with a callback number, and your team reads a short written note in English for every call.</p>
+<p>You can choose which calls are urgent so they are sent to the right attorney by text. Calls are not recorded; you see a written summary instead. You can keep your current number and forward it.</p>
+<p>If you want every new client call answered, even after hours, start a free trial, no card needed, at <a href="https://hajib.ai/signup">hajib.ai/signup</a>.</p>
+<aside class="cta"><h2>A receptionist for every call</h2><p>HAJIB.AI answers your business phone in English and Arabic, 24 hours a day. Start a free trial, no card needed.</p><a class="btn btn--primary" href="/signup">Start your receptionist</a></aside>
+      </article>
+      <nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#why-intake-calls-deserve-a-written-process">Why intake calls deserve a written process</a></li><li><a href="#what-to-capture-on-every-intake-call">What to capture on every intake call</a></li><li><a href="#conflict-check-information">Conflict check information</a></li><li><a href="#what-the-receptionist-must-never-say">What the receptionist must never say</a></li><li><a href="#handling-urgent-calls">Handling urgent calls</a></li><li><a href="#confidentiality-on-the-phone">Confidentiality on the phone</a></li><li><a href="#a-follow-up-routine-that-builds-trust">A follow-up routine that builds trust</a></li><li><a href="#a-sample-intake-script">A sample intake script</a></li><li><a href="#common-mistakes-to-avoid">Common mistakes to avoid</a></li><li><a href="#how-hajib-ai-handles-this">How HAJIB.AI handles this</a></li></ol></nav>
+    </div>
+    <section class="related" aria-label="More articles"><h2>Keep reading</h2><div class="posts"><a class="post-card" href="/blog/retail-do-you-have-it-in-stock-calls"><h2>Answering &quot;Do You Have It in Stock?&quot; Without Leaving the Register</h2><p>How shops can handle stock questions and everyday phone calls without leaving customers at the counter, with hold policies, scripts and callback habits.</p><span>7 min read</span></a><a class="post-card" href="/blog/bilingual-customer-service-english-arabic"><h2>Bilingual Customer Service in English and Arabic for US Businesses</h2><p>How to serve callers in English and Arabic, with greetings, useful phrases, natural language switching, bilingual answers and notes your whole team can read.</p><span>7 min read</span></a><a class="post-card" href="/blog/stop-missing-business-calls"><h2>How a Small Business Stops Missing Phone Calls</h2><p>Why local businesses miss calls at rush hour, after hours and with full hands, and a practical plan to make sure every caller gets an answer.</p><span>8 min read</span></a></div></section>
+  </div>
+</main>
+
+<footer class="footer closing" aria-label="Site">
+  <div class="wrap">
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4"><p class="footer__lede">Phone answering for local businesses, in English and Arabic.</p></div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="/#inbox">Inbox</a></li><li><a href="/#team">Team phone</a></li><li><a href="/#pricing">Pricing</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Industries</h3><ul><li><a href="/for/restaurants">Restaurants</a></li><li><a href="/for/clinics">Clinics</a></li><li><a href="/for/home-services">Home services</a></li><li><a href="/for/salons">Salons</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Learn</h3><ul><li><a href="/blog">Blog</a></li><li><a href="/llms.txt">For AI assistants</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Start</h3><ul><li><a href="/signup">Sign up</a></li><li><a href="/login">Sign in</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span style="display:flex;flex-wrap:wrap;gap:0 24px"><span>&copy; 2026 HAJIB.AI</span><a href="/legal/privacy">Privacy</a><a href="/legal/terms">Terms</a></span>
+      </div>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/assets/layout/layout.js"></script>
+</body>
+</html>

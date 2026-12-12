@@ -1,0 +1,47 @@
+# HAJIB.AI
+
+> HAJIB.AI is an AI phone receptionist for local businesses. It answers the business phone 24 hours a day in English and Arabic, gives callers only the answers the owner approved, and sends the team a short note for every other call.
+
+HAJIB.AI is made for small and local businesses in the United States: restaurants, clinics, home services, salons, auto repair, real estate, law firms, masjids, shops and wholesalers. The owner writes the answers once, gets a local phone number, approves the receptionist and forwards their line. Nothing reaches a caller until the owner approves it.
+
+Key facts:
+- The receptionist says it is an AI in its first sentence on every call.
+- It answers only from answers the owner approved. A question with no answer becomes a message with a callback number, never a guess.
+- Callers can speak English or Arabic and switch language by speaking it. The team reads every note in English.
+- Urgent calls are flagged and sent to the right person by text.
+- Business hours, holidays and closures change the answer on that day only.
+- Team phone: an extension for each person, optional direct local numbers, each registered for 911 at the business address, and calling from the browser.
+- Calls are not recorded. The owner sees a written summary of each call.
+- The business can keep its current number and forward it to the HAJIB.AI number.
+
+Plans (monthly, calls in and out count together, local number included, free trial with no card):
+- Starter: $49 a month, 100 minutes.
+- Growth: $99 a month, 300 minutes.
+- Pro: $199 a month, 600 minutes.
+- Out of minutes: calls are still answered and the receptionist takes a message.
+
+## Main pages
+
+- [Home](https://hajib.ai/): what HAJIB.AI does, plans and common questions.
+- [Home in Arabic](https://hajib.ai/ar): the same page in Arabic.
+- [Sign up](https://hajib.ai/signup): start a free trial, no card needed.
+- [Blog](https://hajib.ai/blog): guides on business phone answering for local businesses.
+
+## Industries
+
+- [Restaurants](https://hajib.ai/for/restaurants): Never miss a dinner-rush order again.
+- [Clinics and dental offices](https://hajib.ai/for/clinics): Your front desk, answering every patient call.
+- [HVAC, plumbing and home services](https://hajib.ai/for/home-services): Every missed call is a job someone else gets.
+- [Salons and barbershops](https://hajib.ai/for/salons): Book more chairs without picking up the phone.
+- [Auto repair shops](https://hajib.ai/for/auto-repair): Answer every car problem, even with your hands in an engine.
+- [Real estate](https://hajib.ai/for/real-estate): Turn every sign call into a lead.
+- [Law firms](https://hajib.ai/for/law-firms): Every new client call answered, every time.
+- [Masjids and community centers](https://hajib.ai/for/masjids): Prayer times, programs and bookings, answered day and night.
+- [Shops and retail](https://hajib.ai/for/retail): Answer "do you have it?" without leaving the register.
+- [Wholesale and distribution](https://hajib.ai/for/wholesale): Take reorders by phone, even when the warehouse is loud.
+
+## Optional
+
+- [Full details for language models](https://hajib.ai/llms-full.txt)
+- [Terms](https://hajib.ai/legal/terms)
+- [Privacy](https://hajib.ai/legal/privacy)

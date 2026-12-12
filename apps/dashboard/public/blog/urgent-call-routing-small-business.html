@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="pill">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Make Sure Urgent Calls Reach the Right Person | HAJIB.AI</title>
+<meta name="description" content="Decide what counts as urgent, who gets alerted and how, set backups and after-hours rules, script what callers hear, and copy a simple urgent-call policy.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Make Sure Urgent Calls Reach the Right Person | HAJIB.AI">
+<meta property="og:description" content="Decide what counts as urgent, who gets alerted and how, set backups and after-hours rules, script what callers hear, and copy a simple urgent-call policy.">
+<meta property="og:url" content="https://hajib.ai/blog/urgent-call-routing-small-business">
+<meta property="og:image" content="https://hajib.ai/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f4f7f7">
+<link rel="canonical" href="https://hajib.ai/blog/urgent-call-routing-small-business">
+<link rel="alternate" type="text/plain" href="https://hajib.ai/llms.txt" title="llms.txt">
+<link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Geist"; src: url("/assets/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans Arabic"; src: url("/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+</style>
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/assets/ui/base.css">
+<style>
+:root {
+  --p-bg: #f4f7f7; --p-surface: #e8efee; --p-ink: #0b1015; --p-muted: #475467;
+  --p-accent: #00b89c; --p-accent-ink: #0b1015; --p-action: #00b89c; --p-action-ink: #0b1015;
+  --p-inv-bg: #0b1015; --p-inv-surface: #181d22; --p-inv-ink: #f4f7f7; --p-inv-muted: #919598;
+  --p-inv-accent: #00b89c; --p-inv-accent-ink: #0b1015; --p-inv-action: #00b89c; --p-inv-action-ink: #0b1015;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-text: "Geist", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --display-weight: 500; --display-tracking: -0.035em;
+}
+.blog { padding: clamp(40px, 7vw, 96px) 0; }
+.blog__crumbs { font-size: 14px; color: var(--p-muted); margin-bottom: 20px; }
+.blog__crumbs a { color: inherit; }
+.blog__title { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: clamp(34px, 5vw, 56px); line-height: 1.05; max-width: 20ch; margin: 0; }
+.blog__lead { color: var(--p-muted); font-size: clamp(18px, 2vw, 21px); line-height: 1.5; max-width: 60ch; margin-top: 18px; }
+.blog__meta { color: var(--p-muted); font-size: 14px; margin-top: 18px; }
+.blog__grid { display: grid; gap: 48px; grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
+@media (min-width: 1000px) { .blog__grid { grid-template-columns: minmax(0, 68ch) 260px; justify-content: space-between; } }
+.prose { font-size: 18px; line-height: 1.7; color: var(--p-ink); }
+.prose h2 { font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; margin: 48px 0 12px; scroll-margin-top: 96px; }
+.prose h3 { font-size: 21px; line-height: 1.3; font-weight: 600; margin: 32px 0 8px; }
+.prose p, .prose ul, .prose ol { margin: 0 0 18px; }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose li { margin: 6px 0; }
+.prose a { color: inherit; text-decoration-color: var(--p-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.prose blockquote { margin: 24px 0; padding: 16px 20px; background: var(--p-surface); border-left: 3px solid var(--p-accent); border-radius: 10px; }
+.prose blockquote p { margin: 0; }
+.toc { position: sticky; top: 96px; font-size: 14px; }
+.toc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--p-muted); margin: 0 0 12px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.toc a { color: var(--p-muted); text-decoration: none; }
+.toc a:hover { color: var(--p-ink); }
+.cta { margin-top: 56px; padding: 28px; border-radius: 18px; background: var(--p-inv-bg); color: var(--p-inv-ink); }
+.cta h2 { margin: 0 0 8px; font-size: 24px; font-weight: 600; }
+.cta p { color: var(--p-inv-muted); margin: 0 0 18px; }
+.posts { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-top: 48px; }
+.post-card { display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 18px; background: var(--p-surface); color: inherit; text-decoration: none; }
+.post-card:hover { outline: 2px solid var(--p-accent); }
+.post-card h2 { font-size: 21px; line-height: 1.25; font-weight: 600; margin: 0; }
+.post-card p { color: var(--p-muted); margin: 0; font-size: 15px; line-height: 1.5; }
+.post-card span { color: var(--p-muted); font-size: 13px; margin-top: auto; }
+.related { margin-top: 56px; }
+.related h2 { font-size: 22px; font-weight: 600; }
+</style>
+<link rel="stylesheet" href="/assets/hajib-page.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Make Sure Urgent Calls Reach the Right Person","description":"Decide what counts as urgent, who gets alerted and how, set backups and after-hours rules, script what callers hear, and copy a simple urgent-call policy.","datePublished":"2026-12-12","dateModified":"2026-12-12","mainEntityOfPage":"https://hajib.ai/blog/urgent-call-routing-small-business","url":"https://hajib.ai/blog/urgent-call-routing-small-business","image":"https://hajib.ai/share.jpg","wordCount":1658,"keywords":"urgent calls, call routing, after-hours","inLanguage":"en","author":{"@type":"Organization","name":"HAJIB.AI","url":"https://hajib.ai"},"publisher":{"@type":"Organization","name":"HAJIB.AI","url":"https://hajib.ai"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://hajib.ai"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://hajib.ai/blog"},{"@type":"ListItem","position":3,"name":"Make Sure Urgent Calls Reach the Right Person","item":"https://hajib.ai/blog/urgent-call-routing-small-business"}]}</script>
+</head>
+<body>
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="/"><span>HAJIB<b>.</b>AI</span></a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="/#inbox">Inbox</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#team">Team phone</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#pricing">Pricing</a></div>
+      <div class="nav__item"><a class="nav__link" href="/blog">Blog</a></div>
+      <div class="nav__item"><a class="nav__link" href="/ar" lang="ar">العربية</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/login">Sign in</a>
+      <a class="btn btn--primary" href="/signup">Start your receptionist</a>
+    </div>
+  </div>
+</header>
+
+<main id="top" class="blog">
+  <div class="wrap">
+    <p class="blog__crumbs"><a href="/">Home</a> / <a href="/blog">Blog</a></p>
+    <h1 class="blog__title">Make Sure Urgent Calls Reach the Right Person</h1>
+    <p class="blog__lead">Decide what counts as urgent, who gets alerted and how, set backups and after-hours rules, script what callers hear, and copy a simple urgent-call policy.</p>
+    <p class="blog__meta">HAJIB.AI · <time datetime="2026-12-12">December 12, 2026</time> · 7 min read</p>
+    <div class="blog__grid">
+      <article class="prose">
+<p>At 11 PM a customer calls because water is pouring through their ceiling. Or a patient calls about swelling after a procedure. Or a family calls the masjid about a funeral. If that call lands in a voicemail box nobody checks until morning, you lose more than a job: you lose the customer's trust. This guide helps you decide which calls are truly urgent, who should get them, what happens when that person does not answer, and what callers hear in the meantime.</p>
+<h2 id="first-the-most-important-rule">First, the most important rule</h2>
+<p>If a caller or anyone else is in danger, they need emergency services, not your business. Fire, a gas smell, a medical emergency, a crime in progress or someone threatening harm: all of these go to 911.</p>
+<p>Make this clear in your greeting, your after-hours message and your staff training:</p>
+<blockquote><p>&quot;If this is an emergency, please hang up and call 911.&quot;</p></blockquote>
+<p>Your urgent-call plan is for business emergencies: problems that cannot wait until morning but are not life-threatening. Keep the two separate in your own mind and in what callers hear.</p>
+<h2 id="step-1-decide-what-counts-as-urgent-for-your-business">Step 1: Decide what counts as urgent for your business</h2>
+<p>&quot;Urgent&quot; means different things in different businesses. If you do not define it, your team will guess, and they will guess differently. Write down a short list of situations that count, and a short list that do not.</p>
+<h3>Examples by business type</h3>
+<p><strong>Home services (HVAC, plumbing, electrical):</strong></p>
+<ul><li>Urgent: active water leak, no heat in freezing weather, no cooling for a vulnerable person in extreme heat, sewage backup, sparking outlet after the power is off.</li><li>Not urgent: a dripping faucet, a request for a quote, a maintenance booking.</li><li>911 or the utility: a gas smell, smoke, fire. Tell callers to leave the building first and call from a safe place.</li></ul>
+<p>See <a href="/for/home-services">home services</a>.</p>
+<p><strong>Clinics and dental offices:</strong></p>
+<ul><li>Urgent: a patient with a problem after a procedure who needs to hear from the on-call provider, a prescription question that cannot wait.</li><li>Not urgent: booking, billing, insurance questions.</li><li>911: any medical emergency.</li></ul>
+<p>What your clinic treats as urgent, and what staff may say on the phone, depends on your profession's rules and your state. Decide this with your medical director and your own adviser. See <a href="/for/clinics">clinics</a>.</p>
+<p><strong>Law firms:</strong></p>
+<ul><li>Urgent: a client or family member reporting an arrest, a court deadline tomorrow, a time-sensitive filing.</li><li>Not urgent: a new client asking about fees, a scheduling question.</li></ul>
+<p>Rules about client communication vary by state, so check with your bar association or adviser. See <a href="/for/law-firms">law firms</a>.</p>
+<p><strong>Auto repair and towing:</strong></p>
+<ul><li>Urgent: a customer stranded after a repair, a vehicle that will not start and is blocking a driveway or lane.</li><li>Not urgent: a quote, a booking, a status check during business hours.</li></ul>
+<p>See <a href="/for/auto-repair">auto repair</a>.</p>
+<p><strong>Restaurants and catering:</strong></p>
+<ul><li>Urgent: a catering order for today that has a problem, a delivery that never arrived for a large event.</li><li>911: an allergic reaction or any medical emergency.</li></ul>
+<p><strong>Property and real estate:</strong></p>
+<ul><li>Urgent: a tenant locked out, a burst pipe in a rental, an offer deadline tonight.</li></ul>
+<p>See <a href="/for/real-estate">real estate</a>.</p>
+<p><strong>Masjids and community centers:</strong></p>
+<ul><li>Urgent: a death in the community and a family asking about janaza (<strong>جنازة</strong>, funeral prayer) arrangements, a building problem before a large event.</li></ul>
+<p>See <a href="/for/masjids">masjids</a>.</p>
+<h3>Keep the list short</h3>
+<p>A list with every possible scenario will not be read. Aim for a handful of clear examples for &quot;urgent&quot; and a handful for &quot;not urgent.&quot; Add a line for judgment: &quot;If you are unsure and the caller sounds distressed, treat it as urgent.&quot;</p>
+<h2 id="step-2-decide-who-gets-alerted-and-how">Step 2: Decide who gets alerted, and how</h2>
+<p>For each type of urgent call, name one person who is responsible. Not &quot;someone on the team.&quot; A name, or a role with a schedule behind it.</p>
+<h3>Who</h3>
+<ul><li><strong>The on-call person</strong> for that day or week, if you rotate.</li><li><strong>A specialist,</strong> if certain problems need a certain person: the electrician for electrical calls, the attorney on the case for client arrests.</li><li><strong>The owner or manager,</strong> as the final backup.</li></ul>
+<h3>How</h3>
+<p>Choose the method that the person will actually notice at 2 AM:</p>
+<ul><li><strong>A text message</strong> is short, quiet and easy to read in a dark room. It works well when the message includes the caller's name, number and what is wrong.</li><li><strong>A phone call</strong> is harder to miss, but needs someone to place it.</li><li><strong>Email</strong> is easy to miss for urgent issues. Use it for records, not alerts.</li></ul>
+<p>Whatever you choose, the alert should include enough detail to act without calling back to ask: who called, the callback number, the address if relevant, and a one-line description of the problem.</p>
+<blockquote><p>&quot;URGENT: Maria, 555-555-0123, water leaking through kitchen ceiling at 12 Elm St. Main water shutoff not found.&quot;</p></blockquote>
+<p>This is only an example, but notice that it tells the on-call tech everything they need to decide what to do next.</p>
+<h2 id="step-3-set-backup-contacts">Step 3: Set backup contacts</h2>
+<p>The on-call person may be asleep, driving, out of signal or already on another job. Every urgent plan needs a backup.</p>
+<ol><li><strong>Primary contact:</strong> the on-call person.</li><li><strong>Backup contact:</strong> a second person who covers if the first does not respond.</li><li><strong>Final contact:</strong> usually the owner or manager.</li></ol>
+<p>Then decide the timing. For example: &quot;If the primary has not responded within 15 minutes, the backup is contacted.&quot; Pick a time that fits your business. A burst pipe needs a faster response than a question about tomorrow's court time.</p>
+<p>Also decide what &quot;responded&quot; means. A reply text saying &quot;on it&quot;? A callback to the customer? Write it down so there is no doubt.</p>
+<h3>Keep the contact list current</h3>
+<p>Phone numbers change. People go on vacation. Staff leave. Review your urgent contact list at least once a month and whenever someone joins or leaves. An urgent plan that sends alerts to a former employee is worse than no plan.</p>
+<h2 id="step-4-set-after-hours-rules">Step 4: Set after-hours rules</h2>
+<p>Many urgent calls come when you are closed, because during the day someone is usually there to handle them. Decide:</p>
+<ul><li><strong>Which hours count as after-hours</strong> for urgent routing. Evenings, overnight, weekends, holidays.</li><li><strong>Whether urgent service costs more</strong> after hours. If it does, decide how and when callers are told, so nobody is surprised.</li><li><strong>What the on-call person can promise.</strong> A visit tonight? A call back within the hour? Advice by phone only?</li><li><strong>What waits until morning.</strong> Be honest with callers about it.</li></ul>
+<p>Write separate rules for holidays if your on-call coverage is different then.</p>
+<h2 id="step-5-decide-what-callers-hear">Step 5: Decide what callers hear</h2>
+<p>The caller with an emergency is stressed. What they hear should be calm, short and clear. They need to know three things:</p>
+<ol><li>Their problem has been heard.</li><li>What happens next, and roughly when.</li><li>What to do if it is a danger to anyone.</li></ol>
+<h3>Sample lines you can adapt</h3>
+<p>When the call is taken as urgent:</p>
+<blockquote><p>&quot;I understand, that sounds urgent. I am sending your details to our on-call technician right now. They will call you back at the number you gave me.&quot;</p></blockquote>
+<p>When it is not urgent but after hours:</p>
+<blockquote><p>&quot;Thank you, I have your message. Our office opens at 8 AM and someone will call you back then.&quot;</p></blockquote>
+<p>When there may be danger:</p>
+<blockquote><p>&quot;If anyone is in danger, or you smell gas or see smoke, please leave the building and call 911 now.&quot;</p></blockquote>
+<p>When the caller asks how long it will take:</p>
+<blockquote><p>&quot;I cannot promise an exact time, but your message has gone to the person on call. If your situation gets worse, please call 911.&quot;</p></blockquote>
+<p>Avoid promising what you cannot guarantee: &quot;A tech will be there in 30 minutes&quot; is a promise someone else has to keep.</p>
+<h2 id="a-simple-urgent-call-policy-template">A simple urgent-call policy template</h2>
+<p>Copy this, fill in the blanks, print it, and keep it where your team can find it.</p>
+<h3>Urgent call policy for [business name]</h3>
+<p><strong>Emergencies:</strong> Anyone in danger is told to hang up and call 911. We do not handle life-threatening emergencies.</p>
+<p><strong>What counts as urgent:</strong></p>
+<ul><li>[Situation 1]</li><li>[Situation 2]</li><li>[Situation 3]</li><li>If unsure and the caller sounds distressed, treat it as urgent.</li></ul>
+<p><strong>What is not urgent:</strong></p>
+<ul><li>[Situation 1]</li><li>[Situation 2]</li></ul>
+<p><strong>Who is alerted:</strong></p>
+<ol><li>Primary: [on-call person or role], by [text / call], at [number].</li><li>Backup: [name], by [text / call], at [number], if no response within [time].</li><li>Final: [owner or manager], at [number], if no response within [time].</li></ol>
+<p><strong>What the alert must include:</strong> caller name, callback number, address if relevant, short description of the problem.</p>
+<p><strong>After-hours rules:</strong> [hours], [any after-hours fee and when the caller is told], [what the on-call person can offer].</p>
+<p><strong>What callers hear:</strong> [your approved urgent line], [your approved non-urgent line], [your 911 line].</p>
+<p><strong>Review:</strong> This policy and contact list are reviewed on [day each month] by [name].</p>
+<h2 id="test-your-plan">Test your plan</h2>
+<p>A plan on paper is not a plan until you test it.</p>
+<ol><li>Call your business number after hours from a personal phone.</li><li>Describe an urgent problem from your list.</li><li>Check that the right person got the alert, with the right details.</li><li>Have the primary contact ignore it, and check that the backup gets it.</li><li>Note anything confusing and fix it.</li></ol>
+<p>Repeat the test whenever you change staff, phone setup or hours.</p>
+<h2 id="how-hajib-ai-handles-this">How HAJIB.AI handles this</h2>
+<p>HAJIB.AI is an AI phone receptionist that answers your business phone 24 hours a day in English and Arabic. Urgent calls are flagged and sent to the right person by text, so your on-call contact gets the details without anyone having to listen to a voicemail. The receptionist says it is an AI in its first sentence, answers only from the answers you approved, including your 911 line and your urgent and non-urgent scripts, and takes a message with a callback number for anything it has no answer for. Calls are not recorded; you see a written summary of each call. Your backup timing and on-call schedule are still yours to set and keep current.</p>
+<p>To make sure your urgent calls reach the right person, start a free trial with no card needed at <a href="https://hajib.ai/signup">hajib.ai/signup</a>.</p>
+<aside class="cta"><h2>A receptionist for every call</h2><p>HAJIB.AI answers your business phone in English and Arabic, 24 hours a day. Start a free trial, no card needed.</p><a class="btn btn--primary" href="/signup">Start your receptionist</a></aside>
+      </article>
+      <nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#first-the-most-important-rule">First, the most important rule</a></li><li><a href="#step-1-decide-what-counts-as-urgent-for-your-business">Step 1: Decide what counts as urgent for your business</a></li><li><a href="#step-2-decide-who-gets-alerted-and-how">Step 2: Decide who gets alerted, and how</a></li><li><a href="#step-3-set-backup-contacts">Step 3: Set backup contacts</a></li><li><a href="#step-4-set-after-hours-rules">Step 4: Set after-hours rules</a></li><li><a href="#step-5-decide-what-callers-hear">Step 5: Decide what callers hear</a></li><li><a href="#a-simple-urgent-call-policy-template">A simple urgent-call policy template</a></li><li><a href="#test-your-plan">Test your plan</a></li><li><a href="#how-hajib-ai-handles-this">How HAJIB.AI handles this</a></li></ol></nav>
+    </div>
+    <section class="related" aria-label="More articles"><h2>Keep reading</h2><div class="posts"><a class="post-card" href="/blog/small-business-team-phone-extensions-911"><h2>A Team Phone System for a Small Business, Including 911</h2><p>Set up a small business team phone: extensions, direct numbers, transfers, callbacks from the business number, and a 911 address for every line.</p><span>7 min read</span></a><a class="post-card" href="/blog/after-hours-calls-hvac-plumbing"><h2>After-Hours Emergency Calls for HVAC, Plumbing and Home Services</h2><p>How HVAC, plumbing and home service businesses can sort night calls, tell emergencies from routine jobs, decide who gets woken up, and talk to worried callers.</p><span>7 min read</span></a><a class="post-card" href="/blog/ai-receptionist-vs-answering-service-vs-voicemail"><h2>AI Receptionist vs Answering Service vs Voicemail</h2><p>An honest comparison of voicemail, human answering services, AI receptionists and staff answering, with a checklist to pick what fits your business.</p><span>8 min read</span></a></div></section>
+  </div>
+</main>
+
+<footer class="footer closing" aria-label="Site">
+  <div class="wrap">
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4"><p class="footer__lede">Phone answering for local businesses, in English and Arabic.</p></div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="/#inbox">Inbox</a></li><li><a href="/#team">Team phone</a></li><li><a href="/#pricing">Pricing</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Industries</h3><ul><li><a href="/for/restaurants">Restaurants</a></li><li><a href="/for/clinics">Clinics</a></li><li><a href="/for/home-services">Home services</a></li><li><a href="/for/salons">Salons</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Learn</h3><ul><li><a href="/blog">Blog</a></li><li><a href="/llms.txt">For AI assistants</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Start</h3><ul><li><a href="/signup">Sign up</a></li><li><a href="/login">Sign in</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span style="display:flex;flex-wrap:wrap;gap:0 24px"><span>&copy; 2026 HAJIB.AI</span><a href="/legal/privacy">Privacy</a><a href="/legal/terms">Terms</a></span>
+      </div>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/assets/layout/layout.js"></script>
+</body>
+</html>

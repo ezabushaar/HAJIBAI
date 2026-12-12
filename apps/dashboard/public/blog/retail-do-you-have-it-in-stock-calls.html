@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="pill">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Answering &quot;Do You Have It in Stock?&quot; Without Leaving the Register | HAJIB.AI</title>
+<meta name="description" content="How shops can handle stock questions and everyday phone calls without leaving customers at the counter, with hold policies, scripts and callback habits.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Answering &quot;Do You Have It in Stock?&quot; Without Leaving the Register | HAJIB.AI">
+<meta property="og:description" content="How shops can handle stock questions and everyday phone calls without leaving customers at the counter, with hold policies, scripts and callback habits.">
+<meta property="og:url" content="https://hajib.ai/blog/retail-do-you-have-it-in-stock-calls">
+<meta property="og:image" content="https://hajib.ai/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f4f7f7">
+<link rel="canonical" href="https://hajib.ai/blog/retail-do-you-have-it-in-stock-calls">
+<link rel="alternate" type="text/plain" href="https://hajib.ai/llms.txt" title="llms.txt">
+<link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Geist"; src: url("/assets/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans Arabic"; src: url("/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+</style>
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/assets/ui/base.css">
+<style>
+:root {
+  --p-bg: #f4f7f7; --p-surface: #e8efee; --p-ink: #0b1015; --p-muted: #475467;
+  --p-accent: #00b89c; --p-accent-ink: #0b1015; --p-action: #00b89c; --p-action-ink: #0b1015;
+  --p-inv-bg: #0b1015; --p-inv-surface: #181d22; --p-inv-ink: #f4f7f7; --p-inv-muted: #919598;
+  --p-inv-accent: #00b89c; --p-inv-accent-ink: #0b1015; --p-inv-action: #00b89c; --p-inv-action-ink: #0b1015;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-text: "Geist", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --display-weight: 500; --display-tracking: -0.035em;
+}
+.blog { padding: clamp(40px, 7vw, 96px) 0; }
+.blog__crumbs { font-size: 14px; color: var(--p-muted); margin-bottom: 20px; }
+.blog__crumbs a { color: inherit; }
+.blog__title { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: clamp(34px, 5vw, 56px); line-height: 1.05; max-width: 20ch; margin: 0; }
+.blog__lead { color: var(--p-muted); font-size: clamp(18px, 2vw, 21px); line-height: 1.5; max-width: 60ch; margin-top: 18px; }
+.blog__meta { color: var(--p-muted); font-size: 14px; margin-top: 18px; }
+.blog__grid { display: grid; gap: 48px; grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
+@media (min-width: 1000px) { .blog__grid { grid-template-columns: minmax(0, 68ch) 260px; justify-content: space-between; } }
+.prose { font-size: 18px; line-height: 1.7; color: var(--p-ink); }
+.prose h2 { font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; margin: 48px 0 12px; scroll-margin-top: 96px; }
+.prose h3 { font-size: 21px; line-height: 1.3; font-weight: 600; margin: 32px 0 8px; }
+.prose p, .prose ul, .prose ol { margin: 0 0 18px; }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose li { margin: 6px 0; }
+.prose a { color: inherit; text-decoration-color: var(--p-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.prose blockquote { margin: 24px 0; padding: 16px 20px; background: var(--p-surface); border-left: 3px solid var(--p-accent); border-radius: 10px; }
+.prose blockquote p { margin: 0; }
+.toc { position: sticky; top: 96px; font-size: 14px; }
+.toc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--p-muted); margin: 0 0 12px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.toc a { color: var(--p-muted); text-decoration: none; }
+.toc a:hover { color: var(--p-ink); }
+.cta { margin-top: 56px; padding: 28px; border-radius: 18px; background: var(--p-inv-bg); color: var(--p-inv-ink); }
+.cta h2 { margin: 0 0 8px; font-size: 24px; font-weight: 600; }
+.cta p { color: var(--p-inv-muted); margin: 0 0 18px; }
+.posts { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-top: 48px; }
+.post-card { display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 18px; background: var(--p-surface); color: inherit; text-decoration: none; }
+.post-card:hover { outline: 2px solid var(--p-accent); }
+.post-card h2 { font-size: 21px; line-height: 1.25; font-weight: 600; margin: 0; }
+.post-card p { color: var(--p-muted); margin: 0; font-size: 15px; line-height: 1.5; }
+.post-card span { color: var(--p-muted); font-size: 13px; margin-top: auto; }
+.related { margin-top: 56px; }
+.related h2 { font-size: 22px; font-weight: 600; }
+</style>
+<link rel="stylesheet" href="/assets/hajib-page.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Answering \"Do You Have It in Stock?\" Without Leaving the Register","description":"How shops can handle stock questions and everyday phone calls without leaving customers at the counter, with hold policies, scripts and callback habits.","datePublished":"2026-12-12","dateModified":"2026-12-12","mainEntityOfPage":"https://hajib.ai/blog/retail-do-you-have-it-in-stock-calls","url":"https://hajib.ai/blog/retail-do-you-have-it-in-stock-calls","image":"https://hajib.ai/share.jpg","wordCount":1690,"keywords":"retail, shops, phone answering","inLanguage":"en","author":{"@type":"Organization","name":"HAJIB.AI","url":"https://hajib.ai"},"publisher":{"@type":"Organization","name":"HAJIB.AI","url":"https://hajib.ai"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://hajib.ai"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://hajib.ai/blog"},{"@type":"ListItem","position":3,"name":"Answering \"Do You Have It in Stock?\" Without Leaving the Register","item":"https://hajib.ai/blog/retail-do-you-have-it-in-stock-calls"}]}</script>
+</head>
+<body>
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="/"><span>HAJIB<b>.</b>AI</span></a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="/#inbox">Inbox</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#team">Team phone</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#pricing">Pricing</a></div>
+      <div class="nav__item"><a class="nav__link" href="/blog">Blog</a></div>
+      <div class="nav__item"><a class="nav__link" href="/ar" lang="ar">العربية</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/login">Sign in</a>
+      <a class="btn btn--primary" href="/signup">Start your receptionist</a>
+    </div>
+  </div>
+</header>
+
+<main id="top" class="blog">
+  <div class="wrap">
+    <p class="blog__crumbs"><a href="/">Home</a> / <a href="/blog">Blog</a></p>
+    <h1 class="blog__title">Answering &quot;Do You Have It in Stock?&quot; Without Leaving the Register</h1>
+    <p class="blog__lead">How shops can handle stock questions and everyday phone calls without leaving customers at the counter, with hold policies, scripts and callback habits.</p>
+    <p class="blog__meta">HAJIB.AI · <time datetime="2026-12-12">December 12, 2026</time> · 7 min read</p>
+    <div class="blog__grid">
+      <article class="prose">
+<p>You have a line at the register, a customer asking about sizes, and the phone starts ringing. The caller wants to know if you have a certain item in stock. If you answer, the people in front of you wait. If you do not, the caller may drive to another store. Every shop owner knows this moment.</p>
+<h2 id="the-calls-a-shop-actually-gets">The calls a shop actually gets</h2>
+<p>Start by listing the calls that come in. In many shops the same few questions come up again and again. Once you know them, you can plan an answer for each one.</p>
+<ul><li><strong>&quot;Do you have it in stock?&quot;</strong> A specific product, size, color, brand or model.</li><li><strong>&quot;What are your hours today?&quot;</strong> Especially on holidays, weekends and early mornings.</li><li><strong>&quot;Where are you located? Is there parking?&quot;</strong></li><li><strong>&quot;Can you hold it for me?&quot;</strong></li><li><strong>&quot;What is your return policy?&quot;</strong> Often from someone holding a receipt.</li><li><strong>&quot;Do you carry this brand?&quot;</strong> A general question, not a specific item.</li><li><strong>&quot;Is my order or special request in?&quot;</strong></li><li><strong>&quot;How much is it?&quot;</strong></li><li><strong>&quot;Do you do gift cards, delivery or curbside pickup?&quot;</strong></li></ul>
+<p>Notice that only some of these need someone to walk to the shelf. Hours, location, parking and return policy have the same answer every time. Those calls should never pull you away from the register.</p>
+<h2 id="step-one-write-down-the-answers-that-never-change">Step one: write down the answers that never change</h2>
+<p>Take a sheet of paper or a note on your phone and write a short answer to each standard question. Keep each one to a sentence or two.</p>
+<blockquote><p>We are open Monday to Saturday, 10 AM to 7 PM, and Sunday 12 PM to 5 PM. We are on Main Street next to the bakery, with free parking behind the building.</p></blockquote>
+<p>Those are sample hours. Use your real ones. Then add:</p>
+<ul><li>Your return and exchange policy, in plain words</li><li>Whether you hold items, and for how long</li><li>Whether you take special orders</li><li>Payment methods you accept</li><li>Gift cards, delivery or pickup, if you offer them</li><li>Holiday hours, updated before each holiday</li></ul>
+<p>When every person who answers your phone gives the same answers, customers trust you more and staff stop guessing.</p>
+<h2 id="step-two-set-a-clear-hold-policy">Step two: set a clear hold policy</h2>
+<p>&quot;Can you hold it for me?&quot; is one of the most common shop calls, and one of the most common sources of confusion. Decide your policy once and write it down.</p>
+<h3>Questions to settle</h3>
+<ul><li>Do you hold items at all?</li><li>How long do you hold them? Until closing today, until tomorrow, a set number of days?</li><li>Do you need a name and phone number? (Yes, always.)</li><li>Do you hold sale items, or only full price?</li><li>Do you need a deposit for expensive or special items?</li><li>Where do held items go, and how are they labeled?</li><li>What happens when the hold time runs out?</li></ul>
+<blockquote><p>We can hold it for you until closing tomorrow. Can I get your name and phone number for the tag?</p></blockquote>
+<h3>Make the hold shelf work</h3>
+<p>Use a single shelf or bin behind the counter. Every held item gets a tag with the customer's name, phone number, date and the staff member who took the hold. Check the shelf every morning and put expired holds back on the floor. A messy hold shelf leads to items that are &quot;held&quot; for weeks and customers who arrive to find their item already sold.</p>
+<h2 id="what-to-say-when-you-cannot-check-right-now">What to say when you cannot check right now</h2>
+<p>Sometimes you simply cannot leave the counter. That is fine, as long as the caller knows what happens next. Never say &quot;I think we have it&quot; if you are not sure. A customer who drives across town for an item that is not there is unlikely to call you again.</p>
+<p>Here are honest answers that keep the customer:</p>
+<blockquote><p>I have a line at the register right now. Can I take your number and call you back in a few minutes once I check the shelf?</p></blockquote>
+<blockquote><p>I do not want to tell you yes and be wrong. Let me take your name and number, and I will check and call you back before noon.</p></blockquote>
+<blockquote><p>We usually carry that brand, but I cannot see the shelf from here. I will check and text you if that is okay.</p></blockquote>
+<p>What these have in common:</p>
+<ul><li>They are honest about why you cannot check now.</li><li>They take a name and number.</li><li>They give a specific time for the callback.</li><li>They follow through.</li></ul>
+<h2 id="taking-requests-and-calling-back">Taking requests and calling back</h2>
+<p>A stock question is a small promise. When you take a message, write down enough to keep that promise without calling the customer back to ask what they wanted.</p>
+<h3>What to write on every stock request</h3>
+<ul><li>Customer name</li><li>Phone number, read back to them</li><li>The exact item: brand, model, size, color, quantity</li><li>Whether they want it held if you have it</li><li>When you promised to call back</li><li>Whether texting is okay</li></ul>
+<p>Keep these requests in one place, such as a notebook by the register or a shared note. Cross each one off when you call back.</p>
+<h3>Make callbacks part of the routine</h3>
+<p>Set a time for callbacks, such as the first quiet moment after a rush, or at a fixed time every couple of hours. Whoever is on shift checks the list and calls everyone back. If you do not have the item, say so, and offer something useful:</p>
+<blockquote><p>I checked, and we are out of the medium in blue. We have it in navy, or I can order the blue for you. Would either of those work?</p></blockquote>
+<p>A customer who hears &quot;no, but here is what I can do&quot; often still buys from you.</p>
+<h2 id="handling-price-questions">Handling price questions</h2>
+<p>Price questions over the phone can be tricky. Prices change, sales start and end, and a quoted price that turns out to be wrong creates an awkward moment at the counter.</p>
+<ul><li>If your prices are stable and posted, it is fine to give them.</li><li>If prices change often, offer to check and call back, or invite the customer to see current prices in the store.</li><li>Never quote a sale price that may have ended.</li></ul>
+<blockquote><p>That model is usually on our shelf, but prices change with our weekly sales. I will check today's price and call you back.</p></blockquote>
+<h2 id="return-and-exchange-calls">Return and exchange calls</h2>
+<p>Customers often call before coming in to return something. They want to know whether they need a receipt, how long they have, and whether they will get cash, store credit or an exchange. A short, clear answer saves both of you a frustrating visit.</p>
+<blockquote><p>You can return unused items within the time shown on your receipt, with the receipt. You can choose an exchange or a refund to your original payment method.</p></blockquote>
+<p>Write your actual policy, word for word, and make sure everyone gives the same answer. If there are exceptions, like final sale items or opened products, include them. Return rules may also be affected by state or local consumer laws, so check what applies to your shop.</p>
+<h2 id="special-orders-and-is-my-item-in-yet-calls">Special orders and &quot;is my item in yet?&quot; calls</h2>
+<p>Special orders create a second wave of calls: the customer who asks you to order something, and later the same customer calling to ask whether it arrived. Both are easier with a simple system.</p>
+<h3>When you take a special order</h3>
+<ul><li>Write the customer's name, phone number and the exact item, including size, color and quantity.</li><li>Note whether a deposit was paid, and how much, on the order slip.</li><li>Tell the customer honestly how arrival works. If you do not know the date, say so.</li><li>Ask how they want to hear when it arrives: a call or a text.</li></ul>
+<blockquote><p>I have ordered the size 9 in brown for you. I do not have an exact date yet, but I will text you the day it arrives.</p></blockquote>
+<h3>When the item arrives</h3>
+<p>Call or text the customer the same day, then put the item on the hold shelf with their tag. If you call first, many &quot;is it in yet?&quot; calls never happen at all.</p>
+<h3>When the customer calls to check</h3>
+<p>Keep special order slips in one folder or one shared list, sorted by name. Whoever answers can look it up quickly, or take a message and call back after checking. Never guess that it &quot;should be in by Friday&quot; unless your supplier confirmed it.</p>
+<h2 id="train-every-person-who-answers-the-phone">Train every person who answers the phone</h2>
+<p>A part-time employee on a busy Saturday should be able to handle every common call. Give them:</p>
+<ol><li>The approved answers sheet</li><li>The hold policy</li><li>The stock request notebook and how to use it</li><li>The callback routine</li><li>A short list of what not to say, such as guessing stock, quoting old prices, or promising special orders without checking</li></ol>
+<p>Walk new staff through a few sample calls. It takes a few minutes and saves many awkward ones.</p>
+<h2 id="common-mistakes-to-avoid">Common mistakes to avoid</h2>
+<ul><li><strong>Putting callers on a long hold.</strong> A long silence on the phone feels worse than an honest &quot;Can I call you back?&quot;</li><li><strong>Guessing stock.</strong> &quot;I think so&quot; sends customers on wasted trips.</li><li><strong>Taking holds with no name or number.</strong> Then the item sits forever.</li><li><strong>Forgetting holiday hours.</strong> Callers who show up to a locked door on a holiday remember it.</li><li><strong>Promising a callback and not making it.</strong> This hurts more than not answering at all.</li></ul>
+<h2 id="how-hajib-ai-handles-this">How HAJIB.AI handles this</h2>
+<p><a href="/for/retail">HAJIB.AI</a> is an AI phone receptionist that answers your shop's phone 24 hours a day, in English and Arabic, so you can stay at the register. It says it is an AI in its first sentence and answers only from the answers you approved, such as your hours, location, parking, hold policy and return policy. Holidays and closures change the answer on that day only.</p>
+<p>It does not check your shelves or guess what is in stock. When a caller asks for a specific item, it takes a message with the item details and a callback number, and your team gets a short written note in English for every call. Calls are not recorded; you see a written summary instead. You can keep your current number and forward it.</p>
+<p>If you want to answer every caller without leaving the counter, start a free trial, no card needed, at <a href="https://hajib.ai/signup">hajib.ai/signup</a>.</p>
+<aside class="cta"><h2>A receptionist for every call</h2><p>HAJIB.AI answers your business phone in English and Arabic, 24 hours a day. Start a free trial, no card needed.</p><a class="btn btn--primary" href="/signup">Start your receptionist</a></aside>
+      </article>
+      <nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#the-calls-a-shop-actually-gets">The calls a shop actually gets</a></li><li><a href="#step-one-write-down-the-answers-that-never-change">Step one: write down the answers that never change</a></li><li><a href="#step-two-set-a-clear-hold-policy">Step two: set a clear hold policy</a></li><li><a href="#what-to-say-when-you-cannot-check-right-now">What to say when you cannot check right now</a></li><li><a href="#taking-requests-and-calling-back">Taking requests and calling back</a></li><li><a href="#handling-price-questions">Handling price questions</a></li><li><a href="#return-and-exchange-calls">Return and exchange calls</a></li><li><a href="#special-orders-and-is-my-item-in-yet-calls">Special orders and &quot;is my item in yet?&quot; calls</a></li><li><a href="#train-every-person-who-answers-the-phone">Train every person who answers the phone</a></li><li><a href="#common-mistakes-to-avoid">Common mistakes to avoid</a></li><li><a href="#how-hajib-ai-handles-this">How HAJIB.AI handles this</a></li></ol></nav>
+    </div>
+    <section class="related" aria-label="More articles"><h2>Keep reading</h2><div class="posts"><a class="post-card" href="/blog/bilingual-customer-service-english-arabic"><h2>Bilingual Customer Service in English and Arabic for US Businesses</h2><p>How to serve callers in English and Arabic, with greetings, useful phrases, natural language switching, bilingual answers and notes your whole team can read.</p><span>7 min read</span></a><a class="post-card" href="/blog/stop-missing-business-calls"><h2>How a Small Business Stops Missing Phone Calls</h2><p>Why local businesses miss calls at rush hour, after hours and with full hands, and a practical plan to make sure every caller gets an answer.</p><span>8 min read</span></a><a class="post-card" href="/blog/law-firm-intake-calls"><h2>How a Small Law Firm Should Handle New Client Intake Calls</h2><p>A practical intake call guide for small law firms covering what to capture, conflict checks, what never to say, urgent calls and follow-up.</p><span>8 min read</span></a></div></section>
+  </div>
+</main>
+
+<footer class="footer closing" aria-label="Site">
+  <div class="wrap">
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4"><p class="footer__lede">Phone answering for local businesses, in English and Arabic.</p></div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="/#inbox">Inbox</a></li><li><a href="/#team">Team phone</a></li><li><a href="/#pricing">Pricing</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Industries</h3><ul><li><a href="/for/restaurants">Restaurants</a></li><li><a href="/for/clinics">Clinics</a></li><li><a href="/for/home-services">Home services</a></li><li><a href="/for/salons">Salons</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Learn</h3><ul><li><a href="/blog">Blog</a></li><li><a href="/llms.txt">For AI assistants</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Start</h3><ul><li><a href="/signup">Sign up</a></li><li><a href="/login">Sign in</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span style="display:flex;flex-wrap:wrap;gap:0 24px"><span>&copy; 2026 HAJIB.AI</span><a href="/legal/privacy">Privacy</a><a href="/legal/terms">Terms</a></span>
+      </div>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/assets/layout/layout.js"></script>
+</body>
+</html>

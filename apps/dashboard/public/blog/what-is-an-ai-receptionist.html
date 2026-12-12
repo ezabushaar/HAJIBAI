@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="pill">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What Is an AI Phone Receptionist and How Does It Work? | HAJIB.AI</title>
+<meta name="description" content="A plain-language guide to AI phone receptionists: what happens on a call, what one should and should not do, and the questions to ask before you choose.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="What Is an AI Phone Receptionist and How Does It Work? | HAJIB.AI">
+<meta property="og:description" content="A plain-language guide to AI phone receptionists: what happens on a call, what one should and should not do, and the questions to ask before you choose.">
+<meta property="og:url" content="https://hajib.ai/blog/what-is-an-ai-receptionist">
+<meta property="og:image" content="https://hajib.ai/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f4f7f7">
+<link rel="canonical" href="https://hajib.ai/blog/what-is-an-ai-receptionist">
+<link rel="alternate" type="text/plain" href="https://hajib.ai/llms.txt" title="llms.txt">
+<link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Geist"; src: url("/assets/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans Arabic"; src: url("/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+</style>
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/assets/ui/base.css">
+<style>
+:root {
+  --p-bg: #f4f7f7; --p-surface: #e8efee; --p-ink: #0b1015; --p-muted: #475467;
+  --p-accent: #00b89c; --p-accent-ink: #0b1015; --p-action: #00b89c; --p-action-ink: #0b1015;
+  --p-inv-bg: #0b1015; --p-inv-surface: #181d22; --p-inv-ink: #f4f7f7; --p-inv-muted: #919598;
+  --p-inv-accent: #00b89c; --p-inv-accent-ink: #0b1015; --p-inv-action: #00b89c; --p-inv-action-ink: #0b1015;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-text: "Geist", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --display-weight: 500; --display-tracking: -0.035em;
+}
+.blog { padding: clamp(40px, 7vw, 96px) 0; }
+.blog__crumbs { font-size: 14px; color: var(--p-muted); margin-bottom: 20px; }
+.blog__crumbs a { color: inherit; }
+.blog__title { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: clamp(34px, 5vw, 56px); line-height: 1.05; max-width: 20ch; margin: 0; }
+.blog__lead { color: var(--p-muted); font-size: clamp(18px, 2vw, 21px); line-height: 1.5; max-width: 60ch; margin-top: 18px; }
+.blog__meta { color: var(--p-muted); font-size: 14px; margin-top: 18px; }
+.blog__grid { display: grid; gap: 48px; grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
+@media (min-width: 1000px) { .blog__grid { grid-template-columns: minmax(0, 68ch) 260px; justify-content: space-between; } }
+.prose { font-size: 18px; line-height: 1.7; color: var(--p-ink); }
+.prose h2 { font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; margin: 48px 0 12px; scroll-margin-top: 96px; }
+.prose h3 { font-size: 21px; line-height: 1.3; font-weight: 600; margin: 32px 0 8px; }
+.prose p, .prose ul, .prose ol { margin: 0 0 18px; }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose li { margin: 6px 0; }
+.prose a { color: inherit; text-decoration-color: var(--p-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.prose blockquote { margin: 24px 0; padding: 16px 20px; background: var(--p-surface); border-left: 3px solid var(--p-accent); border-radius: 10px; }
+.prose blockquote p { margin: 0; }
+.toc { position: sticky; top: 96px; font-size: 14px; }
+.toc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--p-muted); margin: 0 0 12px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.toc a { color: var(--p-muted); text-decoration: none; }
+.toc a:hover { color: var(--p-ink); }
+.cta { margin-top: 56px; padding: 28px; border-radius: 18px; background: var(--p-inv-bg); color: var(--p-inv-ink); }
+.cta h2 { margin: 0 0 8px; font-size: 24px; font-weight: 600; }
+.cta p { color: var(--p-inv-muted); margin: 0 0 18px; }
+.posts { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-top: 48px; }
+.post-card { display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 18px; background: var(--p-surface); color: inherit; text-decoration: none; }
+.post-card:hover { outline: 2px solid var(--p-accent); }
+.post-card h2 { font-size: 21px; line-height: 1.25; font-weight: 600; margin: 0; }
+.post-card p { color: var(--p-muted); margin: 0; font-size: 15px; line-height: 1.5; }
+.post-card span { color: var(--p-muted); font-size: 13px; margin-top: auto; }
+.related { margin-top: 56px; }
+.related h2 { font-size: 22px; font-weight: 600; }
+</style>
+<link rel="stylesheet" href="/assets/hajib-page.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"What Is an AI Phone Receptionist and How Does It Work?","description":"A plain-language guide to AI phone receptionists: what happens on a call, what one should and should not do, and the questions to ask before you choose.","datePublished":"2026-12-12","dateModified":"2026-12-12","mainEntityOfPage":"https://hajib.ai/blog/what-is-an-ai-receptionist","url":"https://hajib.ai/blog/what-is-an-ai-receptionist","image":"https://hajib.ai/share.jpg","wordCount":1709,"keywords":"AI receptionist, phone answering, guides","inLanguage":"en","author":{"@type":"Organization","name":"HAJIB.AI","url":"https://hajib.ai"},"publisher":{"@type":"Organization","name":"HAJIB.AI","url":"https://hajib.ai"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://hajib.ai"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://hajib.ai/blog"},{"@type":"ListItem","position":3,"name":"What Is an AI Phone Receptionist and How Does It Work?","item":"https://hajib.ai/blog/what-is-an-ai-receptionist"}]}</script>
+</head>
+<body>
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="/"><span>HAJIB<b>.</b>AI</span></a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="/#inbox">Inbox</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#team">Team phone</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#pricing">Pricing</a></div>
+      <div class="nav__item"><a class="nav__link" href="/blog">Blog</a></div>
+      <div class="nav__item"><a class="nav__link" href="/ar" lang="ar">العربية</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/login">Sign in</a>
+      <a class="btn btn--primary" href="/signup">Start your receptionist</a>
+    </div>
+  </div>
+</header>
+
+<main id="top" class="blog">
+  <div class="wrap">
+    <p class="blog__crumbs"><a href="/">Home</a> / <a href="/blog">Blog</a></p>
+    <h1 class="blog__title">What Is an AI Phone Receptionist and How Does It Work?</h1>
+    <p class="blog__lead">A plain-language guide to AI phone receptionists: what happens on a call, what one should and should not do, and the questions to ask before you choose.</p>
+    <p class="blog__meta">HAJIB.AI · <time datetime="2026-12-12">December 12, 2026</time> · 7 min read</p>
+    <div class="blog__grid">
+      <article class="prose">
+<p>You keep hearing about AI phone receptionists, and you are not sure what they actually do. Is it a robot that frustrates your customers, or something that could take real work off your plate? This guide explains, in plain language, what happens when a caller reaches one, what a good one should and should not do, and what to ask before you trust one with your phone.</p>
+<h2 id="the-short-version">The short version</h2>
+<p>An AI phone receptionist is software that answers your business phone, talks with the caller in a natural voice, and handles the call the way you set it up. It can answer common questions, take messages, and alert your team when something is urgent.</p>
+<p>It is not a person, and a good one does not pretend to be. It is closer to a very patient front desk assistant who only knows what you taught it, never gets tired, and never puts a caller on hold because another line is ringing.</p>
+<h2 id="what-happens-on-a-call-step-by-step">What happens on a call, step by step</h2>
+<p>Here is what a typical call looks like from the caller's side, and what is happening behind the scenes.</p>
+<h3>1. The phone rings and the receptionist answers</h3>
+<p>The call comes in to your business number. If you set it up that way, it can be forwarded from your current number to the receptionist. The receptionist picks up right away, whether it is noon on a Tuesday or two in the morning on a holiday.</p>
+<h3>2. It greets the caller and says it is an AI</h3>
+<p>A trustworthy receptionist tells the caller right away that it is an AI. This matters. Callers who find out later that they were talking to software often feel tricked, even if the call went well. Being upfront sets the right expectations.</p>
+<blockquote><p>Hi, thanks for calling Riverside Plumbing. I'm the AI assistant for the team. How can I help you today?</p></blockquote>
+<h3>3. It listens and works out what the caller needs</h3>
+<p>The receptionist turns the caller's speech into text and figures out what they are asking. &quot;Are you open Sunday?&quot; is a question about hours. &quot;My water heater is leaking&quot; is a service request, possibly urgent. &quot;Can I speak to Ahmed?&quot; is a request for a specific person.</p>
+<h3>4. It answers from approved information</h3>
+<p>This is the most important part. A good AI receptionist answers only from the information you gave it and approved: your hours, address, services, policies and common answers. If you wrote &quot;We are open Monday to Saturday, 9 AM to 6 PM,&quot; that is what it says.</p>
+<p>It should never make things up. If a caller asks about a price, a policy or a service you never covered, the right move is to say so and take a message, not to invent a plausible answer.</p>
+<h3>5. It takes a message when it cannot help</h3>
+<p>For anything outside its approved answers, the receptionist collects the details your team needs to call back: name, callback number, what the call is about, and how urgent it is. Then it sends that message to your team.</p>
+<h3>6. It flags urgent calls</h3>
+<p>You decide what counts as urgent. For a plumber, it may be an active leak. For an auto shop, a car broken down on the road. For a property manager, no heat in winter. When a call matches, the receptionist alerts the right person quickly instead of waiting for someone to check messages.</p>
+<h3>7. It hands off or wraps up</h3>
+<p>Some systems can transfer a caller to a person, and some send the details to a person who calls back. Either way, the call should end with the caller knowing what happens next: &quot;I've passed this to the team, and someone will call you back.&quot;</p>
+<h2 id="what-an-ai-receptionist-is-good-at">What an AI receptionist is good at</h2>
+<ul><li><strong>Answering every call.</strong> No busy signals, no ringing out, no voicemail during the rush.</li><li><strong>Repeating the same answer perfectly.</strong> Hours, directions, parking, what to bring to an appointment. It does not get bored on the hundredth call.</li><li><strong>After-hours coverage.</strong> Evenings, weekends and holidays, when you cannot pay staff to sit by the phone.</li><li><strong>Taking complete messages.</strong> It can be set up to ask for every detail you need, every time.</li><li><strong>Speaking more than one language.</strong> Some receptionists can talk with callers in more than one language, which helps if many of your customers prefer Arabic, for example.</li></ul>
+<h2 id="what-it-should-not-do">What it should not do</h2>
+<p>Knowing the limits is just as important as knowing the strengths. A good AI receptionist should not:</p>
+<ul><li><strong>Pretend to be a human.</strong> It should say it is an AI.</li><li><strong>Guess.</strong> If the answer is not in what you approved, it should take a message.</li><li><strong>Give professional advice.</strong> It should not give medical, legal or financial advice. A clinic's receptionist can share office hours and how to book, but not tell a patient whether a symptom is serious. A law firm's receptionist can take intake details, but not tell a caller whether they have a case.</li><li><strong>Replace emergency services.</strong> For a true emergency, callers need to contact emergency services. What your receptionist says about emergencies should follow the rules for your profession and state, so check with the right authority or your own adviser.</li><li><strong>Make promises you did not approve.</strong> No discounts, refunds, delivery times or appointment guarantees unless you wrote them as approved answers.</li></ul>
+<h2 id="where-people-get-nervous-and-what-to-check">Where people get nervous, and what to check</h2>
+<p>Owners usually worry about the same few things. Here is how to think about each.</p>
+<h3>&quot;My customers will hate talking to a robot.&quot;</h3>
+<p>Some callers will always prefer a person, and that is fine. What frustrates most callers is not the AI itself but a bad experience: endless menus, being misunderstood, or not getting an answer. A receptionist that answers quickly, speaks naturally and either answers or takes a clear message is usually better than ringing out or a full voicemail box. Test it yourself by calling as a customer would.</p>
+<h3>&quot;What if it says something wrong?&quot;</h3>
+<p>This is why approved answers matter. If the receptionist can only say what you wrote, the risk comes down to whether your answers are correct and current. Ask any provider how the system behaves when a question is not covered.</p>
+<h3>&quot;Is it recording my calls?&quot;</h3>
+<p>It depends on the system. Some record calls; some do not. Recording laws differ by state, so if a system records, check what consent rules apply to you. Ask the provider directly what they store and who can see it.</p>
+<h3>&quot;Will it handle private information properly?&quot;</h3>
+<p>If you work in health care, law or another field with privacy rules, ask the provider how it handles caller information and check with your own adviser about your obligations. Rules vary by profession and state.</p>
+<h2 id="questions-to-ask-before-you-choose-one">Questions to ask before you choose one</h2>
+<p>Use this list when you compare options. Write the answers down.</p>
+<ol><li>Does it tell callers it is an AI?</li><li>Does it answer only from information I approve, or can it make up answers?</li><li>What happens when a caller asks something I have not covered?</li><li>How do I add, change or remove answers, and how quickly do changes apply?</li><li>Can it change what it says on holidays and closure days?</li><li>How does it decide a call is urgent, and how does it alert my team?</li><li>Can it transfer calls or only take messages?</li><li>What languages can callers use?</li><li>Does it record calls? What does it store, and who can see it?</li><li>Can I keep my current phone number?</li><li>What do I see after each call: a recording, a transcript, a summary?</li><li>What happens if I go over my plan's limits?</li><li>Is there a free trial, and do I need a card to start it?</li><li>How do I cancel?</li></ol>
+<p>If a provider cannot give you a clear answer to any of these, treat that as an answer.</p>
+<h2 id="how-to-set-one-up-well">How to set one up well</h2>
+<p>Whatever system you pick, the setup work is similar, and it is mostly about your content, not the technology.</p>
+<ol><li><strong>List the questions callers ask.</strong> Look at your call log, ask your front desk, and write down the top questions.</li><li><strong>Write short spoken answers.</strong> One to three sentences each, the way you would say it on the phone.</li><li><strong>Decide what is urgent.</strong> Write a clear rule for each kind of urgent call and who should get it.</li><li><strong>Decide what always becomes a message.</strong> Pricing that varies, complaints, anything needing judgment.</li><li><strong>Test it.</strong> Call it yourself, ask a friend to call, try odd questions, speak fast, speak in another language.</li><li><strong>Review the first week of calls.</strong> Read what callers asked and add answers for the gaps.</li><li><strong>Keep it current.</strong> Update hours, specials and policies when they change.</li></ol>
+<h2 id="is-it-right-for-your-business">Is it right for your business?</h2>
+<p>An AI receptionist tends to fit well if:</p>
+<ul><li>Many of your calls are the same handful of questions.</li><li>You miss calls during busy periods or after hours.</li><li>You or your team are often hands-on and cannot pick up.</li><li>Your callers speak more than one language.</li></ul>
+<p>It may be a weaker fit if most of your calls need deep, case-by-case judgment, or your customers strongly expect a person on every call. Even then, many businesses use it just for after hours and overflow.</p>
+<h2 id="how-hajib-ai-handles-this">How HAJIB.AI handles this</h2>
+<p>HAJIB.AI is an AI phone receptionist for local businesses. It says it is an AI in its first sentence on every call and answers only from answers you approved. When it has no approved answer, it takes a message with a callback number instead of guessing. Callers can speak English or Arabic and switch by speaking the other language, and your team reads every note in English.</p>
+<p>Urgent calls are flagged and sent to the right person by text. Business hours, holidays and closures change the answer on that day only. Calls are not recorded; you see a written summary of each call. Nothing reaches a caller until you approve the receptionist, and you can keep your current number and forward it. You can see how this works for patient calls on our <a href="/for/clinics">clinics page</a> or for new client calls on the <a href="/for/law-firms">law firms page</a>.</p>
+<p>Want to hear it for yourself? Start a free trial, no card needed, at <a href="https://hajib.ai/signup">hajib.ai/signup</a>.</p>
+<aside class="cta"><h2>A receptionist for every call</h2><p>HAJIB.AI answers your business phone in English and Arabic, 24 hours a day. Start a free trial, no card needed.</p><a class="btn btn--primary" href="/signup">Start your receptionist</a></aside>
+      </article>
+      <nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#the-short-version">The short version</a></li><li><a href="#what-happens-on-a-call-step-by-step">What happens on a call, step by step</a></li><li><a href="#what-an-ai-receptionist-is-good-at">What an AI receptionist is good at</a></li><li><a href="#what-it-should-not-do">What it should not do</a></li><li><a href="#where-people-get-nervous-and-what-to-check">Where people get nervous, and what to check</a></li><li><a href="#questions-to-ask-before-you-choose-one">Questions to ask before you choose one</a></li><li><a href="#how-to-set-one-up-well">How to set one up well</a></li><li><a href="#is-it-right-for-your-business">Is it right for your business?</a></li><li><a href="#how-hajib-ai-handles-this">How HAJIB.AI handles this</a></li></ol></nav>
+    </div>
+    <section class="related" aria-label="More articles"><h2>Keep reading</h2><div class="posts"><a class="post-card" href="/blog/ai-receptionist-vs-answering-service-vs-voicemail"><h2>AI Receptionist vs Answering Service vs Voicemail</h2><p>An honest comparison of voicemail, human answering services, AI receptionists and staff answering, with a checklist to pick what fits your business.</p><span>8 min read</span></a><a class="post-card" href="/blog/retail-do-you-have-it-in-stock-calls"><h2>Answering &quot;Do You Have It in Stock?&quot; Without Leaving the Register</h2><p>How shops can handle stock questions and everyday phone calls without leaving customers at the counter, with hold policies, scripts and callback habits.</p><span>7 min read</span></a><a class="post-card" href="/blog/bilingual-customer-service-english-arabic"><h2>Bilingual Customer Service in English and Arabic for US Businesses</h2><p>How to serve callers in English and Arabic, with greetings, useful phrases, natural language switching, bilingual answers and notes your whole team can read.</p><span>7 min read</span></a></div></section>
+  </div>
+</main>
+
+<footer class="footer closing" aria-label="Site">
+  <div class="wrap">
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4"><p class="footer__lede">Phone answering for local businesses, in English and Arabic.</p></div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="/#inbox">Inbox</a></li><li><a href="/#team">Team phone</a></li><li><a href="/#pricing">Pricing</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Industries</h3><ul><li><a href="/for/restaurants">Restaurants</a></li><li><a href="/for/clinics">Clinics</a></li><li><a href="/for/home-services">Home services</a></li><li><a href="/for/salons">Salons</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Learn</h3><ul><li><a href="/blog">Blog</a></li><li><a href="/llms.txt">For AI assistants</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Start</h3><ul><li><a href="/signup">Sign up</a></li><li><a href="/login">Sign in</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span style="display:flex;flex-wrap:wrap;gap:0 24px"><span>&copy; 2026 HAJIB.AI</span><a href="/legal/privacy">Privacy</a><a href="/legal/terms">Terms</a></span>
+      </div>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/assets/layout/layout.js"></script>
+</body>
+</html>

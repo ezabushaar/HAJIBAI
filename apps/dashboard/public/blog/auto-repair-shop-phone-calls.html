@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="pill">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Auto Repair Shop Phone Calls: A Workflow for a Busy Bay | HAJIB.AI</title>
+<meta name="description" content="How auto repair shops can handle estimate questions, &quot;is my car ready&quot; calls, towing and breakdowns, and what to capture and never promise over the phone.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Auto Repair Shop Phone Calls: A Workflow for a Busy Bay | HAJIB.AI">
+<meta property="og:description" content="How auto repair shops can handle estimate questions, &quot;is my car ready&quot; calls, towing and breakdowns, and what to capture and never promise over the phone.">
+<meta property="og:url" content="https://hajib.ai/blog/auto-repair-shop-phone-calls">
+<meta property="og:image" content="https://hajib.ai/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f4f7f7">
+<link rel="canonical" href="https://hajib.ai/blog/auto-repair-shop-phone-calls">
+<link rel="alternate" type="text/plain" href="https://hajib.ai/llms.txt" title="llms.txt">
+<link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Geist"; src: url("/assets/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans Arabic"; src: url("/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+</style>
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/assets/ui/base.css">
+<style>
+:root {
+  --p-bg: #f4f7f7; --p-surface: #e8efee; --p-ink: #0b1015; --p-muted: #475467;
+  --p-accent: #00b89c; --p-accent-ink: #0b1015; --p-action: #00b89c; --p-action-ink: #0b1015;
+  --p-inv-bg: #0b1015; --p-inv-surface: #181d22; --p-inv-ink: #f4f7f7; --p-inv-muted: #919598;
+  --p-inv-accent: #00b89c; --p-inv-accent-ink: #0b1015; --p-inv-action: #00b89c; --p-inv-action-ink: #0b1015;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-text: "Geist", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --display-weight: 500; --display-tracking: -0.035em;
+}
+.blog { padding: clamp(40px, 7vw, 96px) 0; }
+.blog__crumbs { font-size: 14px; color: var(--p-muted); margin-bottom: 20px; }
+.blog__crumbs a { color: inherit; }
+.blog__title { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: clamp(34px, 5vw, 56px); line-height: 1.05; max-width: 20ch; margin: 0; }
+.blog__lead { color: var(--p-muted); font-size: clamp(18px, 2vw, 21px); line-height: 1.5; max-width: 60ch; margin-top: 18px; }
+.blog__meta { color: var(--p-muted); font-size: 14px; margin-top: 18px; }
+.blog__grid { display: grid; gap: 48px; grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
+@media (min-width: 1000px) { .blog__grid { grid-template-columns: minmax(0, 68ch) 260px; justify-content: space-between; } }
+.prose { font-size: 18px; line-height: 1.7; color: var(--p-ink); }
+.prose h2 { font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; margin: 48px 0 12px; scroll-margin-top: 96px; }
+.prose h3 { font-size: 21px; line-height: 1.3; font-weight: 600; margin: 32px 0 8px; }
+.prose p, .prose ul, .prose ol { margin: 0 0 18px; }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose li { margin: 6px 0; }
+.prose a { color: inherit; text-decoration-color: var(--p-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.prose blockquote { margin: 24px 0; padding: 16px 20px; background: var(--p-surface); border-left: 3px solid var(--p-accent); border-radius: 10px; }
+.prose blockquote p { margin: 0; }
+.toc { position: sticky; top: 96px; font-size: 14px; }
+.toc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--p-muted); margin: 0 0 12px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.toc a { color: var(--p-muted); text-decoration: none; }
+.toc a:hover { color: var(--p-ink); }
+.cta { margin-top: 56px; padding: 28px; border-radius: 18px; background: var(--p-inv-bg); color: var(--p-inv-ink); }
+.cta h2 { margin: 0 0 8px; font-size: 24px; font-weight: 600; }
+.cta p { color: var(--p-inv-muted); margin: 0 0 18px; }
+.posts { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-top: 48px; }
+.post-card { display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 18px; background: var(--p-surface); color: inherit; text-decoration: none; }
+.post-card:hover { outline: 2px solid var(--p-accent); }
+.post-card h2 { font-size: 21px; line-height: 1.25; font-weight: 600; margin: 0; }
+.post-card p { color: var(--p-muted); margin: 0; font-size: 15px; line-height: 1.5; }
+.post-card span { color: var(--p-muted); font-size: 13px; margin-top: auto; }
+.related { margin-top: 56px; }
+.related h2 { font-size: 22px; font-weight: 600; }
+</style>
+<link rel="stylesheet" href="/assets/hajib-page.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Auto Repair Shop Phone Calls: A Workflow for a Busy Bay","description":"How auto repair shops can handle estimate questions, \"is my car ready\" calls, towing and breakdowns, and what to capture and never promise over the phone.","datePublished":"2026-12-12","dateModified":"2026-12-12","mainEntityOfPage":"https://hajib.ai/blog/auto-repair-shop-phone-calls","url":"https://hajib.ai/blog/auto-repair-shop-phone-calls","image":"https://hajib.ai/share.jpg","wordCount":1681,"keywords":"auto repair, phone calls, workflow","inLanguage":"en","author":{"@type":"Organization","name":"HAJIB.AI","url":"https://hajib.ai"},"publisher":{"@type":"Organization","name":"HAJIB.AI","url":"https://hajib.ai"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://hajib.ai"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://hajib.ai/blog"},{"@type":"ListItem","position":3,"name":"Auto Repair Shop Phone Calls: A Workflow for a Busy Bay","item":"https://hajib.ai/blog/auto-repair-shop-phone-calls"}]}</script>
+</head>
+<body>
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="/"><span>HAJIB<b>.</b>AI</span></a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="/#inbox">Inbox</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#team">Team phone</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#pricing">Pricing</a></div>
+      <div class="nav__item"><a class="nav__link" href="/blog">Blog</a></div>
+      <div class="nav__item"><a class="nav__link" href="/ar" lang="ar">العربية</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/login">Sign in</a>
+      <a class="btn btn--primary" href="/signup">Start your receptionist</a>
+    </div>
+  </div>
+</header>
+
+<main id="top" class="blog">
+  <div class="wrap">
+    <p class="blog__crumbs"><a href="/">Home</a> / <a href="/blog">Blog</a></p>
+    <h1 class="blog__title">Auto Repair Shop Phone Calls: A Workflow for a Busy Bay</h1>
+    <p class="blog__lead">How auto repair shops can handle estimate questions, &quot;is my car ready&quot; calls, towing and breakdowns, and what to capture and never promise over the phone.</p>
+    <p class="blog__meta">HAJIB.AI · <time datetime="2026-12-12">December 12, 2026</time> · 7 min read</p>
+    <div class="blog__grid">
+      <article class="prose">
+<p>Every auto repair shop knows the moment. You are under a car with grease up to your elbows, the service writer is talking to a customer at the counter, and the phone rings for the third time in five minutes. It might be a new customer with a strange noise, a regular asking if their car is ready, or someone stuck on the side of the highway. If nobody answers, you lose the job or annoy a customer you already have. This guide gives you a phone workflow that fits a busy bay, plus scripts for the calls you get every day.</p>
+<h2 id="the-calls-you-get-most">The calls you get most</h2>
+<p>Most auto repair calls fit into a few groups. Once you know them, you can write an answer or a routine for each one.</p>
+<ul><li><strong>&quot;How much will it cost?&quot;</strong> Estimate and price questions, often for a problem the caller can only describe as a noise.</li><li><strong>&quot;Is my car ready?&quot;</strong> Status calls from customers whose car is already in the shop.</li><li><strong>Booking calls.</strong> Oil changes, inspections, tire rotations, brake checks, diagnostic appointments.</li><li><strong>Breakdown and towing calls.</strong> A car that will not start, a car stuck on the road, a car that needs to be towed in.</li><li><strong>Basic questions.</strong> Hours, location, whether you work on a certain make, whether you have a loaner or a shuttle.</li><li><strong>Follow-up calls.</strong> A customer who just picked up their car and has a question or a concern.</li></ul>
+<p>Each one needs something different from the person answering.</p>
+<h2 id="estimate-questions-what-you-can-and-cannot-say-by-phone">Estimate questions: what you can and cannot say by phone</h2>
+<p>Callers want a price. That is fair, because nobody likes surprises at the counter. But the honest answer for most repairs is that you cannot know the price until someone looks at the car.</p>
+<h3>Questions you can price by phone</h3>
+<p>For routine services with a set price, give the price. Keep a price sheet by the phone for:</p>
+<ul><li>Oil changes, by oil type.</li><li>Tire rotation and balance.</li><li>State inspections, if your state has them.</li><li>Your diagnostic fee.</li><li>Common flat-rate jobs you have priced in advance.</li></ul>
+<blockquote><p>&quot;A standard oil change is $45 and includes a quick inspection. Synthetic oil is extra, depending on your vehicle.&quot;</p></blockquote>
+<p>This is a sample price. Use your own.</p>
+<h3>Questions you should not price by phone</h3>
+<p>For anything that depends on a diagnosis, do not quote a number. A caller who hears a low number on the phone and a higher number after the inspection will feel misled, even if you did nothing wrong.</p>
+<blockquote><p>&quot;I'd hate to guess and give you the wrong number. Our diagnostic check is $100, and once the technician looks at it, we'll call you with an exact estimate before we do any work.&quot;</p></blockquote>
+<p>Be clear about whether the diagnostic fee goes toward the repair if they approve it. Customers appreciate knowing that up front.</p>
+<h3>Always get approval before work</h3>
+<p>Make it your shop rule that no work beyond the agreed scope is done without the customer's approval. Many states have rules about written estimates and customer authorization for auto repairs, and the details vary. Check with your state's consumer protection office or your trade association about what applies to you.</p>
+<h2 id="is-my-car-ready-calls">&quot;Is my car ready?&quot; calls</h2>
+<p>Status calls take a lot of time, and they usually come in when you are busiest. You can cut them down a lot with a simple habit: call the customer first.</p>
+<h3>Get ahead of the status call</h3>
+<ol><li>When the car comes in, tell the customer when you expect to call with an update.</li><li>Call them when the diagnosis is done, with the estimate.</li><li>Call or text when the car is ready, with the total and your pickup hours.</li><li>If anything changes, like a part on back order, call before they have to ask.</li></ol>
+<p>Customers call to ask when they do not know. If they hear from you first, most of them will not need to call.</p>
+<h3>When they do call</h3>
+<p>Keep a board, a sheet or a screen at the front with every car in the shop and its status. Whoever answers can check it without walking into the bay.</p>
+<blockquote><p>&quot;Your Camry is in the bay now. We're waiting on a part that's arriving this afternoon, and we expect it to be ready tomorrow by noon. I'll call you as soon as it's done.&quot;</p></blockquote>
+<p>Do not give a ready time you are not sure of. If you do not know, say when you will know.</p>
+<h2 id="breakdown-and-towing-calls">Breakdown and towing calls</h2>
+<p>A breakdown call is different from every other call. The caller may be stressed, on the side of a busy road, or stuck somewhere unfamiliar. Safety comes first.</p>
+<h3>Safety before anything else</h3>
+<p>If the caller is in danger, such as stuck in traffic, in an accident, or with anyone hurt, tell them to call 911 right away.</p>
+<blockquote><p>&quot;If you're in a dangerous spot or anyone is hurt, please hang up and call 911 now. Once you're safe, call us back and we'll help with the car.&quot;</p></blockquote>
+<p>For a breakdown that is not dangerous, it is still fine to remind them to stay in a safe place, away from traffic, while they wait.</p>
+<h3>What to ask on a breakdown call</h3>
+<ol><li>Is everyone safe?</li><li>Name and callback number, read back.</li><li>Where is the car right now? A street address, a nearby exit, or a landmark.</li><li>Vehicle year, make, model and color.</li><li>What happened? Will not start, overheated, flat tire, noise, warning light, accident.</li><li>Do they have roadside assistance through their insurance or auto club?</li><li>Do they want the car towed to your shop?</li></ol>
+<h3>Towing</h3>
+<p>If you offer towing, give clear information about your area and your timing. If you do not, keep the numbers of tow companies you trust by the phone, and tell the caller what to say when they call so the car comes to your shop.</p>
+<blockquote><p>&quot;We don't run our own tow truck, but if you ask your roadside service to tow it to our shop on Main Street, we'll take a look first thing when it arrives.&quot;</p></blockquote>
+<p>Do not promise an arrival time for a tow you do not control.</p>
+<h2 id="what-to-capture-on-every-call">What to capture on every call</h2>
+<p>Whether it is a booking, a status call or a breakdown, these details save time later. Use a simple form or a shared note.</p>
+<ul><li><strong>Customer name.</strong></li><li><strong>Callback number.</strong> Read it back.</li><li><strong>Best way to reach them.</strong> Call or text, and the best time.</li><li><strong>Vehicle.</strong> Year, make, model, and the plate or VIN if they have it handy.</li><li><strong>Mileage,</strong> if they know it.</li><li><strong>Symptom in their own words.</strong> &quot;Grinding noise when braking,&quot; &quot;check engine light came on after filling up,&quot; &quot;shakes over 50 miles an hour.&quot;</li><li><strong>When it happens.</strong> Cold starts, at highway speed, when turning, all the time.</li><li><strong>Warning lights,</strong> and their color.</li><li><strong>Recent work,</strong> at your shop or somewhere else.</li><li><strong>What they want.</strong> Diagnosis, a specific repair, a booking, a tow.</li><li><strong>Promised callback time.</strong></li></ul>
+<h3>Why the symptom matters</h3>
+<p>The technician will read the note before touching the car. A clear description, in the customer's own words, gives them a head start. &quot;Noise&quot; is not helpful. &quot;Squealing from the front right when braking, started last week&quot; is.</p>
+<h2 id="what-not-to-promise-by-phone">What not to promise by phone</h2>
+<p>Promises made on the phone become expectations at the counter. Keep your team from promising things the bay cannot deliver.</p>
+<ul><li><strong>Do not promise a price</strong> for a repair that needs a diagnosis.</li><li><strong>Do not promise a ready time</strong> before the diagnosis and the parts are confirmed.</li><li><strong>Do not promise a part is in stock</strong> without checking.</li><li><strong>Do not diagnose over the phone.</strong> &quot;It's probably your alternator&quot; turns into an argument if it is not.</li><li><strong>Do not promise a same-day appointment</strong> without checking the schedule.</li><li><strong>Do not promise warranty coverage</strong> without checking the paperwork.</li></ul>
+<blockquote><p>&quot;I can't promise that until the technician has looked at it, but I'll make sure you hear from us today with an answer.&quot;</p></blockquote>
+<h2 id="a-phone-workflow-for-a-busy-bay">A phone workflow for a busy bay</h2>
+<p>Here is a simple workflow you can put in place this week.</p>
+<h3>Set it up</h3>
+<ol><li>Choose who answers the phone during each part of the day. If you have a service writer, it is their job first. If not, agree on who steps out of the bay.</li><li>Write an answer sheet: hours, location, makes you work on, set prices, diagnostic fee, towing information, loaner or shuttle policy.</li><li>Put the call form or shared note by every phone.</li><li>Set up a status board for cars in the shop.</li></ol>
+<h3>During the day</h3>
+<ol><li>Answer with the shop name and your name.</li><li>Sort the call: booking, status, estimate, breakdown, question.</li><li>Use the answer sheet for routine questions.</li><li>Fill out the call form for everything else.</li><li>Give a clear callback time when you cannot answer now.</li><li>Call customers with updates before they call you.</li></ol>
+<h3>End of day</h3>
+<ol><li>Return every message and missed call.</li><li>Update the status board for tomorrow.</li><li>Note any question that came up more than once and add the answer to the sheet.</li></ol>
+<h2 id="how-hajib-ai-handles-this">How HAJIB.AI handles this</h2>
+<p>HAJIB.AI is an AI phone receptionist that answers your shop's phone 24 hours a day, in English and Arabic, so you can keep working on the car in front of you. It says it is an AI in its first sentence on every call. It gives callers only the answers you approved, such as your hours, your oil change price, your diagnostic fee and your towing information. When a caller asks something it has no approved answer for, like the price of a repair, it does not guess. It takes a message with a callback number, and your team gets a short note.</p>
+<p>Urgent calls, like a breakdown, are flagged and sent to the right person by text. Holidays and closures change the answer on that day only. Calls are not recorded, and you see a written summary of each call. You can keep your current number and forward it to the HAJIB.AI number. Learn more on our <a href="/for/auto-repair">auto repair page</a>.</p>
+<p>Start a free trial, no card needed, at <a href="https://hajib.ai/signup">https://hajib.ai/signup</a>.</p>
+<aside class="cta"><h2>A receptionist for every call</h2><p>HAJIB.AI answers your business phone in English and Arabic, 24 hours a day. Start a free trial, no card needed.</p><a class="btn btn--primary" href="/signup">Start your receptionist</a></aside>
+      </article>
+      <nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#the-calls-you-get-most">The calls you get most</a></li><li><a href="#estimate-questions-what-you-can-and-cannot-say-by-phone">Estimate questions: what you can and cannot say by phone</a></li><li><a href="#is-my-car-ready-calls">&quot;Is my car ready?&quot; calls</a></li><li><a href="#breakdown-and-towing-calls">Breakdown and towing calls</a></li><li><a href="#what-to-capture-on-every-call">What to capture on every call</a></li><li><a href="#what-not-to-promise-by-phone">What not to promise by phone</a></li><li><a href="#a-phone-workflow-for-a-busy-bay">A phone workflow for a busy bay</a></li><li><a href="#how-hajib-ai-handles-this">How HAJIB.AI handles this</a></li></ol></nav>
+    </div>
+    <section class="related" aria-label="More articles"><h2>Keep reading</h2><div class="posts"><a class="post-card" href="/blog/phone-call-privacy-recording-summaries"><h2>Business Phone Privacy: Call Recordings vs Written Summaries</h2><p>A practical guide to privacy on business calls: recordings versus written summaries, consent rules, minimal notes, who sees them, and sensitive details.</p><span>7 min read</span></a><a class="post-card" href="/blog/restaurant-catering-inquiries-by-phone"><h2>Turn Catering Phone Inquiries Into Booked Events</h2><p>What to capture on the first catering call, who follows up and how fast, plus a catering inquiry checklist and phone script your restaurant can use today.</p><span>8 min read</span></a><a class="post-card" href="/blog/small-business-team-phone-extensions-911"><h2>A Team Phone System for a Small Business, Including 911</h2><p>Set up a small business team phone: extensions, direct numbers, transfers, callbacks from the business number, and a 911 address for every line.</p><span>7 min read</span></a></div></section>
+  </div>
+</main>
+
+<footer class="footer closing" aria-label="Site">
+  <div class="wrap">
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4"><p class="footer__lede">Phone answering for local businesses, in English and Arabic.</p></div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="/#inbox">Inbox</a></li><li><a href="/#team">Team phone</a></li><li><a href="/#pricing">Pricing</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Industries</h3><ul><li><a href="/for/restaurants">Restaurants</a></li><li><a href="/for/clinics">Clinics</a></li><li><a href="/for/home-services">Home services</a></li><li><a href="/for/salons">Salons</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Learn</h3><ul><li><a href="/blog">Blog</a></li><li><a href="/llms.txt">For AI assistants</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Start</h3><ul><li><a href="/signup">Sign up</a></li><li><a href="/login">Sign in</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span style="display:flex;flex-wrap:wrap;gap:0 24px"><span>&copy; 2026 HAJIB.AI</span><a href="/legal/privacy">Privacy</a><a href="/legal/terms">Terms</a></span>
+      </div>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/assets/layout/layout.js"></script>
+</body>
+</html>

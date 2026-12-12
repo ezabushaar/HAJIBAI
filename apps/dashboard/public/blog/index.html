@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="pill">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blog: answering the phone for local businesses | HAJIB.AI</title>
+<meta name="description" content="Practical guides for local businesses on answering every call: greetings, messages, after-hours calls, bilingual service, holidays and AI receptionists.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Blog: answering the phone for local businesses | HAJIB.AI">
+<meta property="og:description" content="Practical guides for local businesses on answering every call: greetings, messages, after-hours calls, bilingual service, holidays and AI receptionists.">
+<meta property="og:url" content="https://hajib.ai/blog">
+<meta property="og:image" content="https://hajib.ai/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f4f7f7">
+<link rel="canonical" href="https://hajib.ai/blog">
+<link rel="alternate" type="text/plain" href="https://hajib.ai/llms.txt" title="llms.txt">
+<link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Geist"; src: url("/assets/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans Arabic"; src: url("/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+</style>
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/assets/ui/base.css">
+<style>
+:root {
+  --p-bg: #f4f7f7; --p-surface: #e8efee; --p-ink: #0b1015; --p-muted: #475467;
+  --p-accent: #00b89c; --p-accent-ink: #0b1015; --p-action: #00b89c; --p-action-ink: #0b1015;
+  --p-inv-bg: #0b1015; --p-inv-surface: #181d22; --p-inv-ink: #f4f7f7; --p-inv-muted: #919598;
+  --p-inv-accent: #00b89c; --p-inv-accent-ink: #0b1015; --p-inv-action: #00b89c; --p-inv-action-ink: #0b1015;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-text: "Geist", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --display-weight: 500; --display-tracking: -0.035em;
+}
+.blog { padding: clamp(40px, 7vw, 96px) 0; }
+.blog__crumbs { font-size: 14px; color: var(--p-muted); margin-bottom: 20px; }
+.blog__crumbs a { color: inherit; }
+.blog__title { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: clamp(34px, 5vw, 56px); line-height: 1.05; max-width: 20ch; margin: 0; }
+.blog__lead { color: var(--p-muted); font-size: clamp(18px, 2vw, 21px); line-height: 1.5; max-width: 60ch; margin-top: 18px; }
+.blog__meta { color: var(--p-muted); font-size: 14px; margin-top: 18px; }
+.blog__grid { display: grid; gap: 48px; grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
+@media (min-width: 1000px) { .blog__grid { grid-template-columns: minmax(0, 68ch) 260px; justify-content: space-between; } }
+.prose { font-size: 18px; line-height: 1.7; color: var(--p-ink); }
+.prose h2 { font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; margin: 48px 0 12px; scroll-margin-top: 96px; }
+.prose h3 { font-size: 21px; line-height: 1.3; font-weight: 600; margin: 32px 0 8px; }
+.prose p, .prose ul, .prose ol { margin: 0 0 18px; }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose li { margin: 6px 0; }
+.prose a { color: inherit; text-decoration-color: var(--p-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.prose blockquote { margin: 24px 0; padding: 16px 20px; background: var(--p-surface); border-left: 3px solid var(--p-accent); border-radius: 10px; }
+.prose blockquote p { margin: 0; }
+.toc { position: sticky; top: 96px; font-size: 14px; }
+.toc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--p-muted); margin: 0 0 12px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.toc a { color: var(--p-muted); text-decoration: none; }
+.toc a:hover { color: var(--p-ink); }
+.cta { margin-top: 56px; padding: 28px; border-radius: 18px; background: var(--p-inv-bg); color: var(--p-inv-ink); }
+.cta h2 { margin: 0 0 8px; font-size: 24px; font-weight: 600; }
+.cta p { color: var(--p-inv-muted); margin: 0 0 18px; }
+.posts { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-top: 48px; }
+.post-card { display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 18px; background: var(--p-surface); color: inherit; text-decoration: none; }
+.post-card:hover { outline: 2px solid var(--p-accent); }
+.post-card h2 { font-size: 21px; line-height: 1.25; font-weight: 600; margin: 0; }
+.post-card p { color: var(--p-muted); margin: 0; font-size: 15px; line-height: 1.5; }
+.post-card span { color: var(--p-muted); font-size: 13px; margin-top: auto; }
+.related { margin-top: 56px; }
+.related h2 { font-size: 22px; font-weight: 600; }
+</style>
+<link rel="stylesheet" href="/assets/hajib-page.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Blog","name":"HAJIB.AI blog","url":"https://hajib.ai/blog","description":"Guides on answering the business phone for local businesses.","blogPost":[{"@type":"BlogPosting","headline":"A Team Phone System for a Small Business, Including 911","url":"https://hajib.ai/blog/small-business-team-phone-extensions-911","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"After-Hours Emergency Calls for HVAC, Plumbing and Home Services","url":"https://hajib.ai/blog/after-hours-calls-hvac-plumbing","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"AI Receptionist vs Answering Service vs Voicemail","url":"https://hajib.ai/blog/ai-receptionist-vs-answering-service-vs-voicemail","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"Answering \"Do You Have It in Stock?\" Without Leaving the Register","url":"https://hajib.ai/blog/retail-do-you-have-it-in-stock-calls","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"Auto Repair Shop Phone Calls: A Workflow for a Busy Bay","url":"https://hajib.ai/blog/auto-repair-shop-phone-calls","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"Bilingual Customer Service in English and Arabic for US Businesses","url":"https://hajib.ai/blog/bilingual-customer-service-english-arabic","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"Business Phone Greeting Examples for Every Kind of Business","url":"https://hajib.ai/blog/business-phone-greeting-examples","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"Business Phone Privacy: Call Recordings vs Written Summaries","url":"https://hajib.ai/blog/phone-call-privacy-recording-summaries","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"Call Forwarding for Small Business Owners, Explained","url":"https://hajib.ai/blog/call-forwarding-keep-your-business-number","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"Holiday Hours and Closures Callers Always Get Right","url":"https://hajib.ai/blog/holiday-hours-phone-message","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"How a Small Business Stops Missing Phone Calls","url":"https://hajib.ai/blog/stop-missing-business-calls","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"How a Small Law Firm Should Handle New Client Intake Calls","url":"https://hajib.ai/blog/law-firm-intake-calls","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"How Fast Should You Call Customers Back? A Callback Guide","url":"https://hajib.ai/blog/how-fast-to-call-customers-back","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"How to Get a Local Business Phone Number","url":"https://hajib.ai/blog/get-a-local-business-phone-number","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"How to Handle Restaurant Phone Orders During the Dinner Rush","url":"https://hajib.ai/blog/restaurant-phone-orders-dinner-rush","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"How to Set Up an AI Receptionist in One Afternoon","url":"https://hajib.ai/blog/set-up-ai-receptionist-in-an-afternoon","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"How to Take a Phone Message That Actually Gets Returned","url":"https://hajib.ai/blog/take-phone-messages-that-get-returned","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"How to Take Wholesale Reorders by Phone Without Mistakes","url":"https://hajib.ai/blog/wholesale-reorders-by-phone","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"How to Tame the Clinic and Dental Office Front Desk Phone","url":"https://hajib.ai/blog/dental-and-clinic-front-desk-phone-calls","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"How to Track Missed Calls and Caller Questions Without Fancy Tools","url":"https://hajib.ai/blog/track-missed-calls-and-caller-questions","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"How to Turn Real Estate Sign Calls Into Real Leads","url":"https://hajib.ai/blog/real-estate-sign-calls-to-leads","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"How to Write the Answers Your Phone Receptionist Gives","url":"https://hajib.ai/blog/write-answers-for-your-phone-receptionist","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"Make Sure Urgent Calls Reach the Right Person","url":"https://hajib.ai/blog/urgent-call-routing-small-business","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"Phone Booking for Salons and Barbershops Without the Chaos","url":"https://hajib.ai/blog/salon-and-barbershop-phone-booking","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"Ramadan and Eid Hours for Restaurants, Shops and Masjids","url":"https://hajib.ai/blog/ramadan-and-eid-business-hours","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"Running the Masjid Phone Line for Prayer Times and Programs","url":"https://hajib.ai/blog/masjid-phone-line-prayer-times-programs","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"Serving Arabic-Speaking Customers by Phone in the US","url":"https://hajib.ai/blog/serving-arabic-speaking-customers-by-phone","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"Should an AI Receptionist Tell Callers It Is an AI?","url":"https://hajib.ai/blog/should-ai-tell-callers-it-is-ai","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"Turn Catering Phone Inquiries Into Booked Events","url":"https://hajib.ai/blog/restaurant-catering-inquiries-by-phone","datePublished":"2026-12-12"},{"@type":"BlogPosting","headline":"What Is an AI Phone Receptionist and How Does It Work?","url":"https://hajib.ai/blog/what-is-an-ai-receptionist","datePublished":"2026-12-12"}]}</script>
+</head>
+<body>
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="/"><span>HAJIB<b>.</b>AI</span></a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="/#inbox">Inbox</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#team">Team phone</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#pricing">Pricing</a></div>
+      <div class="nav__item"><a class="nav__link" href="/blog">Blog</a></div>
+      <div class="nav__item"><a class="nav__link" href="/ar" lang="ar">العربية</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/login">Sign in</a>
+      <a class="btn btn--primary" href="/signup">Start your receptionist</a>
+    </div>
+  </div>
+</header>
+
+<main id="top" class="blog">
+  <div class="wrap">
+    <p class="blog__crumbs"><a href="/">Home</a> / Blog</p>
+    <h1 class="blog__title">Answer every call</h1>
+    <p class="blog__lead">Practical guides for local businesses on the phone: greetings, messages, after-hours calls, serving callers in English and Arabic, and how an AI receptionist fits in.</p>
+    <div class="posts"><a class="post-card" href="/blog/small-business-team-phone-extensions-911"><h2>A Team Phone System for a Small Business, Including 911</h2><p>Set up a small business team phone: extensions, direct numbers, transfers, callbacks from the business number, and a 911 address for every line.</p><span>7 min read</span></a><a class="post-card" href="/blog/after-hours-calls-hvac-plumbing"><h2>After-Hours Emergency Calls for HVAC, Plumbing and Home Services</h2><p>How HVAC, plumbing and home service businesses can sort night calls, tell emergencies from routine jobs, decide who gets woken up, and talk to worried callers.</p><span>7 min read</span></a><a class="post-card" href="/blog/ai-receptionist-vs-answering-service-vs-voicemail"><h2>AI Receptionist vs Answering Service vs Voicemail</h2><p>An honest comparison of voicemail, human answering services, AI receptionists and staff answering, with a checklist to pick what fits your business.</p><span>8 min read</span></a><a class="post-card" href="/blog/retail-do-you-have-it-in-stock-calls"><h2>Answering &quot;Do You Have It in Stock?&quot; Without Leaving the Register</h2><p>How shops can handle stock questions and everyday phone calls without leaving customers at the counter, with hold policies, scripts and callback habits.</p><span>7 min read</span></a><a class="post-card" href="/blog/auto-repair-shop-phone-calls"><h2>Auto Repair Shop Phone Calls: A Workflow for a Busy Bay</h2><p>How auto repair shops can handle estimate questions, &quot;is my car ready&quot; calls, towing and breakdowns, and what to capture and never promise over the phone.</p><span>7 min read</span></a><a class="post-card" href="/blog/bilingual-customer-service-english-arabic"><h2>Bilingual Customer Service in English and Arabic for US Businesses</h2><p>How to serve callers in English and Arabic, with greetings, useful phrases, natural language switching, bilingual answers and notes your whole team can read.</p><span>7 min read</span></a><a class="post-card" href="/blog/business-phone-greeting-examples"><h2>Business Phone Greeting Examples for Every Kind of Business</h2><p>What a great business phone greeting includes, how long it should be, and dozens of examples, including after-hours, holiday and English and Arabic versions.</p><span>7 min read</span></a><a class="post-card" href="/blog/phone-call-privacy-recording-summaries"><h2>Business Phone Privacy: Call Recordings vs Written Summaries</h2><p>A practical guide to privacy on business calls: recordings versus written summaries, consent rules, minimal notes, who sees them, and sensitive details.</p><span>7 min read</span></a><a class="post-card" href="/blog/call-forwarding-keep-your-business-number"><h2>Call Forwarding for Small Business Owners, Explained</h2><p>Keep your business number and forward calls to a new line or receptionist. Learn the forwarding types, how to test and undo them, and mistakes to avoid.</p><span>7 min read</span></a><a class="post-card" href="/blog/holiday-hours-phone-message"><h2>Holiday Hours and Closures Callers Always Get Right</h2><p>Set weekly hours, one-off closures and holiday greetings so every caller hears the right answer, with sample messages and a yearly holiday checklist.</p><span>7 min read</span></a><a class="post-card" href="/blog/stop-missing-business-calls"><h2>How a Small Business Stops Missing Phone Calls</h2><p>Why local businesses miss calls at rush hour, after hours and with full hands, and a practical plan to make sure every caller gets an answer.</p><span>8 min read</span></a><a class="post-card" href="/blog/law-firm-intake-calls"><h2>How a Small Law Firm Should Handle New Client Intake Calls</h2><p>A practical intake call guide for small law firms covering what to capture, conflict checks, what never to say, urgent calls and follow-up.</p><span>8 min read</span></a><a class="post-card" href="/blog/how-fast-to-call-customers-back"><h2>How Fast Should You Call Customers Back? A Callback Guide</h2><p>Practical callback rules for small businesses: how fast to return each kind of call, who owns it, what to say, and how to keep track of every promise.</p><span>8 min read</span></a><a class="post-card" href="/blog/get-a-local-business-phone-number"><h2>How to Get a Local Business Phone Number</h2><p>Why a local area code helps callers trust you, your options for getting one, what to set up on day one, and how to list your number the same way everywhere.</p><span>7 min read</span></a><a class="post-card" href="/blog/restaurant-phone-orders-dinner-rush"><h2>How to Handle Restaurant Phone Orders During the Dinner Rush</h2><p>A practical plan for dinner rush phone calls: who answers, how to read orders back, quick answers to common questions, and a rush-hour script.</p><span>8 min read</span></a><a class="post-card" href="/blog/set-up-ai-receptionist-in-an-afternoon"><h2>How to Set Up an AI Receptionist in One Afternoon</h2><p>A step-by-step checklist to set up an AI receptionist in one afternoon: hours, top questions, messages, greeting, local number, tests and forwarding.</p><span>7 min read</span></a><a class="post-card" href="/blog/take-phone-messages-that-get-returned"><h2>How to Take a Phone Message That Actually Gets Returned</h2><p>The fields every phone message needs, how to mark urgency and route it, a template you can copy, common mistakes, and how to close the loop with the caller.</p><span>7 min read</span></a><a class="post-card" href="/blog/wholesale-reorders-by-phone"><h2>How to Take Wholesale Reorders by Phone Without Mistakes</h2><p>A practical routine for wholesalers taking phone reorders from store owners, with what to capture, how to read orders back, pricing rules and confirmations.</p><span>8 min read</span></a><a class="post-card" href="/blog/dental-and-clinic-front-desk-phone-calls"><h2>How to Tame the Clinic and Dental Office Front Desk Phone</h2><p>A guide to clinic and dental front desk calls: common patient questions, what staff should never answer, privacy, and triage for urgent calls.</p><span>8 min read</span></a><a class="post-card" href="/blog/track-missed-calls-and-caller-questions"><h2>How to Track Missed Calls and Caller Questions Without Fancy Tools</h2><p>A simple way to measure your business phone: track missed calls, top questions, callbacks owed and peak times, then turn them into better answers.</p><span>7 min read</span></a><a class="post-card" href="/blog/real-estate-sign-calls-to-leads"><h2>How to Turn Real Estate Sign Calls Into Real Leads</h2><p>A practical guide for agents and brokerages on answering sign calls and listing inquiries fast, asking the right questions and following up well.</p><span>8 min read</span></a><a class="post-card" href="/blog/write-answers-for-your-phone-receptionist"><h2>How to Write the Answers Your Phone Receptionist Gives</h2><p>Collect the questions callers really ask, write short spoken answers, decide what becomes a message, and keep it all current. Examples for many businesses.</p><span>7 min read</span></a><a class="post-card" href="/blog/urgent-call-routing-small-business"><h2>Make Sure Urgent Calls Reach the Right Person</h2><p>Decide what counts as urgent, who gets alerted and how, set backups and after-hours rules, script what callers hear, and copy a simple urgent-call policy.</p><span>7 min read</span></a><a class="post-card" href="/blog/salon-and-barbershop-phone-booking"><h2>Phone Booking for Salons and Barbershops Without the Chaos</h2><p>How salons and barbershops can handle phone calls mid-service, take bookings correctly, answer price and walk-in questions, and set a clear phone policy.</p><span>7 min read</span></a><a class="post-card" href="/blog/ramadan-and-eid-business-hours"><h2>Ramadan and Eid Hours for Restaurants, Shops and Masjids</h2><p>How to plan Ramadan and Eid hours, announce them by phone, website and signs, handle the iftar and suhoor rush, and copy sample messages in English and Arabic.</p><span>8 min read</span></a><a class="post-card" href="/blog/masjid-phone-line-prayer-times-programs"><h2>Running the Masjid Phone Line for Prayer Times and Programs</h2><p>A practical guide for masjids and Islamic centers on answering prayer time, Jumuah, Ramadan, nikah and janazah calls with care, day and night.</p><span>7 min read</span></a><a class="post-card" href="/blog/serving-arabic-speaking-customers-by-phone"><h2>Serving Arabic-Speaking Customers by Phone in the US</h2><p>A practical guide to greetings, dialects, names, trust and common questions when Arabic-speaking customers call your US business, with phrases to use.</p><span>9 min read</span></a><a class="post-card" href="/blog/should-ai-tell-callers-it-is-ai"><h2>Should an AI Receptionist Tell Callers It Is an AI?</h2><p>Why an AI receptionist should say it is an AI, how honest disclosure sounds on a real call, how callers react, and how to offer a person when they want one.</p><span>7 min read</span></a><a class="post-card" href="/blog/restaurant-catering-inquiries-by-phone"><h2>Turn Catering Phone Inquiries Into Booked Events</h2><p>What to capture on the first catering call, who follows up and how fast, plus a catering inquiry checklist and phone script your restaurant can use today.</p><span>8 min read</span></a><a class="post-card" href="/blog/what-is-an-ai-receptionist"><h2>What Is an AI Phone Receptionist and How Does It Work?</h2><p>A plain-language guide to AI phone receptionists: what happens on a call, what one should and should not do, and the questions to ask before you choose.</p><span>7 min read</span></a></div>
+    <aside class="cta"><h2>A receptionist for every call</h2><p>HAJIB.AI answers your business phone in English and Arabic, 24 hours a day. Start a free trial, no card needed.</p><a class="btn btn--primary" href="/signup">Start your receptionist</a></aside>
+  </div>
+</main>
+
+<footer class="footer closing" aria-label="Site">
+  <div class="wrap">
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4"><p class="footer__lede">Phone answering for local businesses, in English and Arabic.</p></div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="/#inbox">Inbox</a></li><li><a href="/#team">Team phone</a></li><li><a href="/#pricing">Pricing</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Industries</h3><ul><li><a href="/for/restaurants">Restaurants</a></li><li><a href="/for/clinics">Clinics</a></li><li><a href="/for/home-services">Home services</a></li><li><a href="/for/salons">Salons</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Learn</h3><ul><li><a href="/blog">Blog</a></li><li><a href="/llms.txt">For AI assistants</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Start</h3><ul><li><a href="/signup">Sign up</a></li><li><a href="/login">Sign in</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span style="display:flex;flex-wrap:wrap;gap:0 24px"><span>&copy; 2026 HAJIB.AI</span><a href="/legal/privacy">Privacy</a><a href="/legal/terms">Terms</a></span>
+      </div>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/assets/layout/layout.js"></script>
+</body>
+</html>

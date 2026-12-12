@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="pill">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to Set Up an AI Receptionist in One Afternoon | HAJIB.AI</title>
+<meta name="description" content="A step-by-step checklist to set up an AI receptionist in one afternoon: hours, top questions, messages, greeting, local number, tests and forwarding.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to Set Up an AI Receptionist in One Afternoon | HAJIB.AI">
+<meta property="og:description" content="A step-by-step checklist to set up an AI receptionist in one afternoon: hours, top questions, messages, greeting, local number, tests and forwarding.">
+<meta property="og:url" content="https://hajib.ai/blog/set-up-ai-receptionist-in-an-afternoon">
+<meta property="og:image" content="https://hajib.ai/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f4f7f7">
+<link rel="canonical" href="https://hajib.ai/blog/set-up-ai-receptionist-in-an-afternoon">
+<link rel="alternate" type="text/plain" href="https://hajib.ai/llms.txt" title="llms.txt">
+<link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Geist"; src: url("/assets/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans Arabic"; src: url("/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+</style>
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/assets/ui/base.css">
+<style>
+:root {
+  --p-bg: #f4f7f7; --p-surface: #e8efee; --p-ink: #0b1015; --p-muted: #475467;
+  --p-accent: #00b89c; --p-accent-ink: #0b1015; --p-action: #00b89c; --p-action-ink: #0b1015;
+  --p-inv-bg: #0b1015; --p-inv-surface: #181d22; --p-inv-ink: #f4f7f7; --p-inv-muted: #919598;
+  --p-inv-accent: #00b89c; --p-inv-accent-ink: #0b1015; --p-inv-action: #00b89c; --p-inv-action-ink: #0b1015;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-text: "Geist", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --display-weight: 500; --display-tracking: -0.035em;
+}
+.blog { padding: clamp(40px, 7vw, 96px) 0; }
+.blog__crumbs { font-size: 14px; color: var(--p-muted); margin-bottom: 20px; }
+.blog__crumbs a { color: inherit; }
+.blog__title { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: clamp(34px, 5vw, 56px); line-height: 1.05; max-width: 20ch; margin: 0; }
+.blog__lead { color: var(--p-muted); font-size: clamp(18px, 2vw, 21px); line-height: 1.5; max-width: 60ch; margin-top: 18px; }
+.blog__meta { color: var(--p-muted); font-size: 14px; margin-top: 18px; }
+.blog__grid { display: grid; gap: 48px; grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
+@media (min-width: 1000px) { .blog__grid { grid-template-columns: minmax(0, 68ch) 260px; justify-content: space-between; } }
+.prose { font-size: 18px; line-height: 1.7; color: var(--p-ink); }
+.prose h2 { font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; margin: 48px 0 12px; scroll-margin-top: 96px; }
+.prose h3 { font-size: 21px; line-height: 1.3; font-weight: 600; margin: 32px 0 8px; }
+.prose p, .prose ul, .prose ol { margin: 0 0 18px; }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose li { margin: 6px 0; }
+.prose a { color: inherit; text-decoration-color: var(--p-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.prose blockquote { margin: 24px 0; padding: 16px 20px; background: var(--p-surface); border-left: 3px solid var(--p-accent); border-radius: 10px; }
+.prose blockquote p { margin: 0; }
+.toc { position: sticky; top: 96px; font-size: 14px; }
+.toc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--p-muted); margin: 0 0 12px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.toc a { color: var(--p-muted); text-decoration: none; }
+.toc a:hover { color: var(--p-ink); }
+.cta { margin-top: 56px; padding: 28px; border-radius: 18px; background: var(--p-inv-bg); color: var(--p-inv-ink); }
+.cta h2 { margin: 0 0 8px; font-size: 24px; font-weight: 600; }
+.cta p { color: var(--p-inv-muted); margin: 0 0 18px; }
+.posts { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-top: 48px; }
+.post-card { display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 18px; background: var(--p-surface); color: inherit; text-decoration: none; }
+.post-card:hover { outline: 2px solid var(--p-accent); }
+.post-card h2 { font-size: 21px; line-height: 1.25; font-weight: 600; margin: 0; }
+.post-card p { color: var(--p-muted); margin: 0; font-size: 15px; line-height: 1.5; }
+.post-card span { color: var(--p-muted); font-size: 13px; margin-top: auto; }
+.related { margin-top: 56px; }
+.related h2 { font-size: 22px; font-weight: 600; }
+</style>
+<link rel="stylesheet" href="/assets/hajib-page.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"How to Set Up an AI Receptionist in One Afternoon","description":"A step-by-step checklist to set up an AI receptionist in one afternoon: hours, top questions, messages, greeting, local number, tests and forwarding.","datePublished":"2026-12-12","dateModified":"2026-12-12","mainEntityOfPage":"https://hajib.ai/blog/set-up-ai-receptionist-in-an-afternoon","url":"https://hajib.ai/blog/set-up-ai-receptionist-in-an-afternoon","image":"https://hajib.ai/share.jpg","wordCount":1668,"keywords":"ai receptionist, setup, checklist","inLanguage":"en","author":{"@type":"Organization","name":"HAJIB.AI","url":"https://hajib.ai"},"publisher":{"@type":"Organization","name":"HAJIB.AI","url":"https://hajib.ai"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://hajib.ai"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://hajib.ai/blog"},{"@type":"ListItem","position":3,"name":"How to Set Up an AI Receptionist in One Afternoon","item":"https://hajib.ai/blog/set-up-ai-receptionist-in-an-afternoon"}]}</script>
+</head>
+<body>
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="/"><span>HAJIB<b>.</b>AI</span></a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="/#inbox">Inbox</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#team">Team phone</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#pricing">Pricing</a></div>
+      <div class="nav__item"><a class="nav__link" href="/blog">Blog</a></div>
+      <div class="nav__item"><a class="nav__link" href="/ar" lang="ar">العربية</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/login">Sign in</a>
+      <a class="btn btn--primary" href="/signup">Start your receptionist</a>
+    </div>
+  </div>
+</header>
+
+<main id="top" class="blog">
+  <div class="wrap">
+    <p class="blog__crumbs"><a href="/">Home</a> / <a href="/blog">Blog</a></p>
+    <h1 class="blog__title">How to Set Up an AI Receptionist in One Afternoon</h1>
+    <p class="blog__lead">A step-by-step checklist to set up an AI receptionist in one afternoon: hours, top questions, messages, greeting, local number, tests and forwarding.</p>
+    <p class="blog__meta">HAJIB.AI · <time datetime="2026-12-12">December 12, 2026</time> · 7 min read</p>
+    <div class="blog__grid">
+      <article class="prose">
+<p>You have decided to let an AI receptionist answer your business phone, and now you are staring at a setup screen wondering where to start. The good news: most of the work is not technical. It is writing down things you already know, like your hours and the questions customers ask every day. This checklist walks you through one afternoon, from a blank page to a receptionist answering your calls, plus what to do in the first week.</p>
+<h2 id="before-you-start-block-off-the-afternoon">Before you start: block off the afternoon</h2>
+<p>Set aside a few quiet hours. Turn off notifications. Have these ready:</p>
+<ul><li>Your business hours, including any days that are different.</li><li>A list of upcoming holidays and closures.</li><li>Your website, menu, price list or service list.</li><li>The names and cell numbers of the people who should get messages.</li><li>Your phone, to make test calls.</li><li>Coffee or tea.</li></ul>
+<p>If someone on your team answers the phone most days, ask them to join you for part of it. They know the questions better than anyone.</p>
+<h2 id="step-1-gather-your-hours">Step 1: Gather your hours</h2>
+<p>Hours are the most common question for almost every business. Get them exactly right.</p>
+<p>Write down:</p>
+<ol><li>Regular hours for each day of the week.</li><li>Days you are closed.</li><li>Any split hours, such as a lunch break or a kitchen that closes earlier than the dining room.</li><li>Upcoming holidays and special closures.</li><li>Different hours for different services, if any (for example, walk-ins only until 4 PM).</li></ol>
+<blockquote><p>Example: &quot;Monday to Friday, 8 AM to 6 PM. Saturday, 9 AM to 2 PM. Closed Sunday. Closed Thanksgiving Day and Christmas Day.&quot;</p></blockquote>
+<h2 id="step-2-list-your-top-questions-and-approved-answers">Step 2: List your top questions and approved answers</h2>
+<p>Think about the last month of calls. What did people ask again and again? If you are not sure, ask your team, or look at your messages and texts. Most businesses find their list fast.</p>
+<p>Common ones by industry:</p>
+<ul><li><strong>Restaurants:</strong> hours, menu items, takeout, reservations, parking, catering. See <a href="/for/restaurants">/for/restaurants</a>.</li><li><strong>Clinics and dental offices:</strong> new patients, insurance, appointments, location. See <a href="/for/clinics">/for/clinics</a>.</li><li><strong>Home services:</strong> service area, emergency calls, estimates, scheduling. See <a href="/for/home-services">/for/home-services</a>.</li><li><strong>Salons and barbershops:</strong> walk-ins, services, prices, booking. See <a href="/for/salons">/for/salons</a>.</li><li><strong>Auto repair:</strong> what you fix, how soon you can look at a car, towing. See <a href="/for/auto-repair">/for/auto-repair</a>.</li><li><strong>Masjids and community centers:</strong> prayer times, programs, hall bookings. See <a href="/for/masjids">/for/masjids</a>.</li></ul>
+<p>For each question, write a short answer, one or two sentences, in your own words. Read it out loud. If it sounds stiff, rewrite it the way you would say it at the counter.</p>
+<h3>Rules for good answers</h3>
+<ul><li><strong>Only write what is true every day.</strong> If an answer changes often, like daily specials, give the caller a general answer or have the receptionist take a message.</li><li><strong>Keep prices careful.</strong> If prices vary, say &quot;starts at&quot; or explain that the team will confirm.</li><li><strong>Leave out what needs a professional.</strong> Medical, legal and financial questions should become messages for a qualified person. Check with your own adviser or professional body about what your staff may say on the phone.</li><li><strong>Aim for your top ten to twenty questions.</strong> You can add more later.</li></ul>
+<h2 id="step-3-decide-who-gets-which-messages">Step 3: Decide who gets which messages</h2>
+<p>Not every call can be answered from a list. Decide where the rest should go.</p>
+<p>Write down:</p>
+<ol><li><strong>The default person</strong> who gets all general messages.</li><li><strong>The urgent contact,</strong> who gets emergencies and anything time-sensitive.</li><li><strong>Topic owners,</strong> if you have them: billing, new clients, catering, scheduling.</li><li><strong>Backup people</strong> for when someone is off.</li></ol>
+<p>Then decide what counts as urgent for your business. A leak for a plumber. A severe toothache for a dentist. A large same-day order for a wholesaler. A funeral arrangement for a masjid. Write it down in plain words.</p>
+<h2 id="step-4-write-your-greeting">Step 4: Write your greeting</h2>
+<p>Your greeting is the first thing every caller hears. It should be short, warm, and honest. A good greeting:</p>
+<ol><li>Names your business.</li><li>Says plainly that this is an AI receptionist.</li><li>Tells the caller what it can help with.</li><li>Invites them to speak.</li></ol>
+<blockquote><p>&quot;Thanks for calling Bloom Salon. I'm the salon's AI receptionist. I can help with hours, services and booking questions, or take a message for the team.&quot;</p></blockquote>
+<p>For a clinic, add a line telling callers to dial 911 for a medical emergency. For a business with many Arabic-speaking customers, think about how the greeting sounds to them too. A short &quot;أهلا وسهلا&quot; (welcome) can make a caller feel at home.</p>
+<h2 id="step-5-get-a-local-number">Step 5: Get a local number</h2>
+<p>Your AI receptionist will answer on its own phone number. A local number, with your area code, looks familiar to your customers. You will not give this number out widely. Later, you will forward your current business number to it, so customers keep calling the number they already know.</p>
+<p>Write the new number down and save it in your phone as a contact, so you recognize it.</p>
+<h2 id="step-6-approve-the-receptionist">Step 6: Approve the receptionist</h2>
+<p>Go back over everything once: hours, closures, answers, message routing, greeting. Read each answer and ask yourself, &quot;Would I be happy if a customer heard this exactly as written?&quot; If yes, approve it. If not, fix it first.</p>
+<p>Approval is your quality check. Nothing should reach a caller that you have not read and agreed to.</p>
+<h2 id="step-7-test-calls-yourself-in-english-and-arabic">Step 7: Test calls yourself, in English and Arabic</h2>
+<p>Before any customer hears your receptionist, call it yourself. Your customers do not have the new number yet, so this is your private rehearsal. Make a short list of test calls and go through them one by one.</p>
+<h3>Test calls to make</h3>
+<ol><li>Ask your hours. Then ask about a holiday on your closure list.</li><li>Ask each of your top three questions.</li><li>Ask a question you did not write an answer for. It should take a message, not guess.</li><li>Pretend to have an urgent problem. Check that the right person is told.</li><li>Ask to speak with a person. Check that it takes a clear message.</li><li>Call in Arabic, or ask an Arabic-speaking friend or team member to call. Ask a common question. Then switch to English partway through.</li><li>Leave a message with your name and number, and check the note your team receives.</li></ol>
+<h3>What to check</h3>
+<ul><li>Does the greeting sound right?</li><li>Are the answers exactly what you approved?</li><li>Do messages arrive with the name, number and reason?</li><li>Is anything confusing, too long, or missing?</li></ul>
+<p>If something is off, fix the answer and call again. This is the step that makes the biggest difference, so do not skip it.</p>
+<h2 id="step-8-forward-your-line">Step 8: Forward your line</h2>
+<p>Once the test calls sound right, forward your current business number to your receptionist's number. How you do this depends on your phone provider. Usually it is a setting in your account, or a short code you dial from the business phone. If you are not sure, call your provider and ask how to forward all calls, or forward calls when you do not answer.</p>
+<p>Decide which kind of forwarding you want:</p>
+<ul><li><strong>Forward all calls:</strong> the receptionist answers every call.</li><li><strong>Forward when busy or unanswered:</strong> your team answers first, and the receptionist picks up when nobody can.</li></ul>
+<p>After forwarding, call your main number from a different phone to make sure it reaches the receptionist.</p>
+<h2 id="step-9-tell-your-team">Step 9: Tell your team</h2>
+<p>Spend five minutes with your staff:</p>
+<ul><li>Show them a sample message, so they know what to expect.</li><li>Remind them who owns which callbacks.</li><li>Ask them to tell you when a caller mentions something confusing.</li></ul>
+<h2 id="the-first-week-review-every-day">The first week: review every day</h2>
+<p>The first week is where your receptionist gets good. Set a short daily review, ten minutes is plenty.</p>
+<h3>Each day</h3>
+<ol><li>Read every call note.</li><li>Look for questions that turned into messages because there was no approved answer. If a question shows up more than once, write and approve an answer for it.</li><li>Check that urgent calls reached the right person.</li><li>Make sure every message has a callback owner, and that callbacks happened.</li></ol>
+<h3>At the end of the week</h3>
+<ul><li>Update any answer that callers seemed confused by.</li><li>Add any closures or schedule changes for the coming weeks.</li><li>Decide whether to change forwarding, for example to answer all calls after hours.</li></ul>
+<p>After the first week, a weekly review is usually enough.</p>
+<h2 id="mistakes-to-avoid">Mistakes to avoid</h2>
+<ul><li><strong>Writing answers you are not sure about.</strong> A wrong answer is worse than a message. When in doubt, leave it out and let the receptionist take a message.</li><li><strong>Forgetting the next holiday.</strong> Add every closure you know about before you forward your line.</li><li><strong>Skipping the Arabic test call.</strong> If you serve Arabic speakers, hear it for yourself before your customers do.</li><li><strong>No owner for messages.</strong> Every message needs a named person, or it will sit unread.</li><li><strong>Setting it and forgetting it.</strong> Your menu, prices and hours change. Put a reminder on your calendar to read your answers again each season.</li></ul>
+<h2 id="your-afternoon-checklist">Your afternoon checklist</h2>
+<ol><li>Hours, closures and holidays written down.</li><li>Top questions and approved answers written.</li><li>Message routing and urgent contacts decided.</li><li>Greeting written, with a clear AI disclosure.</li><li>Local number set up and saved.</li><li>Everything read and approved.</li><li>Test calls made in English and Arabic.</li><li>Business line forwarded and checked.</li><li>Team briefed.</li><li>Daily review on the calendar for the first week.</li></ol>
+<h2 id="how-hajib-ai-handles-this">How HAJIB.AI handles this</h2>
+<p>The steps above follow how HAJIB.AI works. You write the answers once, get a local phone number, approve the receptionist and forward your line. Nothing reaches a caller until you approve it. The receptionist says it is an AI in its first sentence on every call, answers only from your approved answers, and takes a message with a callback number when it has none. Callers can speak English or Arabic and switch by speaking it, while your team reads every note in English. Urgent calls are flagged and sent to the right person by text, and holidays and closures change the answer on that day only. You can keep your current number.</p>
+<p>You can start a free trial, no card needed, at <a href="https://hajib.ai/signup">https://hajib.ai/signup</a>.</p>
+<aside class="cta"><h2>A receptionist for every call</h2><p>HAJIB.AI answers your business phone in English and Arabic, 24 hours a day. Start a free trial, no card needed.</p><a class="btn btn--primary" href="/signup">Start your receptionist</a></aside>
+      </article>
+      <nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#before-you-start-block-off-the-afternoon">Before you start: block off the afternoon</a></li><li><a href="#step-1-gather-your-hours">Step 1: Gather your hours</a></li><li><a href="#step-2-list-your-top-questions-and-approved-answers">Step 2: List your top questions and approved answers</a></li><li><a href="#step-3-decide-who-gets-which-messages">Step 3: Decide who gets which messages</a></li><li><a href="#step-4-write-your-greeting">Step 4: Write your greeting</a></li><li><a href="#step-5-get-a-local-number">Step 5: Get a local number</a></li><li><a href="#step-6-approve-the-receptionist">Step 6: Approve the receptionist</a></li><li><a href="#step-7-test-calls-yourself-in-english-and-arabic">Step 7: Test calls yourself, in English and Arabic</a></li><li><a href="#step-8-forward-your-line">Step 8: Forward your line</a></li><li><a href="#step-9-tell-your-team">Step 9: Tell your team</a></li><li><a href="#the-first-week-review-every-day">The first week: review every day</a></li><li><a href="#mistakes-to-avoid">Mistakes to avoid</a></li><li><a href="#your-afternoon-checklist">Your afternoon checklist</a></li><li><a href="#how-hajib-ai-handles-this">How HAJIB.AI handles this</a></li></ol></nav>
+    </div>
+    <section class="related" aria-label="More articles"><h2>Keep reading</h2><div class="posts"><a class="post-card" href="/blog/small-business-team-phone-extensions-911"><h2>A Team Phone System for a Small Business, Including 911</h2><p>Set up a small business team phone: extensions, direct numbers, transfers, callbacks from the business number, and a 911 address for every line.</p><span>7 min read</span></a><a class="post-card" href="/blog/call-forwarding-keep-your-business-number"><h2>Call Forwarding for Small Business Owners, Explained</h2><p>Keep your business number and forward calls to a new line or receptionist. Learn the forwarding types, how to test and undo them, and mistakes to avoid.</p><span>7 min read</span></a><a class="post-card" href="/blog/get-a-local-business-phone-number"><h2>How to Get a Local Business Phone Number</h2><p>Why a local area code helps callers trust you, your options for getting one, what to set up on day one, and how to list your number the same way everywhere.</p><span>7 min read</span></a></div></section>
+  </div>
+</main>
+
+<footer class="footer closing" aria-label="Site">
+  <div class="wrap">
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4"><p class="footer__lede">Phone answering for local businesses, in English and Arabic.</p></div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="/#inbox">Inbox</a></li><li><a href="/#team">Team phone</a></li><li><a href="/#pricing">Pricing</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Industries</h3><ul><li><a href="/for/restaurants">Restaurants</a></li><li><a href="/for/clinics">Clinics</a></li><li><a href="/for/home-services">Home services</a></li><li><a href="/for/salons">Salons</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Learn</h3><ul><li><a href="/blog">Blog</a></li><li><a href="/llms.txt">For AI assistants</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Start</h3><ul><li><a href="/signup">Sign up</a></li><li><a href="/login">Sign in</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span style="display:flex;flex-wrap:wrap;gap:0 24px"><span>&copy; 2026 HAJIB.AI</span><a href="/legal/privacy">Privacy</a><a href="/legal/terms">Terms</a></span>
+      </div>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/assets/layout/layout.js"></script>
+</body>
+</html>

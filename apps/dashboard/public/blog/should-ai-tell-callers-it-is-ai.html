@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="pill">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Should an AI Receptionist Tell Callers It Is an AI? | HAJIB.AI</title>
+<meta name="description" content="Why an AI receptionist should say it is an AI, how honest disclosure sounds on a real call, how callers react, and how to offer a person when they want one.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Should an AI Receptionist Tell Callers It Is an AI? | HAJIB.AI">
+<meta property="og:description" content="Why an AI receptionist should say it is an AI, how honest disclosure sounds on a real call, how callers react, and how to offer a person when they want one.">
+<meta property="og:url" content="https://hajib.ai/blog/should-ai-tell-callers-it-is-ai">
+<meta property="og:image" content="https://hajib.ai/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f4f7f7">
+<link rel="canonical" href="https://hajib.ai/blog/should-ai-tell-callers-it-is-ai">
+<link rel="alternate" type="text/plain" href="https://hajib.ai/llms.txt" title="llms.txt">
+<link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Geist"; src: url("/assets/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans Arabic"; src: url("/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+</style>
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/assets/ui/base.css">
+<style>
+:root {
+  --p-bg: #f4f7f7; --p-surface: #e8efee; --p-ink: #0b1015; --p-muted: #475467;
+  --p-accent: #00b89c; --p-accent-ink: #0b1015; --p-action: #00b89c; --p-action-ink: #0b1015;
+  --p-inv-bg: #0b1015; --p-inv-surface: #181d22; --p-inv-ink: #f4f7f7; --p-inv-muted: #919598;
+  --p-inv-accent: #00b89c; --p-inv-accent-ink: #0b1015; --p-inv-action: #00b89c; --p-inv-action-ink: #0b1015;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-text: "Geist", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --display-weight: 500; --display-tracking: -0.035em;
+}
+.blog { padding: clamp(40px, 7vw, 96px) 0; }
+.blog__crumbs { font-size: 14px; color: var(--p-muted); margin-bottom: 20px; }
+.blog__crumbs a { color: inherit; }
+.blog__title { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: clamp(34px, 5vw, 56px); line-height: 1.05; max-width: 20ch; margin: 0; }
+.blog__lead { color: var(--p-muted); font-size: clamp(18px, 2vw, 21px); line-height: 1.5; max-width: 60ch; margin-top: 18px; }
+.blog__meta { color: var(--p-muted); font-size: 14px; margin-top: 18px; }
+.blog__grid { display: grid; gap: 48px; grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
+@media (min-width: 1000px) { .blog__grid { grid-template-columns: minmax(0, 68ch) 260px; justify-content: space-between; } }
+.prose { font-size: 18px; line-height: 1.7; color: var(--p-ink); }
+.prose h2 { font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; margin: 48px 0 12px; scroll-margin-top: 96px; }
+.prose h3 { font-size: 21px; line-height: 1.3; font-weight: 600; margin: 32px 0 8px; }
+.prose p, .prose ul, .prose ol { margin: 0 0 18px; }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose li { margin: 6px 0; }
+.prose a { color: inherit; text-decoration-color: var(--p-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.prose blockquote { margin: 24px 0; padding: 16px 20px; background: var(--p-surface); border-left: 3px solid var(--p-accent); border-radius: 10px; }
+.prose blockquote p { margin: 0; }
+.toc { position: sticky; top: 96px; font-size: 14px; }
+.toc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--p-muted); margin: 0 0 12px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.toc a { color: var(--p-muted); text-decoration: none; }
+.toc a:hover { color: var(--p-ink); }
+.cta { margin-top: 56px; padding: 28px; border-radius: 18px; background: var(--p-inv-bg); color: var(--p-inv-ink); }
+.cta h2 { margin: 0 0 8px; font-size: 24px; font-weight: 600; }
+.cta p { color: var(--p-inv-muted); margin: 0 0 18px; }
+.posts { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-top: 48px; }
+.post-card { display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 18px; background: var(--p-surface); color: inherit; text-decoration: none; }
+.post-card:hover { outline: 2px solid var(--p-accent); }
+.post-card h2 { font-size: 21px; line-height: 1.25; font-weight: 600; margin: 0; }
+.post-card p { color: var(--p-muted); margin: 0; font-size: 15px; line-height: 1.5; }
+.post-card span { color: var(--p-muted); font-size: 13px; margin-top: auto; }
+.related { margin-top: 56px; }
+.related h2 { font-size: 22px; font-weight: 600; }
+</style>
+<link rel="stylesheet" href="/assets/hajib-page.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Should an AI Receptionist Tell Callers It Is an AI?","description":"Why an AI receptionist should say it is an AI, how honest disclosure sounds on a real call, how callers react, and how to offer a person when they want one.","datePublished":"2026-12-12","dateModified":"2026-12-12","mainEntityOfPage":"https://hajib.ai/blog/should-ai-tell-callers-it-is-ai","url":"https://hajib.ai/blog/should-ai-tell-callers-it-is-ai","image":"https://hajib.ai/share.jpg","wordCount":1636,"keywords":"ai receptionist, trust, customer experience","inLanguage":"en","author":{"@type":"Organization","name":"HAJIB.AI","url":"https://hajib.ai"},"publisher":{"@type":"Organization","name":"HAJIB.AI","url":"https://hajib.ai"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://hajib.ai"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://hajib.ai/blog"},{"@type":"ListItem","position":3,"name":"Should an AI Receptionist Tell Callers It Is an AI?","item":"https://hajib.ai/blog/should-ai-tell-callers-it-is-ai"}]}</script>
+</head>
+<body>
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="/"><span>HAJIB<b>.</b>AI</span></a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="/#inbox">Inbox</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#team">Team phone</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#pricing">Pricing</a></div>
+      <div class="nav__item"><a class="nav__link" href="/blog">Blog</a></div>
+      <div class="nav__item"><a class="nav__link" href="/ar" lang="ar">العربية</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/login">Sign in</a>
+      <a class="btn btn--primary" href="/signup">Start your receptionist</a>
+    </div>
+  </div>
+</header>
+
+<main id="top" class="blog">
+  <div class="wrap">
+    <p class="blog__crumbs"><a href="/">Home</a> / <a href="/blog">Blog</a></p>
+    <h1 class="blog__title">Should an AI Receptionist Tell Callers It Is an AI?</h1>
+    <p class="blog__lead">Why an AI receptionist should say it is an AI, how honest disclosure sounds on a real call, how callers react, and how to offer a person when they want one.</p>
+    <p class="blog__meta">HAJIB.AI · <time datetime="2026-12-12">December 12, 2026</time> · 7 min read</p>
+    <div class="blog__grid">
+      <article class="prose">
+<p>You are thinking about letting an AI answer your business phone, and one question keeps coming back: should it tell callers it is an AI? Some owners worry that saying so will scare people off. Others worry that not saying so will feel like a trick. This guide walks through the honest answer, how disclosure actually sounds on a call, and how to set it up so callers trust you more, not less.</p>
+<h2 id="the-short-answer-yes-say-it">The short answer: yes, say it</h2>
+<p>An AI receptionist should tell callers it is an AI, clearly and early. Not buried at the end, not hinted at, not only if someone asks. The reason is simple. Your phone line is one of the most personal ways a customer deals with your business. If they later realize they were talking to software without being told, the feeling is not &quot;that was clever.&quot; The feeling is &quot;they fooled me.&quot; That feeling sticks to your name, not to the software.</p>
+<p>There is also a practical side. Rules about automated calls and AI disclosure are changing, and they differ from state to state and sometimes by industry. We are not lawyers and this is not legal advice. Check the rules that apply where you operate with your own adviser or the proper authority. Telling callers up front is the simplest way to stay on the right side of honesty, whatever the rules say.</p>
+<h2 id="why-honesty-builds-trust-on-the-phone">Why honesty builds trust on the phone</h2>
+<p>Think about how people already handle phone systems. Most callers have pressed buttons through a menu, left voicemails and spoken to recorded greetings. They are not shocked by automation. What bothers them is confusion: not knowing who they are talking to, what it can do, and how to reach a person.</p>
+<p>When the receptionist says it is an AI in the first sentence, three good things happen:</p>
+<ul><li><strong>The caller adjusts.</strong> They speak a little more clearly and get to the point. They stop wondering and start asking.</li><li><strong>Expectations are set.</strong> The caller knows it can answer common questions and take a message, and does not expect it to negotiate a price or diagnose a problem.</li><li><strong>Your business looks confident.</strong> You are not hiding anything. That reads as a business that respects its customers.</li></ul>
+<p>A dental patient asking about insurance, a family calling a masjid about prayer times, a driver asking whether a shop can look at their brakes today: none of them need a person to answer those questions. They need a correct answer, fast. Being honest about who is answering does not get in the way of that.</p>
+<h2 id="what-disclosure-sounds-like-on-a-real-call">What disclosure sounds like on a real call</h2>
+<p>Good disclosure is short and natural. It should sound like a friendly greeting, not a legal notice. Here are some examples. They are samples, so adjust the wording to your business.</p>
+<h3>For a restaurant</h3>
+<blockquote><p>&quot;Thanks for calling Cedar Grill. I'm the restaurant's AI receptionist. I can help with hours, the menu, or take a message for the team. What can I do for you?&quot;</p></blockquote>
+<h3>For a clinic or dental office</h3>
+<blockquote><p>&quot;Hello, you've reached Valley Dental. I'm an AI assistant for the front desk. I can answer common questions or take a message for our staff. If this is a medical emergency, please hang up and call 911.&quot;</p></blockquote>
+<h3>For a home services company</h3>
+<blockquote><p>&quot;Northside Plumbing, this is the company's AI receptionist. If you have water leaking right now, tell me and I'll get your message to our on-call team.&quot;</p></blockquote>
+<h3>For a masjid or community center</h3>
+<blockquote><p>&quot;السلام عليكم (peace be upon you). You've reached the community center's AI receptionist. I can share prayer times and program details, or take a message.&quot;</p></blockquote>
+<p>Notice the pattern:</p>
+<ol><li>Name the business.</li><li>Say plainly that this is an AI.</li><li>Say what it can do, in a few words.</li><li>Invite the caller to speak.</li></ol>
+<p>That is it. No apology, no long explanation, no jokes about robots.</p>
+<h3>Phrases to avoid</h3>
+<ul><li>&quot;You're speaking with Sarah.&quot; If Sarah is a name for software, callers will assume Sarah is a person.</li><li>&quot;I'm a virtual team member.&quot; Vague wording sounds like you are dodging.</li><li>Long technical explanations. The caller does not need to know how it works.</li><li>Disclosure only at the end of the call or only when asked.</li></ul>
+<h2 id="how-callers-tend-to-react">How callers tend to react</h2>
+<p>Every customer base is different, so watch how your own callers respond in the first weeks. In general, you will see a few kinds of reactions.</p>
+<h3>&quot;Okay, great.&quot; (Most everyday calls)</h3>
+<p>Callers with a simple question usually just ask it. Hours, location, parking, whether you are open on a holiday. If the answer is correct and quick, the call ends well. Many will not think about it again.</p>
+<h3>&quot;Can I talk to a real person?&quot;</h3>
+<p>Some callers prefer a human, and that is fine. The worst thing an AI can do is argue or loop. The right move is to accept the request gracefully and take a message so a person calls back. More on that below.</p>
+<h3>Testing it</h3>
+<p>Some people will ask odd questions to see what happens. That is normal curiosity. A receptionist that sticks to approved answers and takes a message for anything else handles this well, because it does not make things up.</p>
+<h3>Callers who speak another language</h3>
+<p>For many of your customers, English may be a second language. A receptionist that can switch to Arabic when the caller speaks Arabic often feels more welcoming than a person who only speaks English. Being told it is an AI matters just as much in Arabic. Make sure the disclosure works in every language your receptionist speaks.</p>
+<h3>Callers who hang up</h3>
+<p>Some people will hang up as soon as they hear it is an AI. That can feel discouraging, but look closer before you change anything. Many of those callers would have hung up on voicemail too. If you see a missed number from someone who hung up, you can still call them back during business hours, the same way you would after a missed call. Over time, as regular customers learn that your receptionist gives correct answers and passes messages along, the hang-ups usually matter less. What you should not do is hide the disclosure to stop them. A caller who stays because they were misled is not a win.</p>
+<h2 id="always-offer-a-path-to-a-person">Always offer a path to a person</h2>
+<p>Honesty about being an AI goes hand in hand with a clear way to reach a human. Callers relax when they know they are not trapped.</p>
+<h3>What a good handoff sounds like</h3>
+<blockquote><p>&quot;Of course. I'll take a message so someone from our team can call you back. Can I get your name and the best number to reach you?&quot;</p></blockquote>
+<h3>Set your team up for it</h3>
+<ul><li>Decide who returns &quot;I want a person&quot; calls, and how quickly. Treat them at least as fast as a general question.</li><li>When you call back, say you saw their message. &quot;Hi, this is Lina from the salon. You asked to speak with someone, so here I am.&quot;</li><li>Look at these messages each week. If many people ask for a person about the same topic, write a better approved answer for it, or decide that topic always goes to a human.</li></ul>
+<h3>Know what should never be handled by the AI alone</h3>
+<p>Some calls should always reach a person quickly: emergencies, safety concerns, upset customers, anything involving a legal or medical judgment. Your AI receptionist should not try to solve these. It should flag them and pass them on. For health or danger, your greeting should tell callers to dial 911.</p>
+<h2 id="writing-approved-answers-that-build-trust">Writing approved answers that build trust</h2>
+<p>Disclosure is the first sentence. Everything after it either confirms the caller's trust or breaks it. A few rules help:</p>
+<ul><li><strong>Only answer what you are sure of.</strong> If your hours change in summer, say so in the answer, or update it when the season changes.</li><li><strong>Keep answers short.</strong> One or two sentences, then ask if they need anything else.</li><li><strong>Never let it guess.</strong> A wrong answer about price, availability or a policy does far more harm than &quot;Let me take a message so the right person can call you back.&quot;</li><li><strong>Use your own words.</strong> If your shop says &quot;Come on by,&quot; let the answer say that too.</li><li><strong>Check sensitive topics.</strong> Clinics, law firms and similar offices have extra rules about what can be said on the phone. Check with your own adviser or professional body before writing answers on those topics.</li></ul>
+<h2 id="a-quick-checklist-before-you-go-live">A quick checklist before you go live</h2>
+<ol><li>Your greeting names the business and says it is an AI in the first sentence.</li><li>The greeting tells callers what it can help with.</li><li>The disclosure works in every language your callers use.</li><li>Callers who ask for a person get a message taken, without arguing.</li><li>Emergencies are directed to 911 where that applies.</li><li>Every answer has been read and approved by you.</li><li>You have a named person for returning &quot;speak to a human&quot; requests.</li><li>You have checked local rules on automated calls and AI disclosure with your adviser.</li></ol>
+<h2 id="how-hajib-ai-handles-this">How HAJIB.AI handles this</h2>
+<p>HAJIB.AI says it is an AI in its first sentence on every call. It answers only from the answers you approved, and when a caller asks something it has no approved answer for, it takes a message with a callback number instead of guessing. Your team gets a short written note for every call, so a caller who wants a person can be called back by one. Callers can speak English or Arabic and switch language just by speaking it, and your team reads every note in English. Urgent calls are flagged and sent to the right person by text. Industry pages such as <a href="/for/clinics">/for/clinics</a> and <a href="/for/masjids">/for/masjids</a> show how this looks for different businesses.</p>
+<p>You can try it with a free trial, no card needed, at <a href="https://hajib.ai/signup">https://hajib.ai/signup</a>.</p>
+<aside class="cta"><h2>A receptionist for every call</h2><p>HAJIB.AI answers your business phone in English and Arabic, 24 hours a day. Start a free trial, no card needed.</p><a class="btn btn--primary" href="/signup">Start your receptionist</a></aside>
+      </article>
+      <nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#the-short-answer-yes-say-it">The short answer: yes, say it</a></li><li><a href="#why-honesty-builds-trust-on-the-phone">Why honesty builds trust on the phone</a></li><li><a href="#what-disclosure-sounds-like-on-a-real-call">What disclosure sounds like on a real call</a></li><li><a href="#how-callers-tend-to-react">How callers tend to react</a></li><li><a href="#always-offer-a-path-to-a-person">Always offer a path to a person</a></li><li><a href="#writing-approved-answers-that-build-trust">Writing approved answers that build trust</a></li><li><a href="#a-quick-checklist-before-you-go-live">A quick checklist before you go live</a></li><li><a href="#how-hajib-ai-handles-this">How HAJIB.AI handles this</a></li></ol></nav>
+    </div>
+    <section class="related" aria-label="More articles"><h2>Keep reading</h2><div class="posts"><a class="post-card" href="/blog/set-up-ai-receptionist-in-an-afternoon"><h2>How to Set Up an AI Receptionist in One Afternoon</h2><p>A step-by-step checklist to set up an AI receptionist in one afternoon: hours, top questions, messages, greeting, local number, tests and forwarding.</p><span>7 min read</span></a><a class="post-card" href="/blog/small-business-team-phone-extensions-911"><h2>A Team Phone System for a Small Business, Including 911</h2><p>Set up a small business team phone: extensions, direct numbers, transfers, callbacks from the business number, and a 911 address for every line.</p><span>7 min read</span></a><a class="post-card" href="/blog/after-hours-calls-hvac-plumbing"><h2>After-Hours Emergency Calls for HVAC, Plumbing and Home Services</h2><p>How HVAC, plumbing and home service businesses can sort night calls, tell emergencies from routine jobs, decide who gets woken up, and talk to worried callers.</p><span>7 min read</span></a></div></section>
+  </div>
+</main>
+
+<footer class="footer closing" aria-label="Site">
+  <div class="wrap">
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4"><p class="footer__lede">Phone answering for local businesses, in English and Arabic.</p></div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="/#inbox">Inbox</a></li><li><a href="/#team">Team phone</a></li><li><a href="/#pricing">Pricing</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Industries</h3><ul><li><a href="/for/restaurants">Restaurants</a></li><li><a href="/for/clinics">Clinics</a></li><li><a href="/for/home-services">Home services</a></li><li><a href="/for/salons">Salons</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Learn</h3><ul><li><a href="/blog">Blog</a></li><li><a href="/llms.txt">For AI assistants</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Start</h3><ul><li><a href="/signup">Sign up</a></li><li><a href="/login">Sign in</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span style="display:flex;flex-wrap:wrap;gap:0 24px"><span>&copy; 2026 HAJIB.AI</span><a href="/legal/privacy">Privacy</a><a href="/legal/terms">Terms</a></span>
+      </div>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/assets/layout/layout.js"></script>
+</body>
+</html>

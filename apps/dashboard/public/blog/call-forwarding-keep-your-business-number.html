@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="pill">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Call Forwarding for Small Business Owners, Explained | HAJIB.AI</title>
+<meta name="description" content="Keep your business number and forward calls to a new line or receptionist. Learn the forwarding types, how to test and undo them, and mistakes to avoid.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Call Forwarding for Small Business Owners, Explained | HAJIB.AI">
+<meta property="og:description" content="Keep your business number and forward calls to a new line or receptionist. Learn the forwarding types, how to test and undo them, and mistakes to avoid.">
+<meta property="og:url" content="https://hajib.ai/blog/call-forwarding-keep-your-business-number">
+<meta property="og:image" content="https://hajib.ai/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f4f7f7">
+<link rel="canonical" href="https://hajib.ai/blog/call-forwarding-keep-your-business-number">
+<link rel="alternate" type="text/plain" href="https://hajib.ai/llms.txt" title="llms.txt">
+<link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Geist"; src: url("/assets/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans Arabic"; src: url("/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+</style>
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/assets/ui/base.css">
+<style>
+:root {
+  --p-bg: #f4f7f7; --p-surface: #e8efee; --p-ink: #0b1015; --p-muted: #475467;
+  --p-accent: #00b89c; --p-accent-ink: #0b1015; --p-action: #00b89c; --p-action-ink: #0b1015;
+  --p-inv-bg: #0b1015; --p-inv-surface: #181d22; --p-inv-ink: #f4f7f7; --p-inv-muted: #919598;
+  --p-inv-accent: #00b89c; --p-inv-accent-ink: #0b1015; --p-inv-action: #00b89c; --p-inv-action-ink: #0b1015;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-text: "Geist", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --display-weight: 500; --display-tracking: -0.035em;
+}
+.blog { padding: clamp(40px, 7vw, 96px) 0; }
+.blog__crumbs { font-size: 14px; color: var(--p-muted); margin-bottom: 20px; }
+.blog__crumbs a { color: inherit; }
+.blog__title { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: clamp(34px, 5vw, 56px); line-height: 1.05; max-width: 20ch; margin: 0; }
+.blog__lead { color: var(--p-muted); font-size: clamp(18px, 2vw, 21px); line-height: 1.5; max-width: 60ch; margin-top: 18px; }
+.blog__meta { color: var(--p-muted); font-size: 14px; margin-top: 18px; }
+.blog__grid { display: grid; gap: 48px; grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
+@media (min-width: 1000px) { .blog__grid { grid-template-columns: minmax(0, 68ch) 260px; justify-content: space-between; } }
+.prose { font-size: 18px; line-height: 1.7; color: var(--p-ink); }
+.prose h2 { font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; margin: 48px 0 12px; scroll-margin-top: 96px; }
+.prose h3 { font-size: 21px; line-height: 1.3; font-weight: 600; margin: 32px 0 8px; }
+.prose p, .prose ul, .prose ol { margin: 0 0 18px; }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose li { margin: 6px 0; }
+.prose a { color: inherit; text-decoration-color: var(--p-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.prose blockquote { margin: 24px 0; padding: 16px 20px; background: var(--p-surface); border-left: 3px solid var(--p-accent); border-radius: 10px; }
+.prose blockquote p { margin: 0; }
+.toc { position: sticky; top: 96px; font-size: 14px; }
+.toc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--p-muted); margin: 0 0 12px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.toc a { color: var(--p-muted); text-decoration: none; }
+.toc a:hover { color: var(--p-ink); }
+.cta { margin-top: 56px; padding: 28px; border-radius: 18px; background: var(--p-inv-bg); color: var(--p-inv-ink); }
+.cta h2 { margin: 0 0 8px; font-size: 24px; font-weight: 600; }
+.cta p { color: var(--p-inv-muted); margin: 0 0 18px; }
+.posts { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-top: 48px; }
+.post-card { display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 18px; background: var(--p-surface); color: inherit; text-decoration: none; }
+.post-card:hover { outline: 2px solid var(--p-accent); }
+.post-card h2 { font-size: 21px; line-height: 1.25; font-weight: 600; margin: 0; }
+.post-card p { color: var(--p-muted); margin: 0; font-size: 15px; line-height: 1.5; }
+.post-card span { color: var(--p-muted); font-size: 13px; margin-top: auto; }
+.related { margin-top: 56px; }
+.related h2 { font-size: 22px; font-weight: 600; }
+</style>
+<link rel="stylesheet" href="/assets/hajib-page.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Call Forwarding for Small Business Owners, Explained","description":"Keep your business number and forward calls to a new line or receptionist. Learn the forwarding types, how to test and undo them, and mistakes to avoid.","datePublished":"2026-12-12","dateModified":"2026-12-12","mainEntityOfPage":"https://hajib.ai/blog/call-forwarding-keep-your-business-number","url":"https://hajib.ai/blog/call-forwarding-keep-your-business-number","image":"https://hajib.ai/share.jpg","wordCount":1625,"keywords":"call forwarding, business phone, setup","inLanguage":"en","author":{"@type":"Organization","name":"HAJIB.AI","url":"https://hajib.ai"},"publisher":{"@type":"Organization","name":"HAJIB.AI","url":"https://hajib.ai"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://hajib.ai"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://hajib.ai/blog"},{"@type":"ListItem","position":3,"name":"Call Forwarding for Small Business Owners, Explained","item":"https://hajib.ai/blog/call-forwarding-keep-your-business-number"}]}</script>
+</head>
+<body>
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="/"><span>HAJIB<b>.</b>AI</span></a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="/#inbox">Inbox</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#team">Team phone</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#pricing">Pricing</a></div>
+      <div class="nav__item"><a class="nav__link" href="/blog">Blog</a></div>
+      <div class="nav__item"><a class="nav__link" href="/ar" lang="ar">العربية</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/login">Sign in</a>
+      <a class="btn btn--primary" href="/signup">Start your receptionist</a>
+    </div>
+  </div>
+</header>
+
+<main id="top" class="blog">
+  <div class="wrap">
+    <p class="blog__crumbs"><a href="/">Home</a> / <a href="/blog">Blog</a></p>
+    <h1 class="blog__title">Call Forwarding for Small Business Owners, Explained</h1>
+    <p class="blog__lead">Keep your business number and forward calls to a new line or receptionist. Learn the forwarding types, how to test and undo them, and mistakes to avoid.</p>
+    <p class="blog__meta">HAJIB.AI · <time datetime="2026-12-12">December 12, 2026</time> · 7 min read</p>
+    <div class="blog__grid">
+      <article class="prose">
+<p>Your business number is printed on your sign, your truck, your business cards and years of online listings. Customers have it saved in their phones. Changing it would be a headache, but you still want calls answered by someone new: a second line, a team member, or a receptionist. Call forwarding lets you do exactly that. This guide explains how forwarding works in plain terms, which type to choose, how to test it and how to undo it.</p>
+<h2 id="what-call-forwarding-actually-does">What call forwarding actually does</h2>
+<p>Call forwarding is a setting on your phone line. When it is on, calls to your number are sent on to another number you choose. The caller dials the same number they always have. Your phone company passes the call along behind the scenes.</p>
+<p>A few things stay the same:</p>
+<ul><li><strong>Your number stays yours.</strong> Forwarding does not move or change your number. You keep the same account with the same phone company.</li><li><strong>Callers do not need to do anything different.</strong> They dial you as usual.</li><li><strong>You can turn it off.</strong> Forwarding can be switched on and off, usually in minutes.</li></ul>
+<p>A few things may change, and are worth checking with your carrier:</p>
+<ul><li><strong>What caller ID shows</strong> on the receiving phone. Often it shows the original caller's number, but this can vary.</li><li><strong>Charges.</strong> Some plans charge for forwarded calls, or count them toward your minutes. Ask before you set it up.</li><li><strong>Voicemail.</strong> If your line has voicemail, forwarding may skip it or compete with it, depending on the type you choose.</li></ul>
+<h3>Forwarding versus moving your number</h3>
+<p>Forwarding is different from moving (often called porting) your number to a new phone company. Porting transfers the number itself to a new provider. Forwarding leaves your number where it is and passes calls along. Forwarding is usually quicker to set up and easier to undo, which makes it a good place to start.</p>
+<h2 id="the-main-types-of-forwarding">The main types of forwarding</h2>
+<p>Most phone lines offer several kinds of forwarding. The names vary by carrier, but the ideas are the same.</p>
+<h3>Always forward</h3>
+<p>Every call goes straight to the new number. Your own phone does not ring at all.</p>
+<p>Use it when:</p>
+<ul><li>You want a receptionist or another line to handle every call.</li><li>You are closing for the day, the week, or a holiday and want calls answered elsewhere.</li><li>Your office line is a landline that nobody sits next to anymore.</li></ul>
+<p>Watch for: since your phone never rings, you will not see calls on it. Make sure the new number is answered and that messages reach you.</p>
+<h3>Forward when busy</h3>
+<p>Calls ring your phone first. If you are already on a call, the next caller is sent to the new number instead of hearing a busy signal or voicemail.</p>
+<p>Use it when:</p>
+<ul><li>You answer most calls yourself but cannot take two at once.</li><li>A restaurant phone is tied up with one order while another customer is trying to call.</li></ul>
+<h3>Forward when unanswered</h3>
+<p>Calls ring your phone for a set time. If nobody picks up, the call moves to the new number.</p>
+<p>Use it when:</p>
+<ul><li>You want the first chance to answer, with a backup if you are busy with a customer, under a sink, or under a car.</li><li>You want your own team to answer during the day and someone else to catch the overflow.</li></ul>
+<p>Watch for: the ring time. If your phone rings too long before forwarding, callers may hang up. If it is too short, you will miss the chance to answer. Many carriers let you choose how many seconds or rings before the call moves on. Ask yours.</p>
+<h3>Forward when unreachable</h3>
+<p>Calls are forwarded when your phone is off, has no signal, or is otherwise not reachable. This is most common on mobile phones.</p>
+<p>Use it when:</p>
+<ul><li>You use a mobile as your business line and sometimes work in places without signal, like basements and job sites.</li></ul>
+<h3>Combining types</h3>
+<p>Many owners combine busy, unanswered and unreachable forwarding, so their own phone rings first and the backup catches everything else. Others use always-forward during closed hours and switch it off when they open. Pick the setup that matches how your day actually runs.</p>
+<h3>Follow the call to the end</h3>
+<p>Forwarding sends a call to one destination, so think about what happens there. If the destination is a team member's mobile, what happens when they are on another call, driving, or asleep? If it is a receptionist or answering setup, does it answer every call, and how do messages reach you? Trace the whole path: who answers, what the caller hears, and how you find out the call happened. A forward that ends in a full voicemail box has only moved the problem to a new phone.</p>
+<h2 id="how-to-set-it-up">How to set it up</h2>
+<p>The steps depend on your phone company and your type of line. That is why this guide does not list codes. Codes and menus differ between carriers and plans, and a wrong code can turn on the wrong feature.</p>
+<p>Here is the general process:</p>
+<ol><li><strong>Call your carrier or check their support pages.</strong> Ask: &quot;How do I turn on call forwarding for my business line, and which types are available on my plan?&quot;</li><li><strong>Ask the important questions</strong> (listed below) before you switch anything on.</li><li><strong>Write down the steps</strong> they give you, including how to turn forwarding off.</li><li><strong>Choose the forwarding type</strong> that fits how you want calls handled.</li><li><strong>Enter the destination number</strong> carefully. One wrong digit sends your customers to a stranger.</li><li><strong>Test it</strong> before you rely on it.</li></ol>
+<h3>Questions to ask your carrier</h3>
+<ul><li>Which forwarding types does my plan include?</li><li>Is there a charge for forwarding, or for forwarded minutes?</li><li>Can I set the number of rings before an unanswered call forwards?</li><li>Will my voicemail still work? Will it answer before the forward happens?</li><li>What caller ID will the receiving phone see?</li><li>Can I turn forwarding on and off from my phone, online, or only by calling you?</li><li>If I have more than one line, do I need to set forwarding on each one?</li></ul>
+<h2 id="test-it-before-you-trust-it">Test it before you trust it</h2>
+<p>Never assume forwarding works because you turned it on. Test every type you set up.</p>
+<ol><li><strong>Use a different phone.</strong> Call your business number from a personal mobile, not from the business line itself.</li><li><strong>Test each case.</strong> For busy forwarding, put your line on a call and dial in from a second phone. For unanswered forwarding, let it ring without picking up. For unreachable, switch your mobile off and call.</li><li><strong>Listen to what the caller hears.</strong> Is there a long silence? An odd message? Does it ring for too long?</li><li><strong>Check caller ID</strong> on the receiving end.</li><li><strong>Leave a test message</strong> and make sure it reaches you.</li><li><strong>Test again after any change</strong> to your plan, phone or settings.</li></ol>
+<p>Write down the date you tested and what you heard. If something breaks later, you will know what changed.</p>
+<h2 id="how-to-turn-forwarding-off">How to turn forwarding off</h2>
+<p>You will want to turn it off sometimes: when you reopen after a holiday, when you switch providers, or when something is not working. Before you need to, know:</p>
+<ul><li>The exact steps from your carrier to cancel each type of forwarding.</li><li>Who on your team is allowed to do it.</li><li>How to confirm it is off: call your number from another phone and check that your own phone rings.</li></ul>
+<p>If you used several types, you may need to turn off each one separately. Some carriers have a single &quot;cancel all forwarding&quot; option. Ask.</p>
+<h2 id="common-mistakes-to-avoid">Common mistakes to avoid</h2>
+<p>These are easy to make and can cost you calls:</p>
+<ul><li><strong>Typing the destination number wrong.</strong> Check every digit, then test.</li><li><strong>Creating a loop.</strong> If number A forwards to B and B forwards back to A, calls bounce and drop. Map out where every line forwards before you change anything.</li><li><strong>Letting voicemail grab the call first.</strong> On unanswered forwarding, your voicemail may pick up before the forward happens. Ask your carrier how to set the order.</li><li><strong>Ring time that is too long.</strong> Callers may give up before the forward kicks in.</li><li><strong>Forgetting the second line.</strong> If you have more than one business number, forward each one you want covered.</li><li><strong>Forgetting to switch it back.</strong> Forwarding set for a holiday and left on can confuse your team for weeks.</li><li><strong>Not telling your team.</strong> If staff expect the front desk phone to ring and it does not, they need to know why.</li><li><strong>Skipping the test.</strong> A forwarding problem often shows up on the very first test call. Make that call.</li></ul>
+<h2 id="choosing-the-right-setup-for-your-business">Choosing the right setup for your business</h2>
+<p>A few common patterns:</p>
+<ul><li><strong>Restaurants:</strong> forward when busy and when unanswered, so a ringing phone during the dinner rush does not mean a lost order. See <a href="/for/restaurants">restaurants</a>.</li><li><strong>Home services:</strong> forward when unanswered or unreachable, since you are often on a job, on a ladder or in a crawl space. See <a href="/for/home-services">home services</a>.</li><li><strong>Auto repair:</strong> forward when unanswered, so calls do not go to voicemail while your hands are in an engine. See <a href="/for/auto-repair">auto repair</a>.</li><li><strong>Solo professionals:</strong> always forward during closed hours, then switch it off in the morning.</li></ul>
+<h2 id="how-hajib-ai-handles-this">How HAJIB.AI handles this</h2>
+<p>With HAJIB.AI, an AI phone receptionist for local businesses, you can keep your current number and forward it to your HAJIB.AI number. Each plan includes a local number. You write your answers once, approve the receptionist, then forward your line using your carrier's steps. Nothing reaches a caller until you approve it. The receptionist says it is an AI in its first sentence, answers in English or Arabic from your approved answers only, and sends your team a short note for every other call.</p>
+<p>To try it with your own number, start a free trial with no card needed at <a href="https://hajib.ai/signup">hajib.ai/signup</a>.</p>
+<aside class="cta"><h2>A receptionist for every call</h2><p>HAJIB.AI answers your business phone in English and Arabic, 24 hours a day. Start a free trial, no card needed.</p><a class="btn btn--primary" href="/signup">Start your receptionist</a></aside>
+      </article>
+      <nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#what-call-forwarding-actually-does">What call forwarding actually does</a></li><li><a href="#the-main-types-of-forwarding">The main types of forwarding</a></li><li><a href="#how-to-set-it-up">How to set it up</a></li><li><a href="#test-it-before-you-trust-it">Test it before you trust it</a></li><li><a href="#how-to-turn-forwarding-off">How to turn forwarding off</a></li><li><a href="#common-mistakes-to-avoid">Common mistakes to avoid</a></li><li><a href="#choosing-the-right-setup-for-your-business">Choosing the right setup for your business</a></li><li><a href="#how-hajib-ai-handles-this">How HAJIB.AI handles this</a></li></ol></nav>
+    </div>
+    <section class="related" aria-label="More articles"><h2>Keep reading</h2><div class="posts"><a class="post-card" href="/blog/small-business-team-phone-extensions-911"><h2>A Team Phone System for a Small Business, Including 911</h2><p>Set up a small business team phone: extensions, direct numbers, transfers, callbacks from the business number, and a 911 address for every line.</p><span>7 min read</span></a><a class="post-card" href="/blog/get-a-local-business-phone-number"><h2>How to Get a Local Business Phone Number</h2><p>Why a local area code helps callers trust you, your options for getting one, what to set up on day one, and how to list your number the same way everywhere.</p><span>7 min read</span></a><a class="post-card" href="/blog/set-up-ai-receptionist-in-an-afternoon"><h2>How to Set Up an AI Receptionist in One Afternoon</h2><p>A step-by-step checklist to set up an AI receptionist in one afternoon: hours, top questions, messages, greeting, local number, tests and forwarding.</p><span>7 min read</span></a></div></section>
+  </div>
+</main>
+
+<footer class="footer closing" aria-label="Site">
+  <div class="wrap">
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4"><p class="footer__lede">Phone answering for local businesses, in English and Arabic.</p></div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="/#inbox">Inbox</a></li><li><a href="/#team">Team phone</a></li><li><a href="/#pricing">Pricing</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Industries</h3><ul><li><a href="/for/restaurants">Restaurants</a></li><li><a href="/for/clinics">Clinics</a></li><li><a href="/for/home-services">Home services</a></li><li><a href="/for/salons">Salons</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Learn</h3><ul><li><a href="/blog">Blog</a></li><li><a href="/llms.txt">For AI assistants</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Start</h3><ul><li><a href="/signup">Sign up</a></li><li><a href="/login">Sign in</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span style="display:flex;flex-wrap:wrap;gap:0 24px"><span>&copy; 2026 HAJIB.AI</span><a href="/legal/privacy">Privacy</a><a href="/legal/terms">Terms</a></span>
+      </div>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/assets/layout/layout.js"></script>
+</body>
+</html>
