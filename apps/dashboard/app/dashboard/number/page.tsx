@@ -210,6 +210,9 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
       {searched && !searchError && !results.length ? (
         <Notice>{t("number.noResults")}</Notice>
       ) : null}
+      {areaCode && results.length && !results.some((n) => n.e164.startsWith(`+1${areaCode}`)) ? (
+        <Notice>{t("number.nearby", { area: areaCode })}</Notice>
+      ) : null}
       {results.length ? (
         <ul className={`${panel} divide-y divide-neutral-200`}>
           {results.map((n) => (

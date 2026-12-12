@@ -1,4 +1,5 @@
 import "server-only";
+import { overlaysOf, stateOf } from "@/lib/core/area-codes";
 import { ListUpdate } from "@livekit/protocol";
 import { SipClient } from "livekit-server-sdk";
 import type { Carrier, ProvisionDeps, SipWiring } from "../core/provisioning";
@@ -25,10 +26,19 @@ export function numberSearchReady(): boolean {
   return !!config().twilio;
 }
 
+// Searches the asked area code first. When it has no numbers (busy codes like 317 often do not),
+// it tries the codes that share the same place, then the whole state, so the page is rarely empty.
 export async function searchNumbers(query: { areaCode: string | null; state: string | null }): Promise<AvailableNumber[]> {
   const t = config().twilio;
   if (!t) return [];
-  return searchLocalNumbers(t, timedFetch, query, 12);
+  const first = await searchLocalNumbers(t, timedFetch, query, 12);
+  if (first.length || !query.areaCode) return first;
+  for (const code of overlaysOf(query.areaCode)) {
+    const next = await searchLocalNumbers(t, timedFetch, { areaCode: code, state: query.state }, 12);
+    if (next.length) return next;
+  }
+  const state = query.state ?? stateOf(query.areaCode);
+  return state ? searchLocalNumbers(t, timedFetch, { areaCode: null, state }, 12) : [];
 }
 
 // Everything the provisioning flow needs, or null when the platform is not set up for it.
