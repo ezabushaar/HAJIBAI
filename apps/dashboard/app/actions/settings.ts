@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { fixRange } from "@/lib/core/hour-range";
 import { redirect } from "next/navigation";
 import { toE164 } from "@/lib/core/phone";
 import { greetingProblem } from "@/lib/core/greeting";
@@ -345,6 +346,8 @@ export async function saveEmailAlerts(formData: FormData) {
 
 const SMART = "/dashboard/settings/smart";
 
+
+
 // Smart features: one form per card, each says which card it is.
 export async function saveSmart(formData: FormData) {
   const { supabase, org } = await manager(formData, SMART);
@@ -356,11 +359,12 @@ export async function saveSmart(formData: FormData) {
   if (card === "briefing") changes = { morning_briefing: on("morning_briefing") };
   if (card === "hours") {
     const n = (name: string) => Math.round(Number(formData.get(name)));
-    const tf = n("team_call_from"), tu = n("team_call_until"), af = n("ai_call_from"), au = n("ai_call_until");
-    const ok =
-      [tf, tu, af, au].every(Number.isFinite) && tf >= 0 && tu <= 24 && tf < tu && af >= 8 && au <= 21 && af < au;
-    if (!ok) redirect(`${SMART}?error=call_hours#hours`);
-    changes = { team_call_from: tf, team_call_until: tu, ai_call_from: af, ai_call_until: au };
+    const raw = [n("team_call_from"), n("team_call_until"), n("ai_call_from"), n("ai_call_until")];
+    if (!raw.every(Number.isFinite)) redirect(`${SMART}?error=call_hours#hours`);
+    // Times picked the wrong way round are put right instead of refused.
+    const team = fixRange(raw[0], raw[1], 0, 24);
+    const ai = fixRange(raw[2], raw[3], 8, 21);
+    changes = { team_call_from: team[0], team_call_until: team[1], ai_call_from: ai[0], ai_call_until: ai[1] };
   }
   if (card === "orders") changes = { orders_enabled: on("orders_enabled"), order_instructions: String(formData.get("order_instructions") ?? "").trim().slice(0, 1500) };
   if (card === "sound") {
