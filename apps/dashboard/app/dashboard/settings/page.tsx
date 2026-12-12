@@ -5,7 +5,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { btn, btnAccent, btnQuiet, input, panel } from "@/components/ui";
 import { VoicePreview } from "@/components/voice-preview";
 import { DEFAULT_PERSONA, PERSONAS, SPEEDS } from "@/lib/core/personas";
-import { DEFAULT_VOICE, VOICES } from "@/lib/core/voices";
+import { DEFAULT_VOICE, isVoice, VOICES } from "@/lib/core/voices";
 import { getT } from "@/lib/i18n/server";
 import { canManage, requireOrg } from "@/lib/supabase/server";
 
@@ -20,7 +20,9 @@ export default async function General({ searchParams }: { searchParams: Promise<
   const { t, locale } = await getT();
   const canEdit = canManage(org.role);
   const { data: cfg } = await supabase.from("receptionist_configs").select("greeting, published, voice, about, persona, speaking_speed, style_examples").maybeSingle();
-  const voiceName = VOICES.find((v) => v.key === (cfg?.voice ?? DEFAULT_VOICE))?.name ?? "Jacqueline";
+  // A voice that is no longer offered plays as the default on calls, so it shows as the default here.
+  const currentVoice = cfg?.voice && isVoice(cfg.voice) ? cfg.voice : DEFAULT_VOICE;
+  const voiceName = VOICES.find((v) => v.key === currentVoice)?.name ?? "Jacqueline";
 
   return (
     <div className="space-y-10">
@@ -111,7 +113,7 @@ export default async function General({ searchParams }: { searchParams: Promise<
                   key={v.key}
                   className={`${panel} flex cursor-pointer items-start gap-3 p-3 hover:border-neutral-400 has-checked:border-carbon has-checked:shadow-[0_0_0_1px_var(--color-carbon)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal-600`}
                 >
-                  <input type="radio" name="voice" value={v.key} defaultChecked={(cfg.voice ?? DEFAULT_VOICE) === v.key} className="mt-1 h-4 w-4 accent-carbon" />
+                  <input type="radio" name="voice" value={v.key} defaultChecked={currentVoice === v.key} className="mt-1 h-4 w-4 accent-carbon" />
                   <span className="flex-1">
                     <span className="block text-sm font-medium">{v.name}</span>
                     <span className="block text-xs text-slate">{t.maybe(`voice.${v.key}`) ?? v.note}</span>

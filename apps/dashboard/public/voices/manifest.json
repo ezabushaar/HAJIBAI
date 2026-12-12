@@ -19,16 +19,6 @@
     "voice": "a167e0f3-df7e-4d52-a9c3-f949145efdab",
     "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
   },
-  "robyn-en": {
-    "model": "cartesia/sonic-3",
-    "voice": "f31cc6a7-c1e8-4764-980c-60a361443dd1",
-    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
-  },
-  "robyn-ar": {
-    "model": "cartesia/sonic-3",
-    "voice": "f31cc6a7-c1e8-4764-980c-60a361443dd1",
-    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
-  },
   "ashley-en": {
     "model": "inworld/inworld-tts-2",
     "voice": "Ashley",
@@ -49,16 +39,6 @@
     "voice": "Edward",
     "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
   },
-  "olivia-en": {
-    "model": "inworld/inworld-tts-2",
-    "voice": "Olivia",
-    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
-  },
-  "olivia-ar": {
-    "model": "inworld/inworld-tts-2",
-    "voice": "Olivia",
-    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
-  },
   "sumayya-en": {
     "model": "gradium/default",
     "voice": "UtUE9ngy90ge8Gh7",
@@ -77,56 +57,6 @@
   "hamza-ar": {
     "model": "gradium/default",
     "voice": "gYbsUegByIyPiLpG",
-    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
-  },
-  "ara-en": {
-    "model": "xai/tts-1",
-    "voice": "ara",
-    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
-  },
-  "ara-ar": {
-    "model": "xai/tts-1",
-    "voice": "ara",
-    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
-  },
-  "rex-en": {
-    "model": "xai/tts-1",
-    "voice": "rex",
-    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
-  },
-  "rex-ar": {
-    "model": "xai/tts-1",
-    "voice": "rex",
-    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
-  },
-  "astra-en": {
-    "model": "rime/coda",
-    "voice": "astra",
-    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
-  },
-  "astra-ar": {
-    "model": "rime/coda",
-    "voice": "astra",
-    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
-  },
-  "hannah-en": {
-    "model": "fishaudio/s2.1-pro",
-    "voice": "9a9cf47702da476aa4629e2506d4a857",
-    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
-  },
-  "hannah-ar": {
-    "model": "fishaudio/s2.1-pro",
-    "voice": "9a9cf47702da476aa4629e2506d4a857",
-    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
-  },
-  "adrian-en": {
-    "model": "fishaudio/s2.1-pro",
-    "voice": "bf322df2096a46f18c579d0baa36f41d",
-    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
-  },
-  "adrian-ar": {
-    "model": "fishaudio/s2.1-pro",
-    "voice": "bf322df2096a46f18c579d0baa36f41d",
     "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
   },
   "rakan-en": {

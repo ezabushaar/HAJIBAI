@@ -14,19 +14,12 @@ DEFAULT_VOICE = "jacqueline"
 VOICES: dict[str, tuple[str, str]] = {
     "jacqueline": ("cartesia/sonic-3", "9626c31c-bec5-4cca-baa8-f8ba9e84c8bc"),
     "blake": ("cartesia/sonic-3", "a167e0f3-df7e-4d52-a9c3-f949145efdab"),
-    "robyn": ("cartesia/sonic-3", "f31cc6a7-c1e8-4764-980c-60a361443dd1"),
     "ashley": ("inworld/inworld-tts-2", "Ashley"),
     "edward": ("inworld/inworld-tts-2", "Edward"),
-    "olivia": ("inworld/inworld-tts-2", "Olivia"),
     "sumayya": ("gradium/default", "UtUE9ngy90ge8Gh7"),
     "hamza": ("gradium/default", "gYbsUegByIyPiLpG"),
     "rakan": ("gradium/default", "bhy0BfTf4PCRtyEN"),
     "lulwa": ("gradium/default", "DjFqCfJnU00O0JE8"),
-    "ara": ("xai/tts-1", "ara"),
-    "rex": ("xai/tts-1", "rex"),
-    "astra": ("rime/coda", "astra"),
-    "hannah": ("fishaudio/s2.1-pro", "9a9cf47702da476aa4629e2506d4a857"),
-    "adrian": ("fishaudio/s2.1-pro", "bf322df2096a46f18c579d0baa36f41d"),
 }
 
 

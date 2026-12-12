@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_VOICE, isVoice, VOICES } from "../apps/dashboard/lib/core/voices.js";
 
@@ -12,6 +12,19 @@ describe("voices", () => {
   it("the dashboard and the voice agent offer exactly the same voices", () => {
     expect(agentVoices.length).toBeGreaterThan(0);
     expect(agentVoices.map((v) => v.key).sort()).toEqual(VOICES.map((v) => v.key).sort());
+  });
+
+  it("offers exactly eight voices: four English and four Arabic", () => {
+    expect(VOICES).toHaveLength(8);
+    const arabic = VOICES.filter((v) => /Arabic/.test(v.note));
+    expect(arabic).toHaveLength(4);
+  });
+
+  it("keeps a recorded sample of each voice and nothing for voices no longer offered", () => {
+    const manifest = JSON.parse(readFileSync("apps/dashboard/public/voices/manifest.json", "utf8")) as Record<string, unknown>;
+    const expected = VOICES.flatMap((v) => [`${v.key}-en`, `${v.key}-ar`]).sort();
+    expect(Object.keys(manifest).sort()).toEqual(expected);
+    for (const key of expected) expect(existsSync(`apps/dashboard/public/voices/${key}.mp3`)).toBe(true);
   });
 
   it("both sides agree on the default", () => {

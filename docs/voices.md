@@ -29,21 +29,17 @@ The same list lives in two places, and `test/voices.test.ts` keeps them equal:
 | --- | --- | --- | --- | --- | --- |
 | jacqueline (default) | `cartesia/sonic-3` | `9626c31c-bec5-4cca-baa8-f8ba9e84c8bc` | Confident, young American adult female | `en-US` | tts.md, cartesia.md |
 | blake | `cartesia/sonic-3` | `a167e0f3-df7e-4d52-a9c3-f949145efdab` | Energetic American adult male | `en-US` | tts.md, cartesia.md |
-| robyn | `cartesia/sonic-3` | `f31cc6a7-c1e8-4764-980c-60a361443dd1` | Neutral, mature Australian female | `en-AU` | tts.md, cartesia.md |
 | ashley | `inworld/inworld-tts-2` | `Ashley` | Warm, natural American female | `en-US` | tts.md, inworld.md |
 | edward | `inworld/inworld-tts-2` | `Edward` | Fast-talking, emphatic American male | `en-US` | tts.md, inworld.md |
-| olivia | `inworld/inworld-tts-2` | `Olivia` | Upbeat, friendly British female | `en-GB` | tts.md, inworld.md |
 | sumayya | `gradium/default` | `UtUE9ngy90ge8Gh7` | Warm, rounded Standard Arabic voice, bright and welcoming in a fuller, lower register | `ar` | tts.md, gradium.md |
 | hamza | `gradium/default` | `gYbsUegByIyPiLpG` | Warm, rounded Standard Arabic voice with a steady, trustworthy manner | `ar` | tts.md, gradium.md |
 | rakan | `gradium/default` | `bhy0BfTf4PCRtyEN` | Rich, resonant Gulf Arabic voice, warm and friendly. A full, welcoming sound for customer service, greetings and everyday conversational agents. (male) | `ar-sa` (Saudi Arabia) | Gradium flagship voices |
 | lulwa | `gradium/default` | `DjFqCfJnU00O0JE8` | Soft, gentle Gulf Arabic voice, cheerful and upbeat in a slightly lower register. Fits friendly customer service and everyday conversations. (female) | `ar-sa` (Saudi Arabia) | Gradium flagship voices |
-| ara | `xai/tts-1` | `ara` | Warm, friendly | `en-US` | tts.md, spacexai.md |
-| rex | `xai/tts-1` | `rex` | Confident, clear | `en-US` | tts.md, spacexai.md |
-| astra | `rime/coda` | `astra` | Chipper, upbeat American female | `en-US` | tts.md, rime.md |
-| hannah | `fishaudio/s2.1-pro` | `9a9cf47702da476aa4629e2506d4a857` | A conversational specialist. | `en-US` | tts.md, fishaudio.md |
-| adrian | `fishaudio/s2.1-pro` | `bf322df2096a46f18c579d0baa36f41d` | Friendly, casual American male | `en-US` | tts.md, fishaudio.md |
 
-The first six were offered before 2026-12-09. Rakan and Lulwa were added after the other seven. Every model above is current on
+The list is held to eight on purpose (2026-12-12): four English voices (two female, two male) and four
+Arabic voices (two Standard Arabic, two Saudi). Robyn, Olivia, Ara, Rex, Astra, Hannah and Adrian were
+removed. A business that had picked one of them now gets the default voice, Jacqueline, and Settings
+shows Jacqueline as chosen. Every model above is current on
 docs.livekit.io: none is marked deprecated or retired.
 
 ## Arabic
@@ -71,12 +67,8 @@ voice as a telephony pick on that page.
 Gradium lists eight more `ar-sa` voices (Saud, Bandar, Nawaf, Turki, Ghadah, Jawaher, Hessa, Nouf)
 that could be added the same way.
 
-Ara and Rex are American English voices on a model that lists Saudi Arabic (`ar-SA`), so their
-Arabic replies are asked for as Saudi Arabic. That is the closest documented option, not a
-native Saudi speaker.
-
 Inworld lists Najdi (`ars`), Hijazi (`acw`) and Gulf (`afb`) Arabic codes. The Inworld voices are
-still told plain `ar`, because switching them changes how three voices already in use sound and
+still told plain `ar`, because switching them changes how two voices already in use sound and
 has not been heard.
 
 ## Price

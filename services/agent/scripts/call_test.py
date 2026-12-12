@@ -45,7 +45,7 @@ from hajib_agent.voices import VOICES, language_code  # noqa: E402
 
 DEPLOYED_AGENT = "hajib-receptionist"  # the name agent.py registers with, see DEPLOY.md
 CALLER_IDENTITY = "call-test-caller"
-CALLER_VOICES = {"en": "blake", "ar": "rex"}  # not the receptionist's default voice, so the two are easy to tell apart
+CALLER_VOICES = {"en": "blake", "ar": "rakan"}  # not the receptionist's default voice, so the two are easy to tell apart
 
 TOPIC_TRANSCRIPTION = "lk.transcription"  # livekit.agents.types, 1.9.1
 ATTR_FINAL = "lk.transcription_final"
