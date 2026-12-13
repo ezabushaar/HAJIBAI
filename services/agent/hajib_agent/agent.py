@@ -318,9 +318,9 @@ class Receptionist(Agent):
             self._voice_language = language
 
     @function_tool
-    async def get_opening_hours(self, context: RunContext, schedule: str) -> str:
-        """Get the opening hours the organization entered: whether it is open right now, today's hours, the regular week, and dated closures or special hours in the next two weeks. schedule names one part of the business, such as office or kitchen. Pass an empty string for the business in general."""
-        return _speak(await _off(self._box.get_opening_hours, schedule))
+    async def get_opening_hours(self, context: RunContext, schedule: str, on_date: str = "") -> str:
+        """Get the opening hours the organization entered: whether it is open right now, today's hours, the regular week, and dated closures or special hours in the next two weeks. schedule names one part of the business, such as office or kitchen. Pass an empty string for the business in general. When the caller asks about one specific day (a holiday, "next Friday", "January 1"), pass on_date as YYYY-MM-DD and read asked_day from the result: it already includes any closure or special hours that day."""
+        return _speak(await _off(self._box.get_opening_hours, schedule, on_date))
 
     @function_tool
     async def get_schedule(self, context: RunContext, event_type: str, on_date: str) -> str:
@@ -657,10 +657,20 @@ async def entrypoint(ctx: JobContext) -> None:
                 transcript.add(getattr(item, "role", ""), text)
 
     agent_ref: dict = {}
+    # The language the caller last spoke, from what speech recognition heard. System lines (still
+    # there?, say that again, goodbye) follow the caller, even when the greeting was in English.
+    heard: dict = {"language": None}
+
+    @session.on("user_input_transcribed")
+    def _hear_language(ev) -> None:
+        if getattr(ev, "is_final", False):
+            lang = text_language(getattr(ev, "transcript", "") or "")
+            if lang:
+                heard["language"] = lang
 
     def _language() -> str | None:
         agent = agent_ref.get("agent")
-        return getattr(agent, "language", None)
+        return heard["language"] or getattr(agent, "language", None)
 
     async def end_call(reason: str) -> None:
         if ended["done"]:
@@ -698,6 +708,10 @@ async def entrypoint(ctx: JobContext) -> None:
                 await asyncio.to_thread(finish_call, org, call_id, int(time.monotonic() - started), "completed")
         except Exception:
             logger.exception("could not save the call length")
+        try:
+            box.flush_gaps()
+        except Exception:
+            logger.exception("could not report unanswered questions")
         try:
             if save_details is not None:
                 kept = transcript.turns if config.transcripts_enabled else None
@@ -859,7 +873,7 @@ async def entrypoint(ctx: JobContext) -> None:
     if config.live_listen and not web_test:
         greeting = f"{greeting} {phrase('monitored', 'ar' if _is_arabic(greeting) else 'en')}"
     if config.transcripts_enabled:
-        greeting = f"{greeting} This call is transcribed."
+        greeting = f"{greeting} {phrase('transcribed', 'ar' if _is_arabic(greeting) else 'en')}"
 
     # A returning caller is greeted by name (looked up above). Only a name already on file is used.
 
@@ -989,7 +1003,7 @@ async def entrypoint(ctx: JobContext) -> None:
         if config.live_listen:
             opener = f"{opener} {phrase('monitored', lang)}"
         if config.transcripts_enabled:
-            opener = f"{opener} This call is transcribed."
+            opener = f"{opener} {phrase('transcribed', lang)}"
         await session.say(opener, allow_interruptions=False).wait_for_playout()
 
         async def _nudge() -> None:

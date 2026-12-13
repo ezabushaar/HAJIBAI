@@ -75,6 +75,7 @@ def describe_hours(
     now_utc: datetime,
     timezone: str,
     wanted: str = "",
+    asked: date | None = None,
 ) -> list[dict]:
     """Everything the organization entered about its hours, one entry per schedule.
 
@@ -101,13 +102,16 @@ def describe_hours(
             on = today + timedelta(days=offset)
             if _exceptions_for(label, exceptions, on):
                 changes.append({"date": on.isoformat(), "weekday": WEEKDAYS[on.weekday()], **_day(label, windows, exceptions, on)})
-        out.append(
-            {
-                "schedule": label,
-                "open_now": status.is_open,
-                "today": _day(label, windows, exceptions, today),
-                "regular_week": week,
-                "dated_changes_next_two_weeks": changes,
-            }
-        )
+        entry = {
+            "schedule": label,
+            "open_now": status.is_open,
+            "today": _day(label, windows, exceptions, today),
+            "regular_week": week,
+            "dated_changes_next_two_weeks": changes,
+        }
+        if asked is not None:
+            # Any day the caller names, however far ahead: computed here, closures included, so the
+            # model never works out dates or holidays itself.
+            entry["asked_day"] = {"date": asked.isoformat(), "weekday": WEEKDAYS[asked.weekday()], **_day(label, windows, exceptions, asked)}
+        out.append(entry)
     return out

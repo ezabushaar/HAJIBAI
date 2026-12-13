@@ -201,13 +201,18 @@ class TestSearchAndLearning:
         assert box(repo, DEMO_B_NUMBER).search_knowledge("parking").ok is True
 
     def test_a_question_with_no_answer_is_remembered_for_the_owner(self, repo):
-        out = box(repo).search_knowledge("gift cards", "Do you sell gift cards?")
+        b = box(repo)
+        out = b.search_knowledge("gift cards", "Do you sell gift cards?")
         assert out.ok is False
+        assert repo.gaps("org-a") == []  # not yet: a retry in the other language may still find it
+        b.flush_gaps()
         assert repo.gaps("org-a") == ["Do you sell gift cards?"]
         assert repo.gaps("org-b") == []
 
     def test_without_a_sentence_the_keywords_are_remembered(self, repo):
-        box(repo).search_knowledge("gift   cards")
+        b = box(repo)
+        b.search_knowledge("gift   cards")
+        b.flush_gaps()
         assert repo.gaps("org-a") == ["gift cards"]
 
     def test_the_same_question_is_remembered_once_per_call(self, repo):

@@ -78,7 +78,7 @@ class TestRank:
             ("how long does delivery take", "delivery"),
             ("minimum wholesale order", "wholesale"),
             ("wholesale prices", "wholesale"),
-            ("متى تفتحون", None),  # no shared word with the Arabic note: better nothing than a guess
+            ("متى تفتحون", "ar-hours"),  # spoken Arabic "when do you open" meets the written hours
             ("ساعات العمل", "ar-hours"),
             ("ما هي الاسعار", "ar-prices"),
             ("أسعار الجملة", "ar-prices"),

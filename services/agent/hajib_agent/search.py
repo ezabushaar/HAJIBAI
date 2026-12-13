@@ -50,10 +50,7 @@ def _stem(word: str) -> str:
     correct English or Arabic grammar.
     """
     if not ("a" <= word[0] <= "z"):
-        for prefix in ("وال", "بال", "لل", "ال"):
-            if word.startswith(prefix) and len(word) - len(prefix) >= 3:
-                return word[len(prefix) :]
-        return word
+        return _stem_ar(word)
     if len(word) > 4 and word.endswith("ies"):
         word = word[:-3] + "y"
     elif len(word) > 4 and word.endswith(("sses", "xes", "ches", "shes", "zes")):
@@ -73,13 +70,71 @@ def _stem(word: str) -> str:
     return word
 
 
+_AR_ARTICLE = ("وال", "فال", "بال", "كال", "لل", "ال")
+# Spoken present tense: "بتفتحوا", "تفتحون", "يوصل", "نحجز", "بنوصل".
+_AR_VERB_PREFIX = ("بت", "بي", "بن", "با", "ت", "ي", "ن", "س")
+_AR_SUFFIX = ("ون", "ين", "وا", "ات", "كم", "هم", "ها", "نا", "تو", "ه")
+
+
+def _stem_ar(word: str) -> str:
+    """Light Arabic stemming, enough for spoken questions to meet written answers: the article,
+    a joined و or ف, a spoken present-tense prefix and common endings. Never below 3 letters."""
+    if len(word) > 4 and word[0] in "وف" and word[1:].startswith(("ال", "ب", "ت", "ي", "ن")):
+        word = word[1:]
+    for prefix in _AR_ARTICLE:
+        if word.startswith(prefix) and len(word) - len(prefix) >= 3:
+            word = word[len(prefix) :]
+            break
+    else:
+        for prefix in _AR_VERB_PREFIX:
+            if word.startswith(prefix) and len(word) - len(prefix) >= 3:
+                word = word[len(prefix) :]
+                break
+    for suffix in _AR_SUFFIX:
+        if word.endswith(suffix) and len(word) - len(suffix) >= 3:
+            word = word[: -len(suffix)]
+            break
+    return word
+
+
+# Words that mean the same thing to a caller, in English and Arabic (normalized, dialects included),
+# folded to one English word so "how much does a fade cost", "بكم" and "prices" all meet "price",
+# and an Arabic question finds an answer written only in English (and the other way round).
+_SAME = {
+    "price": "cost costs fee fees charge charges rate rates pricing priced much سعر اسعار السعر الاسعار بكم بكام قديش ثمن تكلفه كلفه",
+    "hour": "hours open opens opening close closes closing closed schedule time times مواعيد موعد الدوام دوام ساعات تفتح يفتح فاتح مفتوح تسكر يسكر مسكر سكر تقفل يقفل مقفول امتى ايمتى وقتيش متى",
+    "deliver": "delivery deliveries deliver delivering ship shipping توصيل توصل يوصل توصلوا بتوصلوا ديليفري دليفري",
+    "order": "order orders ordering اوردر طلب طلبيه طلبات اطلب",
+    "appoint": "appointment appointments book booking reservation reserve حجز احجز موعد مواعيد",
+    "locat": "location address directions located عنوان العنوان موقع الموقع مكان",
+    "menu": "menu منيو المنيو قائمه القائمه",
+    "pay": "payment payments pay card cash zelle venmo دفع الدفع كاش بطاقه فيزا",
+    "parking": "parking park موقف مواقف باركنج",
+    "halal": "halal حلال",
+}
+_CANON: dict[str, str] = {}
+for _canon, _variants in _SAME.items():
+    for _v in [_canon, *_variants.split()]:
+        _n = normalize(_v)
+        _CANON[_n] = _stem(_canon)
+        _CANON.setdefault(_stem(_n), _stem(_canon))
+
+
 def words(text: str) -> list[str]:
     """The meaningful words of a text, stemmed, common filler removed."""
     out = []
     for word in _WORD.findall(normalize(text)):
+        canon = _CANON.get(word)
+        if canon:
+            out.append(canon)
+            continue
         if word in _STOP or (len(word) < 2 and not word.isdigit()):
             continue
         stem = _stem(word)
+        canon = _CANON.get(stem)
+        if canon:
+            out.append(canon)
+            continue
         if stem and stem not in _STOP:
             out.append(stem)
     return out
@@ -201,12 +256,20 @@ def focused_snippet(text: str, query: str, limit: int = SNIPPET_CHARS) -> str:
             lead, pieces[0] = (part.strip() for part in first.rsplit(": ", 1))
         # Words already in the opening (usually the brand or the list's name) match every entry,
         # so only the caller's other words pick entries out.
-        picking = wanted - set(words(lead))
+        # The "price" word matches every priced line, so it never picks one out on its own.
+        picking = wanted - set(words(lead)) - set(words("price"))
         scored = [(len(picking & set(words(p))), i) for i, p in enumerate(pieces)] if picking else []
-        best = sorted((pair for pair in scored if pair[0]), key=lambda pair: (-pair[0], pair[1]))
-        matching = [pieces[i] for _, i in sorted(best[:LIST_EXAMPLES], key=lambda pair: pair[1])]
-        shown = matching or pieces[:LIST_EXAMPLES]
-        label = "Matching" if matching else "For example"
+        exact = [i for n, i in scored if n == len(picking)]
+        near = sorted((pair for pair in scored if 0 < pair[0] < len(picking)), key=lambda pair: (-pair[0], pair[1]))
+        if exact:
+            shown, label = [pieces[i] for i in exact[:LIST_EXAMPLES]], "Matching"
+        elif near:
+            # "lamb biryani" when only "Chicken biryani" and "Lamb kabob" exist: say so plainly, so
+            # the price of a different item is never given as the answer.
+            shown = [pieces[i] for _, i in sorted(near[:LIST_EXAMPLES], key=lambda pair: pair[1])]
+            label = "No exact match for what the caller named. Similar entries, which are different items"
+        else:
+            shown, label = pieces[:LIST_EXAMPLES], "For example"
         out = f"{lead} ({len(pieces)} entries in all. {label}: {'; '.join(shown)})".strip()
         return out if len(out) <= limit else out[: limit - 1].rstrip() + "…"
     if len(text) <= limit:
