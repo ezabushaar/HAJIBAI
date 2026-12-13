@@ -102,11 +102,13 @@ def test_find_org_for_number_needs_an_active_org(repo, api):
         ("standard", "paused", False),
     ],
 )
-def test_calls_are_answered_only_for_organizations_in_good_standing(repo, api, plan, status, answered):
+def test_lapsed_organizations_are_answered_as_message_only_calls(repo, api, plan, status, answered):
+    """In good standing: a normal call. Lapsed: still answered, but marked for a message-only call."""
     api.tables["phone_numbers"] = [{"e164": "+15550100001", "organization_id": ORG_A}]
     api.tables["organizations"] = [{"id": ORG_A, "status": "active"}]
     api.tables["billing_accounts"] = [{"organization_id": ORG_A, "plan": plan, "status": status}]
-    assert repo.find_org_for_number("+15550100001") == (ORG_A if answered else None)
+    assert repo.find_org_for_number("+15550100001") == ORG_A
+    assert (ORG_A in repo.lapsed_orgs) is (not answered)
 
 
 def test_no_billing_row_means_no_service_and_another_orgs_row_does_not_count(repo, api):
@@ -266,7 +268,8 @@ def test_a_free_trial_answers_until_days_or_calls_run_out(repo, api, days, calls
     api.tables["calls"] = [{"id": f"c{i}", "organization_id": ORG_A} for i in range(calls_made)]
     # Another organization's calls never count against this trial.
     api.tables["calls"] += [{"id": f"x{i}", "organization_id": ORG_B} for i in range(10)]
-    assert repo.find_org_for_number("+15550100001") == (ORG_A if answered else None)
+    assert repo.find_org_for_number("+15550100001") == ORG_A
+    assert (ORG_A in repo.lapsed_orgs) is (not answered)
 
 
 def test_a_trial_that_was_paid_for_is_answered_whatever_the_dates(repo, api):
@@ -281,7 +284,8 @@ def test_a_trial_with_a_broken_end_date_is_not_answered(repo, api):
     api.tables["phone_numbers"] = [{"e164": "+15550100001", "organization_id": ORG_A}]
     api.tables["organizations"] = [{"id": ORG_A, "status": "active"}]
     api.tables["billing_accounts"] = [{**_trial(5), "trial_ends_at": None}]
-    assert repo.find_org_for_number("+15550100001") is None
+    assert repo.find_org_for_number("+15550100001") == ORG_A
+    assert ORG_A in repo.lapsed_orgs
 
 
 def test_test_config_returns_a_draft_but_only_for_that_organization(repo, api):

@@ -21,6 +21,7 @@ const ERRORS: Record<string, string> = {
   rate: "Too many attempts. Wait a few minutes, then try again.",
   needs_main: "Get the business's main number first, then add direct numbers for your team.",
   org_limit: "Your business has reached its number limit. Contact us to add more.",
+  trial_limit: "The free trial includes one phone number. Choose a plan under Plan and billing to add more.",
   address: "Check the business address: street, city, a 2-letter state and a 5-digit ZIP code. Nothing was bought.",
   call_hours: "Pick a start that is before the end. Hajib's own calls must stay between 8 am and 9 pm.",
   legal_name: "Add your legal business name.",

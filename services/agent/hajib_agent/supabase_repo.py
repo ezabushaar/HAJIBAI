@@ -70,6 +70,10 @@ class SupabaseRepository:
             # caller would hear "this line is not set up" with nothing in the logs to say why.
             raise ValueError("This is the publishable key. The agent needs the secret key (it starts with sb_secret_).")
         self._base = base_url.rstrip("/") + "/rest/v1"
+        # Organizations whose trial ended or whose plan lapsed. Their calls are still answered, as
+        # message-only calls (the same mode as running out of minutes), so callers are not turned
+        # away and the owner finds the messages when they come back.
+        self.lapsed_orgs: set[str] = set()
         self._headers = {"apikey": service_key, "Content-Type": "application/json"}
         if not service_key.startswith("sb_"):
             # The older service_role key is a token and is also sent as one. The newer secret keys
@@ -134,11 +138,15 @@ class SupabaseRepository:
         if not bills:
             return None
         bill = bills[0]
+        org = str(org_id)
         if bill.get("plan") == "pilot" or bill.get("status") in SERVICE_OK_STATUSES:
-            return str(org_id)
-        if bill.get("plan") == "trial" and self._trial_usable(str(org_id), bill):
-            return str(org_id)
-        return None
+            self.lapsed_orgs.discard(org)
+            return org
+        if bill.get("plan") == "trial" and self._trial_usable(org, bill):
+            self.lapsed_orgs.discard(org)
+            return org
+        self.lapsed_orgs.add(org)
+        return org
 
     def _trial_usable(self, org_id: str, bill: dict) -> bool:
         """A free trial answers calls until its end date or its call allowance, whichever comes first."""

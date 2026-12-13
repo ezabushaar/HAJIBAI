@@ -192,4 +192,11 @@ describe("direct numbers for staff", () => {
     await provisionNumber(deps, input);
     expect(await provisionNumber(deps, { ...input, e164: "+16295550124", kind: "direct", forUser: null })).toMatchObject({ ok: false, reason: "org_limit" });
   });
+
+  it("gives a free trial its main number only", async () => {
+    const trial = { plan: "trial", status: "none", trial_ends_at: new Date(Date.now() + 7 * 86_400_000).toISOString(), trial_call_limit: 50 } as BillingState;
+    const { deps } = world({ billing: trial });
+    expect(await provisionNumber(deps, input)).toEqual({ ok: true, e164: NUMBER });
+    expect(await provisionNumber(deps, { ...input, e164: "+16295550124", kind: "direct", forUser: null })).toMatchObject({ ok: false, reason: "trial_limit" });
+  });
 });

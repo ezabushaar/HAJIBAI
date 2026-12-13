@@ -70,7 +70,7 @@ export type SubscriptionLike = {
   cancel_at_period_end: boolean;
   customer: string | { id: string };
   metadata?: Record<string, string> | null;
-  items?: { data: Array<{ current_period_end?: number | null }> };
+  items?: { data: Array<{ current_period_end?: number | null; price?: { lookup_key?: string | null } | null }> };
 };
 
 export type StripeEventLike = { id: string; type: string; data: { object: Record<string, unknown> } };
@@ -115,8 +115,18 @@ export function subscriptionPatch(sub: SubscriptionLike): SubscriptionPatch {
     stripe_subscription_id: sub.id,
     current_period_end: typeof end === "number" ? new Date(end * 1000).toISOString() : null,
     cancel_at_period_end: !!sub.cancel_at_period_end,
-    ...(planFromMetadata(sub.metadata) ? { plan: planFromMetadata(sub.metadata) } : {}),
+    ...(planOfSubscription(sub) ? { plan: planOfSubscription(sub) } : {}),
   };
+}
+
+// The plan the customer pays for now. The price's lookup key (hajib_<plan>_monthly) wins, because a
+// switch in the Stripe billing portal changes the price but not the checkout metadata.
+function planOfSubscription(sub: SubscriptionLike): "starter" | "growth" | "pro" | undefined {
+  for (const item of sub.items?.data ?? []) {
+    const m = /^hajib_(starter|growth|pro)_monthly$/.exec(item.price?.lookup_key ?? "");
+    if (m) return m[1] as "starter" | "growth" | "pro";
+  }
+  return planFromMetadata(sub.metadata);
 }
 
 function planFromMetadata(meta: Record<string, string> | null | undefined): "starter" | "growth" | "pro" | undefined {

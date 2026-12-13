@@ -109,6 +109,41 @@ export async function ensureWebhook(s: Stripe): Promise<void> {
   }
 }
 
+// The billing portal: customers update their card, see invoices, cancel at period end and switch
+// between Starter, Growth and Pro. Made once per key mode and reused (metadata app=hajib).
+const portalIds = new Map<string, string>();
+
+export async function ensurePortal(s: Stripe): Promise<string> {
+  const cached = portalIds.get(mode());
+  if (cached) return cached;
+  const existing = await s.billingPortal.configurations.list({ active: true, limit: 20 });
+  const ours = existing.data.find((c) => c.metadata?.app === "hajib");
+  const products: Stripe.BillingPortal.ConfigurationCreateParams.Features.SubscriptionUpdate.Product[] = [];
+  for (const p of PLANS) {
+    const priceId = await planPriceId(s, p.key);
+    const price = await s.prices.retrieve(priceId);
+    products.push({ product: typeof price.product === "string" ? price.product : price.product.id, prices: [priceId] });
+  }
+  const features: Stripe.BillingPortal.ConfigurationCreateParams.Features = {
+    invoice_history: { enabled: true },
+    payment_method_update: { enabled: true },
+    subscription_cancel: { enabled: true, mode: "at_period_end" },
+    subscription_update: { enabled: true, default_allowed_updates: ["price"], products, proration_behavior: "create_prorations" },
+  };
+  if (ours) {
+    await s.billingPortal.configurations.update(ours.id, { features });
+    portalIds.set(mode(), ours.id);
+    return ours.id;
+  }
+  const created = await s.billingPortal.configurations.create({
+    features,
+    business_profile: { headline: "HAJIB.AI plans" },
+    metadata: { app: "hajib" },
+  });
+  portalIds.set(mode(), created.id);
+  return created.id;
+}
+
 // Run from the admin Status page: sets up (or confirms) the three plan prices and the webhook,
 // and says what happened in plain words. Never returns a key or a secret.
 export async function runStripeSetup(s: Stripe | null): Promise<{ ok: boolean; mode: string; detail: string }> {
@@ -117,9 +152,10 @@ export async function runStripeSetup(s: Stripe | null): Promise<{ ok: boolean; m
     const ids: string[] = [];
     for (const p of PLANS) ids.push(`${NAMES[p.key]} ${await planPriceId(s, p.key)}`);
     await ensureWebhook(s);
+    await ensurePortal(s);
     const row = config().stripeWebhookSecret ? null : await readRow();
     const hook = config().stripeWebhookSecret ? "webhook secret from STRIPE_WEBHOOK_SECRET" : `webhook ${row?.webhook_endpoint_id ?? "missing"}`;
-    return { ok: true, mode: mode(), detail: `${ids.join(", ")}; ${hook}.` };
+    return { ok: true, mode: mode(), detail: `${ids.join(", ")}; ${hook}; billing portal ready.` };
   } catch (e) {
     return { ok: false, mode: mode(), detail: e instanceof Error ? e.message : "Stripe setup failed." };
   }

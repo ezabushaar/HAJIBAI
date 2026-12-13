@@ -12,6 +12,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { TimezoneSelect } from "@/components/timezone-select";
 import { BusinessStart, type BusinessKind } from "@/components/business-start";
 import { HtmlLang } from "@/components/html-lang";
+import { PlanCards } from "@/components/plan-cards";
 import { TestCall } from "@/components/test-call";
 import { translator, type Locale, type MessageKey } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
@@ -19,7 +20,6 @@ import { btn, btnAccent, btnQuiet, input, label, link, panel } from "@/component
 import { greetingFor } from "@/lib/core/greeting";
 import { formatPhone, US_STATES } from "@/lib/core/phone";
 import { integrationStatus } from "@/lib/server/env";
-import { planPrice } from "@/lib/server/stripe";
 import { confirmedEmail, invitesForEmail } from "@/lib/server/team";
 import { loadSetup } from "@/lib/setup";
 import { canManage, currentOrg } from "@/lib/supabase/server";
@@ -135,9 +135,8 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
 
   const org = ctx.org;
   const manager = canManage(org.role);
-  const [setup, price, sites] = await Promise.all([
+  const [setup, sites] = await Promise.all([
     loadSetup(ctx.supabase),
-    planPrice(),
     ctx.supabase.from("knowledge_sources").select("id, title, url").eq("kind", "website").limit(1),
   ]);
   const status = integrationStatus();
@@ -264,17 +263,22 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
                 : t("onb.planActive")
           }
         >
-          {price ? (
-            <p className="text-neutral-600">
-              {price.productName ?? "HAJIB.AI"}: <strong className="text-carbon">{price.amountLabel}</strong> / {price.interval}. {t("onb.planIncludes")}
-            </p>
-          ) : null}
           {status.billingReady ? (
-            <form action={startCheckout} className="mt-4">
-              <input type="hidden" name="from" value="onboarding" />
-              <SubmitButton className={btn} pendingText={t("onb.openingCheckout")} disabled={!manager}>{t("onb.toPayment")}</SubmitButton>
-              <p className="mt-2 text-xs text-neutral-600">{t("onb.stripeNote")}</p>
-            </form>
+            <div className="mt-4 space-y-2">
+              <PlanCards
+                locale={locale}
+                action={(plan) =>
+                  manager ? (
+                    <form action={startCheckout}>
+                      <input type="hidden" name="from" value="onboarding" />
+                      <input type="hidden" name="plan" value={plan} />
+                      <SubmitButton className={`${btn} w-full`} pendingText={t("onb.openingCheckout")}>{t("billing.choosePlan")}</SubmitButton>
+                    </form>
+                  ) : null
+                }
+              />
+              <p className="text-xs text-neutral-600">{t("onb.stripeNote")}</p>
+            </div>
           ) : (
             <Notice>{t("onb.billingClosed")}</Notice>
           )}

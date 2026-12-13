@@ -9,7 +9,7 @@ import {
   outboundSwitch,
   outcomeForSipStatus,
   phaseFromSipStatus,
-  STAFF_CALLS_PER_DAY,
+  STAFF_CALLS_PER_DAY, TRIAL_STAFF_CALLS_PER_DAY, TRIAL_AI_CALLS_PER_DAY,
   staffEndOutcome,
   withinCallingHours,
   cleanWindow,
@@ -47,6 +47,7 @@ const facts = (over: Partial<OutboundFacts> = {}): OutboundFacts => ({
   ai_to_number_today: 0,
   ai_active_to_number: false,
   usage_limited: false,
+    billing_active: true,
   disabled: [],
   ...over,
 });
@@ -120,15 +121,22 @@ describe("decideOutbound", () => {
   });
 
   it("applies the daily limits", () => {
-    // No platform-wide daily caps: plan limits come later.
-    expect(decideOutbound("staff", PERSON, facts({ staff_today: 5000 }), OPEN).ok).toBe(true);
-    expect(decideOutbound("ai", PERSON, facts({ ai_today: 5000, ai_consent: true }), OPEN).ok).toBe(true);
+    expect(decideOutbound("staff", PERSON, facts({ staff_today: STAFF_CALLS_PER_DAY - 1 }), OPEN).ok).toBe(true);
+    expect(decideOutbound("staff", PERSON, facts({ staff_today: STAFF_CALLS_PER_DAY }), OPEN)).toEqual({ ok: false, reason: "daily_limit" });
+    expect(decideOutbound("ai", PERSON, facts({ ai_today: AI_CALLS_PER_DAY, ai_consent: true }), OPEN)).toEqual({ ok: false, reason: "daily_limit" });
+    // A free trial gets lower caps.
+    expect(decideOutbound("staff", PERSON, facts({ staff_today: TRIAL_STAFF_CALLS_PER_DAY, on_trial: true }), OPEN)).toEqual({ ok: false, reason: "daily_limit" });
+    expect(decideOutbound("ai", PERSON, facts({ ai_today: TRIAL_AI_CALLS_PER_DAY, on_trial: true, ai_consent: true }), OPEN)).toEqual({ ok: false, reason: "daily_limit" });
     expect(decideOutbound("ai", PERSON, facts({ ai_active_to_number: true }), OPEN)).toEqual({ ok: false, reason: "already_calling" });
     expect(decideOutbound("ai", PERSON, facts({ ai_to_number_today: AI_ATTEMPTS_PER_NUMBER_PER_DAY }), OPEN)).toEqual({ ok: false, reason: "number_limit" });
     // The AI limits do not apply to team calls.
     expect(decideOutbound("staff", PERSON, facts({ ai_today: 99, ai_to_number_today: 9, ai_active_to_number: true }), OPEN).ok).toBe(true);
-    expect(STAFF_CALLS_PER_DAY).toBe(Number.POSITIVE_INFINITY);
-    expect(AI_CALLS_PER_DAY).toBe(Number.POSITIVE_INFINITY);
+  });
+
+  it("calls only US and Canada numbers, and only while the plan is active", () => {
+    expect(decideOutbound("staff", "+442071838750", facts(), OPEN)).toEqual({ ok: false, reason: "country" });
+    expect(decideOutbound("staff", PERSON, facts({ billing_active: false }), OPEN)).toEqual({ ok: false, reason: "billing_inactive" });
+    expect(decideOutbound("staff", PERSON, facts({ billing_active: undefined }), OPEN)).toEqual({ ok: false, reason: "billing_inactive" });
     expect(AI_ATTEMPTS_PER_NUMBER_PER_DAY).toBe(2);
   });
 

@@ -11,9 +11,11 @@ export type OutboundKind = "staff" | "ai";
 
 // Limits per organization. "Per day" means the last 24 hours. Attempts that were never dialed (for
 // example while outbound is switched off) do not count.
-// No platform-wide daily caps for now. Limits will come per plan later; set a number here to cap.
-export const STAFF_CALLS_PER_DAY = Number.POSITIVE_INFINITY;
-export const AI_CALLS_PER_DAY = Number.POSITIVE_INFINITY;
+// Daily caps keep a stolen or abused account from running up phone bills. A free trial gets less.
+export const STAFF_CALLS_PER_DAY = 150;
+export const AI_CALLS_PER_DAY = 60;
+export const TRIAL_STAFF_CALLS_PER_DAY = 15;
+export const TRIAL_AI_CALLS_PER_DAY = 10;
 export const AI_ATTEMPTS_PER_NUMBER_PER_DAY = 2;
 // Calling hours, in the organization's own time zone. The owner chooses them (Smart features).
 // Team calls default to any time. AI calls default to 9 to 20 and may never go outside 8 to 21,
@@ -46,6 +48,8 @@ export const isPurpose = (v: unknown): v is Purpose => typeof v === "string" && 
 
 export const REFUSALS = [
   "invalid_number",
+  "country",
+  "billing_inactive",
   "no_number",
   "own_number",
   "blocked",
@@ -132,7 +136,15 @@ export type OutboundFacts = {
   // The owner's calling hours. Missing means the defaults: team any time, AI 9 to 20.
   team_window?: CallWindow | null;
   ai_window?: CallWindow | null;
+  // From billing_accounts (lib/core/billing.ts canTakeCalls). Missing is treated as not paying.
+  billing_active?: boolean;
+  on_trial?: boolean;
 };
+
+// US and Canada only (+1). Calls abroad cost many times more and are the usual fraud target.
+export function inCallingArea(e164: string): boolean {
+  return /^\+1[2-9]\d{9}$/.test(e164);
+}
 
 export type Decision = { ok: true; from: string } | { ok: false; reason: Refusal };
 
@@ -141,6 +153,8 @@ export function decideOutbound(kind: OutboundKind, to: string, f: OutboundFacts,
   const off = new Set(f.disabled ?? []);
   if (off.has("outbound") || (kind === "ai" && off.has("outbound_ai"))) return { ok: false, reason: "feature_off" };
   if (!normalizeNumber(to) || normalizeNumber(to) !== to) return { ok: false, reason: "invalid_number" };
+  if (!inCallingArea(to)) return { ok: false, reason: "country" };
+  if (f.billing_active !== true) return { ok: false, reason: "billing_inactive" };
   if (!f.from_e164) return { ok: false, reason: "no_number" };
   if (f.from_e164 === to) return { ok: false, reason: "own_number" };
   if (f.blocked) return { ok: false, reason: "blocked" };
@@ -150,10 +164,10 @@ export function decideOutbound(kind: OutboundKind, to: string, f: OutboundFacts,
   if (hours === null && kind === "ai") return { ok: false, reason: "no_timezone" };
   if (hours === false) return { ok: false, reason: "outside_hours" };
   if (kind === "staff") {
-    if (f.staff_today >= STAFF_CALLS_PER_DAY) return { ok: false, reason: "daily_limit" };
+    if (f.staff_today >= (f.on_trial ? TRIAL_STAFF_CALLS_PER_DAY : STAFF_CALLS_PER_DAY)) return { ok: false, reason: "daily_limit" };
     return { ok: true, from: f.from_e164 };
   }
-  if (f.ai_today >= AI_CALLS_PER_DAY) return { ok: false, reason: "daily_limit" };
+  if (f.ai_today >= (f.on_trial ? TRIAL_AI_CALLS_PER_DAY : AI_CALLS_PER_DAY)) return { ok: false, reason: "daily_limit" };
   if (f.ai_active_to_number) return { ok: false, reason: "already_calling" };
   if (f.ai_to_number_today >= AI_ATTEMPTS_PER_NUMBER_PER_DAY) return { ok: false, reason: "number_limit" };
   if (!f.known_caller && !f.ai_consent) return { ok: false, reason: "no_consent" };

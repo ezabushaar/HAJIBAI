@@ -46,7 +46,7 @@ from .speech import MIN_UNHEARD_SPEECH, PHONE_TURN_HANDLING, TRANSCRIPTION_TIMEO
 from .repository import TenantRepository
 from .tenant import Fallback, TenantContext, call_test_number, resolve_tenant, resolve_test_tenant, test_call, web_test_org
 from .tools import ToolBox
-from .usage import apply_usage, check_usage
+from .usage import UsageCheck, apply_usage, check_usage
 from .personas import speed_options
 from .prayer import prayer_times
 from .voices import VOICES, is_default, language_code, voice_for
@@ -867,6 +867,10 @@ async def entrypoint(ctx: JobContext) -> None:
     # a line saying the line is limited, the receptionist offers to take a message, and the call
     # is kept short.
     usage = await usage_task
+    if org in getattr(repo, "lapsed_orgs", ()):
+        # Trial ended or plan lapsed: answer as a message-only call instead of turning callers away.
+        usage = UsageCheck(state="over", at_limit="limited")
+        logger.info("plan not active: answering as a message-only call")
     instructions, greeting, call_limit["minutes"] = apply_usage(
         usage, build_instructions(config, reasons), greeting, config.max_call_minutes, text_language(greeting)
     )

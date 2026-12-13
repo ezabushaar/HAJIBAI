@@ -3,7 +3,7 @@ import "server-only";
 import Stripe from "stripe";
 import { config } from "./env";
 import { requestOrigin } from "./origin";
-import { ensureWebhook, planPriceId } from "./stripe-setup";
+import { ensurePortal, ensureWebhook, planPriceId } from "./stripe-setup";
 
 let client: Stripe | null = null;
 
@@ -81,6 +81,7 @@ export async function createPortalUrl(customerId: string): Promise<string | null
   if (!s) return null;
   const session = await s.billingPortal.sessions.create({
     customer: customerId,
+    configuration: await ensurePortal(s),
     return_url: `${await requestOrigin()}/dashboard/billing`,
   });
   return session.url;

@@ -2,7 +2,7 @@
 // voice platform, attach it to the organization. Pure: storage, carrier and wiring are passed in.
 // Buying costs money, so every refusal happens before the carrier is called, and the whole flow is
 // off unless the platform owner has switched provisioning on.
-import { canBuyNumber, type BillingState } from "./billing";
+import { canBuyNumber, trialStatus, type BillingState } from "./billing";
 import { isUsLocalE164 } from "./phone";
 
 export type OrderStatus = "pending" | "purchased" | "active" | "failed";
@@ -59,6 +59,7 @@ export type RefusalReason =
   | "has_number"
   | "needs_main"
   | "org_limit"
+  | "trial_limit"
   | "platform_limit"
   | "carrier_failed"
   | "wiring_pending";
@@ -72,6 +73,7 @@ const MESSAGES: Record<RefusalReason, string> = {
   has_number: "This organization already has a main phone number.",
   needs_main: "Get the business's main number first, then add direct numbers for your team.",
   org_limit: "Your business has reached its number limit. Contact us to add more.",
+  trial_limit: "The free trial includes one phone number. Choose a plan under Plan and billing to add more.",
   platform_limit: "We cannot add more numbers right now. Our team has been told.",
   carrier_failed: "That number could not be reserved. Nothing was charged for it. Please pick another.",
   wiring_pending: "Your number is reserved and we are finishing the connection. Try again in a minute.",
@@ -89,13 +91,16 @@ export async function provisionNumber(
   const { store, carrier } = deps;
   if (!deps.enabled) return refuse("disabled");
   if (!isUsLocalE164(input.e164)) return refuse("invalid_number");
-  if (!canBuyNumber(await store.billing(input.organizationId))) return refuse("billing");
+  const billing = await store.billing(input.organizationId);
+  if (!canBuyNumber(billing)) return refuse("billing");
 
   const live = await store.liveOrder(input.organizationId);
   if (live) return resumeOrder(deps, live, input.userId);
   const have = await store.numbers(input.organizationId);
   if (kind === "main" && have.hasMain) return refuse("has_number");
   if (kind === "direct" && !have.hasMain) return refuse("needs_main");
+  // A free trial (no card yet) gets its main number only, so trials cannot be used to collect numbers.
+  if (trialStatus(billing, 0).onTrial && (kind !== "main" || have.count >= 1)) return refuse("trial_limit");
   if (have.count >= (deps.maxPerOrganization ?? 10)) return refuse("org_limit");
   if ((await store.platformNumberCount()) >= deps.maxPlatformNumbers) {
     await store.audit(input.organizationId, input.userId, "number.platform_limit_hit", {});

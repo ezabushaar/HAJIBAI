@@ -160,6 +160,7 @@ function fakes(opts: { on?: boolean; ctx?: Partial<PhoneContext>; facts?: Partia
     facts: async () => ({
       from_e164: MAIN, business_name: "Bayt Grill", timezone: "America/Indiana/Indianapolis", blocked: false, known_caller: true,
       ai_consent: false, staff_today: 0, ai_today: 0, ai_to_number_today: 0, ai_active_to_number: false, usage_limited: false,
+    billing_active: true,
       disabled: ["outbound"], ...opts.facts,
     }),
     messagePhone: async () => null,

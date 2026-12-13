@@ -1,4 +1,5 @@
 import "server-only";
+import { canTakeCalls, trialStatus, type BillingState } from "@/lib/core/billing";
 import { randomUUID } from "node:crypto";
 import { AccessToken, AgentDispatchClient, RoomServiceClient, SipClient } from "livekit-server-sdk";
 import type { OutboundDeps } from "@/lib/core/outbound-flow";
@@ -31,19 +32,28 @@ export function outboundDeps(): OutboundDeps | null {
       if (error) throw new Error("outbound facts not read");
       const row = (Array.isArray(data) ? data[0] : data) as OutboundFacts | undefined;
       if (!row) return null;
-      // The owner's calling hours (Smart features). Read here so outbound_facts stays as it is.
-      const { data: hours } = await db
-        .from("receptionist_configs")
-        .select("team_call_from, team_call_until, ai_call_from, ai_call_until")
-        .eq("organization_id", orgId)
-        .maybeSingle();
+      // The owner's calling hours (Smart features) and the billing state. Read here so
+      // outbound_facts stays as it is.
+      const [{ data: hours }, { data: bill }] = await Promise.all([
+        db.from("receptionist_configs")
+          .select("team_call_from, team_call_until, ai_call_from, ai_call_until")
+          .eq("organization_id", orgId)
+          .maybeSingle(),
+        db.from("billing_accounts")
+          .select("plan, status, trial_ends_at, trial_call_limit")
+          .eq("organization_id", orgId)
+          .maybeSingle(),
+      ]);
+      const billing = (bill ?? null) as BillingState;
+      const money = { billing_active: canTakeCalls(billing), on_trial: trialStatus(billing, 0).onTrial };
       return hours
         ? {
             ...row,
+            ...money,
             team_window: { from: hours.team_call_from as number, until: hours.team_call_until as number },
             ai_window: { from: hours.ai_call_from as number, until: hours.ai_call_until as number },
           }
-        : row;
+        : { ...row, ...money };
     },
     async messagePhone(orgId, messageId) {
       const { data } = await db.from("messages").select("callback_phone").eq("organization_id", orgId).eq("id", messageId).maybeSingle();
