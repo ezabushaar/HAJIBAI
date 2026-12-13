@@ -45,13 +45,6 @@
 }
 </style>
 <link rel="stylesheet" href="/assets/ui/base.css">
-<link rel="stylesheet" href="/assets/ui/window/fragment.css">
-<link rel="stylesheet" href="/assets/ui/chat/fragment.css">
-<link rel="stylesheet" href="/assets/ui/toggles/fragment.css">
-<link rel="stylesheet" href="/assets/ui/notify/fragment.css">
-<link rel="stylesheet" href="/assets/ui/voice/fragment.css">
-<link rel="stylesheet" href="/assets/ui/checklist/fragment.css">
-<link rel="stylesheet" href="/assets/ui/search/fragment.css">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script src="/assets/backgrounds/backgrounds.js"></script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
@@ -59,12 +52,14 @@
 <link rel="modulepreload" href="/assets/moments/lib.js">
 <link rel="modulepreload" href="/assets/moments/line-carries-colour/moment.js">
 <link rel="stylesheet" href="/assets/hajib-page.css">
+<link rel="stylesheet" href="/assets/ui/dash/dash.css">
+<script src="/assets/ui/dash/dash.js" defer></script>
 </head>
 <body>
 <!-- type: software
      deal: hero centred, nav nav-centre, close close-word, footer footer-columns, rhythm dark-band, buttons pill,
      mark: the client's wordmark (HAJIB.AI), palette: the client's own brand colours (carbon, teal), type geist,
-     effect painterly-landscape in the hero frame
+     product pictures: the real dashboard screens (assets/ui/dash)
      moments: line-carries-colour on #team (the dark band) -->
 <header class="nav nav--centre">
   <div class="wrap nav__bar">
@@ -97,26 +92,8 @@
         <p class="hero__lead">HAJIB.AI picks up your business line, gives callers the answers you approved and sends your team a short note for every other call.</p>
         <div class="btn-row"><a class="btn btn--primary" href="/signup">Start your receptionist</a><a class="btn btn--secondary" href="/for/restaurants#demo">Try a live call</a></div>
       </div>
-      <div class="hero__window" data-fx="painterly-landscape" data-fx-seed="7" role="img" aria-label="HAJIB.AI answering a call to a restaurant about Sunday hours and catering">
-        <div class="ly-piece d-win d-win--dark" aria-hidden="true">
-          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span><b>Live call</b> · (317) 555-0198</span><span class="sp"></span><span>Bayt Grill · English</span></div>
-          <div class="d-win__body">
-            <div class="inbox">
-              <div class="q">Search calls</div>
-              <div class="t is-on"><i style="background:#7fd9c8">LH</i><b>Layla H.</b><time>6:36</time><span>Catering for 40 on Saturday</span></div>
-              <div class="t"><i style="background:#f3c98b">OM</i><b>Omar M.</b><time>6:31</time><span>Two plates for pickup at 7:00</span></div>
-              <div class="t"><i style="background:#a9c4f0">AB</i><b>Abdullah B.</b><time>6:12</time><span>Answered · Friday hours</span></div>
-            </div>
-            <div class="convo">
-              <div class="d-chat" data-ly-steps="900">
-                <div class="d-msg d-msg--me">Are you open Sunday? Do you cater?<small>6:36</small></div>
-                <div class="d-tool" data-step>Reading your hours and catering notes</div>
-                <div class="d-msg d-msg--bot" data-step>We're closed Sundays. For catering, the manager will call you back tomorrow morning.<small>From your answers</small></div>
-                <div class="acts" data-step><span>Note sent to team</span><span>Call back</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div class="dx dx-stage dx-stage--hero dx-anim" role="img" aria-label="The HAJIB.AI dashboard home: calls waiting, calls answered, this week's calls and the people waiting for a call back">
+        <div class="dx-app" aria-hidden="true"><div class="dx-side"><div class="dx-brand"><span class="dx-mark"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6v4M6 4v8M9 5.5v5M12 7v2"/></svg></span><span><b>HAJIB.AI</b><small><i></i>Bayt Grill</small></span></div><span class="dx-nv is-on"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 7 8 2.5 13.5 7v6.5h-11z"/><path d="M6.5 13.5v-4h3v4"/></svg>Home</span><span class="dx-nv"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 13.5h11M4.5 11V7M8 11V4M11.5 11V8"/></svg>AI results</span><span class="dx-grp">Inbox</span><span class="dx-nv"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 2.5h3l1 3-1.7 1.2a8 8 0 0 0 4 4L10.5 9l3 1v3a1 1 0 0 1-1 1A11 11 0 0 1 2 3.5a1 1 0 0 1 1-1z"/></svg>Calls<em>6</em></span><span class="dx-nv"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 4h11v8.5h-11zM2.5 9h3l1 1.5h3l1-1.5h3"/></svg>Messages<em class="is-ink">3</em></span><span class="dx-nv"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6" cy="5.5" r="2.3"/><path d="M2 13c.5-2.3 2-3.5 4-3.5s3.5 1.2 4 3.5M10.5 3.5a2.2 2.2 0 0 1 0 4.3M12 9.8c1 .5 1.7 1.6 2 3.2"/></svg>Contacts</span><span class="dx-nv"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r=".9"/><circle cx="8" cy="4" r=".9"/><circle cx="12" cy="4" r=".9"/><circle cx="4" cy="8" r=".9"/><circle cx="8" cy="8" r=".9"/><circle cx="12" cy="8" r=".9"/><circle cx="4" cy="12" r=".9"/><circle cx="8" cy="12" r=".9"/><circle cx="12" cy="12" r=".9"/></svg>Team phone</span><span class="dx-grp">Setup</span><span class="dx-nv"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5v3M6 4.5v7M9 5.5v5M12 7v2"/></svg>Receptionist</span><span class="dx-nv"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="2"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6 5 5M11 11l1.4 1.4M3.6 12.4 5 11M11 5l1.4-1.4"/></svg>Settings</span></div><div class="dx-main"><div class="dx-top"><span class="dx-talk"><span class="dx-orb"></span>Talk to Hajib</span><span class="dx-sp"></span><span class="dx-state"><span class="dx-live"></span><span>Answering calls</span></span><span class="dx-av">O</span></div><div class="dx-h">Good evening</div><div class="dx-sub">Here is how Bayt Grill is doing.</div><div class="dx-tiles"><div class="dx-tile"><span class="dx-tile__ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 2.5h3l1 3-1.7 1.2a8 8 0 0 0 4 4L10.5 9l3 1v3a1 1 0 0 1-1 1A11 11 0 0 1 2 3.5a1 1 0 0 1 1-1z"/></svg></span><span class="dx-tile__num" data-dx-count="3">3</span><div class="dx-cap"><span>Waiting</span><span>1 over a day</span></div><svg class="dx-spark" viewBox="0 0 300 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0 27 H190 C220 27 225 9 260 7 L300 5" stroke="#007a69"/></svg></div><div class="dx-tile"><span class="dx-tile__ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 4h11v8.5h-11zM2.5 9h3l1 1.5h3l1-1.5h3"/></svg></span><span class="dx-tile__num" data-dx-count="100" data-dx-format="{n}%">100%</span><div class="dx-cap"><span>Answered</span></div><svg class="dx-spark" viewBox="0 0 300 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0 29 H200 C230 29 240 15 270 11 L300 9" stroke="#1ac7aa"/></svg></div><div class="dx-tile dx-tile--g"><span class="dx-tile__ic" style="color:#00b89c"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5v3M6 4.5v7M9 5.5v5M12 7v2"/></svg></span><span class="dx-tile__num" data-dx-count="6">6</span><div class="dx-cap"><span>Calls, 7 days</span></div><svg class="dx-spark" viewBox="0 0 300 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0 29 H210 V21 H250 V7 H300" stroke="#0b1015"/></svg></div></div><div class="dx-two"><div><div class="dx-ttl">Calls this week<span class="dx-seg"><span>24 hours</span><span class="is-on">7 days</span><span>30 days</span></span></div><div class="dx-chart"><div class="dx-bar"><i style="--h:4%"></i><span>Sun</span></div><div class="dx-bar"><i style="--h:4%"></i><span>Mon</span></div><div class="dx-bar"><i style="--h:4%"></i><span>Tue</span></div><div class="dx-bar"><i style="--h:4%"></i><span>Wed</span></div><div class="dx-bar"><i style="--h:4%"></i><span>Thu</span></div><div class="dx-bar"><i class="is-light" style="--h:48%"></i><span>Fri</span></div><div class="dx-bar"><b>Sat 4</b><i style="--h:92%"></i><span>Sat</span></div></div></div><div><div class="dx-ttl">Waiting for you<span class="dx-sp"></span><span class="dx-more">See all</span></div><div class="dx-row dx-rise" style="--i:3"><span class="dx-av dx-av--w">LH</span><span class="dx-row__t"><b>Layla H.</b><span>Catering for 40 people on Saturday</span></span><span class="dx-cb is-pulse">Call back</span></div><div class="dx-row dx-rise" style="--i:4"><span class="dx-av ">O</span><span class="dx-row__t"><b>Omar</b><span>2 chicken shawarma plates, pickup 7:00</span></span><span class="dx-pill dx-pill--idle">Order</span></div><div class="dx-row dx-rise" style="--i:5"><span class="dx-av dx-av--g">SK</span><span class="dx-row__t"><b>Sara K.</b><span>Nut allergy question, for the manager</span></span><span class="dx-pill dx-pill--dang">Urgent</span></div></div></div></div></div>
       </div>
     </div></div>
   </section>
@@ -130,61 +107,8 @@
           <a class="link" href="#setup">See how setup works</a>
         </div>
       </div>
-      <div class="ui app fill" role="img" aria-label="The HAJIB.AI inbox: a list of today's calls beside the open call with Layla about catering" data-ui-pause-host>
-        <div class="app__pane app__pane--list">
-          <div class="ui ui-panel ui-win" data-ui="window" data-open="New" data-work="Reading" data-done="Done">
-            <div class="ui-win__bar">
-              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="ui-win__crumb">Calls <i>/</i> <b>Today</b></span>
-              <span class="ui-spacer"></span>
-              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span></span>
-            </div>
-            <div class="ui-win__body">
-              <nav class="ui-win__side" aria-hidden="true">
-                <span class="ui-win__nav is-on">Messages<em>4</em></span>
-                <span class="ui-win__nav">Calls<em>23</em></span>
-                <span class="ui-win__nav">Urgent<em>1</em></span>
-                <span class="ui-win__nav">Answers</span>
-                <span class="ui-win__label">Lines</span>
-                <span class="ui-win__nav">Front desk</span>
-                <span class="ui-win__nav">Catering</span>
-              </nav>
-              <div class="ui-win__main">
-                <div class="ui-win__cols" aria-hidden="true"><span>Caller</span><span>Asked about</span><span>Status</span><span>Time</span></div>
-                <ul class="ui-win__rows">
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">LH</span><span class="ui-win__who">Layla H.</span><span class="ui-win__sub">Catering for 40, Saturday</span><span class="ui-win__st is-you" data-st>Call back</span><span class="ui-win__age">6:36</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">OM</span><span class="ui-win__who">Omar M.</span><span class="ui-win__sub">Two plates, pickup 7:00</span><span class="ui-win__st" data-st>New</span><span class="ui-win__age">6:31</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">AB</span><span class="ui-win__who">Abdullah B.</span><span class="ui-win__sub">Friday hours, in Arabic</span><span class="ui-win__st is-done" data-st>Done</span><span class="ui-win__age">6:12</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">SK</span><span class="ui-win__who">Sara K.</span><span class="ui-win__sub">Nut allergy, for the manager</span><span class="ui-win__st" data-st>New</span><span class="ui-win__age">5:58</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">JT</span><span class="ui-win__who">James T.</span><span class="ui-win__sub">Do you deliver to Fishers?</span><span class="ui-win__st is-done" data-st>Done</span><span class="ui-win__age">5:41</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">MR</span><span class="ui-win__who">Maria R.</span><span class="ui-win__sub">Table for 8 on Friday</span><span class="ui-win__st is-you" data-st>Call back</span><span class="ui-win__age">5:20</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">YA</span><span class="ui-win__who">Yasmin A.</span><span class="ui-win__sub">Is the meat halal?</span><span class="ui-win__st is-done" data-st>Done</span><span class="ui-win__age">4:47</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">DP</span><span class="ui-win__who">Dan P.</span><span class="ui-win__sub">Lost a jacket last night</span><span class="ui-win__st" data-st>New</span><span class="ui-win__age">4:15</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">NK</span><span class="ui-win__who">Nadia K.</span><span class="ui-win__sub">Gift cards for a party</span><span class="ui-win__st is-done" data-st>Done</span><span class="ui-win__age">3:52</span></li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="app__pane app__pane--open" data-ui-loop>
-          <div class="ui ui-panel ui-chat" data-ui="chat">
-            <div class="ui-head"><span class="ui-agent" aria-hidden="true"></span><div class="ui-title">Layla H. · (317) 555-0198</div><span class="ui-chat__online">Call back</span><span class="ui-spacer"></span></div>
-            <div class="ui-chat__body">
-              <div class="ui-chat__day">Today, 6:36 PM · 1 min 52 s</div>
-              <div class="ui-msg ui-msg--me" data-chat-q><span class="ui-msg__text">Hi, are you open Sunday? And do you do catering for about 40 people on Saturday?</span></div>
-              <div class="ui-msg ui-msg--bot" data-chat-a>
-                <span class="ui-agent ui-msg__av" aria-hidden="true"></span>
-                <span class="ui-msg__col">
-                  <span class="ui-chat__typing" aria-hidden="true"><i></i><i></i><i></i></span>
-                  <span class="ui-chat__answer">We're closed on Sundays. Catering is something the manager handles, so I've taken your name and number and <b>she'll call you back tomorrow morning</b>.</span>
-                  <span class="ui-chat__srcs"><span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg>Your hours</span><span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg>Catering answer</span></span>
-                </span>
-              </div>
-              <div class="ui-msg ui-msg--me"><span class="ui-msg__text">Great, it's Layla. Thank you!</span></div>
-            </div>
-            <div class="ui-chat__input"><span class="ui-chat__ph">Note for the team: catering, 40 people, Saturday</span><span class="ui-chat__send" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 13V3.5M3.8 7.5 8 3.3l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-          </div>
-        </div>
+      <div class="dx dx-stage dx-anim" style="margin-top:var(--s-7, 56px)" role="img" aria-label="The Messages page: messages from callers, with the open message from Layla and three ways to call her back">
+        <div class="dx-screen" aria-hidden="true"><div class="dx-ttl"><span class="dx-h dx-h--sm">Messages</span><span class="dx-seg"><span class="is-on">To do</span><span>Done</span></span></div><div class="dx-sub">Messages callers left with your receptionist. Call them back, then mark them done.</div><div class="dx-msgs"><div class="dx-panel"><div class="dx-mi is-on dx-rise" style="--i:0"><span class="dx-av dx-av--w">LH</span><div class="dx-mi__t"><div class="dx-mi__hd">Layla H.<time>6:36 PM</time></div><p>Wants catering for 40 people on Saturday. Please call back tomorrow morning.</p><div class="dx-pills"><span class="dx-pill dx-pill--live">New</span></div></div></div><div class="dx-mi dx-rise" style="--i:1"><span class="dx-av ">O</span><div class="dx-mi__t"><div class="dx-mi__hd">Omar<time>6:31 PM</time></div><p>2 chicken shawarma plates for pickup at 7:00.</p><div class="dx-pills"><span class="dx-pill dx-pill--live">New</span><span class="dx-pill dx-pill--idle">Order</span></div></div></div><div class="dx-mi dx-rise" style="--i:2"><span class="dx-av dx-av--g">SK</span><div class="dx-mi__t"><div class="dx-mi__hd">Sara K.<time>Yesterday</time></div><p>Nut allergy question about the baklava, for the manager.</p><div class="dx-pills"><span class="dx-pill dx-pill--dang">Urgent</span><span class="dx-pill dx-pill--warn">Waiting over a day</span></div></div></div></div><div class="dx-detail"><div class="dx-who"><span class="dx-av dx-av--w">LH</span><div><div class="dx-who__n">Layla H.</div><div class="dx-who__m">Today, 6:36 PM · <span dir="ltr">(317) 555-0198</span></div></div><span class="dx-sp"></span><span class="dx-pill dx-pill--live">New</span></div><div class="dx-quote">Wants catering for 40 people on Saturday. Please call back tomorrow morning.</div><div class="dx-lbl">Call them back</div><div class="dx-opts"><div class="dx-opt"><span class="dx-opt__ic"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="4.5" y="1.5" width="7" height="13" rx="1.5"/></svg></span><b>From my phone</b>Opens your phone's dialer.</div><div class="dx-opt"><span class="dx-opt__ic" style="width:32px"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r=".9"/><circle cx="8" cy="4" r=".9"/><circle cx="12" cy="4" r=".9"/><circle cx="4" cy="8" r=".9"/><circle cx="8" cy="8" r=".9"/><circle cx="12" cy="8" r=".9"/><circle cx="4" cy="12" r=".9"/><circle cx="8" cy="12" r=".9"/><circle cx="12" cy="12" r=".9"/></svg></span><b>From the business line</b>They see your business number.</div><div class="dx-opt is-on"><span class="dx-opt__ic" style="color:#00b89c"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5v3M6 4.5v7M9 5.5v5M12 7v2"/></svg></span><b>Have Hajib call</b>Hajib says what you write. The result shows under Calls.</div></div></div></div></div>
       </div>
     </div>
   </section>
@@ -199,38 +123,16 @@
           <article class="card card--row card--open span-6">
             <h3>Receptionist answers you approve</h3>
             <p>Write your answers once. A question with no answer becomes a message, never a guess.</p>
-            <div class="panel" data-fx="grain-gradient" data-fx-seed="21" data-fx-params='{"drift":0}'>
-              <div class="stage stage--fade-b"><div class="at-right to-edge" style="--ax:32px;--ay:56px" data-ui-loop>
-                <div class="ui ui-panel ui-toggles" data-ui="toggles">
-                  <div class="ui-head"><div class="ui-title">Approved answers</div><span class="ui-spacer"></span><div class="ui-meta" data-tg-count>3 of 4 on</div></div>
-                  <ul class="ui-toggles__list">
-                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Are you open Sunday?</span><span class="ui-tg__sub">Closed on Sundays</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Sunday hours answer"><i></i></button></li>
-                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Do you deliver?</span><span class="ui-tg__sub">Within 5 miles, after 4 PM</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Delivery answer"><i></i></button></li>
-                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Is the meat halal?</span><span class="ui-tg__sub">Yes, all of it</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Halal answer"><i></i></button></li>
-                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Can I book a party room?</span><span class="ui-tg__sub">Waiting for your answer</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Party room answer"><i></i></button></li>
-                  </ul>
-                </div>
-              </div></div>
-            </div>
+            <div class="dx dx-stage dx-stage--card dx-anim" role="img" aria-label="The Knowledge page: live, off and unanswered counts and two approved answers">
+            <div class="dx-screen" aria-hidden="true"><div class="dx-k3"><div><small>Live</small><b data-dx-count="6">6</b></div><div><small>Off</small><b>6</b></div><div><small>Unanswered</small><b data-dx-count="4">4</b></div></div><div class="dx-kc dx-rise" style="--i:1"><div class="dx-kc__hd"><span>When are you open?</span><span class="dx-pill dx-pill--live">&#9733; Main answer</span><span class="dx-pill dx-pill--live">Live</span></div><p>Monday to Saturday 11 AM to 10 PM, Sunday noon to 9 PM.</p><span class="dx-sm">Turn off</span><span class="dx-sm">Edit</span></div><div class="dx-kc dx-rise" style="--i:2"><div class="dx-kc__hd"><span>Do you deliver?</span><span class="dx-pill dx-pill--live">Live</span></div><p>Within 5 miles, after 4 PM.</p><span class="dx-sm">Turn off</span><span class="dx-sm">Edit</span></div></div>
+          </div>
           </article>
           <article class="card card--row card--open span-6">
             <h3>Phone calls in English and Arabic</h3>
             <p>Callers switch language by speaking it. Your team still reads every note in English.</p>
-            <div class="panel" data-fx="grain-gradient" data-fx-seed="34" data-fx-params='{"drift":0}'>
-              <div class="stage stage--fade-b"><div class="at-rise to-edge fit" style="--fit-max:264px;--ax:max(24px, 50% - 132px);--ay:32px">
-                <div class="ui ui-panel ui-voice" data-ui="voice">
-                  <div class="ui-voice__top"><span class="ui-chip ui-chip--ink">On a call</span><span class="ui-spacer"></span><span class="ui-voice__time" data-voice-time>00:48</span></div>
-                  <div class="ui-voice__orb" data-voice-orb></div>
-                  <div class="ui-voice__who"><span class="ui-voice__name">Hajib</span><span class="ui-voice__with">with Abdullah B.</span></div>
-                  <div class="ui-voice__cap" data-voice-cap lang="ar" dir="rtl">نفتح الجمعة من الساعة ١ الظهر.</div>
-                  <div class="ui-voice__bar">
-                    <span class="ui-voice__btn" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><rect x="6" y="2" width="4" height="8" rx="2"/><path d="M3.5 8a4.5 4.5 0 0 0 9 0M8 12.5V14"/></svg></span>
-                    <span class="ui-voice__wave" aria-hidden="true"><i style="--h:4"></i><i style="--h:7"></i><i style="--h:12"></i><i style="--h:9"></i><i style="--h:16"></i><i style="--h:11"></i><i style="--h:20"></i><i style="--h:14"></i><i style="--h:8"></i><i style="--h:17"></i><i style="--h:12"></i><i style="--h:6"></i><i style="--h:10"></i><i style="--h:18"></i><i style="--h:13"></i><i style="--h:7"></i></span>
-                    <span class="ui-voice__btn ui-voice__end" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.2 9.6c3.4-2.6 8.2-2.6 11.6 0l-1.1 1.9-2.5-.9V8.9a7.5 7.5 0 0 0-4.4 0v1.7l-2.5.9z"/></svg></span>
-                  </div>
-                </div>
-              </div></div>
-            </div>
+            <div class="dx dx-stage dx-stage--card dx-anim" role="img" aria-label="A call in Arabic with its English summary and the transcript">
+            <div class="dx-screen" aria-hidden="true"><div class="dx-call"><div class="dx-who"><div><div class="dx-call__n">Abdullah B.</div><div class="dx-call__m"><span dir="ltr">(317) 555-0144</span> · Today, 6:12 PM · 00:44</div></div></div><hr><div class="dx-call__l">Summary</div><p class="dx-call__s" dir="ltr" lang="en" style="text-align:start">Asked about Friday hours, in Arabic. Answered: open from 1 PM.</p><hr><div class="dx-call__l">Transcript</div><dl class="dx-tx"><dt>Abdullah B.</dt><dd dir="auto" class="dx-rise" style="--i:1">متى تفتحون يوم الجمعة؟</dd><dt class="is-ai">Hajib</dt><dd dir="auto" class="dx-rise" style="--i:2">نفتح الجمعة من الساعة ١ الظهر.</dd></dl></div></div>
+          </div>
           </article>
         </div>
       </div>
@@ -238,36 +140,36 @@
         <article class="card card--row card--open span-6">
           <h3>Urgent phone calls flagged</h3>
           <p>A burst pipe or an allergy question goes to the right person by text, not into a pile.</p>
-          <div class="panel" data-fx="grain-gradient" data-fx-seed="47" data-fx-params='{"drift":0}'>
-            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:calc(100% - 180px);--ay-sm:calc(100% - 180px)">
-              <div class="ui ui-notify" data-ui="notify">
-                <ul class="ui-notify__list" data-notify-list>
-                  <li class="ui-note"><span class="ui-agent ui-note__av" aria-hidden="true"></span><span class="ui-note__text"><span class="ui-note__title">Urgent call for Mike<time>now</time></span><span class="ui-note__body">Water heater leaking, water spreading</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Call</span></li>
-                  <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="2">SK</span><span class="ui-note__text"><span class="ui-note__title">Sara K. asked for you<time>9m</time></span><span class="ui-note__body">Nut allergy question about the baklava</span></span></li>
-                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">12 calls answered<time>1h</time></span><span class="ui-note__body">No message needed for any of them</span></span></li>
-                </ul>
-              </div>
-            </div></div>
+          <div class="dx dx-stage dx-stage--card dx-anim" role="img" aria-label="Messages with an urgent allergy question marked Urgent and Waiting over a day">
+            <div class="dx-screen" aria-hidden="true"><div class="dx-panel" style="padding:8px"><div class="dx-mi is-on dx-rise" style="--i:0"><span class="dx-av dx-av--g">SK</span><div class="dx-mi__t"><div class="dx-mi__hd">Sara K.<time>Yesterday</time></div><p>Nut allergy question about the baklava, for the manager.</p><div class="dx-pills"><span class="dx-pill dx-pill--dang">Urgent</span><span class="dx-pill dx-pill--warn">Waiting over a day</span></div></div></div><div class="dx-mi dx-rise" style="--i:1"><span class="dx-av dx-av--w">LH</span><div class="dx-mi__t"><div class="dx-mi__hd">Layla H.<time>6:36 PM</time></div><p>Wants catering for 40 people on Saturday. Please call back tomorrow morning.</p><div class="dx-pills"><span class="dx-pill dx-pill--live">New</span></div></div></div></div></div>
           </div>
         </article>
         <article class="card card--row card--open span-6">
           <h3>Business hours and holidays</h3>
           <p>Set your week once. Closures and holidays change the answer on that day only.</p>
-          <div class="panel" data-fx="grain-gradient" data-fx-seed="58" data-fx-params='{"drift":0}'>
-            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:calc(100% - 200px);--ay-sm:calc(100% - 200px)">
-              <div class="ui ui-panel ui-checks" data-ui="checklist">
-                <div class="ui-checks__head"><div class="ui-title">This week's hours</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>5 of 7 open</div></div>
-                <div class="ui-checks__bar"><i data-checks-bar style="--k:0.71"></i></div>
-                <ul class="ui-checks__list">
-                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Monday to Thursday, 11 to 10</span></li>
-                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Friday, 1 to 11 after prayer</span></li>
-                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Closed on Sunday</span></li>
-                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Eid: closed on the first day</span></li>
-                </ul>
-              </div>
-            </div></div>
+          <div class="dx dx-stage dx-stage--card dx-anim" role="img" aria-label="The Hours tab: opening hours for each day, closed on Sunday">
+            <div class="dx-screen" aria-hidden="true"><div class="dx-tabs"><span>Greeting and voice</span><span>Knowledge</span><span class="is-on">Hours</span><span>Call handling</span></div><div class="dx-lbl">Opening hours</div><div class="dx-hours"><div class="dx-rise" style="--i:0"><b>Monday to Thursday</b><span>11 AM to 10 PM</span></div><div class="dx-rise" style="--i:1"><b>Friday</b><span>1 PM to 11 PM</span></div><div class="dx-rise" style="--i:2"><b>Saturday</b><span>11 AM to 10 PM</span></div><div class="dx-rise" style="--i:3"><b>Sunday</b><span class="is-off">Closed</span></div></div><div class="dx-note">Times are in America/Indiana/Indianapolis.</div></div>
           </div>
         </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="results" aria-labelledby="results-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="results-h" class="span-5">See what happened on every call</h2>
+        <div class="span-6 start-7 stack-4">
+          <p class="t-lead muted">AI results shows what your receptionist did with each call: handled it, put it through to a person or took a message. Then it lists the questions it could not answer, so you know what to teach it next.</p>
+        </div>
+      </div>
+      <div class="dx dx-stage dx-anim" style="margin-top:var(--s-7, 56px)" role="img" aria-label="AI results: what happened on the week's calls, and the questions the receptionist could not answer">
+        <div class="dx-two dx-res" aria-hidden="true">
+          <div class="dx-screen"><div class="dx-ttl">What happened on your calls<span class="dx-seg"><span>24 hours</span><span class="is-on">7 days</span><span>30 days</span></span></div>
+            <div class="dx-big"><b data-dx-count="6">6</b><span>calls</span><span class="dx-sp"></span><span style="font-size:13px">Average 01:07</span></div>
+            <div class="dx-stack"><i style="--w:33%;background:#00b89c"></i><i style="--w:17%;background:#0b1015"></i><i style="--w:50%;background:#d97706"></i></div><div class="dx-r4"><div class="dx-rise" style="--i:0"><span class="dx-dot" style="background:#00b89c"></span>Handled by the receptionist<b>2</b><small>33% of calls</small></div><div class="dx-rise" style="--i:1"><span class="dx-dot" style="background:#0b1015"></span>Put through to a person<b>1</b><small>17% of calls</small></div><div class="dx-rise" style="--i:2"><span class="dx-dot" style="background:#d97706"></span>Message taken<b>3</b><small>50% of calls</small></div><div class="dx-rise" style="--i:3"><span class="dx-dot" style="background:#cbd1d9"></span>Hung up early<b>0</b><small>0% of calls</small></div></div></div>
+          <div class="dx-screen"><div class="dx-ttl">Questions it could not answer</div><div class="dx-sub" style="margin-top:-6px">Most asked first. Answer one and the receptionist uses it from the next call.</div><div class="dx-q dx-rise" style="--i:0"><i>1</i><span>Do you deliver to Carmel?</span><small>asked 7 times</small><span class="dx-sm">Answer it</span></div><div class="dx-q dx-rise" style="--i:1"><i>2</i><span>Is there parking behind the restaurant?</span><small>asked 4 times</small><span class="dx-sm">Answer it</span></div><div class="dx-q dx-rise" style="--i:2"><i>3</i><span>Do you have gluten free bread?</span><small>asked 2 times</small><span class="dx-sm">Answer it</span></div><div class="dx-q dx-rise" style="--i:3"><i>4</i><span>Can I book the back room for a party?</span><small>asked once</small><span class="dx-sm">Answer it</span></div></div>
+        </div>
       </div>
     </div>
   </section>
@@ -286,16 +188,9 @@
           <a class="link" href="/signup">Set up your team phone</a>
         </div>
         <div class="frame frame--split span-6 start-7">
-          <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:72px;--ay-sm:24px" data-ui-loop>
-            <div class="ui ui-notify" data-ui="notify">
-              <ul class="ui-notify__list" data-notify-list>
-                <li class="ui-note"><span class="ui-agent ui-note__av" aria-hidden="true"></span><span class="ui-note__text"><span class="ui-note__title">Ringing Sara, ext. 104<time>now</time></span><span class="ui-note__body">Layla wants to talk about catering</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Answer</span></li>
-                <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="3">YU</span><span class="ui-note__text"><span class="ui-note__title">Yusuf's direct line is live<time>2m</time></span><span class="ui-note__body">(317) 555-0101, registered for 911</span></span></li>
-                <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="4">NA</span><span class="ui-note__text"><span class="ui-note__title">Nadia called Omar back<time>8m</time></span><span class="ui-note__body">From the browser, on the shop's number</span></span></li>
-                <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Mo picked up ext. 110<time>15m</time></span><span class="ui-note__body">Kitchen, a delivery driver at the back door</span></span></li>
-              </ul>
-            </div>
-          </div></div>
+          <div class="dx dx-stage dx-stage--dark dx-anim" role="img" aria-label="The Team phone page: the dialer, a note that 911 always works, and recent outbound calls">
+            <div class="dx-screen" aria-hidden="true"><div class="dx-h dx-h--sm" style="margin-bottom:14px">Team phone</div><div class="dx-team"><div><div class="dx-e911">911 always works from this phone. Just dial 911.</div><div class="dx-dial"><small style="font-size:12.5px;font-weight:500">Number to call</small><div class="dx-input" style="color:#98a2b3">A number, an extension, or 911</div><div class="dx-keys"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>*</span><span>0</span><span>#</span><span class="dx-cb">Call</span></div></div></div><div><div class="dx-lbl" style="font-size:14.5px">Recent outbound calls</div><div class="dx-out"><div class="dx-rise" style="--i:0"><span style="flex:1"><b>Layla H.</b><small>Team call · Today, 6:40 PM</small></span><span class="dx-pill dx-pill--ok">Answered</span></div><div class="dx-rise" style="--i:1"><span style="flex:1"><b>Omar</b><small>Hajib call · Today, 6:33 PM</small></span><span class="dx-pill dx-pill--idle">Left a voicemail</span></div><div class="dx-rise" style="--i:2"><span style="flex:1"><b>Sara K.</b><small>Team call · Yesterday</small></span><span class="dx-pill dx-pill--idle">No answer</span></div></div></div></div></div>
+          </div>
         </div>
       </div>
     </div>
@@ -309,52 +204,24 @@
           <span class="step-num">1</span>
           <h3>Your business details</h3>
           <p>Your greeting, your hours and the questions callers ask most.</p>
-          <div class="panel">
-            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:320px;--ax:max(24px, 50% - 160px);--ay:48px" data-ui-loop>
-              <div class="ui ui-panel ui-checks" data-ui="checklist">
-                <div class="ui-checks__head"><div class="ui-title">Your receptionist</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>2 of 4</div></div>
-                <div class="ui-checks__bar"><i data-checks-bar style="--k:0.5"></i></div>
-                <ul class="ui-checks__list">
-                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Greeting with your name</span></li>
-                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Opening hours</span></li>
-                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Top 10 questions</span></li>
-                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Who gets messages</span></li>
-                </ul>
-              </div>
-            </div></div>
+          <div class="dx dx-stage dx-stage--card dx-anim" role="img" aria-label="Setup: greeting and top questions done, phone number next">
+            <div class="dx-screen" aria-hidden="true"><div class="dx-step dx-rise" style="--i:0"><span class="dx-step__c"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><div><b>Greeting and hours</b><span>Thanks for calling Bayt Grill. I'm the AI assistant. How can I help?</span></div></div><div class="dx-step dx-rise" style="--i:1"><span class="dx-step__c"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><div><b>Top questions</b><span>Hours, delivery, halal, catering</span></div></div><div class="dx-step is-cur dx-rise" style="--i:2"><span class="dx-step__c is-todo">03</span><div><b>Phone number</b><span>Pick a local number</span></div></div></div>
           </div>
         </article>
         <article class="card card--row card--open span-4">
           <span class="step-num">2</span>
           <h3>A local phone number</h3>
           <p>Search by area code. The number is connected and ready in minutes.</p>
-          <div class="panel">
-            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:320px;--ax:max(24px, 50% - 160px);--ay:48px">
-              <div class="ui ui-panel ui-search" data-ui="search">
-                <div class="ui-search__field"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-search__q"><span data-search-q>317</span><i class="ui-search__caret"></i></span></div>
-                <div class="ui-search__group">Indianapolis numbers</div>
-                <ul class="ui-search__list" data-search-list>
-                  <li class="ui-search__row is-sel"><span class="ui-search__t">(<b>317</b>) 555-0142</span><span class="ui-search__m">Local</span></li>
-                  <li class="ui-search__row"><span class="ui-search__t">(<b>317</b>) 555-0177</span><span class="ui-search__m">Local</span></li>
-                  <li class="ui-search__row"><span class="ui-search__t">(<b>317</b>) 555-0190</span><span class="ui-search__m">Local</span></li>
-                </ul>
-              </div>
-            </div></div>
+          <div class="dx dx-stage dx-stage--card dx-anim" role="img" aria-label="Your receptionist line, (317) 555-0142">
+            <div class="dx-screen" aria-hidden="true"><div class="dx-line dx-rise"><small>Your receptionist line</small><div dir="ltr" style="text-align:start">(317) 555-0142</div></div><div class="dx-note">To keep your current number, forward it to this line.</div></div>
           </div>
         </article>
         <article class="card card--row card--open span-4">
           <span class="step-num">3</span>
           <h3>Approve your receptionist</h3>
           <p>Nothing reaches a caller until you approve it. Forward your line when ready.</p>
-          <div class="panel">
-            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:320px;--ax:max(24px, 50% - 160px);--ay:calc(100% - 180px);--ay-sm:calc(100% - 180px)">
-              <div class="ui ui-notify" data-ui="notify">
-                <ul class="ui-notify__list" data-notify-list>
-                  <li class="ui-note"><span class="ui-agent ui-note__av" aria-hidden="true"></span><span class="ui-note__text"><span class="ui-note__title">Hajib is live<time>now</time></span><span class="ui-note__body">Answering (317) 555-0142</span></span></li>
-                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Answers approved<time>2m</time></span><span class="ui-note__body">14 answers ready for callers</span></span></li>
-                </ul>
-              </div>
-            </div></div>
+          <div class="dx dx-stage dx-stage--card dx-anim" role="img" aria-label="Talk to your receptionist before it goes live">
+            <div class="dx-screen" aria-hidden="true"><div class="dx-try dx-rise"><small>Try it now</small><b>Talk to your receptionist</b><p>Hear your greeting. Ask about your hours like a customer would.</p><span class="dx-cb"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="2" width="4" height="8" rx="2"/><path d="M3.5 8a4.5 4.5 0 0 0 9 0M8 12.5V14"/></svg>Talk to it now</span></div><div class="dx-top" style="margin:14px 0 0"><span class="dx-state"><span class="dx-live"></span><span>Answering calls</span></span></div></div>
           </div>
         </article>
       </div>
@@ -404,16 +271,8 @@
           <h2 id="questions-h">Questions</h2>
           <p class="muted">What business owners ask before they start.</p>
           <a class="link" href="/for/restaurants#demo">Try a live call first</a>
-          <div class="panel">
-            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:40px">
-              <div class="ui ui-panel ui-chat" data-ui="chat">
-                <div class="ui-head"><span class="ui-agent" aria-hidden="true"></span><div class="ui-title">Hajib</div><span class="ui-chat__online">On a call</span><span class="ui-spacer"></span></div>
-                <div class="ui-chat__body">
-                  <div class="ui-msg ui-msg--me" data-chat-q><span class="ui-msg__text">Am I talking to a real person?</span></div>
-                  <div class="ui-msg ui-msg--bot" data-chat-a><span class="ui-agent ui-msg__av" aria-hidden="true"></span><span class="ui-msg__col"><span class="ui-chat__typing" aria-hidden="true"><i></i><i></i><i></i></span><span class="ui-chat__answer">No, I'm the restaurant's AI assistant. I can answer questions or <b>take a message for the manager</b>.</span></span></div>
-                </div>
-              </div>
-            </div></div>
+          <div class="dx dx-stage dx-stage--card dx-anim" role="img" aria-label="A call where Hajib tells the caller it is an AI assistant">
+            <div class="dx-screen" aria-hidden="true"><div class="dx-call"><div class="dx-call__n">Caller</div><div class="dx-call__m">Today, 7:02 PM · 00:31</div><hr><div class="dx-call__l">Summary</div><p class="dx-call__s">Asked if Hajib is a person. Took a message for the manager.</p><hr><div class="dx-call__l">Transcript</div><dl class="dx-tx"><dt>Caller</dt><dd dir="auto" class="dx-rise" style="--i:1">Am I talking to a real person?</dd><dt class="is-ai">Hajib</dt><dd dir="auto" class="dx-rise" style="--i:2">No, I'm the restaurant's AI assistant. I can answer questions or take a message for the manager.</dd></dl></div></div>
           </div>
         </div>
         <div class="faq span-6 start-7">
@@ -443,7 +302,7 @@
         <div class="span-4 stack-4">
           <p class="footer__lede">Phone answering for local businesses, in English and Arabic.</p>
         </div>
-        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#inbox">Inbox</a></li><li><a href="#answers">Answers</a></li><li><a href="#team">Team phone</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#inbox">Inbox</a></li><li><a href="#answers">Answers</a></li><li><a href="#results">AI results</a></li><li><a href="#team">Team phone</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Industries</h3><ul><li><a href="/for/restaurants">Restaurants</a></li><li><a href="/for/clinics">Clinics</a></li><li><a href="/for/home-services">Home services</a></li><li><a href="/for/salons">Salons</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Start</h3><ul><li><a href="#setup">Setup</a></li><li><a href="/for/restaurants#demo">Live call</a></li><li><a href="/signup">Sign up</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="#questions">Questions</a></li><li><a href="/login">Sign in</a></li><li><a href="/ar" lang="ar">العربية</a></li></ul></div>
