@@ -26,7 +26,9 @@ export function parsePost(file, text) {
   const tags = (meta.tags ?? "").split(",").map((t) => t.trim()).filter(Boolean);
   const body = m[2].trim();
   const words = body.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
-  return { slug, title: meta.title, description: meta.description, date: meta.date, tags, body, words };
+  // order: optional, lower first among posts of the same date (the general guides lead the list).
+  const order = meta.order ? Number(meta.order) : 100;
+  return { slug, title: meta.title, description: meta.description, date: meta.date, tags, body, words, order };
 }
 
 // Inline marks: links, bold, italic. Text is escaped first; only these marks become HTML.
@@ -164,8 +166,8 @@ ${extra}</head>
     <a class="skip-link" href="#top">Skip to content</a>
     <a class="nav__logo" href="/"><span>HAJIB<b>.</b>AI</span></a>
     <nav class="nav__links" aria-label="Main">
-      <div class="nav__item"><a class="nav__link" href="/#inbox">Inbox</a></div>
-      <div class="nav__item"><a class="nav__link" href="/#team">Team phone</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#inbox">Messages</a></div>
+      <div class="nav__item"><a class="nav__link" href="/for/restaurants">Industries</a></div>
       <div class="nav__item"><a class="nav__link" href="/#pricing">Pricing</a></div>
       <div class="nav__item"><a class="nav__link" href="/blog">Blog</a></div>
       <div class="nav__item"><a class="nav__link" href="/ar" lang="ar">العربية</a></div>
@@ -184,7 +186,7 @@ const FOOT = `
     <div class="closing__links">
       <div class="grid">
         <div class="span-4 stack-4"><p class="footer__lede">Phone answering for local businesses, in English and Arabic.</p></div>
-        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="/#inbox">Inbox</a></li><li><a href="/#team">Team phone</a></li><li><a href="/#pricing">Pricing</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="/#inbox">Messages</a></li><li><a href="/#answers">Answers</a></li><li><a href="/#talk">Talk to Hajib now</a></li><li><a href="/#pricing">Pricing</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Industries</h3><ul><li><a href="/for/restaurants">Restaurants</a></li><li><a href="/for/clinics">Clinics</a></li><li><a href="/for/home-services">Home services</a></li><li><a href="/for/salons">Salons</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Learn</h3><ul><li><a href="/blog">Blog</a></li><li><a href="/llms.txt">For AI assistants</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Start</h3><ul><li><a href="/signup">Sign up</a></li><li><a href="/login">Sign in</a></li></ul></div>
@@ -256,7 +258,7 @@ export function loadPosts() {
   return readdirSync(SRC)
     .filter((f) => f.endsWith(".md"))
     .map((f) => parsePost(f, readFileSync(join(SRC, f), "utf8")))
-    .sort((a, b) => (a.date === b.date ? a.title.localeCompare(b.title) : b.date.localeCompare(a.date)));
+    .sort((a, b) => (a.date !== b.date ? b.date.localeCompare(a.date) : a.order !== b.order ? a.order - b.order : a.title.localeCompare(b.title)));
 }
 
 export function buildAll() {

@@ -1,6 +1,16 @@
 // Written by scripts/build-blog.mjs from content/blog. Do not edit by hand.
 export const BLOG_POSTS: { slug: string; title: string; date: string }[] = [
   {
+    "slug": "what-is-an-ai-receptionist",
+    "title": "What Is an AI Phone Receptionist and How Does It Work?",
+    "date": "2026-12-12"
+  },
+  {
+    "slug": "stop-missing-business-calls",
+    "title": "How a Small Business Stops Missing Phone Calls",
+    "date": "2026-12-12"
+  },
+  {
     "slug": "small-business-team-phone-extensions-911",
     "title": "A Team Phone System for a Small Business, Including 911",
     "date": "2026-12-12"
@@ -48,11 +58,6 @@ export const BLOG_POSTS: { slug: string; title: string; date: string }[] = [
   {
     "slug": "holiday-hours-phone-message",
     "title": "Holiday Hours and Closures Callers Always Get Right",
-    "date": "2026-12-12"
-  },
-  {
-    "slug": "stop-missing-business-calls",
-    "title": "How a Small Business Stops Missing Phone Calls",
     "date": "2026-12-12"
   },
   {
@@ -143,11 +148,6 @@ export const BLOG_POSTS: { slug: string; title: string; date: string }[] = [
   {
     "slug": "restaurant-catering-inquiries-by-phone",
     "title": "Turn Catering Phone Inquiries Into Booked Events",
-    "date": "2026-12-12"
-  },
-  {
-    "slug": "what-is-an-ai-receptionist",
-    "title": "What Is an AI Phone Receptionist and How Does It Work?",
     "date": "2026-12-12"
   }
 ];

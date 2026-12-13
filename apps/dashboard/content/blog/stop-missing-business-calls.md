@@ -2,6 +2,7 @@
 title: How a Small Business Stops Missing Phone Calls
 description: Why local businesses miss calls at rush hour, after hours and with full hands, and a practical plan to make sure every caller gets an answer.
 date: 2026-12-12
+order: 2
 tags: missed calls, phone answering, small business
 ---
 

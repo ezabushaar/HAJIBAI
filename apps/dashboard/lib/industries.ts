@@ -89,7 +89,7 @@ export const INDUSTRIES: Industry[] = [
       does: [
         ["Takes appointment requests", "Name, reason, preferred day and a callback number, ready for your front desk to confirm."],
         ["Answers from your approved info", "Insurance, hours, new patients, directions. Never medical advice."],
-        ["Sends emergencies to 911", "Callers with an emergency are told to hang up and call 911."],
+        ["Points emergencies to 911", "Callers with an emergency are told to hang up and call 911. Hajib does not call for help."],
         ["Flags calls to check", "Anything it was unsure about shows up for your team to review."],
       ],
       sample: [
@@ -111,7 +111,7 @@ export const INDUSTRIES: Industry[] = [
       does: [
         ["يأخذ طلبات المواعيد", "الاسم والسبب واليوم المفضل ورقم للتواصل، جاهزة ليؤكدها مكتب الاستقبال."],
         ["يجيب من معلوماتك المعتمدة", "التأمين والساعات والمرضى الجدد والاتجاهات. دون أي نصيحة طبية."],
-        ["يوجّه الطوارئ إلى 911", "يُطلب من المتصل في حالة طارئة أن يغلق ويتصل بـ911."],
+        ["يوجّه الطوارئ إلى 911", "يُطلب من المتصل في حالة الطوارئ إنهاء المكالمة والاتصال بـ 911. حاجب لا يتصل بالطوارئ بنفسه."],
         ["يحدد المكالمات للمراجعة", "كل ما لم يكن متأكدًا منه يظهر لفريقك لمراجعته."],
       ],
       sample: [
@@ -280,7 +280,7 @@ export const INDUSTRIES: Industry[] = [
         ["Captures every lead", "Name, number, what they want and their timeline, tagged New lead."],
         ["Answers listing basics", "From the listing details you approve."],
         ["Requests showings", "Takes the preferred time for you to confirm."],
-        ["Shows dollars from leads", "Your dashboard estimates what the leads are worth."],
+        ["Shows dollars from leads", "Add your average deal and your dashboard estimates what the leads are worth."],
       ],
       sample: [
         ["hajib", "Thanks for calling. I'm the AI assistant. How can I help?"],
@@ -299,7 +299,7 @@ export const INDUSTRIES: Industry[] = [
         ["يلتقط كل عميل محتمل", "الاسم والرقم وما يريده وموعده، بوسم «عميل جديد»."],
         ["يجيب عن أساسيات العقار", "من تفاصيل العقار التي تعتمدها."],
         ["يطلب مواعيد المعاينة", "يأخذ الوقت المفضل لتؤكده."],
-        ["يُظهر قيمة العملاء", "تقدّر لوحتك قيمة العملاء المحتملين بالدولار."],
+        ["يُظهر قيمة العملاء", "أضف متوسط قيمة الصفقة وتقدّر لوحة التحكم قيمة العملاء المحتملين."],
       ],
       sample: [
         ["hajib", "شكرًا لاتصالك. أنا مساعد ذكاء اصطناعي. كيف أقدر أساعدك؟"],

@@ -2,6 +2,7 @@
 title: What Is an AI Phone Receptionist and How Does It Work?
 description: A plain-language guide to AI phone receptionists: what happens on a call, what one should and should not do, and the questions to ask before you choose.
 date: 2026-12-12
+order: 1
 tags: AI receptionist, phone answering, guides
 ---
 

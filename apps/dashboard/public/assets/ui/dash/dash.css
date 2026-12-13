@@ -53,6 +53,7 @@ main > .hero:has(.dx-stage--hero) { height: auto; min-height: 0; }
 .dx-av { width: 36px; height: 36px; border-radius: 50%; background: var(--dx-t50); color: var(--dx-t800); display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none; }
 .dx-av--w { background: #fdf3e1; color: #9a5b05; } .dx-av--g { background: #e8f6ee; color: #177a42; } .dx-av--b { background: #e9f0fe; color: #1d4ed8; }
 .dx-av--icon { background: var(--dx-grey); color: var(--dx-ink); }
+.dx-av svg { width: 15px; height: 15px; }
 .dx-h { font-size: 32px; font-weight: 500; letter-spacing: -.035em; line-height: 1.1; }
 .dx-h--sm { font-size: 24px; letter-spacing: -.03em; }
 .dx-sub { font-size: 14px; color: var(--dx-muted); margin: 6px 0 20px; }
@@ -211,6 +212,25 @@ main > .hero:has(.dx-stage--hero) { height: auto; min-height: 0; }
 
 /* The dark band: screens keep their own white. */
 .ground-inverse .dx-screen { box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .6); }
+
+/* Landing v2: the live call on the dark band, contact rows, the greeting a returning caller hears, earnings. */
+.dx-call--live { background: #141a20; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 30px 60px -30px rgba(0, 0, 0, .6); padding: 24px 26px; }
+.dx-call--live .dx-talk { background: rgba(255, 255, 255, .08); color: #fff; }
+.dx-call--live .dx-state { color: rgba(255, 255, 255, .75); }
+.dx-call--live .dx-tx { font-size: 15.5px; gap: 14px 20px; }
+.dx-call .dx-who { display: flex; align-items: flex-start; gap: 12px; }
+.dx-rows .dx-row:first-child { border-top: 0; }
+.dx-row__t span.is-wrap { white-space: normal; }
+.dx-greet { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: var(--dx-quiet); font-size: 13.5px; }
+.dx-greet .dx-orb { flex: none; width: 22px; height: 22px; }
+.dx-earn { border-radius: 20px; background: var(--dx-mint); padding: 16px 18px; margin-bottom: 8px; }
+.dx-earn .dx-cap { margin-top: 0; }
+.dx-earn b { display: block; font-size: 36px; font-weight: 400; letter-spacing: -.03em; margin: 6px 0 2px; text-align: start; }
+.dx-earn small { font-size: 12.5px; color: var(--dx-muted); }
+.talk__pick { margin-bottom: calc(var(--s-6, 24px) * -0.5); color: var(--p-inv-muted, #919598); }
+.talk__chips { flex-wrap: wrap; gap: 8px; }
+.ground-inverse .talk__chips .btn--secondary { color: var(--p-inv-ink, #f4f7f7); border-color: rgba(255, 255, 255, .25); }
+.ground-inverse .talk__chips .btn--secondary:hover { background: rgba(255, 255, 255, .08); }
 
 /* Motion: only with JS and only when the visitor has not asked for less motion.
    Without JS everything is simply shown. */

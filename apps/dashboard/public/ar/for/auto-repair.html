@@ -45,13 +45,6 @@
 }
 </style>
 <link rel="stylesheet" href="/assets/ui/base.css">
-<link rel="stylesheet" href="/assets/ui/window/fragment.css">
-<link rel="stylesheet" href="/assets/ui/chat/fragment.css">
-<link rel="stylesheet" href="/assets/ui/toggles/fragment.css">
-<link rel="stylesheet" href="/assets/ui/notify/fragment.css">
-<link rel="stylesheet" href="/assets/ui/voice/fragment.css">
-<link rel="stylesheet" href="/assets/ui/checklist/fragment.css">
-<link rel="stylesheet" href="/assets/ui/search/fragment.css">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script src="/assets/backgrounds/backgrounds.js"></script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
@@ -59,6 +52,8 @@
 <link rel="modulepreload" href="/assets/moments/lib.js">
 <link rel="modulepreload" href="/assets/moments/line-carries-colour/moment.js">
 <link rel="stylesheet" href="/assets/hajib-page.css">
+<link rel="stylesheet" href="/assets/ui/dash/dash.css">
+<script src="/assets/ui/dash/dash.js" defer></script>
 </head>
 <body>
 <header class="nav nav--centre">
@@ -66,9 +61,9 @@
     <a class="skip-link" href="#top">تخطَّ إلى المحتوى</a>
     <a class="nav__logo" href="#top"><span>HAJIB<b>.</b>AI</span></a>
     <nav class="nav__links" aria-label="الرئيسية">
-      <div class="nav__item"><a class="nav__link" href="/ar#inbox">الصندوق</a></div>
+      <div class="nav__item"><a class="nav__link" href="/ar#inbox">الرسائل</a></div>
       <div class="nav__item"><a class="nav__link" href="#does">الإجابات</a></div>
-      <div class="nav__item"><a class="nav__link" href="/ar#team">هاتف الفريق</a></div>
+      <div class="nav__item"><a class="nav__link" href="/ar/for/auto-repair">القطاعات<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a><div class="nav__menu"><div class="wrap"><div class="grid"><div class="span-3 menu-col"><span class="t-label">موظف استقبال لكل قطاع</span><a href="/ar/for/restaurants">المطاعم<span>يأخذ الطلبات بالهاتف</span></a><a href="/ar/for/clinics">العيادات وعيادات الأسنان<span>يأخذ طلبات المواعيد</span></a><a href="/ar/for/home-services">التكييف والسباكة والخدمات المنزلية<span>يأخذ تفاصيل العمل</span></a><a href="/ar/for/salons">الصالونات ومحلات الحلاقة<span>يأخذ طلبات الحجز</span></a></div><div class="span-3 menu-col"><span class="t-label" aria-hidden="true">&nbsp;</span><a href="/ar/for/auto-repair" aria-current="page">ورش السيارات<span>يأخذ بيانات السيارة</span></a><a href="/ar/for/real-estate">العقارات<span>يلتقط كل عميل محتمل</span></a><a href="/ar/for/law-firms">مكاتب المحاماة<span>يأخذ بيانات القضية</span></a></div><div class="span-3 menu-col"><span class="t-label" aria-hidden="true">&nbsp;</span><a href="/ar/for/masjids">المساجد والمراكز المجتمعية<span>يعطي مواقيت الصلاة</span></a><a href="/ar/for/retail">المتاجر<span>يجيب عن أسئلة المتجر</span></a><a href="/ar/for/wholesale">تجارة الجملة والتوزيع<span>يأخذ طلبات إعادة الشراء</span></a></div><div class="span-3 menu-col"><span class="t-label">كلّم حاجب الآن</span><a href="/ar/try/restaurants">مطعم<span>دقيقتان من المتصفح</span></a><a href="/ar/try/clinics">عيادة أسنان<span>دقيقتان من المتصفح</span></a><a href="/ar/try/home-services">سبّاك<span>دقيقتان من المتصفح</span></a></div></div></div></div></div>
       <div class="nav__item"><a class="nav__link" href="/ar#pricing">الأسعار</a></div>
       <div class="nav__item"><a class="nav__link" href="#questions">أسئلة</a></div>
       <div class="nav__item"><a class="nav__link" href="/for/auto-repair" lang="en">English</a></div>
@@ -83,170 +78,89 @@
   </div>
 </header>
 <main id="top">
-<section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text">
       <div class="hero__c">
         <a class="pill" href="#does"><span>يرد ٢٤ ساعة في اليوم</span><span class="muted">بالعربية والإنجليزية</span></a>
         <h1 id="hero-h">موظف استقبال ذكي لورش السيارات</h1>
         <p class="hero__lead">يأخذ حاجب نوع السيارة وموديلها والمشكلة، ويجيب على أسئلتك المعتادة، ويرتب مكالمات المتابعة.</p>
-        <div class="btn-row"><a class="btn btn--primary" href="/signup">ابدأ موظف الاستقبال</a><a class="btn btn--secondary" href="/ar/try/restaurants">جرّب مكالمة حية</a></div>
+        <div class="btn-row"><a class="btn btn--primary" href="/signup">ابدأ موظف الاستقبال</a><a class="btn btn--secondary" href="#talk">اسمعه يرد</a></div>
       </div>
-      <div class="hero__window" data-fx="painterly-landscape" data-fx-seed="18" role="img" aria-label="الفرامل تصدر صوتًا. ممكن تفحصونها؟">
-        <div class="ly-piece d-win d-win--dark" aria-hidden="true">
-          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span><b>مكالمة حية</b> · <span dir="ltr">(317) 555-0198</span></span><span class="sp"></span><span>ورش السيارات · العربية</span></div>
-          <div class="d-win__body">
-            <div class="inbox"><div class="q">ابحث في المكالمات</div><div class="t is-on"><i style="background:#7fd9c8">ع</i><b>عمر م.</b><time>6:36</time><span>ضوء فحص المحرك مضاء.</span></div><div class="t"><i style="background:#f3c98b">س</i><b>سارة ك.</b><time>6:31</time><span>كم سعر تغيير الزيت؟</span></div><div class="t"><i style="background:#a9c4f0">ج</i><b>جيمس ت.</b><time>6:12</time><span>هل تفتحون السبت؟</span></div></div>
-            <div class="convo"><div class="d-chat" data-ly-steps="900">
-              <div class="d-msg d-msg--me">الفرامل تصدر صوتًا. ممكن تفحصونها؟</div>
-              <div class="d-tool" data-step>يقرأ إجاباتك المعتمدة</div>
-              <div class="d-msg d-msg--bot" data-step>نعم. ما سنة السيارة ونوعها وموديلها، وأفضل رقم للتواصل؟</div>
-              <div class="acts" data-step><span>حُفظت لفريقك</span><span>أعاد قراءة الطلب</span></div>
-            </div></div>
-          </div>
-        </div>
+      <div class="dx dx-stage dx-stage--hero dx-anim" role="img" aria-label="لوحة حاجب لـ ورشة إيست سايد: المكالمات المنتظرة، ونسبة الرد، ومكالمات الأسبوع، والمتصلون الذين ينتظرونك">
+        <div class="dx-app" aria-hidden="true"><div class="dx-side"><div class="dx-brand"><span class="dx-mark"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6v4M6 4v8M9 5.5v5M12 7v2"/></svg></span><span><b>HAJIB.AI</b><small><i></i>ورشة إيست سايد</small></span></div><span class="dx-nv is-on"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 7 8 2.5 13.5 7v6.5h-11z"/><path d="M6.5 13.5v-4h3v4"/></svg>الرئيسية</span><span class="dx-nv"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 13.5h11M4.5 11V7M8 11V4M11.5 11V8"/></svg>نتائج الذكاء الاصطناعي</span><span class="dx-grp">الوارد</span><span class="dx-nv"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 2.5h3l1 3-1.7 1.2a8 8 0 0 0 4 4L10.5 9l3 1v3a1 1 0 0 1-1 1A11 11 0 0 1 2 3.5a1 1 0 0 1 1-1z"/></svg>المكالمات<em>6</em></span><span class="dx-nv"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 4h11v8.5h-11zM2.5 9h3l1 1.5h3l1-1.5h3"/></svg>الرسائل<em class="is-ink">3</em></span><span class="dx-nv"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6" cy="5.5" r="2.3"/><path d="M2 13c.5-2.3 2-3.5 4-3.5s3.5 1.2 4 3.5M10.5 3.5a2.2 2.2 0 0 1 0 4.3M12 9.8c1 .5 1.7 1.6 2 3.2"/></svg>جهات الاتصال</span><span class="dx-nv"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r=".9"/><circle cx="8" cy="4" r=".9"/><circle cx="12" cy="4" r=".9"/><circle cx="4" cy="8" r=".9"/><circle cx="8" cy="8" r=".9"/><circle cx="12" cy="8" r=".9"/><circle cx="4" cy="12" r=".9"/><circle cx="8" cy="12" r=".9"/><circle cx="12" cy="12" r=".9"/></svg>هاتف الفريق</span><span class="dx-grp">الإعداد</span><span class="dx-nv"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5v3M6 4.5v7M9 5.5v5M12 7v2"/></svg>موظف الاستقبال</span><span class="dx-nv"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="2"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6 5 5M11 11l1.4 1.4M3.6 12.4 5 11M11 5l1.4-1.4"/></svg>الإعدادات</span></div><div class="dx-main"><div class="dx-top"><span class="dx-talk"><span class="dx-orb"></span>تحدث مع حاجب</span><span class="dx-sp"></span><span class="dx-state"><span class="dx-live"></span><span>يرد على المكالمات</span></span><span class="dx-av">O</span></div><div class="dx-h">مساء الخير</div><div class="dx-sub">هذا ملخص أداء ورشة إيست سايد.</div><div class="dx-tiles"><div class="dx-tile"><span class="dx-tile__ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 2.5h3l1 3-1.7 1.2a8 8 0 0 0 4 4L10.5 9l3 1v3a1 1 0 0 1-1 1A11 11 0 0 1 2 3.5a1 1 0 0 1 1-1z"/></svg></span><span class="dx-tile__num" data-dx-count="3">3</span><div class="dx-cap"><span>بانتظارك</span><span>1 منذ أكثر من يوم</span></div><svg class="dx-spark" viewBox="0 0 300 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0 27 H190 C220 27 225 9 260 7 L300 5" stroke="#007a69"/></svg></div><div class="dx-tile"><span class="dx-tile__ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 4h11v8.5h-11zM2.5 9h3l1 1.5h3l1-1.5h3"/></svg></span><span class="dx-tile__num" data-dx-count="100" data-dx-format="{n}%">100%</span><div class="dx-cap"><span>تم الرد</span></div><svg class="dx-spark" viewBox="0 0 300 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0 29 H200 C230 29 240 15 270 11 L300 9" stroke="#1ac7aa"/></svg></div><div class="dx-tile dx-tile--g"><span class="dx-tile__ic" style="color:#00b89c"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5v3M6 4.5v7M9 5.5v5M12 7v2"/></svg></span><span class="dx-tile__num" data-dx-count="6">6</span><div class="dx-cap"><span>المكالمات، 7 أيام</span></div><svg class="dx-spark" viewBox="0 0 300 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0 29 H210 V21 H250 V7 H300" stroke="#0b1015"/></svg></div></div><div class="dx-two"><div><div class="dx-ttl">المكالمات<span class="dx-seg"><span>24 ساعة</span><span class="is-on">7 أيام</span><span>30 يومًا</span></span></div><div class="dx-chart"><div class="dx-bar"><i style="--h:4%"></i><span>أحد</span></div><div class="dx-bar"><i style="--h:4%"></i><span>اثنين</span></div><div class="dx-bar"><i style="--h:4%"></i><span>ثلاثاء</span></div><div class="dx-bar"><i style="--h:4%"></i><span>أربعاء</span></div><div class="dx-bar"><i style="--h:4%"></i><span>خميس</span></div><div class="dx-bar"><i class="is-light" style="--h:48%"></i><span>جمعة</span></div><div class="dx-bar"><b>السبت 4</b><i style="--h:92%"></i><span>سبت</span></div></div></div><div><div class="dx-ttl">بانتظار ردك<span class="dx-sp"></span><span class="dx-more">عرض الكل</span></div><div class="dx-row dx-rise" style="--i:3"><span class="dx-av dx-av--w">ك</span><span class="dx-row__t"><b>كيفن ل.</b><span>كامري 2018، صوت في الفرامل</span></span><span class="dx-cb is-pulse">اتصل به</span></div><div class="dx-row dx-rise" style="--i:4"><span class="dx-av ">ر</span><span class="dx-row__t"><b>روزا م.</b><span>هل سيارتي جاهزة؟</span></span><span class="dx-pill dx-pill--idle">عميل</span></div><div class="dx-row dx-rise" style="--i:5"><span class="dx-av dx-av--g">ع</span><span class="dx-row__t"><b>علي ح.</b><span>سعر تغيير الزيت</span></span><span class="dx-pill dx-pill--ok">عميل محتمل</span></div></div></div></div></div>
       </div>
     </div></div>
   </section>
-<section class="section g2" id="does" aria-labelledby="does-h">
+
+  <section class="section g2" id="does" aria-labelledby="does-h">
     <div class="wrap">
       <div class="group">
         <div class="section-head"><h2 id="does-h">ما يفعله حاجب لورش السيارات. <span class="muted">كل إجابة من المعلومات التي اعتمدتها.</span></h2></div>
-        <div class="grid"><article class="card card--row card--open span-6">
-            <h3>يأخذ بيانات السيارة</h3>
-            <p>السنة والنوع والموديل والمشكلة ورقم التواصل.</p>
-            <div class="panel" data-fx="grain-gradient" data-fx-seed="21" data-fx-params='{"drift":0}'>
-              <div class="stage stage--fade-b"><div class="at-right to-edge" style="--ax:32px;--ay:56px" data-ui-loop>
-                <div class="ui ui-panel ui-toggles" data-ui="toggles"><div class="ui-head"><div class="ui-title">الإجابات المعتمدة</div><span class="ui-spacer"></span><div class="ui-meta" data-tg-count>٤ من ٤ مفعّلة</div></div><ul class="ui-toggles__list"><li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">ضوء فحص المحرك مضاء.</span><span class="ui-tg__sub">معتمدة</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="ضوء فحص المحرك مضاء."><i></i></button></li><li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">كم سعر تغيير الزيت؟</span><span class="ui-tg__sub">معتمدة</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="كم سعر تغيير الزيت؟"><i></i></button></li><li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">هل تفتحون السبت؟</span><span class="ui-tg__sub">معتمدة</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="هل تفتحون السبت؟"><i></i></button></li><li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">هل سيارتي جاهزة؟</span><span class="ui-tg__sub">معتمدة</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="هل سيارتي جاهزة؟"><i></i></button></li></ul></div>
-              </div></div>
-            </div>
-          </article><article class="card card--row card--open span-6">
-            <h3>يذكر أسعار الخدمات المعتادة</h3>
-            <p>تغيير الزيت والفحص ورسوم التشخيص كما اعتمدتها.</p>
-            <div class="panel" data-fx="grain-gradient" data-fx-seed="34" data-fx-params='{"drift":0}'>
-              <div class="stage stage--fade-b"><div class="at-rise to-edge fit" style="--fit-max:264px;--ax:max(24px, 50% - 132px);--ay:32px">
-                <div class="ui ui-panel ui-voice" data-ui="voice"><div class="ui-voice__top"><span class="ui-chip ui-chip--ink">في مكالمة</span><span class="ui-spacer"></span><span class="ui-voice__time" data-voice-time>00:48</span></div><div class="ui-voice__orb" data-voice-orb></div><div class="ui-voice__who"><span class="ui-voice__name">حاجب</span><span class="ui-voice__with">مع متصل</span></div><div class="ui-voice__cap" data-voice-cap>شكرًا لاتصالك بالورشة.</div><div class="ui-voice__bar"><span class="ui-voice__btn" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><rect x="6" y="2" width="4" height="8" rx="2"/><path d="M3.5 8a4.5 4.5 0 0 0 9 0M8 12.5V14"/></svg></span><span class="ui-voice__wave" aria-hidden="true"><i style="--h:4"></i><i style="--h:9"></i><i style="--h:14"></i><i style="--h:8"></i><i style="--h:17"></i><i style="--h:11"></i><i style="--h:20"></i><i style="--h:12"></i><i style="--h:7"></i><i style="--h:15"></i><i style="--h:10"></i><i style="--h:5"></i></span><span class="ui-voice__btn ui-voice__end" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.2 9.6c3.4-2.6 8.2-2.6 11.6 0l-1.1 1.9-2.5-.9V8.9a7.5 7.5 0 0 0-4.4 0v1.7l-2.5.9z"/></svg></span></div></div>
-              </div></div>
-            </div>
-          </article></div>
+        <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>يأخذ بيانات السيارة</h3>
+          <p>السنة والنوع والموديل والمشكلة ورقم التواصل.</p>
+          <div class="dx dx-stage dx-stage--card dx-anim" role="img" aria-label="يأخذ بيانات السيارة: السنة والنوع والموديل والمشكلة ورقم التواصل.">
+            <div class="dx-screen" aria-hidden="true"><div class="dx-panel" style="padding:8px"><div class="dx-mi is-on dx-rise" style="--i:0"><span class="dx-av dx-av--w">ك</span><div class="dx-mi__t"><div class="dx-mi__hd">كيفن ل.<time>9:02 ص</time></div><p>تويوتا كامري 2018، صوت في الفرامل. يستطيع إحضارها الاثنين.</p><div class="dx-pills"><span class="dx-pill dx-pill--live">جديدة</span><span class="dx-pill dx-pill--ok">عميل محتمل</span></div></div></div><div class="dx-mi dx-rise" style="--i:1"><span class="dx-av dx-av--g">ع</span><div class="dx-mi__t"><div class="dx-mi__hd">علي ح.<time>8:47 ص</time></div><p>هوندا سيفيك 2015، ظهرت لمبة فحص المحرك أمس.</p><div class="dx-pills"><span class="dx-pill dx-pill--live">جديدة</span></div></div></div></div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>يذكر أسعار الخدمات المعتادة</h3>
+          <p>تغيير الزيت والفحص ورسوم التشخيص كما اعتمدتها.</p>
+          <div class="dx dx-stage dx-stage--card dx-anim" role="img" aria-label="يذكر أسعار الخدمات المعتادة: تغيير الزيت والفحص ورسوم التشخيص كما اعتمدتها.">
+            <div class="dx-screen" aria-hidden="true"><div class="dx-kc dx-rise" style="--i:0"><div class="dx-kc__hd"><span>كم سعر تغيير الزيت؟</span><span class="dx-pill dx-pill--live">مفعّل</span></div><p>تغيير الزيت الصناعي 69 دولارًا، حوالي 30 دقيقة.</p></div><div class="dx-kc dx-rise" style="--i:1"><div class="dx-kc__hd"><span>هل الفحص بمقابل؟</span><span class="dx-pill dx-pill--live">مفعّل</span></div><p>95 دولارًا، تُخصم من الإصلاح إذا وافقت عليه.</p></div></div>
+          </div>
+        </article>
+        </div>
       </div>
-      <div class="grid"><article class="card card--row card--open span-6">
-            <h3>يتعامل مع السؤال عن الحالة</h3>
-            <p>يأخذ الرسالة ليعاود الميكانيكي الاتصال بالتحديث.</p>
-            <div class="panel" data-fx="grain-gradient" data-fx-seed="47" data-fx-params='{"drift":0}'>
-              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:calc(100% - 180px);--ay-sm:calc(100% - 180px)">
-                <div class="ui ui-notify" data-ui="notify"><ul class="ui-notify__list" data-notify-list><li class="ui-note"><span class="ui-agent ui-note__av" aria-hidden="true"></span><span class="ui-note__text"><span class="ui-note__title">رسالة جديدة لفريقك<time>الآن</time></span><span class="ui-note__body">هل سيارتي جاهزة؟</span></span></li><li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="2">س</span><span class="ui-note__text"><span class="ui-note__title">سارة ك.<time>9m</time></span><span class="ui-note__body">كم سعر تغيير الزيت؟</span></span></li><li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">مكالمات تمت الإجابة عليها الليلة<time>1h</time></span><span class="ui-note__body">أغلبها لم تحتج رسالة</span></span></li></ul></div>
-              </div></div>
-            </div>
-          </article><article class="card card--row card--open span-6">
-            <h3>يتحدث العربية والإنجليزية</h3>
-            <p>يُفهم كل عميل من أول مرة.</p>
-            <div class="panel" data-fx="grain-gradient" data-fx-seed="60" data-fx-params='{"drift":0}'>
-              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:calc(100% - 200px);--ay-sm:calc(100% - 200px)">
-                <div class="ui ui-panel ui-checks" data-ui="checklist"><div class="ui-checks__head"><div class="ui-title">قبل التشغيل</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>2 / 4</div></div><div class="ui-checks__bar"><i data-checks-bar style="--k:0.5"></i></div><ul class="ui-checks__list"><li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">ترحيب باسم نشاطك</span></li><li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">مواعيد العمل</span></li><li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">الإجابات المعتمدة</span></li><li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">من يستلم الرسائل</span></li></ul></div>
-              </div></div>
-            </div>
-          </article></div>
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>يتعامل مع السؤال عن الحالة</h3>
+          <p>يأخذ الرسالة ليعاود الميكانيكي الاتصال بالتحديث.</p>
+          <div class="dx dx-stage dx-stage--card dx-anim" role="img" aria-label="يتعامل مع السؤال عن الحالة: يأخذ الرسالة ليعاود الميكانيكي الاتصال بالتحديث.">
+            <div class="dx-screen" aria-hidden="true"><div class="dx-panel" style="padding:8px"><div class="dx-mi is-on dx-rise" style="--i:0"><span class="dx-av ">ر</span><div class="dx-mi__t"><div class="dx-mi__hd">روزا م.<time>3:15 م</time></div><p>سألت إن كانت سيارتها فورد إسكيب جاهزة. تريد اتصالًا من الفني بآخر المستجدات.</p><div class="dx-pills"><span class="dx-pill dx-pill--live">جديدة</span><span class="dx-pill dx-pill--idle">عميل</span></div></div></div></div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>يتحدث العربية والإنجليزية</h3>
+          <p>يُفهم كل عميل من أول مرة.</p>
+          <div class="dx dx-stage dx-stage--card dx-anim" role="img" aria-label="يتحدث العربية والإنجليزية: يُفهم كل عميل من أول مرة.">
+            <div class="dx-screen" aria-hidden="true"><div class="dx-call"><div class="dx-who"><div style="flex:1"><div class="dx-call__n">يوسف أ.</div><div class="dx-call__m"><span dir="ltr">(317) 555-0181</span> · اليوم، 10:30 ص</div></div></div><hr><div class="dx-call__l">الملخص</div><p class="dx-call__s" dir="ltr" lang="en" style="text-align:start">Asked in Arabic about a tire rotation. Answered and took his number.</p><hr><div class="dx-call__l">نص المكالمة</div><dl class="dx-tx"><dt>يوسف أ.</dt><dd dir="auto" class="dx-rise" style="--i:1">تسوون تبديل كفرات؟</dd><dt class="is-ai">حاجب</dt><dd dir="auto" class="dx-rise" style="--i:2">نعم، تبديل الكفرات 25 دولارًا. أسجل لك طلب موعد؟</dd><dt>يوسف أ.</dt><dd dir="auto" class="dx-rise" style="--i:3">إيه، الله يعطيك العافية.</dd></dl></div></div>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
-<section class="section ground-inverse" id="sample" aria-labelledby="sample-h" data-moment="line-carries-colour" data-moment-opts='{"from": "base"}'>
+
+  <section class="section ground-inverse" id="talk" aria-labelledby="talk-h" data-moment="line-carries-colour" data-moment-opts='{"from": "base"}'>
     <div class="wrap">
       <div class="grid">
         <div class="span-5 stack-6">
-          <h2 id="sample-h">مكالمة هاتفية تجريبية</h2>
-          <p class="t-lead">هكذا تبدو مكالمة لورش السيارات. النشاط والمتصل من الخيال.</p>
-          <a class="link" href="/ar/try/restaurants">كلّم حاجب الآن</a>
-          <p class="t-small muted">دقيقتان من المتصفح، بدون تسجيل.</p>
+          <h2 id="talk-h">مكالمة هاتفية تجريبية</h2><p class="t-lead">هكذا تبدو مكالمة لورش السيارات. النشاط والمتصل من الخيال.</p><div class="btn-row"><a class="btn btn--primary" href="/ar/try/restaurants">كلّم حاجب الآن</a></div><p class="t-small muted">دقيقتان من المتصفح، بدون تسجيل.</p>
         </div>
-        <div class="frame frame--split span-6 start-7">
-          <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:440px;--ax:max(24px, 50% - 220px);--ay:56px;--ay-sm:24px">
-            <div class="ui ui-panel ui-chat" data-ui="chat">
-              <div class="ui-head"><span class="ui-agent" aria-hidden="true"></span><div class="ui-title">حاجب</div><span class="ui-chat__online">في مكالمة</span><span class="ui-spacer"></span></div>
-              <div class="ui-chat__body"><div class="ui-msg ui-msg--bot"><span class="ui-agent ui-msg__av" aria-hidden="true"></span><span class="ui-msg__col"><span class="ui-chat__answer">شكرًا لاتصالك بالورشة. أنا مساعد ذكاء اصطناعي. كيف أقدر أساعدك؟</span></span></div><div class="ui-msg ui-msg--me"><span class="ui-msg__text">الفرامل تصدر صوتًا. ممكن تفحصونها؟</span></div><div class="ui-msg ui-msg--bot"><span class="ui-agent ui-msg__av" aria-hidden="true"></span><span class="ui-msg__col"><span class="ui-chat__answer">نعم. ما سنة السيارة ونوعها وموديلها، وأفضل رقم للتواصل؟</span></span></div><div class="ui-msg ui-msg--me"><span class="ui-msg__text">كامري 2018، هذا الرقم.</span></div></div>
-            </div>
-          </div></div>
+        <div class="span-6 start-7">
+          <div class="dx dx-stage dx-stage--dark dx-anim" role="img" aria-label="مكالمة تجريبية إلى ورشة إيست سايد كما تظهر في لوحة التحكم">
+            <div aria-hidden="true"><div class="dx-call dx-call--live"><div class="dx-top" style="margin:0 0 16px"><span class="dx-talk"><span class="dx-orb"></span>حاجب</span><span class="dx-sp"></span><span class="dx-state"><span class="dx-live"></span><span>في مكالمة</span></span></div><dl class="dx-tx"><dt class="is-ai">حاجب</dt><dd dir="auto" class="dx-rise" style="--i:1">شكرًا لاتصالك بالورشة. أنا مساعد ذكاء اصطناعي. كيف أقدر أساعدك؟</dd><dt>المتصل</dt><dd dir="auto" class="dx-rise" style="--i:2">الفرامل تصدر صوتًا. ممكن تفحصونها؟</dd><dt class="is-ai">حاجب</dt><dd dir="auto" class="dx-rise" style="--i:3">نعم. ما سنة السيارة ونوعها وموديلها، وأفضل رقم للتواصل؟</dd><dt>المتصل</dt><dd dir="auto" class="dx-rise" style="--i:4">كامري 2018، هذا الرقم.</dd></dl></div></div>
+          </div>
         </div>
       </div>
     </div>
   </section>
-<section class="section" id="setup" aria-labelledby="setup-h">
-    <div class="wrap">
-      <div class="section-head"><h2 id="setup-h">الرد على المكالمات في ٣ خطوات</h2></div>
-      <div class="grid">
-        <article class="card card--row card--open span-4">
-          <span class="step-num">1</span>
-          <h3>بيانات نشاطك</h3>
-          <p>الترحيب والمواعيد وأكثر الأسئلة التي يسألها المتصلون.</p>
-          <div class="panel">
-            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:320px;--ax:max(24px, 50% - 160px);--ay:48px" data-ui-loop>
-              <div class="ui ui-panel ui-checks" data-ui="checklist">
-                <div class="ui-checks__head"><div class="ui-title">موظف الاستقبال</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>٢ من ٤</div></div>
-                <div class="ui-checks__bar"><i data-checks-bar style="--k:0.5"></i></div>
-                <ul class="ui-checks__list">
-                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">ترحيب باسم نشاطك</span></li>
-                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">مواعيد العمل</span></li>
-                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">أهم ١٠ أسئلة</span></li>
-                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">من يستلم الرسائل</span></li>
-                </ul>
-              </div>
-            </div></div>
-          </div>
-        </article>
-        <article class="card card--row card--open span-4">
-          <span class="step-num">2</span>
-          <h3>رقم هاتف محلي</h3>
-          <p>ابحث برمز المنطقة. الرقم يُربط ويجهز خلال دقائق.</p>
-          <div class="panel">
-            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:320px;--ax:max(24px, 50% - 160px);--ay:48px">
-              <div class="ui ui-panel ui-search" data-ui="search">
-                <div class="ui-search__field"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-search__q"><span data-search-q>317</span><i class="ui-search__caret"></i></span></div>
-                <div class="ui-search__group">أرقام إنديانابوليس</div>
-                <ul class="ui-search__list" data-search-list>
-                  <li class="ui-search__row is-sel"><span class="ui-search__t">(<b>317</b>) 555-0142</span><span class="ui-search__m">محلي</span></li>
-                  <li class="ui-search__row"><span class="ui-search__t">(<b>317</b>) 555-0177</span><span class="ui-search__m">محلي</span></li>
-                  <li class="ui-search__row"><span class="ui-search__t">(<b>317</b>) 555-0190</span><span class="ui-search__m">محلي</span></li>
-                </ul>
-              </div>
-            </div></div>
-          </div>
-        </article>
-        <article class="card card--row card--open span-4">
-          <span class="step-num">3</span>
-          <h3>اعتمد موظف الاستقبال</h3>
-          <p>لا شيء يصل للمتصل قبل موافقتك. حوّل خطك متى ما كنت جاهزًا.</p>
-          <div class="panel">
-            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:320px;--ax:max(24px, 50% - 160px);--ay:calc(100% - 180px);--ay-sm:calc(100% - 180px)">
-              <div class="ui ui-notify" data-ui="notify">
-                <ul class="ui-notify__list" data-notify-list>
-                  <li class="ui-note"><span class="ui-agent ui-note__av" aria-hidden="true"></span><span class="ui-note__text"><span class="ui-note__title">حاجب يعمل الآن<time>الآن</time></span><span class="ui-note__body">يرد على <span dir="ltr">(317) 555-0142</span></span></span></li>
-                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">تم اعتماد الإجابات<time>2m</time></span><span class="ui-note__body">١٤ إجابة جاهزة للمتصلين</span></span></li>
-                </ul>
-              </div>
-            </div></div>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-<section class="section" id="questions" aria-labelledby="questions-h">
+
+  <section class="section" id="questions" aria-labelledby="questions-h">
     <div class="wrap">
       <div class="grid">
         <div class="span-5 stack-4">
           <h2 id="questions-h">أسئلة</h2>
           <p class="muted">ما يسأله أصحاب لورش السيارات قبل أن يبدأوا.</p>
-          <a class="link" href="/ar/try/restaurants">جرّب مكالمة حية</a>
-          <div class="panel">
-            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:40px">
-              <div class="ui ui-panel ui-chat" data-ui="chat">
-                <div class="ui-head"><span class="ui-agent" aria-hidden="true"></span><div class="ui-title">حاجب</div><span class="ui-chat__online">في مكالمة</span><span class="ui-spacer"></span></div>
-                <div class="ui-chat__body">
-                  <div class="ui-msg ui-msg--me" data-chat-q><span class="ui-msg__text">أنا أكلم شخص حقيقي؟</span></div>
-                  <div class="ui-msg ui-msg--bot" data-chat-a><span class="ui-agent ui-msg__av" aria-hidden="true"></span><span class="ui-msg__col"><span class="ui-chat__typing" aria-hidden="true"><i></i><i></i><i></i></span><span class="ui-chat__answer">لا، أنا المساعد الذكي لهذا النشاط. أقدر أجاوب أسئلتك أو <b>آخذ رسالة للفريق</b>.</span></span></div>
-                </div>
-              </div>
-            </div></div>
-          </div>
         </div>
-        <div class="faq span-6 start-7"><div class="faq__item"><h3>هل يشخّص العطل؟</h3><p>لا. يأخذ التفاصيل ليعاود الميكانيكي الاتصال.</p></div><div class="faq__item"><h3>هل يخبر المتصل أن سيارته جاهزة؟</h3><p>ليس بمفرده اليوم. يأخذ الرسالة ويعاود فريقك الاتصال.</p></div><div class="faq__item"><h3>هل يعرف المتصل أن موظف الاستقبال ذكاء اصطناعي؟</h3><p>نعم. حاجب يقول ذلك في أول جملة من كل مكالمة.</p></div><div class="faq__item"><h3>هل أحتفظ برقم هاتف نشاطي؟</h3><p>نعم. تحصل على رقم محلي جديد وتحوّل خطك الحالي إليه متى ما أردت أن يرد حاجب.</p></div><div class="faq__item"><h3>كم تكلفة موظف الاستقبال؟</h3><p>الأساسية ٤٩ دولارًا شهريًا لـ ١٠٠ دقيقة، والنمو ٩٩ دولارًا لـ ٣٠٠، والاحترافية ١٩٩ دولارًا لـ ٦٠٠. رقمك المحلي مشمول والتجربة المجانية بدون بطاقة.</p></div></div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>هل يشخّص العطل؟</h3><p>لا. يأخذ التفاصيل ليعاود الميكانيكي الاتصال.</p></div>
+          <div class="faq__item"><h3>هل يخبر المتصل أن سيارته جاهزة؟</h3><p>ليس بمفرده اليوم. يأخذ الرسالة ويعاود فريقك الاتصال.</p></div>
+          <div class="faq__item"><h3>هل يعرف المتصل أن موظف الاستقبال ذكاء اصطناعي؟</h3><p>نعم. حاجب يقول ذلك في أول جملة من كل مكالمة.</p></div>
+          <div class="faq__item"><h3>هل أحتفظ برقم هاتف نشاطي؟</h3><p>نعم. تحصل على رقم محلي جديد وتحوّل خطك الحالي إليه متى ما أردت أن يرد حاجب.</p></div>
+          <div class="faq__item"><h3>كم تكلفة موظف الاستقبال؟</h3><p>الأساسية ٤٩ دولارًا شهريًا لـ ١٠٠ دقيقة، والنمو ٩٩ دولارًا لـ ٣٠٠، والاحترافية ١٩٩ دولارًا لـ ٦٠٠. رقمك المحلي مشمول والتجربة المجانية بدون بطاقة.</p></div>
+        </div>
       </div>
     </div>
   </section>
@@ -266,9 +180,9 @@
         <div class="span-4 stack-4">
           <p class="footer__lede">الرد على هواتف الأنشطة المحلية، بالعربية والإنجليزية.</p>
         </div>
-        <div class="span-2 footer__col"><h3>المنتج</h3><ul><li><a href="/ar#inbox">الصندوق</a></li><li><a href="#does">الإجابات</a></li><li><a href="/ar#team">هاتف الفريق</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>المنتج</h3><ul><li><a href="/ar#inbox">الرسائل</a></li><li><a href="#does">الإجابات</a></li><li><a href="/ar#talk">كلّم حاجب الآن</a></li><li><a href="/ar#pricing">الأسعار</a></li></ul></div>
         <div class="span-2 footer__col"><h3>القطاعات</h3><ul><li><a href="/ar/for/restaurants">المطاعم</a></li><li><a href="/ar/for/clinics">العيادات</a></li><li><a href="/ar/for/home-services">الخدمات المنزلية</a></li><li><a href="/ar/for/salons">الصالونات</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>ابدأ</h3><ul><li><a href="#setup">الإعداد</a></li><li><a href="/ar/try/restaurants">مكالمة حية</a></li><li><a href="/signup">إنشاء حساب</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>ابدأ</h3><ul><li><a href="/ar#setup">الإعداد</a></li><li><a href="#talk">مكالمة حية</a></li><li><a href="/signup">إنشاء حساب</a></li></ul></div>
         <div class="span-2 footer__col"><h3>مساعدة</h3><ul><li><a href="#questions">أسئلة</a></li><li><a href="/login">تسجيل الدخول</a></li><li><a href="/for/auto-repair" lang="en">English</a></li></ul></div>
       </div>
       <div class="footer__legal">
