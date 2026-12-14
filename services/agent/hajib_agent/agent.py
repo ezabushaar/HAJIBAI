@@ -39,7 +39,7 @@ from .outbound import (
 )
 from .fixtures import DEMO_A_NUMBER, demo_repository
 from .hooks import call_payload, clean_tags, notify_site, send_webhook
-from .lang import announce_language, text_language
+from .lang import announce_language, reply_language_note, text_language
 from .models import ToolResult
 from .prompt import build_instructions
 from .speech import MIN_UNHEARD_SPEECH, PHONE_TURN_HANDLING, TRANSCRIPTION_TIMEOUT, phrase, stt_keyterms
@@ -300,6 +300,13 @@ class Receptionist(Agent):
         reason = " ".join((reason or "").split())[:140]
         if reason and reason not in self.review and len(self.review) < 4:
             self.review.append(reason)
+
+    async def on_user_turn_completed(self, turn_ctx, new_message) -> None:
+        """Pins the reply language to what the caller just said. Without this the model sometimes
+        answers an Arabic caller in English, most often after a tool result written in English."""
+        note = reply_language_note(getattr(new_message, "text_content", None) or "")
+        if note:
+            turn_ctx.add_message(role="system", content=note)
 
     def tts_node(self, text, model_settings):
         """Everything spoken passes through here: the greeting and every reply.

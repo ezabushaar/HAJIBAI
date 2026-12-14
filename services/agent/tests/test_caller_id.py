@@ -27,3 +27,11 @@ def test_names_are_kept_only_when_they_look_like_names():
         None,
     ]:
         assert clean_name(bad) == "", bad
+
+
+def test_the_reply_language_follows_the_caller():
+    from hajib_agent.lang import reply_language_note
+
+    assert "Arabic only" in reply_language_note("بدي أعرف أسعاركم")
+    assert "English" in reply_language_note("what are your hours")
+    assert reply_language_note("12345") is None

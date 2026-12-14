@@ -94,3 +94,14 @@ async def announce_language(text: AsyncIterable[str], tell: Callable[[str], None
         _tell(tell, text_language(seen))
         for kept in held:
             yield kept
+
+
+def reply_language_note(caller_text: str) -> str | None:
+    """A one-line reminder for the model, from the caller's last words: reply in Arabic when they
+    spoke Arabic, in English when they spoke English. None when there are no letters to judge."""
+    lang = text_language(caller_text)
+    if lang == "ar":
+        return "The caller just spoke Arabic. Reply in Arabic only, in their kind of Arabic, even if a tool result is in English."
+    if lang == "en":
+        return "The caller just spoke English. Reply in English."
+    return None
