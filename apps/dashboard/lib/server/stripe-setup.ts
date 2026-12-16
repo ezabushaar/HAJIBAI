@@ -75,14 +75,14 @@ export async function webhookSecret(): Promise<string | null> {
 
 // Makes sure Stripe sends events to this site. Safe to call often: it does nothing when the stored
 // endpoint still exists and points here.
-export async function ensureWebhook(s: Stripe): Promise<void> {
-  if (config().stripeWebhookSecret) return;
+export async function ensureWebhook(s: Stripe): Promise<string | null> {
+  if (config().stripeWebhookSecret) return null;
   const url = `${config().siteUrl}/api/stripe/webhook`;
   const row = await readRow();
   if (row?.webhook_endpoint_id && row.webhook_secret) {
     try {
       const ep = await s.webhookEndpoints.retrieve(row.webhook_endpoint_id);
-      if (ep.url === url && ep.status === "enabled") return;
+      if (ep.url === url && ep.status === "enabled") return ep.id;
     } catch {
       // Deleted in Stripe: fall through and create a new one.
     }
@@ -107,6 +107,7 @@ export async function ensureWebhook(s: Stripe): Promise<void> {
     await s.webhookEndpoints.del(created.id).catch(() => undefined);
     throw new Error(error.message);
   }
+  return created.id;
 }
 
 // The billing portal: customers update their card, see invoices, cancel at period end and switch
@@ -151,10 +152,11 @@ export async function runStripeSetup(s: Stripe | null): Promise<{ ok: boolean; m
   try {
     const ids: string[] = [];
     for (const p of PLANS) ids.push(`${NAMES[p.key]} ${await planPriceId(s, p.key)}`);
-    await ensureWebhook(s);
+    // The id comes straight from ensureWebhook: a second read here could return the same (stale)
+    // answer as the first one within one page render.
+    const endpoint = await ensureWebhook(s);
     await ensurePortal(s);
-    const row = config().stripeWebhookSecret ? null : await readRow();
-    const hook = config().stripeWebhookSecret ? "webhook secret from STRIPE_WEBHOOK_SECRET" : `webhook ${row?.webhook_endpoint_id ?? "missing"}`;
+    const hook = config().stripeWebhookSecret ? "webhook secret from STRIPE_WEBHOOK_SECRET" : `webhook ${endpoint ?? "missing"}`;
     return { ok: true, mode: mode(), detail: `${ids.join(", ")}; ${hook}; billing portal ready.` };
   } catch (e) {
     return { ok: false, mode: mode(), detail: e instanceof Error ? e.message : "Stripe setup failed." };
