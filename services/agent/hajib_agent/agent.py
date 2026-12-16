@@ -50,7 +50,13 @@ from .caller_id import clean_name, valid_caller
 from .usage import UsageCheck, apply_usage, check_usage
 from .personas import speed_options
 from .prayer import prayer_times
-from .voices import VOICES, is_default, language_code, voice_for
+from .voices import ELEVEN_PREFIX, VOICES, is_default, is_eleven, language_code, voice_for
+
+# LiveKit plugins must be imported on the main thread when the worker starts, not inside a call.
+try:
+    from livekit.plugins import elevenlabs as _elevenlabs
+except ImportError:  # pragma: no cover - the plugin is a listed dependency; tests may run without it
+    _elevenlabs = None
 
 logger = logging.getLogger("hajib.agent")
 # Room for the end-of-call save and summary (the default 10s cut it off before the transcript was saved).
@@ -97,6 +103,8 @@ def tts_for(voice_name: str | None, speed: str | None = None):
     if is_default(voice_name):
         return inference.TTS(model=default_model, voice=default_voice, extra_kwargs=speed_options(default_model, speed))
     model, voice = voice_for(voice_name)
+    if is_eleven(model):
+        return eleven_tts(model, voice, default_model, default_voice)
     extra = speed_options(model, speed)
     return inference.TTS(
         model=model,
@@ -104,6 +112,26 @@ def tts_for(voice_name: str | None, speed: str | None = None):
         fallback=[{"model": default_model, "voice": default_voice}],
         **({"extra_kwargs": extra} if extra else {}),
     )
+
+
+def eleven_tts(model: str, voice: str, default_model: str, default_voice: str):
+    """An ElevenLabs voice on the platform's own ElevenLabs key, with the default voice as stand-by.
+
+    Without ELEVEN_API_KEY the call plays the default voice, so a missing key never means silence.
+    """
+    from livekit.agents import inference
+
+    stand_by = inference.TTS(model=default_model, voice=default_voice)
+    if not (os.environ.get("ELEVEN_API_KEY") or "").strip():
+        logger.warning("ELEVEN_API_KEY is not set: playing the default voice instead of %s", voice)
+        return stand_by
+    if _elevenlabs is None:
+        logger.warning("the ElevenLabs plugin is not installed: playing the default voice")
+        return stand_by
+    from livekit.agents import tts as agents_tts
+
+    primary = _elevenlabs.TTS(voice_id=voice, model=model.removeprefix(ELEVEN_PREFIX))
+    return agents_tts.FallbackAdapter([primary, stand_by])
 
 
 # Back-up models for an outage at one provider: the call switches over instead of going silent.

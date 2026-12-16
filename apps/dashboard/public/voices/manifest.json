@@ -78,5 +78,105 @@
     "model": "gradium/default",
     "voice": "DjFqCfJnU00O0JE8",
     "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
+  },
+  "jessica-en": {
+    "model": "elevenlabs-direct/eleven_flash_v2_5",
+    "voice": "cgSgspJ2msm6clMCkdW9",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "jessica-ar": {
+    "model": "elevenlabs-direct/eleven_flash_v2_5",
+    "voice": "cgSgspJ2msm6clMCkdW9",
+    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
+  },
+  "fahad-en": {
+    "model": "elevenlabs-direct/eleven_flash_v2_5",
+    "voice": "rpGHcNQJvO8dFNNFNj1v",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "fahad-ar": {
+    "model": "elevenlabs-direct/eleven_flash_v2_5",
+    "voice": "rpGHcNQJvO8dFNNFNj1v",
+    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
+  },
+  "salma-en": {
+    "model": "elevenlabs-direct/eleven_flash_v2_5",
+    "voice": "a1KZUXKFVFDOb33I1uqr",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "salma-ar": {
+    "model": "elevenlabs-direct/eleven_flash_v2_5",
+    "voice": "a1KZUXKFVFDOb33I1uqr",
+    "text": "شكراً لاتصالك. أنا موظفة الاستقبال الآلية. كيف أقدر أساعدك اليوم؟"
+  },
+  "corbin-en": {
+    "model": "elevenlabs-direct/eleven_flash_v2_5",
+    "voice": "gkzMTGftNvqnHNRByqnX",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "corbin-ar": {
+    "model": "elevenlabs-direct/eleven_flash_v2_5",
+    "voice": "gkzMTGftNvqnHNRByqnX",
+    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
+  },
+  "christian-en": {
+    "model": "elevenlabs-direct/eleven_flash_v2_5",
+    "voice": "IDnQ7bZayM4vuzVVjGRe",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "christian-ar": {
+    "model": "elevenlabs-direct/eleven_flash_v2_5",
+    "voice": "IDnQ7bZayM4vuzVVjGRe",
+    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
+  },
+  "tiffany-en": {
+    "model": "elevenlabs-direct/eleven_flash_v2_5",
+    "voice": "6fLd3vCll0LutxnciLI8",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "tiffany-ar": {
+    "model": "elevenlabs-direct/eleven_flash_v2_5",
+    "voice": "6fLd3vCll0LutxnciLI8",
+    "text": "شكراً لاتصالك. أنا موظفة الاستقبال الآلية. كيف أقدر أساعدك اليوم؟"
+  },
+  "hope-en": {
+    "model": "elevenlabs-direct/eleven_flash_v2_5",
+    "voice": "OYTbf65OHHFELVut7v2H",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "hope-ar": {
+    "model": "elevenlabs-direct/eleven_flash_v2_5",
+    "voice": "OYTbf65OHHFELVut7v2H",
+    "text": "شكراً لاتصالك. أنا موظفة الاستقبال الآلية. كيف أقدر أساعدك اليوم؟"
+  },
+  "maryam-en": {
+    "model": "elevenlabs-direct/eleven_flash_v2_5",
+    "voice": "aMmeBf0lzDYlouyfqNjh",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "maryam-ar": {
+    "model": "elevenlabs-direct/eleven_flash_v2_5",
+    "voice": "aMmeBf0lzDYlouyfqNjh",
+    "text": "شكراً لاتصالك. أنا موظفة الاستقبال الآلية. كيف أقدر أساعدك اليوم؟"
+  },
+  "hadi-en": {
+    "model": "elevenlabs-direct/eleven_flash_v2_5",
+    "voice": "IYnFszSKzmym2OstwHS0",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "hadi-ar": {
+    "model": "elevenlabs-direct/eleven_flash_v2_5",
+    "voice": "IYnFszSKzmym2OstwHS0",
+    "text": "شكراً لاتصالك. أنا موظف الاستقبال الآلي. كيف أقدر أساعدك اليوم؟"
+  },
+  "ghaida-en": {
+    "model": "elevenlabs-direct/eleven_flash_v2_5",
+    "voice": "Wim44P0dU9HtjyzNnFsv",
+    "text": "Thank you for calling. I'm the AI receptionist. How can I help you today?"
+  },
+  "ghaida-ar": {
+    "model": "elevenlabs-direct/eleven_flash_v2_5",
+    "voice": "Wim44P0dU9HtjyzNnFsv",
+    "text": "شكراً لاتصالك. أنا موظفة الاستقبال الآلية. كيف أقدر أساعدك اليوم؟"
   }
 }

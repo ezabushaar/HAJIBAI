@@ -1,4 +1,7 @@
 import "server-only";
+import { redactKeys } from "@/lib/core/redact";
+
+export { redactKeys };
 import type Stripe from "stripe";
 import { PLANS, type PlanKey } from "@/lib/core/plans";
 import { adminDb } from "./admin-db";
@@ -145,6 +148,26 @@ export async function ensurePortal(s: Stripe): Promise<string> {
   return created.id;
 }
 
+// Opens a checkout page for the Starter plan and closes it again at once, so the Status page can say
+// whether customers can pay, and if not, Stripe's own reason. Nobody is charged: the page is never
+// shown to anyone and is expired straight away.
+export async function checkoutTest(s: Stripe): Promise<{ ok: boolean; detail: string }> {
+  try {
+    const price = await planPriceId(s, "starter");
+    const session = await s.checkout.sessions.create({
+      mode: "subscription",
+      line_items: [{ price, quantity: 1 }],
+      success_url: "https://hajib.ai/onboarding?paid=1",
+      cancel_url: "https://hajib.ai/onboarding?paid=0",
+      metadata: { purpose: "status_check" },
+    });
+    await s.checkout.sessions.expire(session.id).catch(() => undefined);
+    return { ok: true, detail: "checkout opens for customers" };
+  } catch (e) {
+    return { ok: false, detail: `checkout FAILS, Stripe says: ${redactKeys(e instanceof Error ? e.message : String(e))}` };
+  }
+}
+
 // Run from the admin Status page: sets up (or confirms) the three plan prices and the webhook,
 // and says what happened in plain words. Never returns a key or a secret.
 export async function runStripeSetup(s: Stripe | null): Promise<{ ok: boolean; mode: string; detail: string }> {
@@ -157,7 +180,8 @@ export async function runStripeSetup(s: Stripe | null): Promise<{ ok: boolean; m
     const endpoint = await ensureWebhook(s);
     await ensurePortal(s);
     const hook = config().stripeWebhookSecret ? "webhook secret from STRIPE_WEBHOOK_SECRET" : `webhook ${endpoint ?? "missing"}`;
-    return { ok: true, mode: mode(), detail: `${ids.join(", ")}; ${hook}; billing portal ready.` };
+    const checkout = await checkoutTest(s);
+    return { ok: checkout.ok, mode: mode(), detail: `${ids.join(", ")}; ${hook}; billing portal ready; ${checkout.detail}` };
   } catch (e) {
     return { ok: false, mode: mode(), detail: e instanceof Error ? e.message : "Stripe setup failed." };
   }

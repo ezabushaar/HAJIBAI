@@ -73,23 +73,23 @@ export function UsageMini({ usage, locale = "en" }: { usage: UsageView | null; l
   const t = translator(locale);
   const capped = usage.allowanceMinutes != null;
   const bar = usage.state === "over" ? "bg-danger-text" : usage.state === "warning" ? "bg-warning" : "bg-[linear-gradient(90deg,#00d4b4,#007a69)]";
+  // Kept small on purpose: the sidebar menu must stay visible above it on tablets.
   return (
     <a
       href="/dashboard/billing"
-      className="block rounded-3xl bg-[#e3f1ee] p-4 transition-colors hover:bg-[#d8ece7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+      className="block rounded-2xl bg-[#e3f1ee] px-3 py-2.5 transition-colors hover:bg-[#d8ece7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
     >
-      <div className="text-[13px] font-medium uppercase tracking-[0.08em] text-neutral-600">{t("usage.title")}</div>
-      <div className="mt-1 text-[15px] font-medium tabular-nums">
-        {capped ? t("usage.usedOf", { used: usage.usedMinutes, allow: usage.allowanceMinutes ?? 0 }) : t("usage.used", { used: usage.usedMinutes })}
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-xs font-medium text-neutral-600">{t("usage.title")}</span>
+        <span className="shrink-0 text-[13px] font-medium tabular-nums" dir="ltr" title={capped ? t("usage.usedOf", { used: usage.usedMinutes, allow: usage.allowanceMinutes ?? 0 }) : undefined}>
+          {capped ? `${usage.usedMinutes} / ${usage.allowanceMinutes ?? 0}` : t("usage.used", { used: usage.usedMinutes })}
+        </span>
       </div>
       {capped ? (
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-white" role="progressbar" aria-label={t("usage.barLabel")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={usage.bar}>
-          <div className={`h-2 rounded-full ${bar}`} style={{ width: `${Math.max(usage.bar, usage.usedMinutes ? 3 : 0)}%` }} />
+        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white" role="progressbar" aria-label={t("usage.barLabel")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={usage.bar}>
+          <div className={`h-1.5 rounded-full ${bar}`} style={{ width: `${Math.max(usage.bar, usage.usedMinutes ? 3 : 0)}%` }} />
         </div>
       ) : null}
-      <div className="mt-2 text-xs text-neutral-600">
-        {usage.minutesLeft != null ? t("usage.left", { n: usage.minutesLeft }) : t("usage.period", { start: day(usage.periodStart, locale), end: day(usage.periodEnd, locale) })}
-      </div>
     </a>
   );
 }

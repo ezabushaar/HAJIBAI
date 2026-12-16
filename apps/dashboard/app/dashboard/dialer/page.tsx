@@ -6,7 +6,7 @@ import { normalizeNumber } from "@/lib/core/outbound";
 import { formatPhone } from "@/lib/core/phone";
 import { dateLocale, ltr } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
-import { requireOrg } from "@/lib/supabase/server";
+import { canManage, requireOrg } from "@/lib/supabase/server";
 
 export async function generateMetadata() {
   return { title: (await getT()).t("phone.title") };
@@ -49,7 +49,7 @@ export default async function DialerPage({ searchParams }: { searchParams: Promi
       </PageHeader>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
         <div className="space-y-4">
-          <TeamPhone locale={locale} orgId={org.id} initialTo={to} contacts={(people ?? []).map((p) => ({ e164: p.e164 as string, name: (p.name as string) ?? "" }))} />
+          <TeamPhone locale={locale} orgId={org.id} initialTo={to} canSetUp={canManage(org.role)} contacts={(people ?? []).map((p) => ({ e164: p.e164 as string, name: (p.name as string) ?? "" }))} />
           <p className="text-xs leading-relaxed text-neutral-600">{t("dialer.rules")}</p>
         </div>
         <div className="space-y-6">

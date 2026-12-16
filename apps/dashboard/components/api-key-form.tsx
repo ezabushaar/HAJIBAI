@@ -11,6 +11,7 @@ export function ApiKeyForm({ locale = "en" }: { locale?: Locale }) {
   const t = translator(locale);
   const [state, action] = useActionState(createKey, { status: "idle" } as KeyState);
   const [copied, setCopied] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   return (
     <div className="space-y-4">
       <form action={action} className="flex flex-wrap items-end gap-3">
@@ -39,6 +40,21 @@ export function ApiKeyForm({ locale = "en" }: { locale?: Locale }) {
               }}
             >
               {copied ? t("api.copied") : t("api.copy")}
+            </button>
+          </div>
+          <div className="mt-4 text-sm font-semibold">{t("api.claudeLinkTitle")}</div>
+          <p className="mt-1 text-xs text-white/70">{t("api.claudeLinkHow")}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <code className="min-w-0 flex-1 break-all rounded-lg bg-white/10 px-3 py-2 font-mono text-[13px]" dir="ltr">{`${typeof window === "undefined" ? "" : window.location.origin}/api/mcp/${state.key}`}</code>
+            <button
+              type="button"
+              className={`${btnSmall} border-white/20 bg-white text-carbon`}
+              onClick={async () => {
+                await navigator.clipboard.writeText(`${window.location.origin}/api/mcp/${state.key}`);
+                setLinkCopied(true);
+              }}
+            >
+              {linkCopied ? t("api.copied") : t("api.copy")}
             </button>
           </div>
         </div>

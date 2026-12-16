@@ -60,6 +60,7 @@ const ERRORS: Record<string, string> = {
   answer: "Write the answer before saving.",
   voice: "Pick a voice from the list.",
   billing_closed: "Billing is not open yet. You have not been charged.",
+  billing_failed: "The payment page could not open. You have not been charged. Try again in a few minutes.",
   disabled: "Number setup is not open yet. Please check back soon.",
   invalid_number: "That is not a US local number we can set up.",
   billing: "An active subscription is needed before choosing a number.",

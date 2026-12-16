@@ -10,6 +10,14 @@ from __future__ import annotations
 
 DEFAULT_VOICE = "jacqueline"
 
+# The ElevenLabs model used through the platform's own ElevenLabs key: fast, multilingual, for calls.
+ELEVEN_PREFIX = "elevenlabs-direct/"
+ELEVEN_MODEL = ELEVEN_PREFIX + "eleven_flash_v2_5"
+
+
+def is_eleven(model: str | None) -> bool:
+    return (model or "").startswith(ELEVEN_PREFIX)
+
 # short name -> (model, voice id)
 VOICES: dict[str, tuple[str, str]] = {
     "jacqueline": ("cartesia/sonic-3", "9626c31c-bec5-4cca-baa8-f8ba9e84c8bc"),
@@ -20,6 +28,19 @@ VOICES: dict[str, tuple[str, str]] = {
     "hamza": ("gradium/default", "gYbsUegByIyPiLpG"),
     "rakan": ("gradium/default", "bhy0BfTf4PCRtyEN"),
     "lulwa": ("gradium/default", "DjFqCfJnU00O0JE8"),
+    # ElevenLabs voices, billed to the platform's own ElevenLabs account (ELEVEN_API_KEY), not to
+    # LiveKit Inference. Ids from the ElevenLabs voice library, read 2026-12-15 (5 English, 5 Arabic; each speaks both). Without the key a
+    # call with one of these voices plays the default voice instead.
+    "corbin": ("elevenlabs-direct/eleven_flash_v2_5", "gkzMTGftNvqnHNRByqnX"),
+    "christian": ("elevenlabs-direct/eleven_flash_v2_5", "IDnQ7bZayM4vuzVVjGRe"),
+    "tiffany": ("elevenlabs-direct/eleven_flash_v2_5", "6fLd3vCll0LutxnciLI8"),
+    "hope": ("elevenlabs-direct/eleven_flash_v2_5", "OYTbf65OHHFELVut7v2H"),
+    "jessica": ("elevenlabs-direct/eleven_flash_v2_5", "cgSgspJ2msm6clMCkdW9"),
+    "fahad": ("elevenlabs-direct/eleven_flash_v2_5", "rpGHcNQJvO8dFNNFNj1v"),
+    "maryam": ("elevenlabs-direct/eleven_flash_v2_5", "aMmeBf0lzDYlouyfqNjh"),
+    "hadi": ("elevenlabs-direct/eleven_flash_v2_5", "IYnFszSKzmym2OstwHS0"),
+    "ghaida": ("elevenlabs-direct/eleven_flash_v2_5", "Wim44P0dU9HtjyzNnFsv"),
+    "salma": ("elevenlabs-direct/eleven_flash_v2_5", "a1KZUXKFVFDOb33I1uqr"),
 }
 
 
@@ -46,6 +67,7 @@ SPEAKS: dict[str, dict[str, str]] = {
     "fishaudio/s2.1-pro": {"en": "en", "ar": "ar"},
     "xai/tts-1": {"en": "en", "ar": "ar-SA"},
     "gradium/default": {"en": "en"},
+    ELEVEN_MODEL: {"en": "en", "ar": "ar"},
 }
 
 

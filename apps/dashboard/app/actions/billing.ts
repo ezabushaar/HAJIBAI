@@ -4,6 +4,16 @@ import { redirect } from "next/navigation";
 import { needsCheckout, type BillingState } from "@/lib/core/billing";
 import { isPlanKey } from "@/lib/core/plans";
 import { createCheckoutUrl, createPortalUrl } from "@/lib/server/stripe";
+import { redactKeys } from "@/lib/core/redact";
+import { integrationStatus } from "@/lib/server/env";
+
+// Stripe's reason goes to the server log (keys hidden) so a failed checkout can be traced.
+function logStripe(where: string, orgId: string) {
+  return (e: unknown) => {
+    console.error(`[billing] ${where} failed for org ${orgId}: ${redactKeys(e instanceof Error ? e.message : String(e))}`);
+    return null;
+  };
+}
 import { canManage, requireOrg } from "@/lib/supabase/server";
 
 const back = (formData: FormData) => (formData.get("from") === "billing" ? "/dashboard/billing" : "/onboarding");
@@ -25,8 +35,9 @@ export async function startCheckout(formData: FormData) {
     email: user.email ?? null,
     customerId: (billing.stripe_customer_id as string | null) ?? null,
     plan: isPlanKey(formData.get("plan")) ? (formData.get("plan") as "starter" | "growth" | "pro") : null,
-  }).catch(() => null);
-  if (!url) redirect(`${from}?error=billing_closed`);
+  }).catch(logStripe("checkout", org.id));
+  // Billing switched on but Stripe refused: say so, rather than "not open yet".
+  if (!url) redirect(`${from}?error=${integrationStatus().billingReady ? "billing_failed" : "billing_closed"}`);
   redirect(url);
 }
 
@@ -36,7 +47,7 @@ export async function openPortal() {
   const { data: billing } = await supabase.from("billing_accounts").select("stripe_customer_id").maybeSingle();
   const customerId = billing?.stripe_customer_id as string | null | undefined;
   if (!customerId) redirect("/dashboard/billing");
-  const url = await createPortalUrl(customerId).catch(() => null);
-  if (!url) redirect("/dashboard/billing?error=billing_closed");
+  const url = await createPortalUrl(customerId).catch(logStripe("billing portal", org.id));
+  if (!url) redirect(`/dashboard/billing?error=${integrationStatus().billingReady ? "billing_failed" : "billing_closed"}`);
   redirect(url);
 }

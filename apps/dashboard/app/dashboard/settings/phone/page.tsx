@@ -81,7 +81,7 @@ export default async function PhoneSettingsPage({ searchParams }: { searchParams
 
       {admin ? (
         <>
-          <div className={`${panel} p-5`}>
+          <div id="lines" className={`${panel} p-5`}>
             <h2 className="font-semibold">{t("phoneSet.lines")}</h2>
             <p className="mt-1 text-sm text-neutral-600">{t("phoneSet.extHint")}</p>
             <ul className="mt-4 space-y-4">

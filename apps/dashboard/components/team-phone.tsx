@@ -20,7 +20,7 @@ type State = {
 };
 
 // The team phone page: the 911 notice and "where are you" first, then the dialer and the team.
-export function TeamPhone({ locale, orgId, contacts, initialTo }: { locale: Locale; orgId: string; contacts: Array<{ e164: string; name: string }>; initialTo: string }) {
+export function TeamPhone({ locale, orgId, contacts, initialTo, canSetUp = false }: { locale: Locale; orgId: string; contacts: Array<{ e164: string; name: string }>; initialTo: string; canSetUp?: boolean }) {
   const t = translator(locale);
   const [state, setState] = useState<State | null>(null);
   const [busy, setBusy] = useState(false);
@@ -97,6 +97,12 @@ export function TeamPhone({ locale, orgId, contacts, initialTo }: { locale: Loca
           {state.ready.ready
             ? t("phone.ready", { location: here ? locationText(here) : "" })
             : t.maybe(`phone.notReady.${reason}`) ?? t("phone.notReady.no_line")}
+          {reason === "no_line" && canSetUp ? (
+            <>
+              {" "}
+              <a href="/dashboard/settings/phone#lines" className="font-medium underline">{t("phone.setUpLines")}</a>
+            </>
+          ) : null}
         </p>
       ) : null}
 

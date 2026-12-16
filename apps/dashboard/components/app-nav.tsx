@@ -153,7 +153,7 @@ export function AppNav({
           </button>
         </div>
 
-        <nav aria-label={labels.main} className="flex-1 overflow-y-auto px-4 pb-4">
+        <nav aria-label={labels.main} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
           {groups.map((group, gi) => (
             <div key={gi} className={gi ? "mt-5" : "mt-2"}>
               {group.label ? <div className="mb-1.5 px-4 text-xs font-medium text-neutral-500">{group.label}</div> : null}
@@ -194,7 +194,7 @@ export function AppNav({
           ) : null}
         </nav>
 
-        <div className="space-y-3 p-4 max-lg:pb-[calc(1rem+env(safe-area-inset-bottom))]">
+        <div className="shrink-0 space-y-2 border-t border-neutral-200/70 px-4 pb-4 pt-3 max-lg:pb-[calc(1rem+env(safe-area-inset-bottom))]">
           {plan}
           {trial}
           {account}

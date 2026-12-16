@@ -155,6 +155,12 @@ export function Dialer({
         setNote({ tone: "bad", text: t("phone.emergency.unavailable") });
         return;
       }
+      // Say exactly which 911 step is missing (no line, no place picked...), not a general "waiting".
+      if (body.error === "e911_not_ready" && typeof body.reason === "string" && t.maybe(`phone.notReady.${body.reason}`)) {
+        setPhase("idle");
+        setNote({ tone: "bad", text: t.maybe(`phone.notReady.${body.reason}`)! });
+        return;
+      }
       if (!res.ok) throw new Error(body.error || "voice_unavailable");
       kind.current = body.emergency || body.internal ? "other" : "outside";
       if (body.emergency) setEmergency({ dialed: body.emergency, location: body.location ?? "" });

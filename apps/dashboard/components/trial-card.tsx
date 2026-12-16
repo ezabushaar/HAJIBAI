@@ -13,25 +13,25 @@ export function TrialCard({ trial, compact, locale = "en" }: { trial: TrialStatu
   const callsShare = trial.callLimit ? trial.callsLeft / trial.callLimit : 0;
 
   if (compact) {
+    // One small block so the sidebar menu above it stays visible on tablets.
     return (
-      <div className={`rounded-xl border p-3 text-sm ${ended ? "border-danger/30 bg-danger-subtle" : "border-neutral-200 bg-neutral-50"}`}>
+      <div className={`rounded-2xl border px-3 py-2.5 ${ended ? "border-danger/30 bg-danger-subtle" : "border-neutral-200 bg-neutral-50"}`}>
         <div className="flex items-center justify-between gap-2">
-          <span className="font-semibold">{ended ? t("trial.ended") : t("trial.title")}</span>
+          <span className="text-[13px] font-semibold">{ended ? t("trial.ended") : t("trial.title")}</span>
+          <Link
+            href="/dashboard/billing"
+            className="rounded-full bg-carbon px-3 py-1 text-xs font-medium text-white hover:bg-graphite focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+          >
+            {ended ? t("trial.subscribe") : t("trial.upgrade")}
+          </Link>
         </div>
         {ended ? (
           <p className="mt-1 text-xs text-danger-text">{t("trial.notAnswered")}</p>
         ) : (
-          <div className="mt-2 space-y-2">
-            <Meter t={t} ar={locale === "ar"} label={t("trial.daysLeft")} value={trial.daysLeft} share={daysShare} />
-            <Meter t={t} ar={locale === "ar"} label={t("trial.callsLeft")} value={trial.callsLeft} of={trial.callLimit} share={callsShare} />
-          </div>
+          <p className="mt-1 text-xs tabular-nums text-slate">
+            {t("trial.daysLeft")} {trial.daysLeft} · {t("trial.callsLeft")} {trial.callLimit ? t("trial.of", { value: trial.callsLeft, total: trial.callLimit }) : trial.callsLeft}
+          </p>
         )}
-        <Link
-          href="/dashboard/billing"
-          className="mt-3 flex h-8 w-full items-center justify-center rounded-md bg-carbon text-[13px] font-medium text-white hover:bg-graphite focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
-        >
-          {ended ? t("trial.subscribe") : t("trial.upgrade")}
-        </Link>
       </div>
     );
   }

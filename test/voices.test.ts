@@ -14,9 +14,12 @@ describe("voices", () => {
     expect(agentVoices.map((v) => v.key).sort()).toEqual(VOICES.map((v) => v.key).sort());
   });
 
-  it("offers exactly eight voices: four English and four Arabic", () => {
-    expect(VOICES).toHaveLength(8);
-    const arabic = VOICES.filter((v) => /Arabic/.test(v.note));
+  it("offers eighteen voices: the original eight plus ten ElevenLabs (five English, five Arabic)", () => {
+    expect(VOICES).toHaveLength(18);
+    const eleven = VOICES.filter((v) => /ElevenLabs/.test(v.note));
+    expect(eleven).toHaveLength(10);
+    expect(eleven.filter((v) => /Arabic/.test(v.note))).toHaveLength(5);
+    const arabic = VOICES.filter((v) => /Arabic/.test(v.note) && !/ElevenLabs/.test(v.note));
     expect(arabic).toHaveLength(4);
   });
 
