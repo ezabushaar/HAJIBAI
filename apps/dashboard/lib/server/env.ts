@@ -27,7 +27,9 @@ export function config() {
     supabaseUrl: v("NEXT_PUBLIC_SUPABASE_URL"),
     serviceKey: v("SUPABASE_SERVICE_ROLE_KEY") ?? v("SUPABASE_SECRET_KEY"),
     // HAJIB_STRIPE_SECRET_KEY is put here by the Vercel Stripe integration (nobody copies it by hand).
-    stripeSecret: v("HAJIB_STRIPE_SECRET_KEY") ?? v("STRIPE_SECRET_KEY"),
+    // STRIPE_LIVE_SECRET_KEY: the live key for Hajib LLC, pasted into Vercel by the owner. It wins
+    // over the test sandbox key the Vercel Stripe integration provides (HAJIB_STRIPE_SECRET_KEY).
+    stripeSecret: v("STRIPE_LIVE_SECRET_KEY") ?? v("HAJIB_STRIPE_SECRET_KEY") ?? v("STRIPE_SECRET_KEY"),
     stripeWebhookSecret: v("STRIPE_WEBHOOK_SECRET"),
     stripePrice: v("STRIPE_PRICE_ID"),
     // One Stripe price per plan (lib/core/plans.ts). Price ids, not secrets.
