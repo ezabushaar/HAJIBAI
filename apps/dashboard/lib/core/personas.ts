@@ -28,5 +28,12 @@ export const SPEEDS = [
   { key: "fast", name: "Faster" },
 ] as const;
 
+// Which personas fit a business type. The Masjid office persona is only for masjids, and a masjid
+// gets no sales rep. A persona already chosen always stays visible so the page never hides it.
+export function personasFor(businessType: string | null | undefined, current?: string | null) {
+  const masjid = businessType === "masjid";
+  return PERSONAS.filter((p) => p.key === current || (masjid ? p.key !== "sales" : p.key !== "masjid"));
+}
+
 export const isPersona = (v: string): v is PersonaKey => PERSONAS.some((p) => p.key === v);
 export const isSpeed = (v: string) => SPEEDS.some((s) => s.key === v);

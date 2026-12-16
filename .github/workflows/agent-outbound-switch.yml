@@ -32,6 +32,8 @@ jobs:
       LIVEKIT_URL: ${{ secrets.LIVEKIT_URL || vars.LIVEKIT_URL || 'wss://hajibai-m5dp93jv.livekit.cloud' }}
       LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
       LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+      # Newer LiveKit CLIs only use the API key above when this is set.
+      LIVEKIT_LEGACY_AUTH: "1"
       ALLOW: ${{ inputs.allow_real_outbound }}
       TRUNK: ${{ inputs.outbound_trunk_id }}
     steps:

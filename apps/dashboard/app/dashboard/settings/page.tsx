@@ -4,7 +4,7 @@ import { Section } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
 import { btn, btnAccent, btnQuiet, input, panel } from "@/components/ui";
 import { VoicePreview } from "@/components/voice-preview";
-import { DEFAULT_PERSONA, PERSONAS, SPEEDS } from "@/lib/core/personas";
+import { DEFAULT_PERSONA, PERSONAS, personasFor, SPEEDS } from "@/lib/core/personas";
 import { DEFAULT_VOICE, isVoice, VOICES } from "@/lib/core/voices";
 import { getT } from "@/lib/i18n/server";
 import { canManage, requireOrg } from "@/lib/supabase/server";
@@ -62,7 +62,7 @@ export default async function General({ searchParams }: { searchParams: Promise<
           <form action={savePersona} className="space-y-4">
             <fieldset className="grid gap-2 sm:grid-cols-3">
               <legend className="sr-only">{t("general.persona")}</legend>
-              {PERSONAS.map((p) => (
+              {personasFor(org.businessType, cfg.persona).map((p) => (
                 <label key={p.key} className={`${panel} flex cursor-pointer items-start gap-3 p-3 has-checked:border-carbon`}>
                   <input type="radio" name="persona" value={p.key} defaultChecked={(cfg.persona ?? DEFAULT_PERSONA) === p.key} className="mt-1 h-4 w-4 accent-carbon" />
                   <span>
