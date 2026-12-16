@@ -54,18 +54,41 @@ TRANSCRIPTION_TIMEOUT = 3.0
 MIN_UNHEARD_SPEECH = 0.6
 
 
+# Words a masjid's callers say that speech-to-text often gets wrong, in English and Arabic.
+MASJID_TERMS = (
+    "As-salamu alaykum", "Wa alaykum as-salam", "masjid", "Jumuah", "khutbah", "iqamah", "adhan",
+    "Fajr", "Dhuhr", "Asr", "Maghrib", "Isha", "janazah", "ghusl", "kafan", "zakat", "sadaqah",
+    "nikah", "shahada", "halaqa", "Quran", "Ramadan", "Eid", "taraweeh", "iftar", "insha'Allah",
+    "Alhamdulillah", "imam", "sheikh",
+    "السلام عليكم", "مسجد", "الفجر", "الظهر", "العصر", "المغرب", "العشاء", "الجمعة", "خطبة",
+    "جنازة", "زكاة", "صدقة", "نكاح", "الإمام", "رمضان", "العيد",
+)
+# Speech-to-text providers cap key terms (Deepgram: 100 terms, 1,200 characters in all).
+MAX_KEYTERMS = 60
+MAX_KEYTERM_CHARS = 1000
+
+
 def stt_keyterms(organization_name: str, extra: tuple[str, ...] | list[str] = ()) -> list[str]:
     """Words the speech-to-text should expect: the organization's own name, and a few others.
 
     Names are what speech-to-text most often gets wrong, and a caller saying the business name is
-    a common way a call starts. Empty and duplicate entries are dropped; the list is kept short.
+    a common way a call starts. A hyphenated part of the name ("Al-Fajr") is added on its own, as
+    callers often say just that. Empty and duplicate entries are dropped; the list stays within the
+    providers' limits.
     """
+    name = " ".join((organization_name or "").split())
+    parts = [w for w in name.split(" ") if "-" in w.strip("-")]
     terms: list[str] = []
-    for raw in (organization_name, *extra):
+    used = 0
+    for raw in (name, *parts, *extra):
         term = " ".join((raw or "").split())
-        if term and len(term) <= 100 and term.lower() not in {t.lower() for t in terms}:
-            terms.append(term)
-    return terms[:20]
+        if not term or len(term) > 100 or term.lower() in {t.lower() for t in terms}:
+            continue
+        if len(terms) >= MAX_KEYTERMS or used + len(term) > MAX_KEYTERM_CHARS:
+            break
+        terms.append(term)
+        used += len(term)
+    return terms
 
 
 # --- Numbers -------------------------------------------------------------------------------------

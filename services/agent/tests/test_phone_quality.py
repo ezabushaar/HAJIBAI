@@ -26,7 +26,7 @@ from hajib_agent.speech import (
     phone_digits,
     phrase,
     read_back_number,
-    stt_keyterms,
+    stt_keyterms, MAX_KEYTERMS,
 )
 from hajib_agent.tenant import TenantContext, resolve_tenant
 from hajib_agent.tools import ToolBox
@@ -163,9 +163,10 @@ class TestSessionOptions:
 
 class TestSttKeyterms:
     def test_trims_dedupes_and_drops_empties(self):
-        assert stt_keyterms("  Masjid   Al-Huda ", ["masjid al-huda", "", "Jumuah"]) == ["Masjid Al-Huda", "Jumuah"]
+        # The hyphenated part of a name is added on its own: callers often say just "Al-Huda".
+        assert stt_keyterms("  Masjid   Al-Huda ", ["masjid al-huda", "", "Jumuah"]) == ["Masjid Al-Huda", "Al-Huda", "Jumuah"]
         assert stt_keyterms("") == []
-        assert len(stt_keyterms("A", [f"t{i}" for i in range(50)])) == 20
+        assert len(stt_keyterms("A", [f"t{i}" for i in range(100)])) == MAX_KEYTERMS
 
 
 class TestDigits:

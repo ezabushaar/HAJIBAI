@@ -42,7 +42,7 @@ from .hooks import call_payload, clean_tags, notify_site, send_webhook
 from .lang import announce_language, reply_language_note, text_language
 from .models import ToolResult
 from .prompt import build_instructions
-from .speech import MIN_UNHEARD_SPEECH, PHONE_TURN_HANDLING, TRANSCRIPTION_TIMEOUT, phrase, stt_keyterms
+from .speech import MASJID_TERMS, MIN_UNHEARD_SPEECH, PHONE_TURN_HANDLING, TRANSCRIPTION_TIMEOUT, phrase, stt_keyterms
 from .repository import TenantRepository
 from .tenant import Fallback, TenantContext, call_test_number, resolve_tenant, resolve_test_tenant, test_call, web_test_org
 from .tools import ToolBox
@@ -130,7 +130,9 @@ def eleven_tts(model: str, voice: str, default_model: str, default_voice: str):
         return stand_by
     from livekit.agents import tts as agents_tts
 
-    primary = _elevenlabs.TTS(voice_id=voice, model=model.removeprefix(ELEVEN_PREFIX))
+    # Raw 24 kHz audio, not the plugin's default 32 kbps MP3: an MP3 squeezed again by the phone
+    # line sounds harsh. PCM keeps the voice clean all the way to the caller.
+    primary = _elevenlabs.TTS(voice_id=voice, model=model.removeprefix(ELEVEN_PREFIX), encoding="pcm_24000")
     return agents_tts.FallbackAdapter([primary, stand_by])
 
 
@@ -184,7 +186,10 @@ def session_options(config) -> dict:
         "user_away_timeout": float(config.silence_seconds) if config else 15.0,
     }
     if config is not None:
-        terms = stt_keyterms(config.organization_name)
+        # Masjids also get the words their callers say that speech-to-text mishears, in English and
+        # Arabic. A test caller who asked about Masjid Al-Fajr was answered about a "chicken" masjid.
+        extra = MASJID_TERMS if config.persona == "masjid" else ()
+        terms = stt_keyterms(config.organization_name, extra)
         if terms:
             options["stt_context_options"] = {"keyterms": terms}
     return options

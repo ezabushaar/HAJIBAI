@@ -12,7 +12,8 @@ DEFAULT_VOICE = "jacqueline"
 
 # The ElevenLabs model used through the platform's own ElevenLabs key: fast, multilingual, for calls.
 ELEVEN_PREFIX = "elevenlabs-direct/"
-ELEVEN_MODEL = ELEVEN_PREFIX + "eleven_flash_v2_5"
+# Turbo v2.5 over Flash: clearer on library voices, still quick enough for live calls.
+ELEVEN_MODEL = ELEVEN_PREFIX + "eleven_turbo_v2_5"
 
 
 def is_eleven(model: str | None) -> bool:
@@ -31,16 +32,16 @@ VOICES: dict[str, tuple[str, str]] = {
     # ElevenLabs voices, billed to the platform's own ElevenLabs account (ELEVEN_API_KEY), not to
     # LiveKit Inference. Ids from the ElevenLabs voice library, read 2026-12-15 (5 English, 5 Arabic; each speaks both). Without the key a
     # call with one of these voices plays the default voice instead.
-    "corbin": ("elevenlabs-direct/eleven_flash_v2_5", "gkzMTGftNvqnHNRByqnX"),
-    "christian": ("elevenlabs-direct/eleven_flash_v2_5", "IDnQ7bZayM4vuzVVjGRe"),
-    "tiffany": ("elevenlabs-direct/eleven_flash_v2_5", "6fLd3vCll0LutxnciLI8"),
-    "hope": ("elevenlabs-direct/eleven_flash_v2_5", "OYTbf65OHHFELVut7v2H"),
-    "jessica": ("elevenlabs-direct/eleven_flash_v2_5", "cgSgspJ2msm6clMCkdW9"),
-    "fahad": ("elevenlabs-direct/eleven_flash_v2_5", "rpGHcNQJvO8dFNNFNj1v"),
-    "maryam": ("elevenlabs-direct/eleven_flash_v2_5", "aMmeBf0lzDYlouyfqNjh"),
-    "hadi": ("elevenlabs-direct/eleven_flash_v2_5", "IYnFszSKzmym2OstwHS0"),
-    "ghaida": ("elevenlabs-direct/eleven_flash_v2_5", "Wim44P0dU9HtjyzNnFsv"),
-    "salma": ("elevenlabs-direct/eleven_flash_v2_5", "a1KZUXKFVFDOb33I1uqr"),
+    "corbin": ("elevenlabs-direct/eleven_turbo_v2_5", "gkzMTGftNvqnHNRByqnX"),
+    "christian": ("elevenlabs-direct/eleven_turbo_v2_5", "IDnQ7bZayM4vuzVVjGRe"),
+    "tiffany": ("elevenlabs-direct/eleven_turbo_v2_5", "6fLd3vCll0LutxnciLI8"),
+    "hope": ("elevenlabs-direct/eleven_turbo_v2_5", "OYTbf65OHHFELVut7v2H"),
+    "jessica": ("elevenlabs-direct/eleven_turbo_v2_5", "cgSgspJ2msm6clMCkdW9"),
+    "fahad": ("elevenlabs-direct/eleven_turbo_v2_5", "rpGHcNQJvO8dFNNFNj1v"),
+    "maryam": ("elevenlabs-direct/eleven_turbo_v2_5", "aMmeBf0lzDYlouyfqNjh"),
+    "hadi": ("elevenlabs-direct/eleven_turbo_v2_5", "IYnFszSKzmym2OstwHS0"),
+    "ghaida": ("elevenlabs-direct/eleven_turbo_v2_5", "Wim44P0dU9HtjyzNnFsv"),
+    "salma": ("elevenlabs-direct/eleven_turbo_v2_5", "a1KZUXKFVFDOb33I1uqr"),
 }
 
 
