@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { personasFor } from "./personas";
+import { personasFor } from "../apps/dashboard/lib/core/personas.js";
 const keys = (t: string, c?: string) => personasFor(t, c).map((p) => p.key);
 describe("personasFor", () => {
   it("hides the masjid persona from a wholesaler", () => expect(keys("wholesale")).toEqual(["front_desk", "sales"]));
