@@ -180,6 +180,24 @@ def scribe_keyterms(terms: list[str] | tuple[str, ...]) -> list[str]:
     return [t for t in terms if len(t) <= SCRIBE_MAX_KEYTERM_CHARS][:SCRIBE_MAX_KEYTERMS]
 
 
+_VAD: dict = {}
+
+
+def _scribe_vad():
+    """A local voice detector for Scribe, loaded once per worker. Without it Scribe can end a
+    caller's turn after about 36 seconds of nonstop talking (plugin warning, livekit 1.9.1).
+    None when the Silero plugin is missing: Scribe still works, without that guard."""
+    if "vad" not in _VAD:
+        try:
+            from livekit.plugins import silero
+
+            _VAD["vad"] = silero.VAD.load()
+        except Exception:  # noqa: BLE001
+            logger.warning("Silero voice detector not available: Scribe runs without the long-turn guard")
+            _VAD["vad"] = None
+    return _VAD["vad"]
+
+
 def stt_for(terms: list[str] | tuple[str, ...] = ()):
     """The listening model for a call: Scribe v3 Live first, the LiveKit listener as back-up.
 
@@ -199,6 +217,7 @@ def stt_for(terms: list[str] | tuple[str, ...] = ()):
             model=SCRIBE_MODEL,
             commit_strategy="turn_prediction",
             include_language_detection=True,
+            vad=_scribe_vad(),
             **({"keyterms": words} if words else {}),
         )
         if isinstance(backup, str):

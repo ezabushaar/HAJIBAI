@@ -11,12 +11,12 @@ from collections.abc import AsyncIterable, AsyncIterator, Callable
 
 logger = logging.getLogger("hajib.lang")
 
-SPOKEN = ("en", "ar", "es", "fr", "tr", "ur", "fa", "so")
+SPOKEN = ("en", "ar", "es", "fr", "tr", "ur", "hi", "fa", "so")
 
 # What each language is called in the instructions the model reads.
 NAMES = {
     "en": "English", "ar": "Arabic", "es": "Spanish", "fr": "French", "tr": "Turkish", "ur": "Urdu",
-    "fa": "Persian", "so": "Somali",
+    "hi": "Hindi", "fa": "Persian", "so": "Somali",
 }
 
 # Enough letters to decide on: the first two or three words of a reply.
@@ -38,8 +38,7 @@ _URDU_ONLY = set("ٹڈڑںےۓھہ")
 # Persian writes its own yeh and kaf (ی ک) and four letters Arabic has no use for (پ چ ژ گ).
 # Gulf Arabic sometimes borrows چ or گ, so it takes two of these to call a sentence Persian.
 _PERSIAN_MARKS = set("یکپچژگ")
-# A Hindi speaker comes out of speech recognition in Devanagari letters. Spoken Hindi and Urdu
-# are nearly the same, so Devanagari text is answered as Urdu.
+# Hindi is written in Devanagari letters.
 
 # Spanish, French and Turkish share the Latin alphabet with English, so they are told apart by
 # their everyday words. One point per word, one more for a letter only that language uses.
@@ -108,10 +107,10 @@ def latin_language(text: str, hint: str | None = None) -> str:
 
 
 def text_language(text: str, hint: str | None = None) -> str | None:
-    """The language of a piece of text: "en", "ar", "es", "fr", "tr", "ur", "fa" or "so". None with no letters.
+    """The language of a piece of text: "en", "ar", "es", "fr", "tr", "ur", "hi", "fa" or "so". None with no letters.
 
     Arabic letters make it Arabic once they are a real share of the letters, Urdu when Urdu's own
-    letters are among them, Persian when two of Persian's are. Devanagari letters make it Urdu. Latin text is told
+    letters are among them, Persian when two of Persian's are. Devanagari letters make it Hindi. Latin text is told
     apart by its words. hint is the language the caller speaks, used when Latin words are unclear.
     """
     arabic, latin = count_letters(text)
@@ -120,7 +119,7 @@ def text_language(text: str, hint: str | None = None) -> str | None:
     if total == 0:
         return None
     if devanagari >= ARABIC_SHARE * total:
-        return "ur"
+        return "hi"
     if arabic >= ARABIC_SHARE * total:
         if any(ch in _URDU_ONLY for ch in text):
             return "ur"
@@ -184,7 +183,8 @@ _NOTES = {
     "es": "The caller just spoke Spanish. Reply in Spanish only, even if a tool result is in English.",
     "fr": "The caller just spoke French. Reply in French only, even if a tool result is in English.",
     "tr": "The caller just spoke Turkish. Reply in Turkish only, even if a tool result is in English.",
-    "ur": "The caller just spoke Urdu (or Hindi). Reply in Urdu only, in Urdu letters, even if a tool result is in English.",
+    "ur": "The caller just spoke Urdu. Reply in Urdu only, in Urdu letters, even if a tool result is in English.",
+    "hi": "The caller just spoke Hindi. Reply in Hindi only, in Hindi (Devanagari) letters, even if a tool result is in English.",
     "fa": "The caller just spoke Persian. Reply in Persian (Farsi) only, in Persian letters, even if a tool result is in English.",
     "so": "The caller just spoke Somali. Reply in Somali only, even if a tool result is in English.",
 }
@@ -197,6 +197,8 @@ def reply_language_note(caller_text: str, supported: tuple[str, ...] | list[str]
     lang = text_language(caller_text, hint)
     if lang is None:
         return None
+    if supported is not None and lang == "hi" and "hi" not in supported and "ur" in supported:
+        lang = "ur"  # spoken Hindi and Urdu are nearly the same: a Hindi speaker understands Urdu
     if supported is not None and lang not in supported and lang != "en":
         return (
             f"The caller seems to speak {NAMES.get(lang, lang)}, which this line does not offer. "

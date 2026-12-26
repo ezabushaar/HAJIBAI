@@ -19,7 +19,7 @@ on:
         options: [local, deployed]
         default: local
       scenarios:
-        description: "Comma separated scenario ids, or all"
+        description: "Comma separated scenario ids, all, or languages (one question per language)"
         type: string
         default: all
       test_number:
@@ -42,6 +42,8 @@ jobs:
       LIVEKIT_URL: ${{ secrets.LIVEKIT_URL || vars.LIVEKIT_URL || 'wss://hajibai-m5dp93jv.livekit.cloud' }}
       LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
       LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+      # Optional. With it, every language test gets a caller voice (Urdu, Persian, Somali need it).
+      ELEVEN_API_KEY: ${{ secrets.ELEVEN_API_KEY }}
       TARGET: ${{ inputs.target }}
       SCENARIOS: ${{ inputs.scenarios }}
       TEST_NUMBER: ${{ inputs.test_number || vars.CALL_TEST_NUMBER || '' }}
@@ -63,7 +65,7 @@ jobs:
 
       - name: Install
         run: |
-          pip install "livekit-agents==1.9.1" "tzdata==2026.6" aiohttp
+          pip install "livekit-agents==1.9.1" "livekit-plugins-elevenlabs==1.9.1" "tzdata==2026.6" aiohttp
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
 
       - name: Start this branch's receptionist (demo data, its own agent name)

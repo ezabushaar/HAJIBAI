@@ -70,7 +70,7 @@ SPEAKS: dict[str, dict[str, str]] = {
     "xai/tts-1": {"en": "en", "ar": "ar-SA"},
     "gradium/default": {"en": "en"},
     # Eleven v4 Turbo lists 90+ languages (elevenlabs.io/docs/overview/models, read 2026-12-25).
-    ELEVEN_MODEL: {"en": "en", "ar": "ar", "es": "es", "fr": "fr", "tr": "tr", "ur": "ur", "fa": "fa", "so": "so"},
+    ELEVEN_MODEL: {"en": "en", "ar": "ar", "es": "es", "fr": "fr", "tr": "tr", "ur": "ur", "hi": "hi", "fa": "fa", "so": "so"},
 }
 
 

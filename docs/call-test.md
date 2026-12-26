@@ -137,3 +137,16 @@ for every scenario (about 11 short calls, roughly 6 to 8 minutes in all). It onl
 - Whether the speech-to-text understands the synthesized Saudi Arabic caller well; the report shows
   what it heard next to what the caller said.
 - The `deployed` target, `HAJIB_TEST_NUMBERS` and `call_test_number` on the live agent.
+
+## Language tests
+
+The scenario list `languages` runs one call per language beyond English and Arabic: Spanish,
+French, Turkish, Urdu, Hindi, Persian and Somali (`lang_es` ... `lang_so`). Each asks one
+masjid question straight after the greeting and checks that the answer comes in time and in the
+caller's language. Run them against the deployed receptionist so the real voice and listener are
+tested: set the agent's test number once with the "Agent test numbers" workflow, then "Test
+calls" with target `deployed`, the same number, and scenarios `languages`.
+
+Caller voices: Spanish, French, Turkish and Hindi work with the LiveKit keys alone. Urdu, Persian
+and Somali need the repository secret `ELEVEN_API_KEY`; without it those three are skipped with a
+warning.

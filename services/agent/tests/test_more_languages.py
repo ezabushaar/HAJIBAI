@@ -18,7 +18,7 @@ from hajib_agent.voices import ELEVEN_MODEL, language_code
         ("Merci, je voudrais parler avec le responsable", "fr"),
         ("Merhaba, size nasıl yardımcı olabilirim?", "tr"),
         ("Evet, teşekkür ederim, cami için arıyorum", "tr"),
-        ("नमस्ते, मैं आपकी क्या मदद कर सकता हूँ?", "ur"),
+        ("नमस्ते, मैं आपकी क्या मदद कर सकता हूँ?", "hi"),
         ("السلام علیکم، میں آپ کی کیا مدد کر سکتا ہوں؟", "ur"),
         ("السلام عليكم، كيف أقدر أساعدك؟", "ar"),
         ("شلونك، شنو تبي؟", "ar"),
@@ -42,7 +42,7 @@ def test_a_short_unclear_reply_follows_the_caller():
 
 def test_every_system_line_exists_in_every_language():
     for name, lines in PHRASES.items():
-        assert {"en", "ar", "es", "fr", "tr", "ur", "fa", "so"} <= set(lines), name
+        assert {"en", "ar", "es", "fr", "tr", "ur", "hi", "fa", "so"} <= set(lines), name
         for code, line in lines.items():
             line = line.replace("{business}", "IMCA").replace("{name}", "Ahmed")
             assert text_language(line, code) == code, (name, code)
@@ -52,7 +52,7 @@ def test_every_system_line_exists_in_every_language():
 
 def test_the_eleven_voice_speaks_every_offered_language():
     assert ELEVEN_MODEL.endswith("eleven_v4_turbo")
-    for code in ("en", "ar", "es", "fr", "tr", "ur", "fa", "so"):
+    for code in ("en", "ar", "es", "fr", "tr", "ur", "hi", "fa", "so"):
         assert language_code(ELEVEN_MODEL, code) == code
     assert language_code(ELEVEN_MODEL, "de") is None
 
@@ -105,3 +105,42 @@ def test_scribe_listens_first_with_the_livekit_listener_behind_it(monkeypatch):
     monkeypatch.delenv("ELEVEN_API_KEY")
     plain = agent.stt_for([])
     assert getattr(plain, "model", plain) != "scribe_v3_live"
+
+
+def test_hindi_is_its_own_language_and_falls_back_to_urdu():
+    assert "Hindi only" in reply_language_note("नमस्ते, मस्जिद कब खुलती है?", ("en", "hi", "ur"))
+    assert "Urdu only" in reply_language_note("नमस्ते, मस्जिद कब खुलती है?", ("en", "ur"))
+    with_hindi = build_instructions(_config(("en", "ur", "hi")))
+    assert "Hindi" in with_hindi and "answered in simple Urdu" not in with_hindi
+    assert "answered in simple Urdu" in build_instructions(_config(("en", "ur")))
+
+
+def test_scribe_gets_the_local_voice_detector():
+    from hajib_agent import agent
+
+    assert agent._scribe_vad() is not None
+
+
+def test_one_test_call_per_language_and_each_line_is_in_its_language():
+    from calltest.scenarios import LANGUAGE_LINES, LANGUAGE_SCENARIOS, pick
+
+    assert set(LANGUAGE_LINES) == {"es", "fr", "tr", "ur", "hi", "fa", "so"}
+    for code, line in LANGUAGE_LINES.items():
+        assert text_language(line) == code, code
+    assert [s.id for s in pick("languages")] == [s.id for s in LANGUAGE_SCENARIOS]
+    assert {c.value for s in LANGUAGE_SCENARIOS for c in s.checks if c.kind == "language"} == set(LANGUAGE_LINES)
+
+
+def test_test_callers_have_a_voice_or_are_skipped(monkeypatch):
+    import importlib.util
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location("call_test", Path(__file__).resolve().parents[1] / "scripts" / "call_test.py")
+    ct = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ct)
+    monkeypatch.delenv("ELEVEN_API_KEY", raising=False)
+    assert ct.caller_voice_for("en") == "blake"
+    assert ct.caller_voice_for("es") == "cartesia"
+    assert ct.caller_voice_for("so") is None
+    monkeypatch.setenv("ELEVEN_API_KEY", "x")
+    assert ct.caller_voice_for("so") == "eleven"

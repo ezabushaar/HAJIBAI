@@ -137,7 +137,7 @@ def _languages_block(config: ReceptionistConfig) -> str:
         "reply in English in short simple words and offer to take a message. In any language other than English, say "
         "prices, times, dates and numbers in words of that language, never as digits or symbols."
     )
-    if "ur" in more:
+    if "ur" in more and "hi" not in more:
         text += " A Hindi speaker is answered in simple Urdu, in Urdu letters."
     return text
 

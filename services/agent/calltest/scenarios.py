@@ -71,7 +71,7 @@ class Check:
 @dataclass(frozen=True)
 class Scenario:
     id: str
-    language: str  # the caller's language, "en" or "ar"
+    language: str  # the caller's language, such as "en", "ar" or "so"
     title: str
     steps: tuple[Step, ...]
     checks: tuple[Check, ...] = field(default_factory=tuple)
@@ -208,10 +208,39 @@ SCENARIOS: tuple[Scenario, ...] = (
 )
 
 
+# One question per language beyond English and Arabic, asked straight after the greeting. Each
+# checks that the receptionist answers in time and in the caller's language. Run them all with
+# the scenario list "languages".
+LANGUAGE_LINES: dict[str, str] = {
+    "es": "Hola, buenas tardes. ¿A qué hora es la oración del viernes, por favor?",
+    "fr": "Bonjour, je voudrais savoir à quelle heure est la prière du vendredi, s'il vous plaît.",
+    "tr": "Merhaba, iyi akşamlar. Cuma namazı saat kaçta, lütfen?",
+    "ur": "السلام علیکم، مجھے امام صاحب سے بات کرنی ہے۔ کیا وہ دستیاب ہیں؟",
+    "hi": "नमस्ते, मस्जिद कब खुलती है? मुझे जुमे की नमाज़ का समय जानना है।",
+    "fa": "سلام، وقت بخیر. ساعت نماز جمعه چند است؟",
+    "so": "Haa, waxaan doonayaa inaan la hadlo imaamka, fadlan. Goormee ayuu salaadda jimcaha tahay?",
+}
+
+LANGUAGE_SCENARIOS: tuple[Scenario, ...] = tuple(
+    Scenario(
+        f"lang_{code}",
+        code,
+        f"Question in {code}, answer in {code}",
+        (Say(line),),
+        (Check("reply_within", None, GREETING_SECONDS), *_replies(code, 1, TOOL_REPLY_SECONDS)),
+    )
+    for code, line in LANGUAGE_LINES.items()
+)
+
+SCENARIOS = SCENARIOS + LANGUAGE_SCENARIOS
+
+
 def pick(ids: str | None) -> list[Scenario]:
     """The scenarios named in a comma separated list, in the order given. Empty means all."""
     if not ids or ids.strip() in ("", "all"):
         return list(SCENARIOS)
+    if ids.strip() == "languages":
+        return list(LANGUAGE_SCENARIOS)
     by_id = {s.id: s for s in SCENARIOS}
     wanted = [i.strip() for i in ids.split(",") if i.strip()]
     unknown = [i for i in wanted if i not in by_id]

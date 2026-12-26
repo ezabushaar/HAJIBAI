@@ -46,6 +46,33 @@ from hajib_agent.voices import VOICES, language_code  # noqa: E402
 DEPLOYED_AGENT = "hajib-receptionist"  # the name agent.py registers with, see DEPLOY.md
 CALLER_IDENTITY = "call-test-caller"
 CALLER_VOICES = {"en": "blake", "ar": "rakan"}  # not the receptionist's default voice, so the two are easy to tell apart
+# Other languages: an ElevenLabs v4 Turbo voice when ELEVEN_API_KEY is set (every language), else
+# LiveKit's Cartesia Sonic 3, which lists Spanish, French, Turkish and Hindi (docs.livekit.io, read
+# 2026-12-25) but not Urdu, Persian or Somali. Without a voice for a language its test is skipped.
+ELEVEN_CALLER_VOICE = "christian"
+CARTESIA_CALLER = ("cartesia/sonic-3", "a167e0f3-df7e-4d52-a9c3-f949145efdab")
+CARTESIA_LANGUAGES = {"es", "fr", "tr", "hi"}
+
+
+def caller_voice_for(language: str) -> str | None:
+    """"blake"/"rakan", "eleven", "cartesia", or None when no voice can say this language."""
+    if language in CALLER_VOICES:
+        return CALLER_VOICES[language]
+    if (os.environ.get("ELEVEN_API_KEY") or "").strip():
+        return "eleven"
+    return "cartesia" if language in CARTESIA_LANGUAGES else None
+
+
+async def synthesize_other(session: aiohttp.ClientSession, kind: str, language: str, text: str) -> array:
+    """A caller line in a language beyond English and Arabic."""
+    if kind == "eleven":
+        from livekit.plugins import elevenlabs
+
+        model, voice = VOICES[ELEVEN_CALLER_VOICE]
+        tts = elevenlabs.TTS(voice_id=voice, model=model.split("/", 1)[1], language=language, http_session=session)
+    else:
+        tts = inference.TTS(model=CARTESIA_CALLER[0], voice=CARTESIA_CALLER[1], language=language, http_session=session)
+    return await _render(tts, text)
 
 TOPIC_TRANSCRIPTION = "lk.transcription"  # livekit.agents.types, 1.9.1
 ATTR_FINAL = "lk.transcription_final"
@@ -65,6 +92,10 @@ async def synthesize(session: aiohttp.ClientSession, voice_name: str, language: 
     model, voice = VOICES[voice_name]
     code = language_code(model, language)
     tts = inference.TTS(model=model, voice=voice, http_session=session, **({"language": code} if code else {}))
+    return await _render(tts, text)
+
+
+async def _render(tts, text: str) -> array:
     frames = []
     try:
         async with tts.synthesize(text) as stream:
@@ -359,13 +390,25 @@ async def main(args: argparse.Namespace) -> int:
     if args.target == "deployed" and not args.test_number:
         print("No --test-number: the deployed receptionist will answer with the neutral fallback.", file=sys.stderr)
 
+    skipped = [s.id for s in scenarios if caller_voice_for(s.language) is None]
+    if skipped:
+        print(
+            f"::warning::Skipped {', '.join(skipped)}: no caller voice for that language. "
+            "Add the repository secret ELEVEN_API_KEY to test every language.",
+            file=sys.stderr,
+        )
+        scenarios = [s for s in scenarios if s.id not in skipped]
+
     async with aiohttp.ClientSession() as session:
         audio: dict[str, array] = {}
         for scenario in scenarios:
             for line in scenario.lines:
                 if line.text not in audio:
-                    voice = CALLER_VOICES[scenario.language]
-                    audio[line.text] = await synthesize(session, voice, scenario.language, line.text)
+                    kind = caller_voice_for(scenario.language)
+                    if kind in ("eleven", "cartesia"):
+                        audio[line.text] = await synthesize_other(session, kind, scenario.language, line.text)
+                    else:
+                        audio[line.text] = await synthesize(session, kind, scenario.language, line.text)
         lk = api.LiveKitAPI(url, key, secret, session=session)
         started = datetime.now(timezone.utc).isoformat(timespec="seconds")
         results = []

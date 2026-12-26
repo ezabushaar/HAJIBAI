@@ -1,0 +1,46 @@
+name: Agent test numbers
+
+# Sets HAJIB_TEST_NUMBERS on the voice agent: the numbers a scripted test call ("Test calls",
+# target deployed) may stand in for. Only those organizations can be reached by a test call.
+# Started by hand only. Not a secret. The LiveKit keys come from the repository secrets and are
+# never printed. The agent restarts with the new value (a minute or two, calls may not connect).
+
+on:
+  workflow_dispatch:
+    inputs:
+      numbers:
+        description: "Comma separated numbers in +1XXXXXXXXXX form, or none to turn test calls off"
+        required: true
+        default: "+13179999984"
+
+concurrency:
+  group: agent-test-numbers
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      LIVEKIT_URL: ${{ secrets.LIVEKIT_URL || vars.LIVEKIT_URL || 'wss://hajibai-m5dp93jv.livekit.cloud' }}
+      LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+      LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+      LIVEKIT_LEGACY_AUTH: "1"
+      NUMBERS: ${{ inputs.numbers }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the value
+        run: |
+          [ "$NUMBERS" = "none" ] && exit 0
+          echo "$NUMBERS" | grep -Eq '^\+[0-9]{8,15}(,\+[0-9]{8,15})*$' || { echo "::error::Numbers must look like +13175550123, comma separated"; exit 1; }
+      - name: Install the LiveKit CLI
+        run: curl -sSL https://get.livekit.io/cli | bash
+      - name: Update the agent's settings (adds or changes this one, keeps every other secret)
+        working-directory: services/agent
+        run: |
+          value="$NUMBERS"; [ "$value" = "none" ] && value=""
+          lk agent update-secrets --secrets "HAJIB_TEST_NUMBERS=$value"
+          echo "Voice agent: HAJIB_TEST_NUMBERS=$value. The agent restarts with it."
