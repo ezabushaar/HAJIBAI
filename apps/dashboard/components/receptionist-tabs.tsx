@@ -4,13 +4,11 @@ import { getT } from "@/lib/i18n/server";
 
 // The receptionist's pages, as one row of tabs: the sidebar holds a single Receptionist link.
 export const RECEPTIONIST_TABS = [
-  { href: "/dashboard/settings", label: "Greeting and voice" },
+  { href: "/dashboard/settings", label: "What callers hear" },
   { href: "/dashboard/knowledge", label: "Knowledge" },
   { href: "/dashboard/settings/hours", label: "Hours" },
-  { href: "/dashboard/settings/calls", label: "Call handling" },
-  { href: "/dashboard/settings/staff", label: "Staff" },
-  { href: "/dashboard/settings/smart", label: "Smart features" },
-  { href: "/dashboard/settings/notifications", label: "Notifications" },
+  { href: "/dashboard/settings/staff", label: "Where calls go" },
+  { href: "/dashboard/settings/calls", label: "More options" },
 ];
 
 export async function ReceptionistTabs() {

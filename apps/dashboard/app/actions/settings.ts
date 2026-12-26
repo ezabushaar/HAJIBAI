@@ -413,3 +413,46 @@ export async function saveSmart(formData: FormData) {
   revalidatePath("/dashboard", "layout");
   redirect(`${SMART}?saved=smart#${card}`);
 }
+
+// The whole week of one schedule in one save (the week editor on the Hours tab). Each day holds
+// zero, one or two time ranges. The schedule's old rows are replaced only once everything checks.
+export async function saveWeek(formData: FormData) {
+  const { supabase, org } = await manager(formData, HOURS);
+  const label = String(formData.get("label") ?? "").trim().slice(0, 40);
+  const oldLabel = String(formData.get("old_label") ?? "").trim().slice(0, 40) || label;
+  let days: unknown;
+  try {
+    days = JSON.parse(String(formData.get("days") ?? "[]"));
+  } catch {
+    redirect(`${HOURS}?error=hours`);
+  }
+  if (!label || !Array.isArray(days) || days.length !== 7) redirect(`${HOURS}?error=hours`);
+  const rows: Array<{ organization_id: string; label: string; weekday: number; opens: string; closes: string }> = [];
+  for (let weekday = 0; weekday < 7; weekday++) {
+    const ranges = (days as unknown[])[weekday];
+    if (!Array.isArray(ranges) || ranges.length > 2) redirect(`${HOURS}?error=hours`);
+    for (const r of ranges as Array<{ opens?: unknown; closes?: unknown }>) {
+      const opens = String(r?.opens ?? "");
+      const closes = String(r?.closes ?? "");
+      if (!TIME.test(opens) || !TIME.test(closes) || opens >= closes) redirect(`${HOURS}?error=hours&tab=${encodeURIComponent(label)}`);
+      rows.push({ organization_id: org.id, label, weekday, opens, closes });
+    }
+  }
+  const { error: delError } = await supabase.from("hours_windows").delete().eq("organization_id", org.id).eq("label", oldLabel);
+  if (delError) redirect(`${HOURS}?error=failed`);
+  if (rows.length) {
+    const { error } = await supabase.from("hours_windows").insert(rows);
+    if (error) redirect(`${HOURS}?error=failed`);
+  }
+  refresh();
+  redirect(`${HOURS}?saved=hours&tab=${encodeURIComponent(label)}`);
+}
+
+// Removes a whole schedule (all its days).
+export async function deleteSchedule(formData: FormData) {
+  const { supabase, org } = await manager(formData, HOURS);
+  const label = String(formData.get("label") ?? "").trim().slice(0, 40);
+  if (label) await supabase.from("hours_windows").delete().eq("organization_id", org.id).eq("label", label);
+  refresh();
+  redirect(`${HOURS}?saved=hours`);
+}

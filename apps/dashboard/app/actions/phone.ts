@@ -76,3 +76,30 @@ export async function savePhoneSettings(f: FormData) {
   const { error } = await supabase.rpc("save_phone_settings", { p_org: org.id, p_emails: emails, p_ring_seconds: ring });
   done(!error);
 }
+
+// "Change the business address" in one step (Settings home): saves the new address and points
+// every business number at it, then registers 911 for them in the background. Old addresses stay
+// on file, as the 911 history needs them.
+export async function changeBusinessAddress(f: FormData) {
+  const { supabase, org } = await requireOrg();
+  const back = (q: string): never => redirect(`/dashboard/org?${q}#address`);
+  const state = s(f, "state").toUpperCase();
+  const postal = s(f, "postal");
+  if (s(f, "street").length < 3 || s(f, "city").length < 2 || !/^[A-Z]{2}$/.test(state) || !/^[0-9]{5}(-[0-9]{4})?$/.test(postal)) back("error=biz_address");
+  const { data: id, error } = await supabase.rpc("add_emergency_location", {
+    p_org: org.id, p_label: "Business address", p_street: s(f, "street"), p_detail: s(f, "detail"), p_city: s(f, "city"),
+    p_state: state, p_postal: postal, p_personal: false,
+  });
+  if (error || !id) back("error=failed");
+  const { data: nums } = await supabase.from("phone_numbers").select("e164").eq("organization_id", org.id);
+  for (const n of nums ?? []) {
+    await supabase.rpc("set_number_location", { p_org: org.id, p_e164: String(n.e164), p_location: String(id) });
+  }
+  const orgId = org.id;
+  after(async () => {
+    for (const n of nums ?? []) await syncNumberE911(orgId, String(n.e164)).catch(() => undefined);
+  });
+  revalidatePath("/dashboard/org");
+  revalidatePath(PAGE);
+  back("saved=address");
+}

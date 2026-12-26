@@ -1,9 +1,9 @@
-import { addClosure, addHours, removeClosure, removeHours, setTimezone } from "@/app/actions/settings";
+import { addClosure, deleteSchedule, removeClosure, saveWeek, setTimezone } from "@/app/actions/settings";
+import { WeekEditor } from "@/components/week-editor";
 import { FormError, SavedNote } from "@/components/notice";
 import { Section } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
 import { TimezoneSelect } from "@/components/timezone-select";
-import { rich } from "@/lib/i18n/rich";
 import { btnQuiet, btnSmall, input, label, link, panel } from "@/components/ui";
 import { dateLocale, type Locale } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
@@ -22,7 +22,7 @@ const longDate = (day: string, locale: Locale) =>
 
 type Window = { id: string; label: string; weekday: number; opens: string; closes: string };
 
-export default async function Hours({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
+export default async function Hours({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string; tab?: string }> }) {
   const sp = await searchParams;
   const { supabase, org } = await requireOrg();
   const { t, locale } = await getT();
@@ -37,6 +37,24 @@ export default async function Hours({ searchParams }: { searchParams: Promise<{ 
   const windows = (hours.data ?? []) as Window[];
   const schedules = [...new Set(windows.map((h) => String(h.label)))];
   const zones = Intl.supportedValuesOf("timeZone");
+  const asked = typeof sp.tab === "string" ? sp.tab.trim().slice(0, 40) : "";
+  const current = asked || schedules[0] || "Office";
+  const tabs = schedules.includes(current) ? schedules : [...schedules, current];
+  const weekOf = (name: string) =>
+    [0, 1, 2, 3, 4, 5, 6].map((d) =>
+      windows.filter((w) => w.label === name && w.weekday === d).slice(0, 2).map((w) => ({ opens: hhmm(w.opens), closes: hhmm(w.closes) })),
+    );
+  // What a caller hears about today, in the business's own time zone.
+  const zone = cfg.data?.timezone || "America/New_York";
+  const todayIdx = (["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const).indexOf(
+    new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: zone }).format(new Date()) as "Mon",
+  );
+  const todayRanges = weekOf(current)[todayIdx] ?? [];
+  const nice = (v: string) =>
+    new Date(`2000-01-01T${v}:00`).toLocaleTimeString(dateLocale(locale), { hour: "numeric", minute: "2-digit" });
+  const todayLine = todayRanges.length
+    ? t("week.openToday", { name: current, opens: nice(todayRanges[0]!.opens), closes: nice(todayRanges[todayRanges.length - 1]!.closes) })
+    : t("week.closedToday", { name: current });
 
   return (
     <div className="space-y-10">
@@ -47,86 +65,73 @@ export default async function Hours({ searchParams }: { searchParams: Promise<{ 
         </div>
       ) : null}
 
-      <Section
-        id="week"
-        title={t("hours.title")}
-        intro={rich(t("hours.intro"), {
-          zone: <span className="font-mono text-[13px] text-carbon" dir="ltr">{cfg.data?.timezone ?? t("hours.noZone")}</span>,
-        })}
-      >
-        {canEdit && cfg.data ? (
-          <details className="mb-4 text-sm">
-            <summary className={`${link} w-fit cursor-pointer`}>{t("hours.changeZone")}</summary>
-            <form action={setTimezone} className="mt-3 flex flex-wrap items-end gap-3">
-              <div>
-                <label htmlFor="timezone" className={label}>{t("hours.zone")}</label>
-                <TimezoneSelect zones={zones} initial={cfg.data.timezone} className={`${input} mt-1`} />
-              </div>
-              <SubmitButton className={btnQuiet} pendingText={t("common.saving")}>{t("hours.saveZone")}</SubmitButton>
+      <Section id="week" title={t("week.title")} intro={t("week.intro")}>
+        <div className="mb-5 flex flex-wrap items-center gap-2" role="tablist" aria-label={t("hours.title")}>
+          {tabs.map((name) => (
+            <a
+              key={name}
+              role="tab"
+              aria-selected={name === current}
+              href={`?tab=${encodeURIComponent(name)}#week`}
+              className={`inline-flex h-11 items-center rounded-full px-5 text-[15px] font-semibold ${name === current ? "bg-carbon text-white" : "bg-[#eef2f2] text-carbon hover:bg-[#e3e9e9]"}`}
+              dir="auto"
+            >
+              {name}
+            </a>
+          ))}
+          {canEdit ? (
+            <form method="get" action="#week" className="flex items-center gap-2">
+              <label htmlFor="new-tab" className="sr-only">{t("week.newSchedule")}</label>
+              <input id="new-tab" name="tab" maxLength={40} dir="auto" placeholder={t("week.newPlaceholder")} className={`${input} h-11 w-56 py-0`} />
+              <button className={btnSmall}>{t("week.create")}</button>
             </form>
-          </details>
-        ) : null}
-
-        <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>
-          {DAYS.map((english, weekday) => {
-            const today = windows.filter((w) => w.weekday === weekday);
-            const day = t(DAY_KEYS[weekday]);
-            return (
-              <li key={english} className="flex flex-wrap items-start gap-x-4 gap-y-2 px-4 py-3">
-                <span className="w-28 shrink-0 pt-1 font-medium">{day}</span>
-                {today.length ? (
-                  <ul className="flex flex-1 flex-wrap gap-2">
-                    {today.map((w) => (
-                      <li key={w.id} className="inline-flex items-center gap-2 rounded-md border border-neutral-200 bg-neutral-50 py-1 ps-2.5 pe-1">
-                        <span className="font-mono text-[13px] tabular-nums">{t("hours.range", { opens: hhmm(w.opens), closes: hhmm(w.closes) })}</span>
-                        {schedules.length > 1 || w.label !== "Office" ? <span className="text-xs text-slate" dir="auto">{w.label}</span> : null}
-                        {canEdit ? (
-                          <form action={removeHours}>
-                            <input type="hidden" name="id" value={w.id} />
-                            <button
-                              aria-label={t("hours.removeRange", { day, opens: hhmm(w.opens), closes: hhmm(w.closes) })}
-                              className="inline-flex h-6 w-6 items-center justify-center rounded text-neutral-500 hover:bg-neutral-200 hover:text-carbon focus-visible:outline-2 focus-visible:outline-teal-600"
-                            >
-                              <span aria-hidden>×</span>
-                            </button>
-                          </form>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <span className="flex-1 pt-1 text-neutral-500">{t("hours.closed")}</span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-
-        {canEdit ? (
-          <form action={addHours} className="mt-4 flex flex-wrap items-end gap-3">
-            <div>
-              <label htmlFor="weekday" className={label}>{t("hours.day")}</label>
-              <select id="weekday" name="weekday" className={`${input} mt-1`}>
-                {DAYS.map((d, i) => <option key={d} value={i}>{t(DAY_KEYS[i])}</option>)}
-              </select>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap items-start gap-6">
+          <div className="min-w-0 flex-[999_1_560px]">
+            <WeekEditor
+              key={current}
+              label={current}
+              initial={weekOf(current)}
+              action={saveWeek}
+              canEdit={canEdit}
+              text={{
+                days: DAY_KEYS.map((k) => t(k)),
+                quick: t("week.quick"),
+                presets: [t("week.preset.weekdays"), t("week.preset.everyday"), t("week.preset.allday"), t("week.preset.clear")],
+                copyAll: t("week.copyAll"),
+                addTime: t("week.addTime"),
+                removeTime: t("week.removeTime"),
+                to: t("week.to"),
+                closed: t("hours.closed"),
+                save: t("week.save", { name: current }),
+                saving: t("common.saving"),
+                badTime: t("week.badTime"),
+                dayOn: DAY_KEYS.map((k) => t("week.dayOn", { day: t(k) })),
+              }}
+            />
+          </div>
+          <aside className="flex min-w-0 flex-[1_1_280px] flex-col gap-4">
+            <div className="rounded-3xl bg-[#e3f6f1] p-5">
+              <p className="text-sm font-semibold text-teal-800">{t("week.today")}</p>
+              <p className="mt-1 text-[15px] leading-relaxed" dir="auto">{todayLine}</p>
             </div>
-            <div>
-              <label htmlFor="opens" className={label}>{t("hours.opens")}</label>
-              <input id="opens" name="opens" type="time" defaultValue="09:00" required className={`${input} mt-1`} />
-            </div>
-            <div>
-              <label htmlFor="closes" className={label}>{t("hours.closes")}</label>
-              <input id="closes" name="closes" type="time" defaultValue="17:00" required className={`${input} mt-1`} />
-            </div>
-            <div>
-              <label htmlFor="hours-label" className={label}>{t("hours.whatIsOpen")}</label>
-              <input id="hours-label" name="label" dir="auto" placeholder={t("hours.whatIsOpenPlaceholder")} maxLength={40} className={`${input} mt-1 w-40`} />
-            </div>
-            <SubmitButton className={btnQuiet} pendingText={t("common.adding")}>{t("hours.add")}</SubmitButton>
-          </form>
-        ) : null}
+            {canEdit && cfg.data ? (
+              <form action={setTimezone} className={`${panel} flex flex-col gap-3 p-5`}>
+                <label htmlFor="timezone" className={label}>{t("week.timezone")}</label>
+                <TimezoneSelect zones={zones} initial={cfg.data.timezone} className={input} />
+                <SubmitButton className={btnQuiet} pendingText={t("common.saving")}>{t("hours.saveZone")}</SubmitButton>
+              </form>
+            ) : null}
+            {canEdit && schedules.includes(current) ? (
+              <form action={deleteSchedule}>
+                <input type="hidden" name="label" value={current} />
+                <SubmitButton className={`${link} text-sm`} pendingText={t("common.removing")}>{t("week.deleteSchedule", { name: current })}</SubmitButton>
+              </form>
+            ) : null}
+          </aside>
+        </div>
       </Section>
-
       <Section id="closures" title={t("hours.closuresTitle")} intro={t("hours.closuresIntro")}>
         {closures.data?.length ? (
           <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>

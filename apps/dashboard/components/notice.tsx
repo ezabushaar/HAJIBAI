@@ -89,6 +89,8 @@ const SAVED: Record<string, string> = {
   webhook: "Saved. Each call from now on is sent to this address.",
   about: "Description saved.",
   timezone: "Time zone saved.",
+  hours: "Hours saved. The next call uses them.",
+  address: "Address saved. Your numbers are being registered for 911 at it.",
   handling: "Call handling saved.",
   recipient: "Notification settings saved.",
   smart: "Saved. The next call uses it.",

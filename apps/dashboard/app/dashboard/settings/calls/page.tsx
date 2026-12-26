@@ -39,6 +39,14 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
         </div>
       ) : null}
 
+      <a href="/dashboard/settings/smart" className={`${panel} flex flex-wrap items-center justify-between gap-3 p-5 hover:border-neutral-300`}>
+        <span className="min-w-0">
+          <span className="block text-lg font-semibold">{t("nav.smart")}</span>
+          <span className="block text-sm text-neutral-600">{t("more.smartLine")}</span>
+        </span>
+        <span aria-hidden className="text-xl">›</span>
+      </a>
+
       <Section id="handling" title={t("callSettings.handling")} intro={t("callSettings.handlingIntro")}>
         {canEdit && c ? (
           <form action={saveCallHandling} className={`${panel} max-w-2xl space-y-5 p-4 sm:p-5`}>

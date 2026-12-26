@@ -15,6 +15,7 @@ const NAV_KEYS: Record<string, string> = {
   "/dashboard/settings/staff": "nav.staff",
   "/dashboard/settings/smart": "nav.smart",
   "/dashboard/settings/notifications": "nav.notifications",
+  "/dashboard/org": "org.overview",
   "/dashboard/number": "nav.number",
   "/dashboard/billing": "nav.planBilling",
   "/dashboard/settings/team": "nav.team",
