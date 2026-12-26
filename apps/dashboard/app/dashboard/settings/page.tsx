@@ -1,11 +1,11 @@
-import { saveAbout, saveBasics, savePersona, setVoice } from "@/app/actions/settings";
+import { saveAbout, saveBasics, savePersona, setLanguages, setVoice } from "@/app/actions/settings";
 import { FormError, SavedNote } from "@/components/notice";
 import { Section } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
 import { btn, btnAccent, btnQuiet, input, panel } from "@/components/ui";
 import { VoicePreview } from "@/components/voice-preview";
 import { DEFAULT_PERSONA, PERSONAS, personasFor, SPEEDS } from "@/lib/core/personas";
-import { DEFAULT_VOICE, isVoice, VOICES } from "@/lib/core/voices";
+import { DEFAULT_VOICE, isVoice, LANGUAGES, speaksAllLanguages, VOICES } from "@/lib/core/voices";
 import { getT } from "@/lib/i18n/server";
 import { canManage, requireOrg } from "@/lib/supabase/server";
 
@@ -19,7 +19,7 @@ export default async function General({ searchParams }: { searchParams: Promise<
   const { supabase, org } = await requireOrg();
   const { t, locale } = await getT();
   const canEdit = canManage(org.role);
-  const { data: cfg } = await supabase.from("receptionist_configs").select("greeting, published, voice, about, persona, speaking_speed, style_examples").maybeSingle();
+  const { data: cfg } = await supabase.from("receptionist_configs").select("greeting, published, voice, about, persona, speaking_speed, style_examples, languages").maybeSingle();
   // A voice that is no longer offered plays as the default on calls, so it shows as the default here.
   const currentVoice = cfg?.voice && isVoice(cfg.voice) ? cfg.voice : DEFAULT_VOICE;
   const voiceName = VOICES.find((v) => v.key === currentVoice)?.name ?? "Jacqueline";
@@ -126,6 +126,31 @@ export default async function General({ searchParams }: { searchParams: Promise<
           </form>
         ) : (
           <p className="text-sm">{voiceName}</p>
+        )}
+      </Section>
+
+      <Section id="languages" title={t("general.languages")} intro={t("general.languagesIntro")}>
+        {canEdit && cfg ? (
+          <form action={setLanguages} className="space-y-3">
+            <fieldset className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <legend className="sr-only">{t("general.languages")}</legend>
+              {LANGUAGES.map((l) => (
+                <label key={l.code} className={`${panel} flex cursor-pointer items-center gap-3 px-3 py-2 text-sm has-checked:border-carbon`}>
+                  <input type="checkbox" name="languages" value={l.code} defaultChecked={(cfg.languages ?? ["en", "ar"]).includes(l.code)} className="h-4 w-4 accent-carbon" />
+                  <span>
+                    <span className="block font-medium">{t.maybe(`lang.${l.code}`) ?? l.name}</span>
+                    <span className="block text-xs text-slate" dir="auto">{l.native}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+            {!speaksAllLanguages(currentVoice) && (cfg.languages ?? []).some((c: string) => c !== "en" && c !== "ar") ? (
+              <p className="text-sm text-amber-800">{t("general.languagesVoiceNote")}</p>
+            ) : null}
+            <SubmitButton className={btnQuiet} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
+          </form>
+        ) : (
+          <p className="text-sm">{(cfg?.languages ?? ["en", "ar"]).map((c: string) => LANGUAGES.find((l) => l.code === c)?.name ?? c).join(", ")}</p>
         )}
       </Section>
 

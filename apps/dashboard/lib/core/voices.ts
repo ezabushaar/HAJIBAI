@@ -27,3 +27,21 @@ export const VOICES = [
 export type VoiceKey = (typeof VOICES)[number]["key"];
 export const DEFAULT_VOICE: VoiceKey = "jacqueline";
 export const isVoice = (value: string): value is VoiceKey => VOICES.some((v) => v.key === value);
+
+// Languages the receptionist can speak. Every ElevenLabs voice speaks all of them; the eight
+// original voices speak English and Arabic only.
+export const LANGUAGES = [
+  { code: "en", name: "English", native: "English" },
+  { code: "ar", name: "Arabic", native: "العربية" },
+  { code: "es", name: "Spanish", native: "Español" },
+  { code: "fr", name: "French", native: "Français" },
+  { code: "tr", name: "Turkish", native: "Türkçe" },
+  { code: "ur", name: "Urdu", native: "اردو" },
+  { code: "hi", name: "Hindi", native: "हिन्दी" },
+  { code: "fa", name: "Persian", native: "فارسی" },
+  { code: "so", name: "Somali", native: "Soomaali" },
+] as const;
+export type LanguageCode = (typeof LANGUAGES)[number]["code"];
+export const isLanguage = (v: string): v is LanguageCode => LANGUAGES.some((l) => l.code === v);
+const ALL_LANGUAGE_VOICES = new Set(["corbin", "christian", "tiffany", "hope", "jessica", "fahad", "maryam", "hadi", "ghaida", "salma"]);
+export const speaksAllLanguages = (voice: string) => ALL_LANGUAGE_VOICES.has(voice);

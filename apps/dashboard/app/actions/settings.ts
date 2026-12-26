@@ -8,7 +8,7 @@ import { toE164 } from "@/lib/core/phone";
 import { greetingProblem } from "@/lib/core/greeting";
 import { isTimeZone } from "@/lib/core/timezone";
 import { isPersona, isSpeed } from "@/lib/core/personas";
-import { isVoice } from "@/lib/core/voices";
+import { isVoice, isLanguage } from "@/lib/core/voices";
 import { canManage, requireOrg, supabaseServer } from "@/lib/supabase/server";
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -235,6 +235,21 @@ export async function setVoice(formData: FormData) {
   if (error) redirect(`${SETTINGS}?error=failed`);
   refresh();
   redirect(`${SETTINGS}?saved=voice#voice`);
+}
+
+// The languages the receptionist answers in. At least one; the first one picked leads.
+export async function setLanguages(formData: FormData) {
+  const { supabase, org } = await manager(formData, SETTINGS);
+  const picked = formData.getAll("languages").map(String).filter(isLanguage);
+  const languages = [...new Set(picked)];
+  if (!languages.length) redirect(`${SETTINGS}?error=languages#languages`);
+  const { error } = await supabase
+    .from("receptionist_configs")
+    .update({ languages, updated_at: new Date().toISOString() })
+    .eq("organization_id", org.id);
+  if (error) redirect(`${SETTINGS}?error=failed`);
+  refresh();
+  redirect(`${SETTINGS}?saved=languages#languages`);
 }
 
 // A few sentences about the business, in the owner's own words. The receptionist may use them.
