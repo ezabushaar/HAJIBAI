@@ -33,16 +33,16 @@ VOICES: dict[str, tuple[str, str]] = {
     # ElevenLabs voices, billed to the platform's own ElevenLabs account (ELEVEN_API_KEY), not to
     # LiveKit Inference. Ids from the ElevenLabs voice library, read 2026-12-15 (5 English, 5 Arabic; each speaks both). Without the key a
     # call with one of these voices plays the default voice instead.
-    "corbin": (ELEVEN_MODEL, "gkzMTGftNvqnHNRByqnX"),
-    "christian": (ELEVEN_MODEL, "IDnQ7bZayM4vuzVVjGRe"),
-    "tiffany": (ELEVEN_MODEL, "6fLd3vCll0LutxnciLI8"),
-    "hope": (ELEVEN_MODEL, "OYTbf65OHHFELVut7v2H"),
-    "jessica": (ELEVEN_MODEL, "cgSgspJ2msm6clMCkdW9"),
-    "fahad": (ELEVEN_MODEL, "rpGHcNQJvO8dFNNFNj1v"),
-    "maryam": (ELEVEN_MODEL, "aMmeBf0lzDYlouyfqNjh"),
-    "hadi": (ELEVEN_MODEL, "IYnFszSKzmym2OstwHS0"),
-    "ghaida": (ELEVEN_MODEL, "Wim44P0dU9HtjyzNnFsv"),
-    "salma": (ELEVEN_MODEL, "a1KZUXKFVFDOb33I1uqr"),
+    "corbin": ("elevenlabs-direct/eleven_v4_turbo", "gkzMTGftNvqnHNRByqnX"),
+    "christian": ("elevenlabs-direct/eleven_v4_turbo", "IDnQ7bZayM4vuzVVjGRe"),
+    "tiffany": ("elevenlabs-direct/eleven_v4_turbo", "6fLd3vCll0LutxnciLI8"),
+    "hope": ("elevenlabs-direct/eleven_v4_turbo", "OYTbf65OHHFELVut7v2H"),
+    "jessica": ("elevenlabs-direct/eleven_v4_turbo", "cgSgspJ2msm6clMCkdW9"),
+    "fahad": ("elevenlabs-direct/eleven_v4_turbo", "rpGHcNQJvO8dFNNFNj1v"),
+    "maryam": ("elevenlabs-direct/eleven_v4_turbo", "aMmeBf0lzDYlouyfqNjh"),
+    "hadi": ("elevenlabs-direct/eleven_v4_turbo", "IYnFszSKzmym2OstwHS0"),
+    "ghaida": ("elevenlabs-direct/eleven_v4_turbo", "Wim44P0dU9HtjyzNnFsv"),
+    "salma": ("elevenlabs-direct/eleven_v4_turbo", "a1KZUXKFVFDOb33I1uqr"),
 }
 
 
