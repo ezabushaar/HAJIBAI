@@ -27,7 +27,7 @@ const OPT_OUT = "Reply STOP to opt out.";
 
 export function textBody(
   business: string,
-  kind: "booking" | "address" | "link",
+  kind: "booking" | "address" | "link" | "reminder",
   detail: { when?: string; service?: string; address?: string; link?: TextLink },
   firstToThisNumber: boolean,
 ): string | null {
@@ -35,6 +35,9 @@ export function textBody(
   if (kind === "booking") {
     if (!detail.when || !detail.service) return null;
     line = `${business}: your ${detail.service} is booked for ${detail.when}. To change it, call us back.`;
+  } else if (kind === "reminder") {
+    if (!detail.when || !detail.service) return null;
+    line = `${business} reminder: your ${detail.service} is ${detail.when}. To change it, call us back.`;
   } else if (kind === "address") {
     if (!detail.address) return null;
     line = `${business} address: ${detail.address}`;

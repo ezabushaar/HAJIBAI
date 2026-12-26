@@ -12,7 +12,7 @@ export type TextResult = { ok: true; sent: string } | { ok: false; reason: strin
 // was made for) is ever texted, never a number someone reads out for someone else.
 export async function sendCallerText(
   orgId: string,
-  input: { to: string; callId: string | null; kind: "booking" | "address" | "link"; link?: string; when?: string; service?: string },
+  input: { to: string; callId: string | null; kind: "booking" | "address" | "link" | "reminder"; link?: string; when?: string; service?: string },
 ): Promise<TextResult> {
   const c = config();
   if (!c.callerSms) return { ok: false, reason: "texts_not_available" };
