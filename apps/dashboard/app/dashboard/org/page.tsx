@@ -25,12 +25,12 @@ export default async function OrgSettings({ searchParams }: { searchParams: Prom
   const { t, locale } = await getT();
   const manager = canManage(org.role);
   const [nums, locs, members, recipients] = await Promise.all([
-    supabase.from("phone_numbers").select("e164, e911_status, e911_location_id").order("e164"),
+    supabase.from("phone_numbers").select("e164, e911_status, e911_location_id, e911_detail").order("e164"),
     supabase.from("emergency_locations").select("id, street, detail, city, state, postal").is("owned_by", null),
     loadMembers(supabase, org.id).catch(() => []),
     supabase.from("notification_recipients").select("id", { count: "exact", head: true }).eq("enabled", true),
   ]);
-  const numbers = (nums.data ?? []) as Array<{ e164: string; e911_status: string; e911_location_id: string | null }>;
+  const numbers = (nums.data ?? []) as Array<{ e164: string; e911_status: string; e911_location_id: string | null; e911_detail: string | null }>;
   const places = (locs.data ?? []) as Loc[];
   const current = places.find((l) => l.id === numbers[0]?.e911_location_id) ?? null;
   const addr = (l: Loc) => [l.street, l.detail, `${l.city}, ${l.state} ${l.postal}`].filter(Boolean).join(", ");
@@ -73,6 +73,13 @@ export default async function OrgSettings({ searchParams }: { searchParams: Prom
             </li>
           ))}
         </ul>
+        {numbers
+          .filter((n) => n.e911_status === "failed" && n.e911_detail)
+          .map((n) => (
+            <p key={`d-${n.e164}`} className="mt-2 text-sm text-red-700" dir="auto">
+              {ltr(formatPhone(n.e164))}: {n.e911_detail}
+            </p>
+          ))}
         {manager ? (
           <details className="mt-4" open={!current}>
             <summary className={`${btnSmall} w-fit cursor-pointer list-none`}>{t("org.change")}</summary>

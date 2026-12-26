@@ -663,6 +663,7 @@ export const en = {
 
   // Settings: Hours
   "more.smartLine": "Prayer times, orders, calling you back, upset callers and more.",
+  "common.edit": "Edit",
   "org.overview": "Overview",
   "org.title": "Settings",
   "org.intro": "Everything about your business account, one card each. Receptionist settings are under Receptionist.",
@@ -2064,6 +2065,7 @@ export const ar: Record<MessageKey, string> = {
   "voicePreview.arabic": "العربية",
 
   "more.smartLine": "أوقات الصلاة، والطلبات، ومعاودة الاتصال، والمتصلون المنزعجون، وغيرها.",
+  "common.edit": "تعديل",
   "org.overview": "نظرة عامة",
   "org.title": "الإعدادات",
   "org.intro": "كل ما يخص حساب نشاطك، كل شيء في بطاقة. إعدادات موظف الاستقبال تحت موظف الاستقبال.",

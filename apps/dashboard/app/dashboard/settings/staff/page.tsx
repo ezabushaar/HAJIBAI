@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { addContact, removeContact, setAskReason, setContactActive, setContactTransfer } from "@/app/actions/staff";
 import { FormError } from "@/components/notice";
 import { Section } from "@/components/page";
@@ -28,9 +27,7 @@ export default async function Staff({ searchParams }: { searchParams: Promise<{ 
   const { t, locale } = await getT();
   const canEdit = canManage(org.role);
   const transferLive = config().transferLive;
-  const [items, waiting, contacts, rules, hours, attempts, cfg] = await Promise.all([
-    supabase.from("knowledge_items").select("id", { count: "exact", head: true }).eq("approved", true),
-    supabase.from("knowledge_items").select("id", { count: "exact", head: true }).eq("approved", false),
+  const [contacts, rules, hours, attempts, cfg] = await Promise.all([
     supabase.from("contacts").select("id, display_name, role_label, phone_e164, approved, active, handles, is_default").order("display_name"),
     supabase.from("routing_rules").select("contact_ids, hours_label").eq("intent", "general"),
     supabase.from("hours_windows").select("label"),
@@ -72,78 +69,87 @@ export default async function Staff({ searchParams }: { searchParams: Promise<{ 
         </div>
 
         {people.length ? (
-          <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>
+          <ul className="space-y-3">
             {people.map((c) => {
               const receives = c.approved && schedule.has(c.id);
               const hoursLabel = schedule.get(c.id) ?? "";
+              const role = c.role_label && c.role_label.trim().toLowerCase() !== c.display_name.trim().toLowerCase() ? c.role_label : null;
               return (
-                <li key={c.id} className="space-y-3 px-4 py-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="min-w-0">
-                      <span className="font-medium" dir="auto">{c.display_name}</span>
-                      {c.role_label ? <span className="text-neutral-600" dir="auto"> ({c.role_label})</span> : null}
-                      {c.phone_e164 ? <span className="ms-2 font-mono text-[13px] text-neutral-600 tabular-nums">{ltr(formatPhone(c.phone_e164))}</span> : null}
-                    </span>
-                    <span className="flex flex-wrap gap-2">
-                      {receives ? (
-                        <span className={pill.success}>{hoursLabel ? t("staff.allowedDuring", { hours: hoursLabel }) : t("staff.allowedAny")}</span>
-                      ) : (
-                        <span className={pill.idle}>{t("staff.notAllowed")}</span>
-                      )}
-                      {c.is_default ? <span className={pill.live}>{t("staff.defaultPill")}</span> : null}
-                      {!c.active ? <span className={pill.warning}>{t("staff.offForNow")}</span> : null}
-                    </span>
-                  </div>
-                  {c.handles && !canEdit ? (
-                    <p className="text-neutral-700">
-                      <span className="text-neutral-500">{t("staff.handles")}:</span> <bdi dir="auto">{c.handles}</bdi>
-                    </p>
-                  ) : null}
-                  {canEdit ? (
-                    <div className="flex flex-wrap items-end gap-3">
-                      <form action={setContactTransfer} className="flex flex-wrap items-end gap-3">
-                        <input type="hidden" name="id" value={c.id} />
-                        <div className="basis-full">
-                          <label htmlFor={`handles-${c.id}`} className={label}>{t("staff.handles")}</label>
-                          <input
-                            id={`handles-${c.id}`}
-                            name="handles"
-                            dir="auto"
-                            maxLength={200}
-                            defaultValue={c.handles ?? ""}
-                            placeholder={t("staff.handlesPlaceholder")}
-                            className={`${input} mt-1 w-full`}
-                          />
-                        </div>
-                        <label className="flex items-center gap-2 pb-2">
-                          <input type="checkbox" name="allowed" defaultChecked={receives} disabled={!c.phone_e164} />
-                          {t("staff.mayReceive")}
-                        </label>
-                        <div>
-                          <label htmlFor={`hours-${c.id}`} className={label}>{t("staff.when")}</label>
-                          <select id={`hours-${c.id}`} name="hours_label" defaultValue={hoursLabel} className={`${input} mt-1`}>
-                            <option value="">{t("staff.anyTime")}</option>
-                            {schedules.map((s) => (
-                              <option key={s} value={s}>{t("staff.during", { hours: s })}</option>
-                            ))}
-                          </select>
-                        </div>
-                        <label className="flex items-center gap-2 pb-2">
-                          <input type="checkbox" name="is_default" defaultChecked={!!c.is_default} />
-                          {t("staff.default")}
-                        </label>
-                        <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
-                      </form>
-                      <form action={setContactActive}>
-                        <input type="hidden" name="id" value={c.id} />
-                        <input type="hidden" name="active" value={c.active ? "0" : "1"} />
-                        <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{c.active ? t("staff.turnOff") : t("staff.turnOn")}</SubmitButton>
-                      </form>
-                      <form action={removeContact}>
-                        <input type="hidden" name="id" value={c.id} />
-                        <SubmitButton className={btnSmall} pendingText={t("common.removing")}>{t("common.remove")}</SubmitButton>
-                      </form>
+                <li key={c.id} className={`${panel} p-4 sm:p-5`}>
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0 space-y-1">
+                      <div className="text-[17px] font-semibold" dir="auto">
+                        {c.display_name}
+                        {role ? <span className="font-normal text-neutral-600" dir="auto"> · {role}</span> : null}
+                      </div>
+                      {c.phone_e164 ? <div className="text-sm text-neutral-600 tabular-nums">{ltr(formatPhone(c.phone_e164))}</div> : null}
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        {!c.active ? (
+                          <span className={pill.warning}>{t("staff.offForNow")}</span>
+                        ) : receives ? (
+                          <span className={pill.success}>{hoursLabel ? t("staff.allowedDuring", { hours: hoursLabel }) : t("staff.allowedAny")}</span>
+                        ) : (
+                          <span className={pill.idle}>{t("staff.notAllowed")}</span>
+                        )}
+                        {c.is_default ? <span className={pill.live}>{t("staff.defaultPill")}</span> : null}
+                      </div>
+                      {c.handles ? (
+                        <p className="pt-1 text-sm text-neutral-700">
+                          <span className="text-neutral-500">{t("staff.handles")}:</span> <bdi dir="auto">{c.handles}</bdi>
+                        </p>
+                      ) : null}
                     </div>
+                  </div>
+                  {canEdit ? (
+                    <details className="group mt-3">
+                      <summary className={`${btnSmall} w-fit cursor-pointer list-none group-open:hidden`}>{t("common.edit")}</summary>
+                      <div className="mt-2 space-y-4 border-t border-neutral-200 pt-4">
+                        <form action={setContactTransfer} className="max-w-xl space-y-4">
+                          <input type="hidden" name="id" value={c.id} />
+                          <div>
+                            <label htmlFor={`handles-${c.id}`} className={label}>{t("staff.handles")}</label>
+                            <input
+                              id={`handles-${c.id}`}
+                              name="handles"
+                              dir="auto"
+                              maxLength={200}
+                              defaultValue={c.handles ?? ""}
+                              placeholder={t("staff.handlesPlaceholder")}
+                              className={`${input} mt-1 w-full`}
+                            />
+                          </div>
+                          <div>
+                            <label htmlFor={`hours-${c.id}`} className={label}>{t("staff.when")}</label>
+                            <select id={`hours-${c.id}`} name="hours_label" defaultValue={hoursLabel} className={`${input} mt-1 w-full sm:w-72`}>
+                              <option value="">{t("staff.anyTime")}</option>
+                              {schedules.map((s) => (
+                                <option key={s} value={s}>{t("staff.during", { hours: s })}</option>
+                              ))}
+                            </select>
+                          </div>
+                          <label className="flex items-center gap-2 text-sm">
+                            <input type="checkbox" name="allowed" defaultChecked={receives} disabled={!c.phone_e164} />
+                            {t("staff.mayReceive")}
+                          </label>
+                          <label className="flex items-center gap-2 text-sm">
+                            <input type="checkbox" name="is_default" defaultChecked={!!c.is_default} />
+                            {t("staff.default")}
+                          </label>
+                          <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
+                        </form>
+                        <div className="flex flex-wrap gap-2 border-t border-neutral-200 pt-4">
+                          <form action={setContactActive}>
+                            <input type="hidden" name="id" value={c.id} />
+                            <input type="hidden" name="active" value={c.active ? "0" : "1"} />
+                            <SubmitButton className={btnQuiet} pendingText={t("common.saving")}>{c.active ? t("staff.turnOff") : t("staff.turnOn")}</SubmitButton>
+                          </form>
+                          <form action={removeContact}>
+                            <input type="hidden" name="id" value={c.id} />
+                            <SubmitButton className={`${btnQuiet} text-red-700`} pendingText={t("common.removing")}>{t("common.remove")}</SubmitButton>
+                          </form>
+                        </div>
+                      </div>
+                    </details>
                   ) : null}
                 </li>
               );
@@ -154,24 +160,25 @@ export default async function Staff({ searchParams }: { searchParams: Promise<{ 
         )}
 
         {canEdit ? (
-          <form action={addContact} className={`${panel} mt-4 flex flex-wrap items-end gap-3 p-4`}>
-            <div>
-              <label htmlFor="contact-name" className={label}>{t("staff.name")}</label>
-              <input id="contact-name" name="name" dir="auto" required maxLength={80} placeholder={t("staff.namePlaceholder")} className={`${input} mt-1`} />
-            </div>
-            <div>
-              <label htmlFor="contact-role" className={label}>{t("staff.role")}</label>
-              <input id="contact-role" name="role" dir="auto" maxLength={80} placeholder={t("staff.rolePlaceholder")} className={`${input} mt-1`} />
-            </div>
-            <div>
-              <label htmlFor="contact-phone" className={label}>{t("callSettings.phone")}</label>
-              <input id="contact-phone" name="phone" type="tel" dir="ltr" required placeholder="(317) 555-0101" className={`${input} mt-1`} />
-            </div>
-            <SubmitButton className={btnQuiet} pendingText={t("common.adding")}>{t("staff.addPerson")}</SubmitButton>
-            <p className="basis-full text-xs text-neutral-600">
-              {t("staff.help")}
-            </p>
-          </form>
+          <details className="mt-4" open={!people.length}>
+            <summary className={`${btnSmall} w-fit cursor-pointer list-none`}>+ {t("staff.addPerson")}</summary>
+            <form action={addContact} className={`${panel} mt-3 max-w-xl space-y-4 p-4 sm:p-5`}>
+              <div>
+                <label htmlFor="contact-name" className={label}>{t("staff.name")}</label>
+                <input id="contact-name" name="name" dir="auto" required maxLength={80} placeholder={t("staff.namePlaceholder")} className={`${input} mt-1 w-full`} />
+              </div>
+              <div>
+                <label htmlFor="contact-role" className={label}>{t("staff.role")}</label>
+                <input id="contact-role" name="role" dir="auto" maxLength={80} placeholder={t("staff.rolePlaceholder")} className={`${input} mt-1 w-full`} />
+              </div>
+              <div>
+                <label htmlFor="contact-phone" className={label}>{t("callSettings.phone")}</label>
+                <input id="contact-phone" name="phone" type="tel" dir="ltr" required placeholder="(317) 555-0101" className={`${input} mt-1 w-full`} />
+              </div>
+              <SubmitButton className={btnSmall} pendingText={t("common.adding")}>{t("staff.addPerson")}</SubmitButton>
+              <p className="text-xs text-neutral-600">{t("staff.help")}</p>
+            </form>
+          </details>
         ) : null}
 
         {recent.length ? (
@@ -190,24 +197,8 @@ export default async function Staff({ searchParams }: { searchParams: Promise<{ 
           </div>
         ) : null}
 
-        <Link href="/dashboard/messages" className={`${btnQuiet} mt-4`}>{t("staff.openMessages")}</Link>
       </Section>
 
-      <Section id="knowledge" title={t("nav.knowledge")} intro={t("staff.knowledgeIntro")}>
-        <div className={`${panel} flex flex-wrap items-center justify-between gap-4 p-4`}>
-          <dl className="flex gap-8">
-            <div>
-              <dt className="text-xs text-slate">{t("knowledge.approved")}</dt>
-              <dd className="font-mono text-2xl font-medium tabular-nums">{items.count ?? 0}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-slate">{t("knowledge.waiting")}</dt>
-              <dd className="font-mono text-2xl font-medium tabular-nums">{waiting.count ?? 0}</dd>
-            </div>
-          </dl>
-          <Link href="/dashboard/knowledge" className={btnQuiet}>{t("staff.openKnowledge")}</Link>
-        </div>
-      </Section>
     </div>
   );
 }

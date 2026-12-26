@@ -5,7 +5,9 @@ import { AccessToken } from "livekit-server-sdk";
 import type { PhoneContext, PhoneDeps } from "@/lib/core/phone-flow";
 import { companyNumber, E911_NOTICE_VERSION, e911Status, nextCarrierStep, type Line, type Location, type NumberRow } from "@/lib/core/phone-system";
 import { createEmergencyAddress, emergencyState, setEmergencyAddress, type FetchLike } from "@/lib/core/twilio";
+import { createTelnyxEmergencyAddress, enableTelnyxEmergency, findOwnedNumber, telnyxE911Status, telnyxEmergencyState } from "@/lib/core/telnyx";
 import { adminDb } from "./admin-db";
+import { telnyxCreds, telnyxFetch } from "./telnyx";
 import { config } from "./env";
 import { sendMail } from "./mailer";
 import { outboundDeps } from "./outbound";
@@ -140,12 +142,7 @@ export async function syncNumberE911(orgId: string, e164: string): Promise<strin
     .eq("e164", e164)
     .maybeSingle();
   if (!num) return "no_number";
-  if (num.carrier === "telnyx") {
-    // 911 for numbers bought from Telnyx is set up at Telnyx, which this site does not do yet. The
-    // number answers calls; outside calls from it stay off until 911 is there.
-    await db.from("phone_numbers").update({ e911_status: "failed", e911_detail: "911 for Telnyx numbers is not set up yet", e911_checked_at: new Date().toISOString() }).eq("organization_id", orgId).eq("e164", e164);
-    return "unsupported";
-  }
+  if (num.carrier === "telnyx") return syncTelnyxE911(orgId, e164, num.e911_location_id as string | null);
   const { data: loc } = num.e911_location_id
     ? await db.from("emergency_locations").select(LOC_COLS).eq("id", num.e911_location_id).eq("organization_id", orgId).maybeSingle()
     : { data: null };
@@ -188,6 +185,55 @@ export async function syncNumberE911(orgId: string, e164: string): Promise<strin
     if (loc && !loc.carrier_address_sid) {
       await db.from("emergency_locations").update({ carrier_status: "failed", carrier_detail: message }).eq("id", loc.id);
     }
+    await save({ e911_status: "failed", e911_detail: message });
+    return "failed";
+  }
+}
+
+// The same for a number bought from Telnyx: the address is checked and saved at Telnyx once, then
+// put on the number, which starts Telnyx's monthly 911 charge for it.
+async function syncTelnyxE911(orgId: string, e164: string, locationId: string | null): Promise<string> {
+  const db = adminDb();
+  const creds = telnyxCreds();
+  const save = (patch: Record<string, unknown>) =>
+    db.from("phone_numbers").update({ ...patch, e911_checked_at: new Date().toISOString() }).eq("organization_id", orgId).eq("e164", e164);
+  if (!creds) {
+    await save({ e911_status: "failed", e911_detail: "Telnyx is not connected" });
+    return "failed";
+  }
+  if (!locationId) {
+    await save({ e911_status: "none", e911_detail: null });
+    return "nothing";
+  }
+  const { data: loc } = await db.from("emergency_locations").select(`${LOC_COLS}, telnyx_address_id`).eq("id", locationId).eq("organization_id", orgId).maybeSingle();
+  if (!loc) return "no_location";
+  try {
+    const owned = await findOwnedNumber(creds, telnyxFetch, e164);
+    if (!owned) {
+      await save({ e911_status: "failed", e911_detail: "number not found at Telnyx" });
+      return "not_found";
+    }
+    let addressId = (loc.telnyx_address_id as string | null) ?? null;
+    if (!addressId) {
+      const { data: org } = await db.from("organizations").select("name").eq("id", orgId).maybeSingle();
+      addressId = await createTelnyxEmergencyAddress(creds, telnyxFetch, {
+        business: (org?.name as string) || "Business",
+        street: loc.street as string,
+        detail: loc.detail as string | null,
+        city: loc.city as string,
+        region: loc.state as string,
+        postal: loc.postal as string,
+        phone: e164,
+      });
+      await db.from("emergency_locations").update({ telnyx_address_id: addressId, carrier_detail: null }).eq("id", loc.id);
+    }
+    let state = await telnyxEmergencyState(creds, telnyxFetch, owned.sid);
+    if (!state.enabled || state.addressId !== addressId) state = await enableTelnyxEmergency(creds, telnyxFetch, owned.sid, addressId);
+    await save({ e911_status: telnyxE911Status(state, addressId), e911_detail: state.status === "provisioning-failed" ? "Telnyx could not turn on 911 for this number" : null });
+    return "telnyx";
+  } catch (e) {
+    const message = e instanceof Error ? e.message.slice(0, 200) : "carrier error";
+    await db.from("emergency_locations").update({ carrier_detail: message }).eq("id", loc.id);
     await save({ e911_status: "failed", e911_detail: message });
     return "failed";
   }

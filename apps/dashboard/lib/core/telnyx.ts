@@ -248,3 +248,62 @@ export function outboundCredentials(random: (n: number) => Uint8Array): { userNa
   const pick = (n: number) => Array.from(random(n), (b) => abc[b % abc.length]).join("");
   return { userName: `hajib${pick(10).toLowerCase()}`, password: pick(32) };
 }
+
+// ---- 911 at Telnyx --------------------------------------------------------------------------
+
+export type TelnyxEmergency = { enabled: boolean; addressId: string | null; status: string };
+
+// Where the number stands for 911: disabled, provisioning, active, deprovisioning or provisioning-failed.
+export async function telnyxEmergencyState(creds: TelnyxCreds, fetchImpl: FetchLike, numberId: string): Promise<TelnyxEmergency> {
+  const json = await call(creds, fetchImpl, "GET", `/phone_numbers/${encodeURIComponent(numberId)}/voice`);
+  const e = obj(obj(json.data).emergency);
+  return { enabled: e.emergency_enabled === true, addressId: str(e.emergency_address_id) || null, status: str(e.emergency_status) || "disabled" };
+}
+
+export type TelnyxAddressInput = { business: string; street: string; detail?: string | null; city: string; region: string; postal: string; phone?: string };
+
+// Saves the address at Telnyx, checked for 911 first. A bad address is refused with the field and
+// Telnyx's suggested fix in the message, and nothing is saved. Free; the monthly 911 charge starts
+// only when the address is put on a number.
+export async function createTelnyxEmergencyAddress(creds: TelnyxCreds, fetchImpl: FetchLike, a: TelnyxAddressInput): Promise<string> {
+  const body: Json = {
+    first_name: "Front",
+    last_name: "Desk",
+    business_name: a.business.slice(0, 100) || "Business",
+    street_address: a.street,
+    locality: a.city,
+    administrative_area: a.region,
+    postal_code: a.postal,
+    country_code: "US",
+    validate_address: true,
+  };
+  if (a.detail) body.extended_address = a.detail;
+  if (a.phone) body.phone_number = a.phone;
+  try {
+    const json = await call(creds, fetchImpl, "POST", "/addresses", body);
+    const id = str(obj(json.data).id);
+    if (!id) throw new CarrierError("Telnyx saved no address", 502, null);
+    return id;
+  } catch (e) {
+    if (e instanceof CarrierError && e.status === 422) throw new CarrierError(`Telnyx could not find this address for 911: ${e.message}`, 422, e.code);
+    throw e;
+  }
+}
+
+// Puts the 911 address on the number. This starts Telnyx's monthly emergency charge for the number.
+export async function enableTelnyxEmergency(creds: TelnyxCreds, fetchImpl: FetchLike, numberId: string, addressId: string): Promise<TelnyxEmergency> {
+  const json = await call(creds, fetchImpl, "POST", `/phone_numbers/${encodeURIComponent(numberId)}/actions/enable_emergency`, {
+    emergency_enabled: true,
+    emergency_address_id: addressId,
+  });
+  const e = obj(obj(json.data).emergency);
+  return { enabled: e.emergency_enabled === true, addressId: str(e.emergency_address_id) || addressId, status: str(e.emergency_status) || "provisioning" };
+}
+
+// Telnyx's 911 status in the words the site uses for every carrier.
+export function telnyxE911Status(s: TelnyxEmergency, wantedAddress: string | null): "registered" | "pending" | "failed" | "none" {
+  if (s.status === "provisioning-failed") return "failed";
+  if (!s.enabled || (wantedAddress && s.addressId !== wantedAddress)) return "none";
+  if (s.status === "active") return "registered";
+  return "pending";
+}
