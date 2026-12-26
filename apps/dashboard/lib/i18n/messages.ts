@@ -664,6 +664,7 @@ export const en = {
   // Settings: Hours
   "more.smartLine": "Prayer times, orders, calling you back, upset callers and more.",
   "common.edit": "Edit",
+  "callMe.error.telnyx_outbound_off": "Your number is on Telnyx, and calling out from Telnyx is not turned on yet. The platform owner turns it on under Admin, Platform status.",
   "smart.hold.title": "On hold",
   "smart.hold.intro": "What callers hear while the receptionist briefs a staff member before putting the call through.",
   "smart.hold.music": "Soft music",
@@ -2072,6 +2073,7 @@ export const ar: Record<MessageKey, string> = {
 
   "more.smartLine": "أوقات الصلاة، والطلبات، ومعاودة الاتصال، والمتصلون المنزعجون، وغيرها.",
   "common.edit": "تعديل",
+  "callMe.error.telnyx_outbound_off": "رقمك لدى مزوّد الخط الجديد، والاتصال الصادر منه غير مفعّل بعد. يفعّله مالك المنصة من الإدارة، حالة المنصة.",
   "smart.hold.title": "أثناء الانتظار",
   "smart.hold.intro": "ما يسمعه المتصل بينما يطلع موظف الاستقبال الموظف على المكالمة قبل تحويلها.",
   "smart.hold.music": "موسيقى هادئة",

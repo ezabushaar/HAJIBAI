@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { translator, type Locale, type MessageKey } from "@/lib/i18n/messages";
 
-const ERRORS = ["bad_number", "no_greeting", "no_number", "limit", "role", "not_configured", "call_failed"];
+const ERRORS = ["bad_number", "no_greeting", "no_number", "limit", "role", "not_configured", "call_failed", "telnyx_outbound_off"];
 
 // The receptionist rings your phone, so you hear exactly what a caller would.
 export function CallMe({ locale = "en" }: { locale?: Locale }) {

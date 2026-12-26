@@ -3,6 +3,7 @@ import { AgentDispatchClient, RoomServiceClient, SipClient } from "livekit-serve
 import { PHONE_TESTS_PER_DAY, testCallNumber } from "@/lib/core/call-email";
 import { adminDb } from "@/lib/server/admin-db";
 import { config } from "@/lib/server/env";
+import { outboundRoute } from "@/lib/server/outbound";
 import { canManage, currentOrg } from "@/lib/supabase/server";
 
 export const maxDuration = 60;
@@ -25,12 +26,11 @@ export async function POST(req: Request) {
   const to = testCallNumber(String(body?.phone ?? ""));
   if (!to) return Response.json({ error: "bad_number" }, { status: 400 });
 
-  const [{ data: cfg }, { data: line }] = await Promise.all([
-    ctx.supabase.from("receptionist_configs").select("greeting").maybeSingle(),
-    ctx.supabase.from("phone_numbers").select("e164").limit(1).maybeSingle(),
-  ]);
+  const { data: cfg } = await ctx.supabase.from("receptionist_configs").select("greeting").maybeSingle();
   if (!cfg?.greeting) return Response.json({ error: "no_greeting" }, { status: 409 });
-  if (!line?.e164) return Response.json({ error: "no_number" }, { status: 409 });
+  // The org's main number on the trunk that can send it (Telnyx numbers need Telnyx outbound).
+  const route = await outboundRoute(ctx.org.id, trunk);
+  if (!route) return Response.json({ error: "telnyx_outbound_off" }, { status: 409 });
 
   const db = adminDb();
   const since = new Date(Date.now() - 24 * 3_600_000).toISOString();
@@ -51,8 +51,8 @@ export async function POST(req: Request) {
       metadata: JSON.stringify({ mode: "phone_test", org_id: ctx.org.id }),
     });
     // Starts ringing and returns; the receptionist greets the owner once they pick up.
-    await new SipClient(lk.httpUrl, lk.key, lk.secret).createSipParticipant(trunk, to, room, {
-      fromNumber: line.e164 as string,
+    await new SipClient(lk.httpUrl, lk.key, lk.secret).createSipParticipant(route.trunk, to, room, {
+      fromNumber: route.from,
       participantIdentity: "test-callee",
       participantName: "Test call",
       ringingTimeout: 30,

@@ -11,6 +11,29 @@ import { config } from "./env";
 // organization; the room lookup for hang-up is checked against the organization in the flow.
 // Returns null when the site has no server database key. Without LiveKit settings outbound is off:
 // attempts are still recorded as not dialed.
+// The LiveKit trunk that may send this number as caller ID: Twilio's for Twilio numbers, the Telnyx
+// outbound trunk for Telnyx numbers. Null when the number is from Telnyx and Telnyx outbound is
+// not turned on yet (Admin, Platform status).
+export async function trunkForNumber(e164: string, twilioTrunk: string | null): Promise<string | null> {
+  const db = adminDb();
+  const { data } = await db.from("phone_numbers").select("carrier").eq("e164", e164).maybeSingle();
+  if ((data?.carrier as string | undefined) !== "telnyx") return twilioTrunk;
+  const { data: t } = await db.from("telnyx_setup").select("livekit_outbound_trunk_id").eq("id", true).maybeSingle();
+  return (t?.livekit_outbound_trunk_id as string | null) ?? null;
+}
+
+// The number and trunk a call from this organization goes out on: the newest number (the main one)
+// when its carrier can send it, otherwise another number of theirs that can.
+export async function outboundRoute(orgId: string, twilioTrunk: string | null): Promise<{ from: string; trunk: string } | null> {
+  const { data } = await adminDb().from("phone_numbers").select("e164, created_at").eq("organization_id", orgId).order("created_at", { ascending: false });
+  const nums = (data ?? []).map((n) => String(n.e164));
+  for (const from of nums) {
+    const trunk = await trunkForNumber(from, twilioTrunk);
+    if (trunk) return { from, trunk };
+  }
+  return null;
+}
+
 export function outboundDeps(): OutboundDeps | null {
   const c = config();
   if (!c.serviceKey || !c.supabaseUrl) return null;
@@ -89,6 +112,11 @@ export function outboundDeps(): OutboundDeps | null {
     },
     async dial(trunkId, to, room, opts) {
       const lk = livekit();
+      // A Telnyx number calls out on the Telnyx trunk: Twilio will not send a caller ID it does
+      // not own.
+      const route = await trunkForNumber(opts.fromNumber, trunkId);
+      if (!route) throw new Error("telnyx_outbound_off");
+      trunkId = route;
       // fromNumber is sent as sip_number: the caller ID for this one call, on a trunk that allows
       // any number ("*"). It is always the organization's own number (see outbound-flow.ts).
       await new SipClient(lk.httpUrl, lk.key, lk.secret).createSipParticipant(trunkId, to, room, {
