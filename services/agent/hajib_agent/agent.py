@@ -415,6 +415,7 @@ class Receptionist(Agent):
         self.caller_language: str | None = None  # the language the caller last spoke
         self._end_call = end_call  # async (reason) -> None, set for live calls
         self._hand_over = hand_over  # () -> None, set for live calls: the receptionist leaves the call
+        self.on_hold = False  # true while the caller is on hold in a warm transfer
 
     def _flag(self, reason: str) -> None:
         reason = " ".join((reason or "").split())[:140]
@@ -498,6 +499,13 @@ class Receptionist(Agent):
             # The caller was already told who they are being connected to (see the tool's
             # instructions) and hears hold music while the staff member is briefed.
             async def connect(phone: str) -> DialResult:
+                self.on_hold = True
+                try:
+                    return await _warm(phone)
+                finally:
+                    self.on_hold = False
+
+            async def _warm(phone: str) -> DialResult:
                 return await warm_transfer(
                     phone_e164=phone,
                     business=business,
@@ -894,13 +902,17 @@ async def entrypoint(ctx: JobContext) -> None:
             handle = session.say(phrase("silence", _language()))
             await handle.wait_for_playout()
             await asyncio.sleep(max(5.0, config.silence_seconds / 2))
-            if session.user_state == "away" and not ended["done"]:
+            if session.user_state == "away" and not ended["done"] and not getattr(agent_ref.get("agent"), "on_hold", False):
                 await end_call("silence")
         except Exception:
             logger.exception("silence handling failed")
 
     @session.on("user_state_changed")
     def _away(ev) -> None:
+        # On hold during a warm transfer the caller's audio is switched off on purpose: that is not
+        # silence, and asking "are you there?" would cancel the transfer.
+        if getattr(agent_ref.get("agent"), "on_hold", False):
+            return
         if getattr(ev, "new_state", None) == "away" and not ended["done"]:
             asyncio.create_task(_on_away())
 
