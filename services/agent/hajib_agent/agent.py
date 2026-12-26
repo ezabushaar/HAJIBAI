@@ -24,7 +24,8 @@ from .demos import demo_call, demo_org_id, demo_repository as industry_demo_repo
 from .audio_in import room_options
 from .calls import SUMMARY_INSTRUCTIONS, Transcript, choose_greeting, goodbye_for
 from .team import directory, line_for_direct_number, ring_line
-from .dialer import NoCarrierDialer, dialer_from_env
+from .dialer import DialResult, LiveKitDialer, NoCarrierDialer, dialer_from_env
+from .warm import warm_enabled, warm_transfer
 from .outbound import (
     OutboundJob,
     Ready,
@@ -489,8 +490,27 @@ class Receptionist(Agent):
         def hold_line(step: int) -> str:
             return phrase("transfer_hold" if step == 0 else "transfer_still_ringing", language)
 
+        dialer = getattr(self._box, "_dialer", None)
+        connect = None
+        if isinstance(dialer, LiveKitDialer) and warm_enabled():
+            business = getattr(self._config, "organization_name", "") if self._config else ""
+
+            # The caller was already told who they are being connected to (see the tool's
+            # instructions) and hears hold music while the staff member is briefed.
+            async def connect(phone: str) -> DialResult:
+                return await warm_transfer(
+                    phone_e164=phone,
+                    business=business,
+                    trunk_id=dialer._trunk,
+                    caller_id=dialer.caller_id,
+                    ring_seconds=dialer.ring_seconds,
+                    chat_ctx=self.chat_ctx,
+                )
+
         result = await self._box.transfer_to_contact(
-            contact_id, while_dialing=lambda: context.with_filler(hold_line, interval=10.0, max_steps=2)
+            contact_id,
+            while_dialing=lambda: context.with_filler(hold_line, interval=10.0, max_steps=2),
+            connect=connect,
         )
         if not (result.ok and result.data.get("outcome") == "connected"):
             self._flag("Transfer did not connect")

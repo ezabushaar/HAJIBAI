@@ -6,7 +6,7 @@ import re
 import threading
 import time
 from datetime import date, datetime, timezone
-from typing import AsyncContextManager, Callable
+from typing import AsyncContextManager, Awaitable, Callable
 
 from .dialer import OUTCOMES, DialResult, Dialer, NoCarrierDialer
 from .hours import WEEKDAYS, describe_hours, evaluate_hours
@@ -295,7 +295,10 @@ class ToolBox:
             logger.exception("could not record the transfer attempt")
 
     async def transfer_to_contact(
-        self, contact_id: str, while_dialing: Callable[[], AsyncContextManager] | None = None
+        self,
+        contact_id: str,
+        while_dialing: Callable[[], AsyncContextManager] | None = None,
+        connect: Callable[[str], Awaitable[DialResult]] | None = None,
     ) -> ToolResult:
         """Only a contact returned by resolve_transfer on this call can be dialed.
 
@@ -323,7 +326,11 @@ class ToolBox:
             return ToolResult(ok=False, data={"reason": "too_many_attempts", "next": "take_message"})
         self._dial_attempts += 1
         try:
-            if while_dialing is None:
+            if connect is not None:
+                # Warm transfer (warm.py): the caller hears hold music, the staff member is briefed
+                # first and only then put through.
+                result = await connect(contact.phone_e164)
+            elif while_dialing is None:
                 result = await self._dialer.dial(self._org, contact.phone_e164)
             else:
                 async with while_dialing():
