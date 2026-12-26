@@ -192,7 +192,7 @@ def test_every_voice_on_offer_is_on_a_model_listed_for_english_and_arabic():
     assert {VOICES[name][0] for name in ARABIC_RECORDED} == {"gradium/default"}
     assert not speaks(None, "ar")
     assert not speaks("cartesia/sonic-3", "")
-    assert all(set(codes) <= {"en", "ar", "es", "fr", "tr", "ur"} for codes in SPEAKS.values())
+    assert all(set(codes) <= {"en", "ar", "es", "fr", "tr", "ur", "fa", "so"} for codes in SPEAKS.values())
 
 
 def test_each_model_is_told_the_code_it_lists():

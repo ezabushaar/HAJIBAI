@@ -138,10 +138,7 @@ def _languages_block(config: ReceptionistConfig) -> str:
         "prices, times, dates and numbers in words of that language, never as digits or symbols."
     )
     if "ur" in more:
-        text += (
-            " With an Urdu or Hindi speaker, reply in simple spoken Urdu written only in Hindi (Devanagari) letters, "
-            "never in Urdu or Latin letters, so the voice can say it."
-        )
+        text += " A Hindi speaker is answered in simple Urdu, in Urdu letters."
     return text
 
 

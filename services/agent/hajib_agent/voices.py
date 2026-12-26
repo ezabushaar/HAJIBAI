@@ -12,8 +12,9 @@ DEFAULT_VOICE = "jacqueline"
 
 # The ElevenLabs model used through the platform's own ElevenLabs key: fast, multilingual, for calls.
 ELEVEN_PREFIX = "elevenlabs-direct/"
-# Turbo v2.5 over Flash: clearer on library voices, still quick enough for live calls.
-ELEVEN_MODEL = ELEVEN_PREFIX + "eleven_turbo_v2_5"
+# Eleven v4 Turbo: built for live calls (~100 ms), 90+ languages, same price as Turbo v2.5
+# ($0.04 per 1,000 characters, read 2026-12-25). Turbo v2.5 had no Urdu, Persian or Somali.
+ELEVEN_MODEL = ELEVEN_PREFIX + "eleven_v4_turbo"
 
 
 def is_eleven(model: str | None) -> bool:
@@ -32,16 +33,16 @@ VOICES: dict[str, tuple[str, str]] = {
     # ElevenLabs voices, billed to the platform's own ElevenLabs account (ELEVEN_API_KEY), not to
     # LiveKit Inference. Ids from the ElevenLabs voice library, read 2026-12-15 (5 English, 5 Arabic; each speaks both). Without the key a
     # call with one of these voices plays the default voice instead.
-    "corbin": ("elevenlabs-direct/eleven_turbo_v2_5", "gkzMTGftNvqnHNRByqnX"),
-    "christian": ("elevenlabs-direct/eleven_turbo_v2_5", "IDnQ7bZayM4vuzVVjGRe"),
-    "tiffany": ("elevenlabs-direct/eleven_turbo_v2_5", "6fLd3vCll0LutxnciLI8"),
-    "hope": ("elevenlabs-direct/eleven_turbo_v2_5", "OYTbf65OHHFELVut7v2H"),
-    "jessica": ("elevenlabs-direct/eleven_turbo_v2_5", "cgSgspJ2msm6clMCkdW9"),
-    "fahad": ("elevenlabs-direct/eleven_turbo_v2_5", "rpGHcNQJvO8dFNNFNj1v"),
-    "maryam": ("elevenlabs-direct/eleven_turbo_v2_5", "aMmeBf0lzDYlouyfqNjh"),
-    "hadi": ("elevenlabs-direct/eleven_turbo_v2_5", "IYnFszSKzmym2OstwHS0"),
-    "ghaida": ("elevenlabs-direct/eleven_turbo_v2_5", "Wim44P0dU9HtjyzNnFsv"),
-    "salma": ("elevenlabs-direct/eleven_turbo_v2_5", "a1KZUXKFVFDOb33I1uqr"),
+    "corbin": (ELEVEN_MODEL, "gkzMTGftNvqnHNRByqnX"),
+    "christian": (ELEVEN_MODEL, "IDnQ7bZayM4vuzVVjGRe"),
+    "tiffany": (ELEVEN_MODEL, "6fLd3vCll0LutxnciLI8"),
+    "hope": (ELEVEN_MODEL, "OYTbf65OHHFELVut7v2H"),
+    "jessica": (ELEVEN_MODEL, "cgSgspJ2msm6clMCkdW9"),
+    "fahad": (ELEVEN_MODEL, "rpGHcNQJvO8dFNNFNj1v"),
+    "maryam": (ELEVEN_MODEL, "aMmeBf0lzDYlouyfqNjh"),
+    "hadi": (ELEVEN_MODEL, "IYnFszSKzmym2OstwHS0"),
+    "ghaida": (ELEVEN_MODEL, "Wim44P0dU9HtjyzNnFsv"),
+    "salma": (ELEVEN_MODEL, "a1KZUXKFVFDOb33I1uqr"),
 }
 
 
@@ -68,9 +69,8 @@ SPEAKS: dict[str, dict[str, str]] = {
     "fishaudio/s2.1-pro": {"en": "en", "ar": "ar"},
     "xai/tts-1": {"en": "en", "ar": "ar-SA"},
     "gradium/default": {"en": "en"},
-    # Turbo v2.5 lists Spanish, French, Turkish and Hindi (elevenlabs.io, read 2026-12-25), not Urdu:
-    # Urdu is written in Hindi letters and spoken as Hindi (see lang.py).
-    ELEVEN_MODEL: {"en": "en", "ar": "ar", "es": "es", "fr": "fr", "tr": "tr", "ur": "hi"},
+    # Eleven v4 Turbo lists 90+ languages (elevenlabs.io/docs/overview/models, read 2026-12-25).
+    ELEVEN_MODEL: {"en": "en", "ar": "ar", "es": "es", "fr": "fr", "tr": "tr", "ur": "ur", "fa": "fa", "so": "so"},
 }
 
 

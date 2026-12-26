@@ -238,8 +238,7 @@ PHRASES.update({
 })
 
 
-# The same lines in Spanish, French, Turkish and Urdu. Urdu is written in Hindi (Devanagari)
-# letters because the voice speaks it through Hindi (see lang.py).
+# The same lines in Spanish, French and Turkish (Urdu here is replaced just below).
 _MORE: dict[str, dict[str, str]] = {
     "repeat": {
         "es": "Perdón, no le escuché bien. ¿Me lo puede repetir?",
@@ -338,8 +337,92 @@ _MORE: dict[str, dict[str, str]] = {
         "ur": "{name} अभी दस्तयाब नहीं हैं। मैं उनके लिए पैग़ाम ले सकता हूँ, या किसी और चीज़ में मदद कर सकता हूँ।",
     },
 }
-for _name, _lines in _MORE.items():
-    PHRASES[_name].update(_lines)
+# Urdu in Urdu letters (Eleven v4 Turbo speaks Urdu), and Persian and Somali.
+_MORE_2: dict[str, dict[str, str]] = {
+    "repeat": {
+        "ur": "معاف کیجیے، میں ٹھیک سے سن نہیں پایا۔ کیا آپ دوبارہ بتا سکتے ہیں؟",
+        "fa": "ببخشید، درست نشنیدم. می‌شود دوباره بگویید؟",
+        "so": "Waan ka xumahay, si fiican uma maqlin. Ma ku celin kartaa?",
+    },
+    "silence": {
+        "ur": "کیا آپ ابھی بھی لائن پر ہیں؟",
+        "fa": "هنوز پشت خط هستید؟",
+        "so": "Weli ma joogtaa?",
+    },
+    "wrap_up": {
+        "ur": "اس کال کا وقت تقریباً ختم ہونے والا ہے۔",
+        "fa": "به پایان زمان این تماس نزدیک شده‌ایم.",
+        "so": "Waxaan ku dhow nahay xadka waqtiga wicitaankan.",
+    },
+    "transcribed": {
+        "ur": "اس کال کو لکھا جا رہا ہے۔",
+        "fa": "این تماس به متن تبدیل می‌شود.",
+        "so": "Wicitaankan waa la qorayaa.",
+    },
+    "limited": {
+        "ur": "ہماری لائن ابھی محدود ہے، لیکن میں ٹیم کے لیے آپ کا پیغام لے سکتا ہوں۔",
+        "fa": "خط ما در حال حاضر محدود است، اما می‌توانم برای تیم پیغام بگیرم.",
+        "so": "Khadkayagu hadda waa xaddidan yahay, laakiin fariin ayaan kaaga qaadi karaa kooxda.",
+    },
+    "ai_intro": {
+        "ur": "میں اے آئی اسسٹنٹ ہوں۔",
+        "fa": "من دستیار هوش مصنوعی هستم.",
+        "so": "Waxaan ahay kaaliyaha AI-ga.",
+    },
+    "monitored": {
+        "ur": "یہ کال سنی جا سکتی ہے۔",
+        "fa": "ممکن است این تماس شنیده شود.",
+        "so": "Wicitaankan waa la dhageysan karaa.",
+    },
+    "handover": {
+        "ur": "ایک لمحہ، میں آپ کو ابھی ہماری ٹیم کے کسی ساتھی سے ملاتا ہوں۔",
+        "fa": "یک لحظه، الان شما را به یکی از اعضای تیم وصل می‌کنم.",
+        "so": "Daqiiqad, hadda waxaan kugu xirayaa qof ka mid ah kooxdayada.",
+    },
+    "goodbye": {
+        "ur": "کال کرنے کا شکریہ۔ خدا حافظ۔",
+        "fa": "ممنون از تماستان. خدانگهدار.",
+        "so": "Mahadsanid wicitaanka. Nabad gelyo.",
+    },
+    "transfer_hold": {
+        "ur": "براہ مہربانی انتظار کیجیے، میں آپ کو ملانے کی کوشش کر رہا ہوں۔",
+        "fa": "لطفاً منتظر بمانید، در حال وصل کردن شما هستم.",
+        "so": "Fadlan sug, waxaan isku dayayaa inaan ku xiro.",
+    },
+    "transfer_still_ringing": {
+        "ur": "گھنٹی ابھی بج رہی ہے۔ انتظار کا شکریہ۔",
+        "fa": "هنوز زنگ می‌خورد. ممنون از صبرتان.",
+        "so": "Weli wuu dhacayaa. Mahadsanid sugitaanka.",
+    },
+    "transfer_connected": {
+        "ur": "اب آپ جڑ گئے ہیں۔ خدا حافظ۔",
+        "fa": "اکنون وصل شدید. خدانگهدار.",
+        "so": "Hadda waad ku xiran tahay. Nabad gelyo.",
+    },
+    "team_connecting": {
+        "ur": "{business} کو کال کرنے کا شکریہ۔ میں اے آئی اسسٹنٹ ہوں۔ میں آپ کو ابھی {name} سے ملاتا ہوں، ایک لمحہ۔",
+        "fa": "ممنون که با {business} تماس گرفتید. من دستیار هوش مصنوعی هستم. الان شما را به {name} وصل می‌کنم، یک لحظه.",
+        "so": "Mahadsanid inaad wacday {business}. Waxaan ahay kaaliyaha AI-ga. Hadda waxaan kugu xirayaa {name}, daqiiqad.",
+    },
+    "team_ringing": {
+        "ur": "میں آپ کو {name} سے ملا رہا ہوں، ایک لمحہ۔",
+        "fa": "در حال وصل کردن شما به {name}، یک لحظه.",
+        "so": "Waxaan kugu xirayaa {name}, daqiiqad.",
+    },
+    "team_still_ringing": {
+        "ur": "گھنٹی ابھی بج رہی ہے، انتظار کا شکریہ۔",
+        "fa": "هنوز زنگ می‌خورد، ممنون از صبرتان.",
+        "so": "Weli wuu dhacayaa, mahadsanid sugitaanka.",
+    },
+    "team_no_answer": {
+        "ur": "{name} ابھی دستیاب نہیں ہیں۔ میں ان کے لیے پیغام لے سکتا ہوں، یا کسی اور چیز میں مدد کر سکتا ہوں۔",
+        "fa": "{name} الان در دسترس نیست. می‌توانم برایش پیغام بگیرم یا در کار دیگری کمکتان کنم.",
+        "so": "{name} hadda ma heli karo. Fariin ayaan u qaadi karaa, ama wax kale ayaan kaa caawin karaa.",
+    },
+}
+for _more in (_MORE, _MORE_2):
+    for _name, _lines in _more.items():
+        PHRASES[_name].update(_lines)
 
 
 def phrase(name: str, language: str | None) -> str:

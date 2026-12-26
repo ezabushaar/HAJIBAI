@@ -11,10 +11,13 @@ from collections.abc import AsyncIterable, AsyncIterator, Callable
 
 logger = logging.getLogger("hajib.lang")
 
-SPOKEN = ("en", "ar", "es", "fr", "tr", "ur")
+SPOKEN = ("en", "ar", "es", "fr", "tr", "ur", "fa", "so")
 
 # What each language is called in the instructions the model reads.
-NAMES = {"en": "English", "ar": "Arabic", "es": "Spanish", "fr": "French", "tr": "Turkish", "ur": "Urdu"}
+NAMES = {
+    "en": "English", "ar": "Arabic", "es": "Spanish", "fr": "French", "tr": "Turkish", "ur": "Urdu",
+    "fa": "Persian", "so": "Somali",
+}
 
 # Enough letters to decide on: the first two or three words of a reply.
 DECIDE_AFTER_LETTERS = 12
@@ -32,20 +35,23 @@ _DEVANAGARI = (0x0900, 0x097F)
 # Letters Urdu writes and Arabic does not: tteh, ddal, rreh, noon ghunna, bari yeh, do-chashmi heh, gol heh.
 _URDU_ONLY = set("ٹڈڑںےۓھہ")
 
-# Urdu is spoken here through the voice's Hindi: spoken Urdu and Hindi are nearly the same, and
-# the voices list Hindi, not Urdu. So the receptionist writes its Urdu in Hindi (Devanagari)
-# letters, and Devanagari text counts as Urdu.
+# Persian writes its own yeh and kaf (ی ک) and four letters Arabic has no use for (پ چ ژ گ).
+# Gulf Arabic sometimes borrows چ or گ, so it takes two of these to call a sentence Persian.
+_PERSIAN_MARKS = set("یکپچژگ")
+# A Hindi speaker comes out of speech recognition in Devanagari letters. Spoken Hindi and Urdu
+# are nearly the same, so Devanagari text is answered as Urdu.
 
 # Spanish, French and Turkish share the Latin alphabet with English, so they are told apart by
 # their everyday words. One point per word, one more for a letter only that language uses.
 _WORDS = {
-    "en": set("the you your is are and to for of can i what how hello thank thanks please yes my we this that it have do call help today would like".split()),
-    "es": set("hola gracias por favor qué que cómo como usted puedo ayudar ayudarle sí para con los las una está estoy buenos buenas días tardes noches quiero necesito tengo llamar nombre número mezquita hablar español el la es en de".split()),
-    "fr": set("bonjour bonsoir merci comment je vous est le les des et pour une oui avec pas nous suis puis aider voudrais appeler nom numéro mosquée parler français au du c'est s'il plaît".split()),
-    "tr": set("merhaba selam teşekkür teşekkürler lütfen nasıl bir ve bu için mi mı ne evet hayır var yok size sana yardımcı olabilirim olabilir istiyorum cami adım numara konuşmak türkçe ben siz iyi günler akşamlar".split()),
+    "en": set("the you your is are and to for of can i what how hello thank thanks please yes my we this that it have do call help today would like still there again sorry".split()),
+    "es": set("hola gracias por favor qué que cómo como usted puedo ayudar ayudarle sí para con los las una está estoy buenos buenas días tardes noches quiero necesito tengo llamar sigue ahí llamada esta perdón escuché repetir momento comunico espere esperar sonando nombre número mezquita hablar español el la es en de".split()),
+    "fr": set("bonjour bonsoir merci comment je vous est le les des et pour une oui avec pas nous suis puis aider voudrais appeler nom numéro mosquée parler français au du c'est s'il plaît de la en nous temps cet appel limite veuillez patienter essaie vous maintenant ligne toujours ça sonne pardon entendu répéter êtes là transcrit écouté relation".split()),
+    "so": set("waan waxaan maxaa haa maya mahadsanid fadlan iska warran salaan waa iyo ku ka aan ahay kaa caawin karaa masaajidka magaca lambarka doonayaa hadal soomaali nabad galyo see sidee halkan weli joogtaa ma xumahay maqlin wicitaankan wicitaanka la qorayaa sug isku dayayaa dhacayaa sugitaanka kugu xirayaa daqiiqad xiran tahay".split()),
+    "tr": set("merhaba selam teşekkür teşekkürler lütfen nasıl bir ve bu için mi mı ne evet hayır var yok size sana yardımcı olabilirim olabilir istiyorum cami adım numara konuşmak türkçe ben siz iyi günler akşamlar kusura bakmayın duyamadım tekrar misiniz hâlâ orada görüşme şimdi bağlandınız bağlıyorum bekleyin çalıyor".split()),
 }
 _ONLY_LETTERS = {"es": set("ñ¿¡"), "fr": set("œàèùâêîûëïÿ"), "tr": set("şğıİ")}
-_LATIN_OTHERS = ("es", "fr", "tr")
+_LATIN_OTHERS = ("es", "fr", "tr", "so")
 
 
 def _is_arabic(ch: str) -> bool:
@@ -80,7 +86,7 @@ def _letters_seen(text: str) -> int:
 
 
 def latin_language(text: str, hint: str | None = None) -> str:
-    """English, Spanish, French or Turkish, for text in the Latin alphabet.
+    """English, Spanish, French, Turkish or Somali, for text in the Latin alphabet.
 
     Another language wins only on real evidence: two points and more than English. When the words
     say nothing either way, the language the caller is speaking (hint) is kept, else English.
@@ -92,6 +98,8 @@ def latin_language(text: str, hint: str | None = None) -> str:
         if any(ch in letters for ch in text):
             score[lang] += 1
     best = max(_LATIN_OTHERS, key=lambda lang: score[lang])
+    if hint in _LATIN_OTHERS and score[hint] == score[best]:
+        best = hint  # a tie goes to the language the caller is speaking
     if score[best] >= 2 and score[best] > score["en"]:
         return best
     if hint in _LATIN_OTHERS and score["en"] < 2:
@@ -100,10 +108,10 @@ def latin_language(text: str, hint: str | None = None) -> str:
 
 
 def text_language(text: str, hint: str | None = None) -> str | None:
-    """The language of a piece of text: "en", "ar", "es", "fr", "tr" or "ur". None with no letters.
+    """The language of a piece of text: "en", "ar", "es", "fr", "tr", "ur", "fa" or "so". None with no letters.
 
-    Arabic letters make it Arabic once they are a real share of the letters, or Urdu when Urdu's
-    own letters are among them. Devanagari letters make it Urdu (see above). Latin text is told
+    Arabic letters make it Arabic once they are a real share of the letters, Urdu when Urdu's own
+    letters are among them, Persian when two of Persian's are. Devanagari letters make it Urdu. Latin text is told
     apart by its words. hint is the language the caller speaks, used when Latin words are unclear.
     """
     arabic, latin = count_letters(text)
@@ -114,7 +122,12 @@ def text_language(text: str, hint: str | None = None) -> str | None:
     if devanagari >= ARABIC_SHARE * total:
         return "ur"
     if arabic >= ARABIC_SHARE * total:
-        return "ur" if any(ch in _URDU_ONLY for ch in text) else "ar"
+        if any(ch in _URDU_ONLY for ch in text):
+            return "ur"
+        if sum(1 for ch in text if ch in _PERSIAN_MARKS) >= 2:
+            return "fa"
+        # A short line with none of the telling letters stays in the caller's language.
+        return hint if hint in ("fa", "ur") else "ar"
     return latin_language(text, hint)
 
 
@@ -171,10 +184,9 @@ _NOTES = {
     "es": "The caller just spoke Spanish. Reply in Spanish only, even if a tool result is in English.",
     "fr": "The caller just spoke French. Reply in French only, even if a tool result is in English.",
     "tr": "The caller just spoke Turkish. Reply in Turkish only, even if a tool result is in English.",
-    "ur": (
-        "The caller just spoke Urdu (or Hindi). Reply in simple spoken Urdu only, written in Hindi (Devanagari) "
-        "letters, never in Urdu or Latin letters, so the voice can say it. Even if a tool result is in English."
-    ),
+    "ur": "The caller just spoke Urdu (or Hindi). Reply in Urdu only, in Urdu letters, even if a tool result is in English.",
+    "fa": "The caller just spoke Persian. Reply in Persian (Farsi) only, in Persian letters, even if a tool result is in English.",
+    "so": "The caller just spoke Somali. Reply in Somali only, even if a tool result is in English.",
 }
 
 

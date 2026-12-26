@@ -39,4 +39,4 @@ def test_eleven_uses_raw_audio(monkeypatch):
     t = agent.tts_for("fahad")
     primary = t._tts_instances[0] if hasattr(t, "_tts_instances") else t.tts[0]
     assert primary._opts.encoding == "pcm_24000"
-    assert primary._opts.model == "eleven_turbo_v2_5"
+    assert primary._opts.model == "eleven_v4_turbo"

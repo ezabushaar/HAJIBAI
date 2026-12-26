@@ -168,6 +168,47 @@ def stt_with_backup():
     return inference.STT(model=primary, fallback=[backup])
 
 
+# ElevenLabs Scribe v3 Live: hears 90+ languages, Somali, Persian and Urdu among them, at $0.22
+# an hour (elevenlabs.io/pricing/api, read 2026-12-25), on the same ElevenLabs key as the voices.
+# Turns end by the model's own turn prediction. The LiveKit listener above stays as the back-up.
+SCRIBE_MODEL = "scribe_v3_live"
+SCRIBE_MAX_KEYTERMS = 50  # realtime limit: 50 terms of at most 20 characters
+SCRIBE_MAX_KEYTERM_CHARS = 20
+
+
+def scribe_keyterms(terms: list[str] | tuple[str, ...]) -> list[str]:
+    return [t for t in terms if len(t) <= SCRIBE_MAX_KEYTERM_CHARS][:SCRIBE_MAX_KEYTERMS]
+
+
+def stt_for(terms: list[str] | tuple[str, ...] = ()):
+    """The listening model for a call: Scribe v3 Live first, the LiveKit listener as back-up.
+
+    Without ELEVEN_API_KEY, without the plugin, or with HAJIB_SCRIBE=off, it is the LiveKit
+    listener alone, as before.
+    """
+    backup = stt_with_backup()
+    if (os.environ.get("HAJIB_SCRIBE") or "").strip().lower() == "off":
+        return backup
+    if _elevenlabs is None or not (os.environ.get("ELEVEN_API_KEY") or "").strip():
+        return backup
+    try:
+        from livekit.agents import inference, stt as agents_stt
+
+        words = scribe_keyterms(terms)
+        scribe = _elevenlabs.STT(
+            model=SCRIBE_MODEL,
+            commit_strategy="turn_prediction",
+            include_language_detection=True,
+            **({"keyterms": words} if words else {}),
+        )
+        if isinstance(backup, str):
+            backup = inference.STT(model=backup)
+        return agents_stt.FallbackAdapter([scribe, backup])
+    except Exception:  # noqa: BLE001 - a listener that cannot be built must never mean a silent call
+        logger.exception("could not set up Scribe v3 Live, using the LiveKit listener")
+        return backup
+
+
 def llm_with_backup():
     """The thinking model; if it errors or stalls, the next reply comes from the back-up."""
     primary = _require_env("HAJIB_LLM_MODEL")
@@ -179,6 +220,12 @@ def llm_with_backup():
     return llm.FallbackAdapter([inference.LLM(model=primary), inference.LLM(model=backup)], attempt_timeout=8.0)
 
 
+def _call_terms(config) -> list[str]:
+    if config is None:
+        return []
+    return stt_keyterms(config.organization_name, MASJID_TERMS if config.persona == "masjid" else ())
+
+
 def session_options(config) -> dict:
     """Everything AgentSession is built with for one phone call. Argument names checked against 1.9.1.
 
@@ -186,7 +233,7 @@ def session_options(config) -> dict:
     speech-to-text as a word to expect, so it is heard right when the caller says it.
     """
     options = {
-        "stt": stt_with_backup(),
+        "stt": stt_for(_call_terms(config)),
         "llm": llm_with_backup(),
         "tts": tts_for(None if config is None else config.voice, None if config is None else config.speaking_speed),
         "turn_handling": copy.deepcopy(PHONE_TURN_HANDLING),
@@ -475,8 +522,6 @@ class Receptionist(Agent):
 
     def _speak_like_caller(self) -> str:
         name = NAMES.get(self.language or "en", "English")
-        if self.language == "ur":
-            return "Speak only in simple Urdu, written in Hindi (Devanagari) letters, short and polite."
         return "Speak in English, short and polite." if name == "English" else f"Speak only in {name}, short and polite."
 
     @function_tool
