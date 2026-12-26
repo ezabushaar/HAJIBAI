@@ -95,6 +95,7 @@ const SAVED: Record<string, string> = {
   booking: "Booking rules saved.",
   texts: "Text settings saved.",
   recording: "Recording settings saved.",
+  chat: "Chat settings saved.",
   service: "Added.",
   persona: "Personality saved. The next call uses it.",
   webhook: "Saved. Each call from now on is sent to this address.",

@@ -34,7 +34,14 @@ const nextConfig: NextConfig = {
       ], afterFiles: [], fallback: [] };
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    // The website chat window is put inside customers' own sites, so it alone may be framed.
+    const chatHeaders = securityHeaders
+      .filter((h) => h.key !== "X-Frame-Options")
+      .map((h) => (h.key === "Content-Security-Policy" ? { ...h, value: h.value.replace("frame-ancestors 'none'", "frame-ancestors *") } : h));
+    return [
+      { source: "/((?!chat/).*)", headers: securityHeaders },
+      { source: "/chat/:path*", headers: chatHeaders },
+    ];
   },
 };
 export default nextConfig;

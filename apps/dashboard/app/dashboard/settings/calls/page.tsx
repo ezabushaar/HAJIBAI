@@ -1,4 +1,4 @@
-import { addCallReason, blockNumber, removeCallReason, saveCallerTexts, saveCallHandling, saveRecording, saveEmailAlerts, saveWebhook, unblockNumber } from "@/app/actions/settings";
+import { addCallReason, blockNumber, removeCallReason, saveCallerTexts, saveCallHandling, saveChat, saveRecording, saveEmailAlerts, saveWebhook, unblockNumber } from "@/app/actions/settings";
 import { cleanLinks } from "@/lib/core/caller-text";
 import { config } from "@/lib/server/env";
 import { FormError, SavedNote } from "@/components/notice";
@@ -44,6 +44,8 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
     recording_days?: number;
   } | null;
   const recordingLive = config().recordingReady;
+  const chat = (await supabase.from("receptionist_configs").select("chat_enabled, chat_key").maybeSingle()).data as { chat_enabled?: boolean; chat_key?: string | null } | null;
+  const site = config().siteUrl;
 
   return (
     <div className="space-y-10">
@@ -61,6 +63,25 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
         </span>
         <span aria-hidden className="text-xl">›</span>
       </a>
+
+      <Section id="chat" title={t("chat.title")} intro={t("chat.intro")}>
+        {canEdit ? (
+          <form action={saveChat} className="max-w-xl space-y-4">
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <input type="checkbox" name="enabled" defaultChecked={!!chat?.chat_enabled} className="h-4 w-4 accent-carbon" />
+              {t("chat.enable")}
+            </label>
+            <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
+          </form>
+        ) : null}
+        {chat?.chat_enabled && chat.chat_key ? (
+          <div className="mt-4 max-w-2xl space-y-2">
+            <p className="text-sm">{t("chat.embed")}</p>
+            <pre dir="ltr" className="overflow-x-auto rounded-xl bg-neutral-900 p-3 text-xs text-white">{`<script src="${site}/hajib-chat.js" data-key="${chat.chat_key}" async></script>`}</pre>
+            <a href={`/chat/${chat.chat_key}`} target="_blank" rel="noreferrer" className="text-sm underline">{t("chat.try")}</a>
+          </div>
+        ) : null}
+      </Section>
 
       <Section id="recording" title={t("rec.title")} intro={t("rec.intro")}>
         {!recordingLive ? <p className="mb-3 text-sm text-amber-800">{t("rec.notLive")}</p> : null}

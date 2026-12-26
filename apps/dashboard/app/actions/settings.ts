@@ -1,5 +1,7 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
+
 import { revalidatePath } from "next/cache";
 import { checkBusinessProfile } from "@/lib/core/business-profile";
 import { fixRange } from "@/lib/core/hour-range";
@@ -250,6 +252,21 @@ export async function setLanguages(formData: FormData) {
   if (error) redirect(`${SETTINGS}?error=failed`);
   refresh();
   redirect(`${SETTINGS}?saved=languages#languages`);
+}
+
+// Website chat: on or off. The public key is made the first time chat is turned on.
+export async function saveChat(formData: FormData) {
+  const { supabase, org } = await manager(formData, CALLS);
+  const on = formData.get("enabled") === "on";
+  const { data: cur } = await supabase.from("receptionist_configs").select("chat_key").maybeSingle();
+  const chat_key = (cur?.chat_key as string | null) || randomBytes(18).toString("base64url");
+  const { error } = await supabase
+    .from("receptionist_configs")
+    .update({ chat_enabled: on, chat_key, updated_at: new Date().toISOString() })
+    .eq("organization_id", org.id);
+  if (error) redirect(`${CALLS}?error=failed`);
+  refresh();
+  redirect(`${CALLS}?saved=chat#chat`);
 }
 
 // Call recording: off by default. Callers are told in the greeting when it is on.

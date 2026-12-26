@@ -18,6 +18,7 @@ from datetime import date, datetime, timezone
 
 from livekit import api, rtc
 from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunContext, StopResponse, cli, function_tool
+from livekit.agents import room_io
 
 from .ambience import start_room_sound
 from .demos import demo_call, demo_org_id, demo_repository as industry_demo_repository
@@ -26,6 +27,7 @@ from .calls import SUMMARY_INSTRUCTIONS, Transcript, choose_greeting, goodbye_fo
 from .team import directory, line_for_direct_number, ring_line
 from .dialer import DialResult, LiveKitDialer, NoCarrierDialer, dialer_from_env
 from .booking import book as book_slot, find_times, text_caller as send_caller_text
+from .chat import CHAT_RULES, chat_greeting, chat_job
 from .recording import recording_ready, start_recording
 from .warm import warm_enabled, warm_transfer
 from .outbound import (
@@ -769,6 +771,11 @@ async def entrypoint(ctx: JobContext) -> None:
     if job is not None:
         await run_outbound(ctx, job)
         return
+    # Website chat: the same receptionist by text (chat.py).
+    chat_org = chat_job(getattr(ctx.job, "metadata", None))
+    if chat_org is not None:
+        await run_chat(ctx, chat_org)
+        return
     participant = await ctx.wait_for_participant()
 
     # Tenant comes from the number the carrier delivered the call to, never from caller ID.
@@ -1439,6 +1446,33 @@ async def run_outbound(ctx: JobContext, job: OutboundJob) -> None:
     limit_task = asyncio.create_task(_limit())
     ctx.add_shutdown_callback(lambda: limit_task.cancel())
     await session.say(opening)
+
+
+async def run_chat(ctx: JobContext, org: str) -> None:
+    """One website chat. Text in, text out: no speech, no dialing, no texts, no recording."""
+    repo = load_repository()
+    try:
+        config = await asyncio.to_thread(repo.get_published_config, org)
+    except Exception:
+        logger.exception("could not load the receptionist for a chat")
+        config = None
+    if config is None:
+        ctx.shutdown(reason="chat_no_receptionist")
+        return
+    # No texts or transfers from a chat; booking and messages work as on a call.
+    config = dataclasses.replace(config, caller_texts=False, recording_enabled=False, webhook_url="")
+    await ctx.wait_for_participant()
+    box = ToolBox(repo, TenantContext(organization_id=org, config=config), dialer=NoCarrierDialer())
+    instructions = build_instructions(config) + CHAT_RULES
+    agent = Receptionist(box, instructions, config=config)
+    session = AgentSession(llm=llm_with_backup())
+    await session.start(
+        agent=agent,
+        room=ctx.room,
+        record=False,
+        room_options=room_io.RoomOptions(text_input=True, audio_input=False, audio_output=False, text_output=True),
+    )
+    await session.say(chat_greeting(config.organization_name, text_language(config.greeting) or "en"), add_to_chat_ctx=True)
 
 
 if __name__ == "__main__":
