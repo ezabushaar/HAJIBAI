@@ -1,6 +1,8 @@
 import { callEmail } from "@/lib/core/call-email";
 import { formatPhone } from "@/lib/core/phone";
+import { after } from "next/server";
 import { adminDb } from "@/lib/server/admin-db";
+import { syncCallToCrm } from "@/lib/server/crm";
 import { config } from "@/lib/server/env";
 import { sendMail } from "@/lib/server/mailer";
 
@@ -12,13 +14,15 @@ const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // admins. Anyone who somehow had a call id could at most cause that one email to be sent once.
 export async function POST(req: Request) {
   const c = config();
-  if (!c.smtp || !c.serviceKey) return Response.json({ sent: false, reason: "not_configured" }, { status: 202 });
   let id = "";
   try {
     const body = await req.json();
     id = String(body?.call_id ?? "");
   } catch {}
   if (!ID.test(id)) return Response.json({ error: "bad_request" }, { status: 400 });
+  // Connected CRMs get the call too (claimed once per call, separately from the email).
+  if (c.serviceKey) after(() => syncCallToCrm(id).catch(() => 0));
+  if (!c.smtp || !c.serviceKey) return Response.json({ sent: false, reason: "not_configured" }, { status: 202 });
 
   const db = adminDb();
   const since = new Date(Date.now() - 3 * 3_600_000).toISOString();

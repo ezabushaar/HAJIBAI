@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { connectCrm, disconnectCrm } from "@/app/actions/crm";
 import { revokeKey } from "@/app/actions/integrations";
+import { adminDb } from "@/lib/server/admin-db";
+import { input, label } from "@/components/ui";
 import { ApiKeyForm } from "@/components/api-key-form";
 import { Notice } from "@/components/notice";
 import { PageHeader, Section } from "@/components/page";
@@ -24,7 +27,8 @@ function Code({ children }: { children: string }) {
 
 // Connect HAJIB to other tools: API keys, the REST API, the MCP server for AI assistants, and the
 // per-call webhook for Zapier and Make.
-export default async function Integrations() {
+export default async function Integrations({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
+  const sp = await searchParams;
   const { supabase, org } = await requireOrg();
   const { t, locale } = await getT();
   const admin = canManage(org.role);
@@ -32,6 +36,11 @@ export default async function Integrations() {
   const { data: keys, error } = admin
     ? await supabase.from("api_keys").select("id, name, prefix, can_write, created_at, last_used_at, revoked_at").order("created_at", { ascending: false }).limit(50)
     : { data: [], error: null };
+  // CRM connections: tokens stay on the server; only status is shown.
+  const { data: crmRows } = admin
+    ? await adminDb().from("crm_connections").select("kind, account_ref, last_error, last_synced_at").eq("organization_id", org.id)
+    : { data: [] };
+  const crm = new Map((crmRows ?? []).map((r) => [String(r.kind), r]));
   const day = (iso: string) => new Date(iso).toLocaleDateString(dateLocale(locale), { month: "short", day: "numeric", year: "numeric" });
 
   return (
@@ -49,6 +58,49 @@ export default async function Integrations() {
           ))}
         </ul>
       </Section>
+
+      {admin ? (
+        <Section id="crm" title={t("crmlink.title")} intro={t("crmlink.intro")}>
+          {sp.error === "crm" || sp.error === "crm_location" ? <Notice tone="bad">{t(sp.error === "crm" ? "crmlink.errToken" : "crmlink.errLocation")}</Notice> : null}
+          {sp.saved === "crm" ? <Notice tone="ok">{t("crmlink.saved")}</Notice> : null}
+          <ul className="grid gap-3 lg:grid-cols-2">
+            {(["hubspot", "gohighlevel"] as const).map((k) => {
+              const row = crm.get(k);
+              return (
+                <li key={k} className={`${panel} space-y-3 p-4`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold">{k === "hubspot" ? "HubSpot" : "GoHighLevel"}</span>
+                    {row ? <span className={row.last_error ? pill.warning : pill.success}>{row.last_error ? t("crmlink.problem") : t("crmlink.connected")}</span> : null}
+                  </div>
+                  <p className="text-sm text-neutral-600">{t(`crmlink.${k}.how`)}</p>
+                  {row?.last_error ? <p className="text-sm text-red-700">{String(row.last_error)}</p> : null}
+                  {row ? (
+                    <form action={disconnectCrm}>
+                      <input type="hidden" name="kind" value={k} />
+                      <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("crmlink.disconnect")}</SubmitButton>
+                    </form>
+                  ) : (
+                    <form action={connectCrm} className="space-y-3">
+                      <input type="hidden" name="kind" value={k} />
+                      <div>
+                        <label htmlFor={`tok-${k}`} className={label}>{t("crmlink.token")}</label>
+                        <input id={`tok-${k}`} name="token" type="password" autoComplete="off" required className={`${input} mt-1 w-full`} />
+                      </div>
+                      {k === "gohighlevel" ? (
+                        <div>
+                          <label htmlFor="ghl-loc" className={label}>{t("crmlink.location")}</label>
+                          <input id="ghl-loc" name="account_ref" dir="ltr" required className={`${input} mt-1 w-full`} />
+                        </div>
+                      ) : null}
+                      <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("crmlink.connect")}</SubmitButton>
+                    </form>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </Section>
+      ) : null}
 
       {admin ? (
         <Section id="keys" title={t("api.keysTitle")} intro={t("api.keysIntro")}>
