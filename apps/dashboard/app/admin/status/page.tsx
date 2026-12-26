@@ -31,7 +31,7 @@ export default async function PlatformStatus({ searchParams }: { searchParams: P
   const txArea = typeof sp.tx_area === "string" && /^[2-9]\d{2}$/.test(sp.tx_area) ? sp.tx_area : null;
   const txPick = typeof sp.tx_pick === "string" && isUsLocalE164(sp.tx_pick) ? sp.tx_pick : null;
   const txMsg = typeof sp.tx_detail === "string" ? sp.tx_detail : null;
-  const txList = telnyxConnected && txArea ? await browseTelnyxNumbers(txArea) : null;
+  const txList = s.telnyxKey && txArea ? await browseTelnyxNumbers(txArea) : null;
   const txOrgs = telnyxConnected && txPick && s.serverDatabase
     ? ((await adminDb().from("organizations").select("id, name").order("name").limit(500)).data ?? [])
     : [];
@@ -106,10 +106,10 @@ export default async function PlatformStatus({ searchParams }: { searchParams: P
           </SubmitButton>
         </form>
 
-        {telnyxConnected ? (
+        {s.telnyxKey ? (
           <div className="mt-6 space-y-3">
             <h3 className="font-semibold">Telnyx numbers</h3>
-            <p className="max-w-2xl text-sm text-neutral-600">Numbers Telnyx has right now, easiest to remember first. Only normal-price numbers are shown.</p>
+            <p className="max-w-2xl text-sm text-neutral-600">Every number Telnyx has right now, easiest to remember first. Only normal-price numbers are shown.{telnyxConnected ? "" : " Press Connect Telnyx above before buying one."}</p>
             {txMsg ? <p className={`text-sm ${sp.tx === "ok" ? "text-success-text" : "text-danger-text"}`}>{txMsg}</p> : null}
             <form method="get" action="/admin/status#telnyx" className="flex items-end gap-2">
               <label className="text-sm">
@@ -118,7 +118,7 @@ export default async function PlatformStatus({ searchParams }: { searchParams: P
               </label>
               <button className={btn}>Show numbers</button>
             </form>
-            {txPick ? (
+            {txPick && telnyxConnected ? (
               <form action={replaceMainNumber} className={`${panel} space-y-3 p-4`}>
                 <p className="text-sm text-neutral-600">Make this the business&apos;s main number</p>
                 <p className="font-mono text-2xl font-medium tabular-nums" dir="ltr">{formatPhone(txPick)}</p>
@@ -140,6 +140,9 @@ export default async function PlatformStatus({ searchParams }: { searchParams: P
             {txList && !txList.ok ? <p className="text-sm text-danger-text">{txList.detail}</p> : null}
             {txList && txList.ok && !txList.numbers.length ? <p className="text-sm text-neutral-600">Telnyx has no {txArea} numbers right now.</p> : null}
             {txList && txList.ok && txList.numbers.length ? (
+              <p className="text-sm text-neutral-600">{txList.numbers.length} numbers in {txArea}.</p>
+            ) : null}
+            {txList && txList.ok && txList.numbers.length ? (
               <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {txList.numbers.map((n) => (
                   <li key={n.e164} className={`${panel} flex items-center justify-between gap-3 p-3`}>
@@ -147,7 +150,7 @@ export default async function PlatformStatus({ searchParams }: { searchParams: P
                       <span className="block font-mono text-lg font-medium tabular-nums" dir="ltr">{n.display}</span>
                       <span className="text-xs text-neutral-600">{[n.locality, n.region].filter(Boolean).join(", ")}</span>
                     </span>
-                    <Link className={link} href={`/admin/status?tx_area=${txArea}&tx_pick=${encodeURIComponent(n.e164)}#telnyx`}>Pick</Link>
+                    {telnyxConnected ? <Link className={link} href={`/admin/status?tx_area=${txArea}&tx_pick=${encodeURIComponent(n.e164)}#telnyx`}>Pick</Link> : null}
                   </li>
                 ))}
               </ul>

@@ -109,13 +109,14 @@ export async function runTelnyxSetup(): Promise<{ ok: boolean; detail: string }>
   }
 }
 
-// The numbers Telnyx has in an area code, easiest to remember first. For the admin page.
+// Every number Telnyx has in an area code (up to 250), easiest to remember first. For the admin
+// page. Needs only the key: looking costs nothing and changes nothing.
 export async function browseTelnyxNumbers(areaCode: string): Promise<{ ok: true; numbers: AvailableNumber[] } | { ok: false; detail: string }> {
-  const tx = await telnyxReady();
-  if (!tx) return { ok: false, detail: "Telnyx is not connected yet." };
+  const creds = telnyxCreds();
+  if (!creds) return { ok: false, detail: "TELNYX_API_KEY is missing in Vercel." };
   try {
-    const found = await searchLocalNumbers(tx.creds, telnyxFetch, { areaCode }, 100);
-    return { ok: true, numbers: byMemorable(found).slice(0, 30) };
+    const found = await searchLocalNumbers(creds, telnyxFetch, { areaCode }, 250);
+    return { ok: true, numbers: byMemorable(found) };
   } catch (e) {
     return { ok: false, detail: errText(e) };
   }
