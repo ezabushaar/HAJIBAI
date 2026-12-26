@@ -10,6 +10,7 @@ import { toE164 } from "@/lib/core/phone";
 import { greetingProblem } from "@/lib/core/greeting";
 import { isTimeZone } from "@/lib/core/timezone";
 import { isPersona, isSpeed } from "@/lib/core/personas";
+import { packFor } from "@/lib/core/packs";
 import { isVoice, isLanguage } from "@/lib/core/voices";
 import { canManage, requireOrg, supabaseServer } from "@/lib/supabase/server";
 
@@ -252,6 +253,34 @@ export async function setLanguages(formData: FormData) {
   if (error) redirect(`${SETTINGS}?error=failed`);
   refresh();
   redirect(`${SETTINGS}?saved=languages#languages`);
+}
+
+// Industry pack: adds the pack's call reasons and bookable services that are not there yet, and
+// sets the style. The owner's own entries are never changed or removed.
+export async function applyPack(formData: FormData) {
+  const { supabase, org } = await manager(formData, SETTINGS);
+  const pack = packFor(String(formData.get("pack") ?? ""));
+  if (!pack) redirect(`${SETTINGS}?error=failed`);
+  const [{ data: reasons }, { data: services }] = await Promise.all([
+    supabase.from("call_reasons").select("title"),
+    supabase.from("booking_services").select("name"),
+  ]);
+  const haveReasons = new Set((reasons ?? []).map((r) => String(r.title).toLowerCase()));
+  const haveServices = new Set((services ?? []).map((r) => String(r.name).toLowerCase()));
+  const newReasons = pack.reasons.filter((r) => !haveReasons.has(r.title.toLowerCase()));
+  if (newReasons.length) {
+    await supabase.from("call_reasons").insert(newReasons.map((r, i) => ({ organization_id: org.id, title: r.title, instructions: r.instructions, position: (reasons?.length ?? 0) + i })));
+  }
+  const newServices = pack.services.filter((s) => !haveServices.has(s.name.toLowerCase()));
+  if (newServices.length) {
+    await supabase.from("booking_services").insert(newServices.map((s) => ({ organization_id: org.id, name: s.name, minutes: s.minutes })));
+  }
+  await supabase
+    .from("receptionist_configs")
+    .update({ persona: pack.persona, ...(pack.orders ? { orders_enabled: true } : {}), updated_at: new Date().toISOString() })
+    .eq("organization_id", org.id);
+  refresh();
+  redirect(`${SETTINGS}?saved=pack`);
 }
 
 // Healthcare privacy mode and how long transcripts are kept (empty = kept).

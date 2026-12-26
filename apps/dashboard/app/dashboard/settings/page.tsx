@@ -1,4 +1,5 @@
-import { saveAbout, saveBasics, savePersona, setLanguages, setVoice } from "@/app/actions/settings";
+import { applyPack, saveAbout, saveBasics, savePersona, setLanguages, setVoice } from "@/app/actions/settings";
+import { PACKS } from "@/lib/core/packs";
 import { FormError, SavedNote } from "@/components/notice";
 import { Section } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
@@ -31,6 +32,21 @@ export default async function General({ searchParams }: { searchParams: Promise<
           <FormError code={sp.error} locale={locale} />
           <SavedNote code={sp.saved} locale={locale} />
         </div>
+      ) : null}
+
+      {canEdit ? (
+        <details className={`${panel} p-4`}>
+          <summary className="cursor-pointer list-none font-semibold">{t("pack.title")}</summary>
+          <p className="mt-1 text-sm text-neutral-600">{t("pack.intro")}</p>
+          <form action={applyPack} className="mt-3 flex flex-wrap items-end gap-3">
+            <select name="pack" className={`${input} min-w-64`} aria-label={t("pack.title")}>
+              {PACKS.map((p) => (
+                <option key={p.key} value={p.key}>{t.maybe(`pack.${p.key}`) ?? p.name}</option>
+              ))}
+            </select>
+            <SubmitButton className={btnQuiet} pendingText={t("common.saving")}>{t("pack.apply")}</SubmitButton>
+          </form>
+        </details>
       ) : null}
 
       <Section id="greeting" title={t("general.greeting")} intro={t("general.greetingIntro")}>

@@ -99,6 +99,7 @@ const SAVED: Record<string, string> = {
   recording: "Recording settings saved.",
   chat: "Chat settings saved.",
   privacy: "Privacy settings saved.",
+  pack: "Industry pack added. Review your call reasons and appointments.",
   port: "Request received. We will contact you if anything else is needed.",
   service: "Added.",
   persona: "Personality saved. The next call uses it.",
