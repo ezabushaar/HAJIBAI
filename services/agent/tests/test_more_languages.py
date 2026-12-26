@@ -144,3 +144,16 @@ def test_test_callers_have_a_voice_or_are_skipped(monkeypatch):
     assert ct.caller_voice_for("so") is None
     monkeypatch.setenv("ELEVEN_API_KEY", "x")
     assert ct.caller_voice_for("so") == "eleven"
+
+
+def test_asking_for_a_language_switches_to_it():
+    langs = ("en", "ar", "tr", "fa", "so")
+    note = reply_language_note("ترکی صحبت می‌کنی؟", langs, "fa")  # "do you speak Turkish?" in Persian
+    assert "Turkish" in note and "carry on in Turkish" in note
+    assert "carry on in Turkish" in reply_language_note("Do you speak Turkish?", langs, "fa")
+    assert "carry on in Somali" in reply_language_note("Can we speak Somali please", langs)
+    # Naming the language you are already speaking is not a switch.
+    assert "Turkish only" in reply_language_note("Evet, Türkçe konuşuyorum, teşekkürler", langs)
+    # A language the line does not offer is not taken up.
+    assert "carry on in" not in (reply_language_note("Do you speak German?", langs) or "")
+    assert "keep using it" in build_instructions(_config(("en", "tr", "fa")))

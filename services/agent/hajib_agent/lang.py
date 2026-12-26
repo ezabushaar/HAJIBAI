@@ -190,11 +190,41 @@ _NOTES = {
 }
 
 
+# Names callers use for each language, in English and in the languages offered, so a request such
+# as "do you speak Turkish?" asked in Persian is still heard as a request for Turkish.
+_LANGUAGE_WORDS: dict[str, tuple[str, ...]] = {
+    "en": ("english", "inglés", "ingles", "anglais", "ingilizce", "انگلیسی", "الإنجليزية", "انجليزي", "انگریزی", "अंग्रेज़ी", "ingiriis"),
+    "ar": ("arabic", "árabe", "arabe", "arapça", "عربی", "العربية", "عربي", "अरबी", "carabi"),
+    "es": ("spanish", "español", "espanol", "espagnol", "ispanyolca", "اسپانیایی", "الإسبانية", "ہسپانوی", "स्पेनिश", "isbaanish"),
+    "fr": ("french", "francés", "frances", "français", "francais", "fransızca", "فرانسوی", "الفرنسية", "فرانسیسی", "फ्रेंच", "faransiis"),
+    "tr": ("turkish", "turco", "turc", "türkçe", "turkce", "ترکی", "التركية", "تركي", "ترکی", "तुर्की", "turki"),
+    "ur": ("urdu", "اردو", "الأردية", "उर्दू"),
+    "hi": ("hindi", "हिंदी", "हिन्दी", "هندی", "الهندية", "ہندی"),
+    "fa": ("persian", "farsi", "persa", "persan", "farsça", "فارسی", "الفارسية", "فارسي", "फ़ारसी", "faarsi"),
+    "so": ("somali", "somalí", "somalien", "somalice", "سومالیایی", "الصومالية", "صومالی", "सोमाली", "soomaali", "af-soomaali"),
+}
+
+
+def asked_for_language(caller_text: str, supported: tuple[str, ...] | list[str] | None = None) -> str | None:
+    """The offered language the caller named, if they named exactly one ("do you speak Turkish?")."""
+    text = caller_text.lower()
+    named = [code for code, words in _LANGUAGE_WORDS.items() if any(w in text for w in words)]
+    if supported is not None:
+        named = [code for code in named if code in supported]
+    return named[0] if len(named) == 1 else None
+
+
 def reply_language_note(caller_text: str, supported: tuple[str, ...] | list[str] | None = None, hint: str | None = None) -> str | None:
     """A one-line reminder for the model, from the caller's last words: reply in the language they
     spoke. When the line does not offer that language, reply in English and offer a message.
     None when there are no letters to judge."""
+    wanted = asked_for_language(caller_text, supported)
     lang = text_language(caller_text, hint)
+    if wanted and wanted != lang:
+        return (
+            f"The caller named {NAMES[wanted]}. If they are asking whether you speak it or asking you to switch, "
+            f"say yes in {NAMES[wanted]} and carry on in {NAMES[wanted]} from now on."
+        )
     if lang is None:
         return None
     if supported is not None and lang == "hi" and "hi" not in supported and "ur" in supported:
@@ -204,4 +234,5 @@ def reply_language_note(caller_text: str, supported: tuple[str, ...] | list[str]
             f"The caller seems to speak {NAMES.get(lang, lang)}, which this line does not offer. "
             "Reply in English, in short simple words, and offer to take a message."
         )
-    return _NOTES.get(lang)
+    note = _NOTES.get(lang)
+    return f"{note} If they ask you to speak another language you offer, switch to it." if note else None

@@ -39,7 +39,7 @@ from .outbound import (
 )
 from .fixtures import DEMO_A_NUMBER, demo_repository
 from .hooks import call_payload, clean_tags, notify_site, send_webhook
-from .lang import NAMES, announce_language, reply_language_note, text_language
+from .lang import NAMES, announce_language, asked_for_language, reply_language_note, text_language
 from .models import ToolResult
 from .prompt import build_instructions
 from .speech import MASJID_TERMS, MIN_UNHEARD_SPEECH, PHONE_TURN_HANDLING, TRANSCRIPTION_TIMEOUT, phrase, stt_keyterms
@@ -414,7 +414,7 @@ class Receptionist(Agent):
         answers an Arabic caller in English, most often after a tool result written in English."""
         said = getattr(new_message, "text_content", None) or ""
         supported = tuple(getattr(self._config, "languages", ()) or ()) or None
-        heard = text_language(said, self.caller_language)
+        heard = asked_for_language(said, supported) or text_language(said, self.caller_language)
         if heard:
             self.caller_language = heard
         note = reply_language_note(said, supported, self.caller_language)

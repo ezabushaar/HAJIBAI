@@ -133,7 +133,9 @@ def _languages_block(config: ReceptionistConfig) -> str:
     if not more:
         return ""
     text = (
-        "\nAlways reply in the language the caller speaks when it is one of these. If they speak another language, "
+        "\nAlways reply in the language the caller speaks when it is one of these. If the caller asks whether you "
+        "speak one of these languages, or asks you to switch, say yes in that language and keep using it until they "
+        "change again. If they speak another language, "
         "reply in English in short simple words and offer to take a message. In any language other than English, say "
         "prices, times, dates and numbers in words of that language, never as digits or symbols."
     )
