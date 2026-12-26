@@ -5,8 +5,15 @@ import { fakeOn, fakeSupabase } from "./fake";
 
 // Browser-user client: uses the publishable key and the signed-in user's session, so row level
 // security decides what is visible. The service key never goes through this file.
+// The location being viewed, for people with more than one (migration 0054). Sent as a header that
+// only narrows what row level security shows; a location the person does not belong to shows nothing.
+export const LOCATION_COOKIE = "hajib_org";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 function connect(url: string, anon: string, store: Awaited<ReturnType<typeof cookies>>) {
+  const active = store.get(LOCATION_COOKIE)?.value ?? "";
   return createServerClient(url, anon, {
+    ...(UUID.test(active) ? { global: { headers: { "x-hajib-org": active } } } : {}),
     cookies: {
       getAll: () => store.getAll(),
       setAll: (items) => {
@@ -34,9 +41,11 @@ export async function currentOrg() {
   const supabase = await supabaseServer();
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) return null;
+  // With a location chosen, the header already narrows memberships to it; without one, the first.
   const { data: member } = await supabase
     .from("memberships")
     .select("organization_id, role, organizations(name, business_type)")
+    .order("created_at")
     .limit(1)
     .maybeSingle();
   if (!member) return { supabase, user: userData.user, org: null as OrgContext | null };

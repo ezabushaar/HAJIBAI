@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { addLocation, switchLocation } from "@/app/actions/locations";
 import { changeBusinessAddress } from "@/app/actions/phone";
+import { TimezoneSelect } from "@/components/timezone-select";
 import { FormError, SavedNote } from "@/components/notice";
 import { PageHeader } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
@@ -40,6 +42,8 @@ export default async function OrgSettings({ searchParams }: { searchParams: Prom
       <input name={name} defaultValue={value} className={`${input} mt-1`} {...opts} />
     </label>
   );
+  const { data: myLocs } = await supabase.rpc("my_locations");
+  const locations = ((myLocs ?? []) as Array<{ id: string; name: string; role: string }>).slice(0, 25);
   const card = (title: string, line: React.ReactNode, href: string, cta = t("org.open")) => (
     <div className={`${panel} flex flex-col gap-3 p-5`}>
       <h2 className="text-lg font-semibold">{title}</h2>
@@ -116,6 +120,47 @@ export default async function OrgSettings({ searchParams }: { searchParams: Prom
         {card(t("org.integrations"), t("org.integrationsIntro"), "/dashboard/integrations")}
         {card(t("org.account"), t("org.accountIntro"), "/dashboard/account")}
       </div>
+
+      <section id="locations" className={`${panel} space-y-4 p-5`}>
+        <div>
+          <h2 className="text-lg font-semibold">{t("loc.title")}</h2>
+          <p className="text-sm text-neutral-600">{t("loc.intro")}</p>
+        </div>
+        {locations.length > 1 ? (
+          <ul className="space-y-2">
+            {locations.map((l) => (
+              <li key={l.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 px-3 py-2">
+                <span className="font-medium" dir="auto">{l.name}</span>
+                {l.id === org.id ? (
+                  <span className={pill.success}>{t("loc.viewing")}</span>
+                ) : (
+                  <form action={switchLocation}>
+                    <input type="hidden" name="id" value={l.id} />
+                    <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("loc.switch")}</SubmitButton>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {org.role === "owner" ? (
+          <details>
+            <summary className={`${btnSmall} w-fit cursor-pointer list-none`}>+ {t("loc.add")}</summary>
+            <form action={addLocation} className="mt-3 max-w-md space-y-3">
+              <div>
+                <label htmlFor="loc-name" className={label}>{t("loc.name")}</label>
+                <input id="loc-name" name="name" required minLength={2} maxLength={80} dir="auto" className={`${input} mt-1 w-full`} />
+              </div>
+              <div>
+                <label htmlFor="loc-tz" className={label}>{t("loc.timezone")}</label>
+                <TimezoneSelect zones={Intl.supportedValuesOf("timeZone")} className={`${input} mt-1 w-full`} />
+              </div>
+              <p className="text-xs text-neutral-600">{t("loc.note")}</p>
+              <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("loc.create")}</SubmitButton>
+            </form>
+          </details>
+        ) : null}
+      </section>
     </div>
   );
 }

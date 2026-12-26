@@ -65,6 +65,7 @@ const ERRORS: Record<string, string> = {
   calendar_app: "Connecting this calendar is not available yet.",
   service: "Type a name for what callers can book.",
   port: "Fill in every required field and agree to the authorization.",
+  location: "The location could not be created. Check the name and time zone.",
   billing_closed: "Billing is not open yet. You have not been charged.",
   billing_failed: "The payment page could not open. You have not been charged. Try again in a few minutes.",
   disabled: "Number setup is not open yet. Please check back soon.",
