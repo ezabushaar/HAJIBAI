@@ -6,6 +6,8 @@ import { btn, btnQuiet, input, label, link, panel } from "@/components/ui";
 import { canBuyNumber } from "@/lib/core/billing";
 import { formatPhone, isUsLocalE164, parseAreaCode, parseState, US_STATES } from "@/lib/core/phone";
 import type { AvailableNumber } from "@/lib/core/twilio";
+import { memorableTags, PATTERN_KINDS } from "@/lib/core/memorable";
+import { parseCity, parseContains, parseDepth, parsePattern } from "@/lib/core/number-search";
 import { ltr } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
 import { rich } from "@/lib/i18n/rich";
@@ -18,7 +20,10 @@ export async function generateMetadata() {
   return { title: (await getT()).t("number.title") };
 }
 
-type Params = { area?: string; state?: string; confirm?: string; via?: string; error?: string; done?: string; for?: string };
+type Params = {
+  area?: string; state?: string; city?: string; pattern?: string; contains?: string; more?: string;
+  confirm?: string; via?: string; error?: string; done?: string; for?: string;
+};
 
 export default async function NumberPage({ searchParams }: { searchParams: Promise<Params> }) {
   const sp = await searchParams;
@@ -167,25 +172,38 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
 
   const areaCode = sp.area ? parseAreaCode(sp.area) : null;
   const state = sp.state ? parseState(sp.state) : null;
+  const city = parseCity(sp.city);
+  const pattern = parsePattern(sp.pattern);
+  const contains = parseContains(sp.contains);
+  const depth = parseDepth(sp.more);
   // The business address (if added) suggests numbers near it before anyone types an area code.
   const { data: place } = await supabase
     .from("emergency_locations").select("city, state, postal").eq("organization_id", org.id).is("owned_by", null)
     .order("created_at").limit(1).maybeSingle();
   const home = place as { city: string; state: string; postal: string } | null;
-  const nearHome = !!home && sp.area === undefined && sp.state === undefined;
-  const searched = sp.area !== undefined || sp.state !== undefined || nearHome;
+  const nearHome = !!home && sp.area === undefined && sp.state === undefined && sp.city === undefined;
+  const searched = sp.area !== undefined || sp.state !== undefined || sp.city !== undefined || nearHome;
   let results: AvailableNumber[] = [];
+  let canLoadMore = false;
   let searchError: string | null = null;
   if (searched) {
     if (sp.area && !areaCode) {
       searchError = t("number.areaInvalid");
+    } else if (sp.contains && !contains) {
+      searchError = t("number.containsInvalid");
     } else {
       const { data: allowed } = await supabase.rpc("rate_limit_hit", { p_action: "number_search" });
       if (!allowed) {
         searchError = t("number.tooMany");
       } else {
         try {
-          results = await searchNumbers(nearHome && home ? { areaCode: null, state: home.state, postalCode: home.postal.slice(0, 5) } : { areaCode, state });
+          const found = await searchNumbers(
+            nearHome && home
+              ? { areaCode: null, state: home.state, postalCode: home.postal.slice(0, 5) }
+              : { areaCode, state, city, pattern, contains, depth },
+          );
+          results = found.numbers;
+          canLoadMore = found.more;
         } catch {
           searchError = t("number.searchDown");
         }
@@ -211,6 +229,21 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
             {US_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </div>
+        <div>
+          <label htmlFor="city" className={label}>{t("number.city")}</label>
+          <input id="city" name="city" maxLength={40} placeholder="Indianapolis" defaultValue={city ?? ""} className={`${input} mt-1 w-40`} />
+        </div>
+        <div>
+          <label htmlFor="pattern" className={label}>{t("number.pattern")}</label>
+          <select id="pattern" name="pattern" defaultValue={pattern ?? ""} className={`${input} mt-1 w-52`}>
+            <option value="">{t("number.patternAny")}</option>
+            {PATTERN_KINDS.map((k) => <option key={k} value={k}>{t(`number.pattern.${k}`)}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="contains" className={label}>{t("number.contains")}</label>
+          <input id="contains" name="contains" inputMode="numeric" maxLength={7} placeholder="7000" defaultValue={contains ?? sp.contains ?? ""} className={`${input} mt-1 w-28`} />
+        </div>
         <button className={btnQuiet}>{t("number.search")}</button>
       </form>
       {searchError ? <Notice tone="bad">{searchError}</Notice> : null}
@@ -230,6 +263,7 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
       {areaCode && results.length && !results.some((n) => n.e164.startsWith(`+1${areaCode}`)) ? (
         <Notice>{t("number.nearby", { area: areaCode })}</Notice>
       ) : null}
+      {results.length ? <p className="text-sm text-neutral-600">{t("number.found", { count: String(results.length) })}</p> : null}
       {results.length ? (
         <ul className={`${panel} divide-y divide-neutral-200`}>
           {results.map((n) => (
@@ -237,11 +271,36 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
               <span>
                 <span className="font-mono font-medium tabular-nums">{ltr(n.display)}</span>
                 <span className="ms-3 text-sm text-neutral-600">{[n.locality, n.region].filter(Boolean).join(", ")}</span>
+                {memorableTags(n.e164).length ? (
+                  <span className="mt-1 flex flex-wrap gap-1.5">
+                    {memorableTags(n.e164).slice(0, 3).map((tag) => (
+                      <span key={`${tag.tag}${tag.digits}`} className="rounded-full bg-teal-50 px-2 py-0.5 text-xs font-medium text-teal-800">
+                        {t(`number.tag.${tag.tag}`, { digits: tag.digits })}
+                      </span>
+                    ))}
+                  </span>
+                ) : null}
               </span>
               <Link href={`/dashboard/number?confirm=${encodeURIComponent(n.e164)}${n.carrier === "telnyx" ? "&via=telnyx" : ""}${keep}`} className={btnQuiet}>{t("number.chooseOne")}</Link>
             </li>
           ))}
         </ul>
+      ) : null}
+      {results.length && canLoadMore ? (
+        <Link
+          className={btnQuiet}
+          href={`/dashboard/number?${new URLSearchParams({
+            ...(areaCode ? { area: areaCode } : {}),
+            ...(state ? { state } : {}),
+            ...(city ? { city } : {}),
+            ...(pattern ? { pattern } : {}),
+            ...(contains ? { contains } : {}),
+            ...(forUser ? { for: forUser } : {}),
+            more: String(Math.min(depth + 1, 2)),
+          }).toString()}`}
+        >
+          {t("number.showMore")}
+        </Link>
       ) : null}
     </section>
   );

@@ -56,11 +56,11 @@ async function call(creds: TelnyxCreds, fetchImpl: FetchLike, method: "GET" | "P
 const titleCase = (s: string) => s.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
 
 // Local numbers Telnyx has right now. Best effort is off, so a search for 317 returns only 317
-// numbers, never a nearby area code dressed up as one.
+// numbers, never a nearby area code dressed up as one. City and digit filters are done by Telnyx.
 export async function searchLocalNumbers(
   creds: TelnyxCreds,
   fetchImpl: FetchLike,
-  query: { areaCode?: string | null; state?: string | null },
+  query: { areaCode?: string | null; state?: string | null; locality?: string | null; contains?: string | null; endsWith?: string | null },
   limit = 100,
 ): Promise<AvailableNumber[]> {
   const p = new URLSearchParams();
@@ -68,9 +68,13 @@ export async function searchLocalNumbers(
   p.set("filter[phone_number_type]", "local");
   p.set("filter[best_effort]", "false");
   p.set("filter[exclude_held_numbers]", "true");
-  p.set("filter[limit]", String(Math.min(Math.max(limit, 1), 250)));
+  // Telnyx returns at most 500 numbers per search and has no next page.
+  p.set("filter[limit]", String(Math.min(Math.max(limit, 1), 500)));
   if (query.areaCode) p.set("filter[national_destination_code]", query.areaCode);
   if (query.state) p.set("filter[administrative_area]", query.state);
+  if (query.locality) p.set("filter[locality]", query.locality);
+  if (query.contains) p.set("filter[phone_number][contains]", query.contains);
+  if (query.endsWith) p.set("filter[phone_number][ends_with]", query.endsWith);
   const json = await call(creds, fetchImpl, "GET", `/available_phone_numbers?${p}`);
   const out: AvailableNumber[] = [];
   for (const raw of (Array.isArray(json.data) ? json.data : []).map(obj)) {

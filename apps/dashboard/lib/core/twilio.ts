@@ -60,13 +60,15 @@ async function call(
 export async function searchLocalNumbers(
   creds: TwilioCreds,
   fetchImpl: FetchLike,
-  query: { areaCode?: string | null; state?: string | null; postalCode?: string | null },
+  query: { areaCode?: string | null; state?: string | null; postalCode?: string | null; locality?: string | null; contains?: string | null },
   limit = 12,
 ): Promise<AvailableNumber[]> {
   const params: Record<string, string> = { VoiceEnabled: "true", PageSize: String(limit) };
   if (query.areaCode) params.AreaCode = query.areaCode;
   if (query.state) params.InRegion = query.state;
   if (query.postalCode) params.InPostalCode = query.postalCode;
+  if (query.locality) params.InLocality = query.locality;
+  if (query.contains) params.Contains = query.contains;
   const json = await call(creds, fetchImpl, "GET", "/AvailablePhoneNumbers/US/Local.json", params);
   const list = Array.isArray(json.available_phone_numbers) ? json.available_phone_numbers : [];
   const out: AvailableNumber[] = [];

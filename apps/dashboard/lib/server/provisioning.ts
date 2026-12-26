@@ -2,7 +2,7 @@ import "server-only";
 import { overlaysOf, stateOf } from "@/lib/core/area-codes";
 import { ListUpdate } from "@livekit/protocol";
 import { SipClient } from "livekit-server-sdk";
-import { byMemorable } from "../core/memorable";
+import { refine, SHOW_AT_DEPTH, telnyxPlan, type NumberSearch } from "../core/number-search";
 import type { Carrier, ProvisionDeps, SipWiring } from "../core/provisioning";
 import * as telnyx from "../core/telnyx";
 import {
@@ -29,45 +29,65 @@ export function numberSearchReady(): boolean {
   return !!config().twilio;
 }
 
-// Searches the asked area code first. When it has no numbers, it tries the codes that share the
-// same place, then the whole state, so the page is rarely empty. With only a ZIP code (from the
-// business address) it searches numbers near that ZIP first.
-// Each search logs how many numbers the carrier returned (no credentials), to check the carrier.
-export async function searchNumbers(query: { areaCode: string | null; state: string | null; postalCode?: string | null }): Promise<AvailableNumber[]> {
-  // Telnyx first for an area code: cheaper, and it still has 317 numbers. The easiest numbers to
-  // remember come first. Twilio is the back-up when Telnyx has none or is not set up.
-  if (query.areaCode) {
+// Runs a few searches at a time, keeping what came back; a search that fails is skipped.
+async function runAll<T>(jobs: Array<() => Promise<T[]>>, atOnce = 6): Promise<{ found: T[]; full: boolean[] }> {
+  const found: T[] = [];
+  const full: boolean[] = [];
+  for (let i = 0; i < jobs.length; i += atOnce) {
+    const batch = await Promise.allSettled(jobs.slice(i, i + atOnce).map((j) => j()));
+    for (const r of batch) {
+      if (r.status === "fulfilled") found.push(...r.value);
+      full.push(r.status === "fulfilled");
+    }
+  }
+  return { found, full };
+}
+
+export type NumberResults = { numbers: AvailableNumber[]; more: boolean; carrier: "telnyx" | "twilio" | null };
+
+// Telnyx first: cheaper, and it still has 317 numbers. It takes a city, a kind of easy number and
+// digits to contain, and "show more" searches wider. The easiest numbers to remember come first.
+// Twilio is the back-up: the asked area code, then the codes that share the same place, then the
+// whole state, so the page is rarely empty. With only a ZIP code (from the business address) it
+// searches near that ZIP. Each search logs how many numbers came back (no credentials).
+export async function searchNumbers(query: NumberSearch): Promise<NumberResults> {
+  const depth = query.depth ?? 0;
+  const show = SHOW_AT_DEPTH[depth];
+  if (query.areaCode || query.city) {
     const tx = await telnyxReady().catch(() => null);
     if (tx) {
-      const found = await telnyx.searchLocalNumbers(tx.creds, telnyxFetch, { areaCode: query.areaCode, state: query.state }, 100).catch((e) => {
-        console.error("telnyx number search failed", e instanceof Error ? e.message : "unknown error");
-        return [];
-      });
-      console.info("number search", JSON.stringify({ carrier: "telnyx", areaCode: query.areaCode, found: found.length }));
-      if (found.length) return byMemorable(found).slice(0, 24);
+      const plan = telnyxPlan(query);
+      const { found, full } = await runAll(
+        plan.map((q) => () => telnyx.searchLocalNumbers(tx.creds, telnyxFetch, q, q.limit)),
+      );
+      const ranked = refine(found, query);
+      console.info("number search", JSON.stringify({ carrier: "telnyx", areaCode: query.areaCode, city: query.city ?? null, pattern: query.pattern ?? null, depth, searches: plan.length, failed: full.filter((ok) => !ok).length, found: ranked.length }));
+      if (ranked.length) return { numbers: ranked.slice(0, show), more: depth < 2 && (ranked.length > show || found.length >= plan[0]!.limit), carrier: "telnyx" };
     }
   }
   const t = config().twilio;
-  if (!t) return [];
+  if (!t) return { numbers: [], more: false, carrier: null };
+  const filtered = !!(query.city || query.pattern || query.contains);
   const run = async (q: { areaCode?: string | null; state?: string | null; postalCode?: string | null }) => {
-    const found = await searchLocalNumbers(t, timedFetch, q, 12);
+    const found = await searchLocalNumbers(t, timedFetch, { ...q, locality: query.city ?? null, contains: query.contains ?? null }, filtered ? 50 : 12);
     console.info("number search", JSON.stringify({ ...q, found: found.length }));
-    return found;
+    return refine(found, { ...query, areaCode: q.areaCode ?? null });
   };
+  const done = (list: AvailableNumber[]): NumberResults => ({ numbers: list.slice(0, show), more: depth < 2 && list.length > show, carrier: "twilio" });
   if (query.postalCode && !query.areaCode) {
     const near = await run({ postalCode: query.postalCode });
-    if (near.length) return near;
+    if (near.length) return done(near);
   }
   if (query.areaCode) {
     const first = await run({ areaCode: query.areaCode, state: query.state });
-    if (first.length) return first;
+    if (first.length) return done(first);
     for (const code of overlaysOf(query.areaCode)) {
       const next = await run({ areaCode: code, state: query.state });
-      if (next.length) return next;
+      if (next.length) return done(next);
     }
   }
   const state = query.state ?? (query.areaCode ? stateOf(query.areaCode) : null);
-  return state ? run({ state }) : [];
+  return done(state ? await run({ state }) : []);
 }
 
 // Everything the provisioning flow needs, or null when the platform is not set up for it.
