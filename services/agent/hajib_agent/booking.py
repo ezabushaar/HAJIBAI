@@ -71,3 +71,7 @@ def book(org: str, service: str, start: str, name: str, phone: str, notes: str, 
         {"action": "book", "org": org, "service": service, "start": start, "name": name, "phone": phone, "notes": notes, "call_id": call_id},
         **kw,
     )
+
+
+def text_caller(org: str, to: str, kind: str, link: str, call_id: str | None, **kw) -> dict:
+    return call_site({"action": "text", "org": org, "to": to, "kind": kind, "link": link, "call_id": call_id}, **kw)

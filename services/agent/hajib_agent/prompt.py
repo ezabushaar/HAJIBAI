@@ -76,6 +76,25 @@ def _booking_block(config: ReceptionistConfig) -> str:
     )
 
 
+def _texts_block(config: ReceptionistConfig) -> str:
+    if not getattr(config, "caller_texts", False):
+        return ""
+    things = []
+    if getattr(config, "text_address", False):
+        things.append("the address")
+    links = getattr(config, "text_links", ())
+    if links:
+        things.append("these links: " + ", ".join(links))
+    if not things:
+        return ""
+    return (
+        "\n\nTexts: if the caller asks, or it would clearly help, offer to text them "
+        + " and ".join(things)
+        + ". Call text_caller only after they say yes. It texts the number they are calling from. "
+        "Booked appointments are confirmed by text automatically when possible."
+    )
+
+
 def _orders_block(config: ReceptionistConfig) -> str:
     if not config.orders_enabled:
         return "\n\nYou do not take orders on the phone. If someone wants to order, take a message."
@@ -181,5 +200,5 @@ def build_instructions(config: ReceptionistConfig, reasons: tuple[CallReason, ..
         f"You answer phone calls for {config.organization_name}.\n"
         f"Your opening line is: {config.greeting}\n"
         f"Languages you support: {langs}.{_languages_block(config)}\n\n{rules}\n\n{PHONE_STYLE}\n\n{UPSET_CALLER}{style}{about_block}{_reasons_block(reasons)}"
-        f"{_transfer_block(config)}{_orders_block(config)}{_booking_block(config)}{_prayer_block(config)}"
+        f"{_transfer_block(config)}{_orders_block(config)}{_booking_block(config)}{_texts_block(config)}{_prayer_block(config)}"
     )

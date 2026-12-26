@@ -25,7 +25,7 @@ from .audio_in import room_options
 from .calls import SUMMARY_INSTRUCTIONS, Transcript, choose_greeting, goodbye_for
 from .team import directory, line_for_direct_number, ring_line
 from .dialer import DialResult, LiveKitDialer, NoCarrierDialer, dialer_from_env
-from .booking import book as book_slot, find_times
+from .booking import book as book_slot, find_times, text_caller as send_caller_text
 from .warm import warm_enabled, warm_transfer
 from .outbound import (
     OutboundJob,
@@ -404,7 +404,7 @@ def set_voice_language(tts: object, language: str) -> bool:
 
 
 class Receptionist(Agent):
-    def __init__(self, box: ToolBox, instructions: str, end_call=None, on_name=None, hand_over=None, config=None) -> None:
+    def __init__(self, box: ToolBox, instructions: str, end_call=None, on_name=None, hand_over=None, config=None, caller: str | None = None) -> None:
         super().__init__(instructions=instructions)
         self._box = box
         self._config = config
@@ -417,6 +417,7 @@ class Receptionist(Agent):
         self._end_call = end_call  # async (reason) -> None, set for live calls
         self._hand_over = hand_over  # () -> None, set for live calls: the receptionist leaves the call
         self.on_hold = False  # true while the caller is on hold in a warm transfer
+        self._caller = caller  # the caller's own number (+1...), or None when withheld or a test
 
     def _flag(self, reason: str) -> None:
         reason = " ".join((reason or "").split())[:140]
@@ -665,6 +666,20 @@ class Receptionist(Agent):
         else:
             result = {**result, "next": "apologize and take a message with the time they wanted"}
         return _speak(ToolResult(ok=bool(result.get("ok")), data=result))
+
+    @function_tool
+    async def text_caller(self, context: RunContext, what: str, link: str) -> str:
+        """Text the caller, after they said yes. what is "address" or "link". link is the label of the link to send (from your instructions), or an empty string for the address."""
+        cfg = self._config
+        if not (cfg and getattr(cfg, "caller_texts", False)):
+            return _speak(ToolResult(ok=False, data={"reason": "texts_off"}))
+        if not self._caller:
+            return _speak(ToolResult(ok=False, data={"reason": "no_caller_number", "next": "say you cannot text this number and read it out instead"}))
+        kind = "link" if what.strip().lower() == "link" else "address"
+        result = await asyncio.to_thread(send_caller_text, cfg.organization_id, self._caller, kind, link, getattr(self._box, "call_id", "") or None)
+        if not result.get("ok"):
+            result = {**result, "next": "say the text could not be sent and tell them by voice instead"}
+        return _speak(ToolResult(ok=bool(result.get("ok")), data={k: v for k, v in result.items() if k != "sent"}))
 
     @function_tool
     async def get_prayer_times(self, context: RunContext, on_date: str) -> str:
@@ -1148,7 +1163,7 @@ async def entrypoint(ctx: JobContext) -> None:
         asyncio.create_task(_leave_for_staff())
 
     limit_ref: dict = {}
-    agent = Receptionist(box, instructions, end_call=end_call, on_name=_remember_name, hand_over=hand_over, config=config)
+    agent = Receptionist(box, instructions, end_call=end_call, on_name=_remember_name, hand_over=hand_over, config=config, caller=caller)
     agent_ref["agent"] = agent
 
     # Repair: the caller spoke but no words came through. Ask once, briefly, in their language,

@@ -1,4 +1,6 @@
-import { addCallReason, blockNumber, removeCallReason, saveCallHandling, saveEmailAlerts, saveWebhook, unblockNumber } from "@/app/actions/settings";
+import { addCallReason, blockNumber, removeCallReason, saveCallerTexts, saveCallHandling, saveEmailAlerts, saveWebhook, unblockNumber } from "@/app/actions/settings";
+import { cleanLinks } from "@/lib/core/caller-text";
+import { config } from "@/lib/server/env";
 import { FormError, SavedNote } from "@/components/notice";
 import { Section } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
@@ -29,6 +31,14 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
     supabase.from("call_reasons").select("id, title, instructions").order("position"),
   ]);
   const c = cfg.data;
+  // Read on its own: before the texts migration these columns are missing and the rest still loads.
+  const texts = (await supabase.from("receptionist_configs").select("caller_texts_enabled, caller_text_links, caller_text_address").maybeSingle()).data as {
+    caller_texts_enabled?: boolean;
+    caller_text_links?: unknown;
+    caller_text_address?: string;
+  } | null;
+  const textLinks = cleanLinks(texts?.caller_text_links);
+  const smsLive = config().callerSms;
 
   return (
     <div className="space-y-10">
@@ -46,6 +56,32 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
         </span>
         <span aria-hidden className="text-xl">›</span>
       </a>
+
+      <Section id="texts" title={t("texts.title")} intro={t("texts.intro")}>
+        {!smsLive ? <p className="mb-3 text-sm text-amber-800">{t("texts.notLive")}</p> : null}
+        {canEdit ? (
+          <form action={saveCallerTexts} className="max-w-xl space-y-4">
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <input type="checkbox" name="enabled" defaultChecked={!!texts?.caller_texts_enabled} className="h-4 w-4 accent-carbon" />
+              {t("texts.enable")}
+            </label>
+            <div>
+              <label htmlFor="text-address" className={label}>{t("texts.address")}</label>
+              <input id="text-address" name="address" dir="auto" maxLength={200} defaultValue={texts?.caller_text_address ?? ""} placeholder="123 Main St, Indianapolis, IN 46222" className={`${input} mt-1 w-full`} />
+            </div>
+            <fieldset className="space-y-2">
+              <legend className={label}>{t("texts.links")}</legend>
+              {[0, 1, 2, 3, 4].map((i) => (
+                <div key={i} className="grid gap-2 sm:grid-cols-[10rem_1fr]">
+                  <input name="link_label" dir="auto" maxLength={40} defaultValue={textLinks[i]?.label ?? ""} placeholder={i === 0 ? t("texts.labelPlaceholder") : ""} aria-label={t("texts.linkLabel")} className={input} />
+                  <input name="link_url" type="url" dir="ltr" maxLength={300} defaultValue={textLinks[i]?.url ?? ""} placeholder={i === 0 ? "https://" : ""} aria-label={t("texts.linkUrl")} className={input} />
+                </div>
+              ))}
+            </fieldset>
+            <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
+          </form>
+        ) : null}
+      </Section>
 
       <Section id="handling" title={t("callSettings.handling")} intro={t("callSettings.handlingIntro")}>
         {canEdit && c ? (

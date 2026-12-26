@@ -69,3 +69,12 @@ def test_prompt_block():
     assert "cannot book" in _booking_block(_cfg())
     on = _booking_block(_cfg(booking_enabled=True, booking_services=("Consultation (30 min)",)))
     assert "find_appointment_times" in on and "Consultation (30 min)" in on
+
+
+def test_texts_block():
+    from hajib_agent.prompt import _texts_block
+
+    assert _texts_block(_cfg()) == ""
+    assert _texts_block(_cfg(caller_texts=True)) == ""
+    on = _texts_block(_cfg(caller_texts=True, text_address=True, text_links=("menu",)))
+    assert "the address" in on and "menu" in on and "text_caller" in on

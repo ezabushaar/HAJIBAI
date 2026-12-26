@@ -252,6 +252,26 @@ export async function setLanguages(formData: FormData) {
   redirect(`${SETTINGS}?saved=languages#languages`);
 }
 
+// Texts to callers: on or off, the address to send, and up to five links (https only).
+export async function saveCallerTexts(formData: FormData) {
+  const { supabase, org } = await manager(formData, CALLS);
+  const labels = formData.getAll("link_label").map((v) => String(v).trim().slice(0, 40));
+  const urls = formData.getAll("link_url").map((v) => String(v).trim().slice(0, 300));
+  const links = labels.map((label, i) => ({ label, url: urls[i] ?? "" })).filter((l) => l.label && /^https:\/\/\S+$/i.test(l.url));
+  const { error } = await supabase
+    .from("receptionist_configs")
+    .update({
+      caller_texts_enabled: formData.get("enabled") === "on",
+      caller_text_address: String(formData.get("address") ?? "").trim().slice(0, 200),
+      caller_text_links: links,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("organization_id", org.id);
+  if (error) redirect(`${CALLS}?error=failed`);
+  refresh();
+  redirect(`${CALLS}?saved=texts#texts`);
+}
+
 // A few sentences about the business, in the owner's own words. The receptionist may use them.
 export async function saveAbout(formData: FormData) {
   const { supabase, org } = await manager(formData, SETTINGS);

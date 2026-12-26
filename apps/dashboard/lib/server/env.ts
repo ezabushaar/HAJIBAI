@@ -95,6 +95,8 @@ export function config() {
     // Shared secret for the notification sender route. Vercel Cron sends it as a bearer token.
     cronSecret: v("CRON_SECRET"),
     // Text messages go through the same Twilio account. Needs a number or messaging service.
+    // Texts to callers from each business's own number. Off until A2P 10DLC registration is approved.
+    callerSms: v("CALLER_SMS") === "1",
     sms:
       twilioAccount && twilioUser && twilioSecret && smsFrom
         ? { accountSid: twilioAccount, user: twilioUser, secret: twilioSecret, from: smsFrom }

@@ -33,6 +33,9 @@ class ReceptionistConfig:
     ask_reason_first: bool = True  # ask what the call is about before connecting a person
     booking_enabled: bool = False  # the receptionist may book appointments (booking.py)
     booking_services: tuple[str, ...] = ()  # what can be booked, as "Name (30 min, From $50)"
+    caller_texts: bool = False  # the receptionist may text the caller the address or an owner's link
+    text_links: tuple[str, ...] = ()  # labels of the links it may text, for example "menu"
+    text_address: bool = False  # an address to text is set
     hold_sound: str = "music"  # what callers hear during a warm transfer: music, nasheed_1, nasheed_2, silence
 
 

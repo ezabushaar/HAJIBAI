@@ -307,3 +307,14 @@ export function telnyxE911Status(s: TelnyxEmergency, wantedAddress: string | nul
   if (s.status === "active") return "registered";
   return "pending";
 }
+
+// ---- texts ------------------------------------------------------------------------------------
+
+// One text from a Telnyx number. The number must be on a messaging profile that is registered for
+// A2P 10DLC; until then Telnyx refuses it and the caller-text code records the refusal.
+export async function sendTelnyxSms(creds: TelnyxCreds, fetchImpl: FetchLike, input: { from: string; to: string; text: string }): Promise<string> {
+  const json = await call(creds, fetchImpl, "POST", "/messages", { from: input.from, to: input.to, text: input.text.slice(0, 1600) });
+  const id = str(obj(json.data).id);
+  if (!id) throw new CarrierError("Telnyx returned no message id", 502, null);
+  return id;
+}

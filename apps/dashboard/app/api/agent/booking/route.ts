@@ -1,3 +1,4 @@
+import { sendCallerText } from "@/lib/server/caller-sms";
 import { agentSignatureOk, book, findSlots } from "@/lib/server/calendar";
 
 export const maxDuration = 30;
@@ -21,17 +22,38 @@ export async function POST(req: Request) {
     if (body.action === "slots") {
       return Response.json(await findSlots(org, String(body.service ?? ""), String(body.day ?? "")));
     }
-    if (body.action === "book") {
+    if (body.action === "text") {
+      const kind = String(body.kind ?? "");
+      if (kind !== "address" && kind !== "link") return Response.json({ ok: false, reason: "bad_request" }, { status: 400 });
       return Response.json(
-        await book(org, {
+        await sendCallerText(org, {
+          to: String(body.to ?? ""),
+          callId: typeof body.call_id === "string" && /^[0-9a-f-]{36}$/i.test(body.call_id) ? body.call_id : null,
+          kind,
+          link: String(body.link ?? ""),
+        }),
+      );
+    }
+    if (body.action === "book") {
+      const booked = await book(org, {
           service: String(body.service ?? ""),
           start: String(body.start ?? ""),
           name: String(body.name ?? ""),
           phone: String(body.phone ?? ""),
           notes: String(body.notes ?? ""),
           callId: typeof body.call_id === "string" && /^[0-9a-f-]{36}$/i.test(body.call_id) ? body.call_id : null,
-        }),
-      );
+      });
+      // A confirmation text to the number the booking was made for, when the owner turned texts on.
+      let texted = false;
+      if (booked.ok) {
+        const phone = String(body.phone ?? "").replace(/[^\d+]/g, "");
+        const to = /^\+1\d{10}$/.test(phone) ? phone : /^1?\d{10}$/.test(phone) ? `+1${phone.slice(-10)}` : "";
+        if (to) {
+          const sent = await sendCallerText(org, { to, callId: null, kind: "booking", when: booked.when, service: booked.service }).catch(() => null);
+          texted = !!sent?.ok;
+        }
+      }
+      return Response.json({ ...booked, texted });
     }
   } catch (e) {
     console.error("booking failed", e instanceof Error ? e.message : e);

@@ -93,6 +93,7 @@ const SAVED: Record<string, string> = {
   languages: "Languages saved. The next call uses them.",
   calendar: "Calendar connected.",
   booking: "Booking rules saved.",
+  texts: "Text settings saved.",
   service: "Added.",
   persona: "Personality saved. The next call uses it.",
   webhook: "Saved. Each call from now on is sent to this address.",
