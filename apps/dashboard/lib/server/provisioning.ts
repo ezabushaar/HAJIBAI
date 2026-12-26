@@ -45,6 +45,59 @@ async function runAll<T>(jobs: Array<() => Promise<T[]>>, atOnce = 6): Promise<{
 
 export type NumberResults = { numbers: AvailableNumber[]; more: boolean; carrier: "telnyx" | "twilio" | null };
 
+// For the admin page: every number both carriers have for a search, easiest first, with how many
+// Telnyx says it has in all. Looking costs nothing and changes nothing.
+export async function browseAllNumbers(query: NumberSearch): Promise<{
+  numbers: AvailableNumber[];
+  telnyxTotal: number | null;
+  telnyxShown: number;
+  twilioShown: number;
+  more: boolean;
+  errors: string[];
+}> {
+  const c = config();
+  const depth = query.depth ?? 0;
+  const errors: string[] = [];
+  let telnyxFound: AvailableNumber[] = [];
+  let telnyxTotal: number | null = null;
+  if (c.telnyx) {
+    const plan = telnyxPlan({ ...query, depth: depth === 0 ? 1 : depth });
+    const totals: Array<number | null> = [];
+    const { found } = await runAll(
+      plan.map((q, i) => async () => {
+        try {
+          const r = await telnyx.searchLocalNumbersWithTotal(c.telnyx!, telnyxFetch, q, q.limit);
+          if (i === 0) totals.push(r.total);
+          return r.numbers;
+        } catch (e) {
+          errors.push(`Telnyx: ${e instanceof Error ? e.message : "search failed"}`);
+          return [];
+        }
+      }),
+    );
+    telnyxFound = refine(found, query);
+    telnyxTotal = totals[0] ?? null;
+  } else errors.push("Telnyx: TELNYX_API_KEY is missing.");
+  let twilioFound: AvailableNumber[] = [];
+  if (c.twilio && query.areaCode) {
+    try {
+      const raw = await searchLocalNumbers(c.twilio, timedFetch, { areaCode: query.areaCode, state: query.state, locality: query.city ?? null, contains: query.contains ?? null }, 50);
+      twilioFound = refine(raw.map((n) => ({ ...n, carrier: "twilio" as const })), query);
+    } catch (e) {
+      errors.push(`Twilio: ${e instanceof Error ? e.message : "search failed"}`);
+    }
+  }
+  const numbers = refine([...telnyxFound, ...twilioFound], query);
+  return {
+    numbers,
+    telnyxTotal,
+    telnyxShown: telnyxFound.length,
+    twilioShown: twilioFound.length,
+    more: depth < 2 && telnyxTotal !== null && telnyxTotal > telnyxFound.length,
+    errors,
+  };
+}
+
 // Telnyx first: cheaper, and it still has 317 numbers. It takes a city, a kind of easy number and
 // digits to contain, and "show more" searches wider. The easiest numbers to remember come first.
 // Twilio is the back-up: the asked area code, then the codes that share the same place, then the

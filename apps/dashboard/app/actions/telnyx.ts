@@ -23,15 +23,17 @@ export async function connectTelnyx() {
   back(`telnyx=${result.ok ? "ok" : "failed"}&telnyx_detail=${encodeURIComponent(result.detail.slice(0, 300))}`);
 }
 
-// Gives a business a new main number from Telnyx in place of its old one. This buys a number.
+// Gives a business a new main number (from Telnyx, or Twilio when picked there) in place of its
+// old one. This buys a number.
 // The old number stops answering for the business but stays on the carrier account until it is
 // released there. If the new number cannot be set up, the old one is put back.
 export async function replaceMainNumber(formData: FormData) {
   const user = await requirePlatformAdmin();
   const orgId = String(formData.get("org") ?? "");
   const e164 = String(formData.get("e164") ?? "");
+  const carrier = String(formData.get("via") ?? "") === "twilio" ? "twilio" : "telnyx";
   if (!UUID_RE.test(orgId) || !isUsLocalE164(e164)) back("tx=failed&tx_detail=Pick+a+business+and+a+number.");
-  if (formData.get("confirm") !== "yes") back(`tx_pick=${encodeURIComponent(e164)}&tx=failed&tx_detail=${encodeURIComponent("Tick the box to confirm first.")}`);
+  if (formData.get("confirm") !== "yes") back(`tx_pick=${encodeURIComponent(e164)}&tx_via=${carrier}&tx=failed&tx_detail=${encodeURIComponent("Tick the box to confirm first.")}`);
   const deps = provisionDeps();
   if (!deps) back("tx=failed&tx_detail=Number+setup+is+not+configured.");
 
@@ -51,7 +53,7 @@ export async function replaceMainNumber(formData: FormData) {
 
   let result: ProvisionResult;
   try {
-    result = await provisionNumber(deps!, { organizationId: orgId, userId: user.id, e164, kind: "main", carrier: "telnyx" });
+    result = await provisionNumber(deps!, { organizationId: orgId, userId: user.id, e164, kind: "main", carrier });
   } catch (e) {
     result = { ok: false, reason: "carrier_failed", message: (e instanceof Error ? e.message : "unknown error").slice(0, 200) };
   }
@@ -59,9 +61,9 @@ export async function replaceMainNumber(formData: FormData) {
     if (oldRow) await db.from("phone_numbers").insert(oldRow);
     if (mainOrder) await db.from("number_orders").update({ status: "active", updated_at: new Date().toISOString() }).eq("id", mainOrder.id);
     await audit(user.id, orgId, "number.replace_failed", { e164, old: oldE164, reason: result.reason });
-    back(`tx_pick=${encodeURIComponent(e164)}&tx=failed&tx_detail=${encodeURIComponent(`Nothing changed for ${org!.name}: ${result.message}`)}`);
+    back(`tx_pick=${encodeURIComponent(e164)}&tx_via=${carrier}&tx=failed&tx_detail=${encodeURIComponent(`Nothing changed for ${org!.name}: ${result.message}`)}`);
   }
-  await audit(user.id, orgId, "number.replaced", { e164, old: oldE164, carrier: "telnyx" });
+  await audit(user.id, orgId, "number.replaced", { e164, old: oldE164, carrier });
   revalidatePath("/dashboard", "layout");
   back(
     `tx=ok&tx_detail=${encodeURIComponent(

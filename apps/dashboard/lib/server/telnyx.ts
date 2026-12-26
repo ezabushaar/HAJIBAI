@@ -7,11 +7,9 @@ import {
   connectionExists,
   connectionHosts,
   createLiveKitConnection,
-  searchLocalNumbers,
   type TelnyxCreds,
 } from "../core/telnyx";
-import { byMemorable } from "../core/memorable";
-import { trunkLiveKitHosts, type AvailableNumber, type FetchLike } from "../core/twilio";
+import { trunkLiveKitHosts, type FetchLike } from "../core/twilio";
 import { adminDb } from "./admin-db";
 import { config } from "./env";
 
@@ -106,18 +104,5 @@ export async function runTelnyxSetup(): Promise<{ ok: boolean; detail: string }>
     return { ok: true, detail: `${steps.join(", ")}.` };
   } catch (e) {
     return { ok: false, detail: `${steps.length ? `${steps.join(", ")}. Then: ` : ""}${errText(e)}` };
-  }
-}
-
-// Every number Telnyx has in an area code (up to 250), easiest to remember first. For the admin
-// page. Needs only the key: looking costs nothing and changes nothing.
-export async function browseTelnyxNumbers(areaCode: string): Promise<{ ok: true; numbers: AvailableNumber[] } | { ok: false; detail: string }> {
-  const creds = telnyxCreds();
-  if (!creds) return { ok: false, detail: "TELNYX_API_KEY is missing in Vercel." };
-  try {
-    const found = await searchLocalNumbers(creds, telnyxFetch, { areaCode }, 250);
-    return { ok: true, numbers: byMemorable(found) };
-  } catch (e) {
-    return { ok: false, detail: errText(e) };
   }
 }

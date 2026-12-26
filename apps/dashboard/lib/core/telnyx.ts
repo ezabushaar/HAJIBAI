@@ -63,6 +63,17 @@ export async function searchLocalNumbers(
   query: { areaCode?: string | null; state?: string | null; locality?: string | null; contains?: string | null; endsWith?: string | null },
   limit = 100,
 ): Promise<AvailableNumber[]> {
+  return (await searchLocalNumbersWithTotal(creds, fetchImpl, query, limit)).numbers;
+}
+
+// The same search, plus how many numbers Telnyx says match in all (it may hold more than one
+// search returns). total is null when Telnyx does not say.
+export async function searchLocalNumbersWithTotal(
+  creds: TelnyxCreds,
+  fetchImpl: FetchLike,
+  query: { areaCode?: string | null; state?: string | null; locality?: string | null; contains?: string | null; endsWith?: string | null },
+  limit = 100,
+): Promise<{ numbers: AvailableNumber[]; total: number | null }> {
   const p = new URLSearchParams();
   p.set("filter[country_code]", "US");
   p.set("filter[phone_number_type]", "local");
@@ -97,7 +108,8 @@ export async function searchLocalNumbers(
       carrier: "telnyx",
     });
   }
-  return out;
+  const total = Number(obj(json.meta).total_results ?? obj(json.metadata).total_results);
+  return { numbers: out, total: Number.isFinite(total) ? total : null };
 }
 
 export type TelnyxOwned = { sid: string; trunkSid: string | null };

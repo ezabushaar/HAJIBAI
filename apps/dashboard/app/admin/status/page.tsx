@@ -9,12 +9,17 @@ import { PlanAllowances } from "@/components/admin/plan-allowances";
 import { loadPlanAllowances } from "@/lib/server/admin-usage";
 import { stripe } from "@/lib/server/stripe";
 import { runStripeSetup } from "@/lib/server/stripe-setup";
-import { browseTelnyxNumbers, telnyxSetupRow } from "@/lib/server/telnyx";
+import { telnyxSetupRow } from "@/lib/server/telnyx";
+import { browseAllNumbers } from "@/lib/server/provisioning";
+import { memorableTags } from "@/lib/core/memorable";
+import { parseCity, parseContains, parseDepth, parsePattern } from "@/lib/core/number-search";
 import { connectTelnyx, replaceMainNumber } from "@/app/actions/telnyx";
 import { isUsLocalE164 } from "@/lib/core/phone";
 import { SubmitButton } from "@/components/submit-button";
 
 export const metadata: Metadata = { title: "Platform status" };
+
+const TAG_TEXT = { repeat: "Repeats", sequence: "Sequence", ending: "Ends in", pair: "Pair", mirror: "Mirror" } as const;
 export const dynamic = "force-dynamic";
 
 // Which integrations are configured (yes or no, never a value) and number orders that need a look.
@@ -31,8 +36,22 @@ export default async function PlatformStatus({ searchParams }: { searchParams: P
   const txArea = typeof sp.tx_area === "string" && /^[2-9]\d{2}$/.test(sp.tx_area) ? sp.tx_area : null;
   const txPick = typeof sp.tx_pick === "string" && isUsLocalE164(sp.tx_pick) ? sp.tx_pick : null;
   const txMsg = typeof sp.tx_detail === "string" ? sp.tx_detail : null;
-  const txList = s.telnyxKey && txArea ? await browseTelnyxNumbers(txArea) : null;
-  const txOrgs = telnyxConnected && txPick && s.serverDatabase
+  const txCity = parseCity(typeof sp.tx_city === "string" ? sp.tx_city : undefined);
+  const txPattern = parsePattern(typeof sp.tx_pattern === "string" ? sp.tx_pattern : undefined);
+  const txContains = parseContains(typeof sp.tx_contains === "string" ? sp.tx_contains : undefined);
+  const txDepth = parseDepth(typeof sp.tx_more === "string" ? sp.tx_more : undefined);
+  const txVia = sp.tx_via === "twilio" ? "twilio" : "telnyx";
+  const txQuery = new URLSearchParams({
+    ...(txArea ? { tx_area: txArea } : {}),
+    ...(txCity ? { tx_city: txCity } : {}),
+    ...(txPattern ? { tx_pattern: txPattern } : {}),
+    ...(txContains ? { tx_contains: txContains } : {}),
+    ...(txDepth ? { tx_more: String(txDepth) } : {}),
+  }).toString();
+  const txList = s.telnyxKey && txArea
+    ? await browseAllNumbers({ areaCode: txArea, state: null, city: txCity, pattern: txPattern, contains: txContains, depth: txDepth })
+    : null;
+  const txOrgs = txPick && s.serverDatabase
     ? ((await adminDb().from("organizations").select("id, name").order("name").limit(500)).data ?? [])
     : [];
   const checks: Array<[string, boolean, string]> = [
@@ -108,21 +127,41 @@ export default async function PlatformStatus({ searchParams }: { searchParams: P
 
         {s.telnyxKey ? (
           <div className="mt-6 space-y-3">
-            <h3 className="font-semibold">Telnyx numbers</h3>
-            <p className="max-w-2xl text-sm text-neutral-600">Every number Telnyx has right now, easiest to remember first. Only normal-price numbers are shown.{telnyxConnected ? "" : " Press Connect Telnyx above before buying one."}</p>
+            <h3 className="font-semibold">Find a number</h3>
+            <p className="max-w-2xl text-sm text-neutral-600">
+              Every number Telnyx and Twilio have for the search, easiest to remember first. Only normal-price numbers are shown.{telnyxConnected ? "" : " Press Connect Telnyx above before buying a Telnyx number."}
+            </p>
             {txMsg ? <p className={`text-sm ${sp.tx === "ok" ? "text-success-text" : "text-danger-text"}`}>{txMsg}</p> : null}
-            <form method="get" action="/admin/status#telnyx" className="flex items-end gap-2">
+            <form method="get" action="/admin/status#telnyx" className="flex flex-wrap items-end gap-2">
               <label className="text-sm">
                 <span className="block font-medium">Area code</span>
                 <input name="tx_area" defaultValue={txArea ?? "317"} inputMode="numeric" maxLength={3} className="mt-1 w-24 rounded-md border border-neutral-300 px-3 py-2" />
               </label>
+              <label className="text-sm">
+                <span className="block font-medium">City</span>
+                <input name="tx_city" defaultValue={txCity ?? ""} placeholder="Indianapolis" maxLength={40} className="mt-1 w-40 rounded-md border border-neutral-300 px-3 py-2" />
+              </label>
+              <label className="text-sm">
+                <span className="block font-medium">Easy to remember</span>
+                <select name="tx_pattern" defaultValue={txPattern ?? ""} className="mt-1 w-52 rounded-md border border-neutral-300 px-3 py-2">
+                  <option value="">Any number</option>
+                  <option value="repeat">Repeating digits (777)</option>
+                  <option value="sequence">Sequences (1234)</option>
+                  <option value="ending">Memorable endings (7000)</option>
+                </select>
+              </label>
+              <label className="text-sm">
+                <span className="block font-medium">Contains</span>
+                <input name="tx_contains" defaultValue={txContains ?? ""} placeholder="7000" inputMode="numeric" maxLength={7} className="mt-1 w-28 rounded-md border border-neutral-300 px-3 py-2" />
+              </label>
               <button className={btn}>Show numbers</button>
             </form>
-            {txPick && telnyxConnected ? (
+            {txPick && (txVia === "twilio" || telnyxConnected) ? (
               <form action={replaceMainNumber} className={`${panel} space-y-3 p-4`}>
                 <p className="text-sm text-neutral-600">Make this the business&apos;s main number</p>
                 <p className="font-mono text-2xl font-medium tabular-nums" dir="ltr">{formatPhone(txPick)}</p>
                 <input type="hidden" name="e164" value={txPick} />
+                <input type="hidden" name="via" value={txVia} />
                 <label className="block text-sm">
                   <span className="block font-medium">Business</span>
                   <select name="org" required className="mt-1 w-full max-w-md rounded-md border border-neutral-300 px-3 py-2">
@@ -132,28 +171,47 @@ export default async function PlatformStatus({ searchParams }: { searchParams: P
                 </label>
                 <label className="flex items-start gap-2 text-sm">
                   <input type="checkbox" name="confirm" value="yes" className="mt-1" />
-                  <span>Buy this number from Telnyx (about $1 a month) and make it this business&apos;s main number. Its old main number stops answering for it.</span>
+                  <span>Buy this number from {txVia === "twilio" ? "Twilio (about $1.15 a month)" : "Telnyx (about $1 a month)"} and make it this business&apos;s main number. Its old main number stops answering for it.</span>
                 </label>
                 <SubmitButton className={btn} pendingText="Buying and connecting...">Buy and switch</SubmitButton>
               </form>
             ) : null}
-            {txList && !txList.ok ? <p className="text-sm text-danger-text">{txList.detail}</p> : null}
-            {txList && txList.ok && !txList.numbers.length ? <p className="text-sm text-neutral-600">Telnyx has no {txArea} numbers right now.</p> : null}
-            {txList && txList.ok && txList.numbers.length ? (
-              <p className="text-sm text-neutral-600">{txList.numbers.length} numbers in {txArea}.</p>
+            {txList?.errors.length ? <p className="text-sm text-danger-text">{txList.errors.join(" ")}</p> : null}
+            {txList ? (
+              <p className="text-sm text-neutral-600">
+                {txList.numbers.length} numbers shown: {txList.telnyxShown} from Telnyx
+                {txList.telnyxTotal !== null ? ` (Telnyx says it has ${txList.telnyxTotal} for this search)` : ""}, {txList.twilioShown} from Twilio.
+              </p>
             ) : null}
-            {txList && txList.ok && txList.numbers.length ? (
+            {txList && txList.numbers.length ? (
               <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {txList.numbers.map((n) => (
-                  <li key={n.e164} className={`${panel} flex items-center justify-between gap-3 p-3`}>
-                    <span>
-                      <span className="block font-mono text-lg font-medium tabular-nums" dir="ltr">{n.display}</span>
-                      <span className="text-xs text-neutral-600">{[n.locality, n.region].filter(Boolean).join(", ")}</span>
-                    </span>
-                    {telnyxConnected ? <Link className={link} href={`/admin/status?tx_area=${txArea}&tx_pick=${encodeURIComponent(n.e164)}#telnyx`}>Pick</Link> : null}
-                  </li>
-                ))}
+                {txList.numbers.map((n) => {
+                  const via = n.carrier === "twilio" ? "twilio" : "telnyx";
+                  return (
+                    <li key={n.e164} className={`${panel} flex items-center justify-between gap-3 p-3`}>
+                      <span>
+                        <span className="block font-mono text-lg font-medium tabular-nums" dir="ltr">{n.display}</span>
+                        <span className="text-xs text-neutral-600">{[n.locality, n.region, via === "twilio" ? "Twilio" : "Telnyx"].filter(Boolean).join(", ")}</span>
+                        {memorableTags(n.e164).length ? (
+                          <span className="mt-1 flex flex-wrap gap-1">
+                            {memorableTags(n.e164).slice(0, 3).map((tag) => (
+                              <span key={`${tag.tag}${tag.digits}`} className="rounded-full bg-teal-50 px-2 py-0.5 text-xs font-medium text-teal-800">
+                                {TAG_TEXT[tag.tag]} {tag.digits}
+                              </span>
+                            ))}
+                          </span>
+                        ) : null}
+                      </span>
+                      {via === "twilio" || telnyxConnected ? (
+                        <Link className={link} href={`/admin/status?${txQuery}&tx_pick=${encodeURIComponent(n.e164)}&tx_via=${via}#telnyx`}>Pick</Link>
+                      ) : null}
+                    </li>
+                  );
+                })}
               </ul>
+            ) : null}
+            {txList?.more ? (
+              <Link className={link} href={`/admin/status?${txQuery}&tx_more=${Math.min(txDepth + 1, 2)}#telnyx`}>Search wider for more numbers</Link>
             ) : null}
           </div>
         ) : null}

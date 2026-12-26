@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  searchLocalNumbersWithTotal,
   buyNumber,
   createLiveKitConnection,
   findOwnedNumber,
@@ -68,6 +69,13 @@ describe("Telnyx number search", () => {
     ]);
     const out = await searchLocalNumbers(creds, fetchImpl, { areaCode: "317" });
     expect(out).toEqual([{ e164: "+13175550123", display: "(317) 555-0123", locality: "Indianapolis", region: "IN", carrier: "telnyx" }]);
+  });
+
+  it("reports how many numbers Telnyx says it has in all", async () => {
+    const { fetchImpl } = fake([{ json: { data: [available("+13175550123")], meta: { total_results: 10, best_effort_results: 0 } } }]);
+    const out = await searchLocalNumbersWithTotal(creds, fetchImpl, { areaCode: "317" }, 500);
+    expect(out.total).toBe(10);
+    expect(out.numbers).toHaveLength(1);
   });
 
   it("turns a Telnyx error into a readable message", async () => {
