@@ -48,7 +48,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         { href: "/dashboard/calls", label: "Calls", icon: "phone", badge: toCheck.error ? 0 : (toCheck.count ?? 0), badgeLabel: t("review.toCheck"), badgeTone: "warning" },
         { href: "/dashboard/messages", label: "Messages", icon: "inbox", badge: unread.count ?? 0 },
         { href: "/dashboard/contacts", label: "Contacts", icon: "people" },
-        { href: "/dashboard/dialer", label: "Team phone", icon: "dialpad" },
+        ...(org.role === "owner" ? [{ href: "/dashboard/dialer", label: "Phone", icon: "dialpad" as const }] : []),
       ],
     },
     {

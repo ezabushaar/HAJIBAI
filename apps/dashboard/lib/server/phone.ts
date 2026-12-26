@@ -37,8 +37,14 @@ export async function loadPhoneContext(orgId: string, userId: string): Promise<P
     db.from("memberships").select("user_id, role").eq("organization_id", orgId).in("role", ["owner", "admin"]),
     db.from("phone_settings").select("e911_notify_emails, ring_seconds").eq("organization_id", orgId).maybeSingle(),
   ]);
-  const allLines = (lines.data ?? []) as Line[];
+  let allLines = (lines.data ?? []) as Line[];
   const numbers = (nums.data ?? []) as Array<NumberRow & { created_at: string }>;
+  // The phone belongs to the owner: the owner gets the business line the first time they open it,
+  // with no setup. Nobody else has one.
+  if (!allLines.some((l) => l.user_id === userId)) {
+    const mine = await ownerLine(orgId, userId, allLines, (locs.data ?? []) as Location[]);
+    if (mine) allLines = [...allLines, mine];
+  }
   const emails: string[] = [];
   for (const m of (members.data ?? []).slice(0, 10)) {
     try {
@@ -62,6 +68,21 @@ export async function loadPhoneContext(orgId: string, userId: string): Promise<P
     ringSeconds: (settings.data?.ring_seconds as number | undefined) ?? 25,
     timeZone: (cfg.data?.timezone as string | undefined) ?? null,
   };
+}
+
+async function ownerLine(orgId: string, userId: string, lines: Line[], locs: Location[]): Promise<Line | null> {
+  const db = adminDb();
+  const { data: m } = await db.from("memberships").select("role").eq("organization_id", orgId).eq("user_id", userId).maybeSingle();
+  if (m?.role !== "owner") return null;
+  const used = new Set(lines.map((l) => l.extension));
+  const extension = ["100", "101", "102", "103", "104", "105"].find((e) => !used.has(e)) ?? "199";
+  const business = locs.filter((l) => !l.owned_by)[0]?.id ?? null;
+  const { data } = await db
+    .from("team_lines")
+    .insert({ organization_id: orgId, user_id: userId, extension, display_name: "Owner", take_calls: false, location_id: business })
+    .select(LINE_COLS)
+    .maybeSingle();
+  return (data as Line | null) ?? null;
 }
 
 export function phoneDeps(): PhoneDeps | null {

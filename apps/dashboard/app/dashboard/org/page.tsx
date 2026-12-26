@@ -113,7 +113,6 @@ export default async function OrgSettings({ searchParams }: { searchParams: Prom
           recipients.count ? t("org.notificationsCount", { n: String(recipients.count) }) : t("org.notificationsNone"),
           "/dashboard/settings/notifications",
         )}
-        {card(t("org.extensions"), t("org.extensionsIntro"), "/dashboard/settings/phone")}
         {card(t("org.integrations"), t("org.integrationsIntro"), "/dashboard/integrations")}
         {card(t("org.account"), t("org.accountIntro"), "/dashboard/account")}
       </div>
