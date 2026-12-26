@@ -56,7 +56,7 @@ MIN_UNHEARD_SPEECH = 0.6
 
 # Words a masjid's callers say that speech-to-text often gets wrong, in English and Arabic.
 MASJID_TERMS = (
-    "As-salamu alaykum", "Wa alaykum as-salam", "masjid", "Jumuah", "khutbah", "iqamah", "adhan",
+    "As-salamu alaykum", "Wa alaykum as-salam", "masjid", "Al-Fajr", "Masjid Al-Fajr", "IMCA", "Jumuah", "khutbah", "iqamah", "adhan",
     "Fajr", "Dhuhr", "Asr", "Maghrib", "Isha", "janazah", "ghusl", "kafan", "zakat", "sadaqah",
     "nikah", "shahada", "halaqa", "Quran", "Ramadan", "Eid", "taraweeh", "iftar", "insha'Allah",
     "Alhamdulillah", "imam", "sheikh",
