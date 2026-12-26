@@ -10,7 +10,7 @@ import { adminDb } from "@/lib/server/admin-db";
 import { provisionDeps } from "@/lib/server/provisioning";
 import { runTelnyxSetup } from "@/lib/server/telnyx";
 
-const back = (q: string): never => redirect(`/admin/status?${q}#telnyx`);
+const back = (q: string): never => redirect(`/admin/status?${q}${q.includes("tx_pick=") ? "#pick" : "#telnyx"}`);
 const audit = (actor: string, organizationId: string | null, action: string, detail: Record<string, unknown>) =>
   adminDb().from("audit_events").insert({ organization_id: organizationId, actor_user_id: actor, action, detail }).then(() => undefined, () => undefined);
 
@@ -42,14 +42,20 @@ export async function replaceMainNumber(formData: FormData) {
   if (!org) back("tx=failed&tx_detail=Business+not+found.");
   const { data: mainOrder } = await db
     .from("number_orders").select("id, e164").eq("organization_id", orgId).eq("status", "active").eq("kind", "main").maybeSingle();
-  const { data: rows } = await db.from("phone_numbers").select("*").eq("organization_id", orgId).order("created_at");
+  const { data: rows } = await db.from("phone_numbers").select("e164").eq("organization_id", orgId).order("created_at");
   const oldE164 = (mainOrder?.e164 as string | undefined) ?? (rows?.[0]?.e164 as string | undefined) ?? null;
-  const oldRow = (rows ?? []).find((r) => r.e164 === oldE164) ?? null;
   if (oldE164 === e164) back("tx=failed&tx_detail=That+is+already+this+business%27s+number.");
+  const failed = (detail: string) =>
+    back(`tx_pick=${encodeURIComponent(e164)}&tx_via=${carrier}&tx=failed&tx_detail=${encodeURIComponent(`Nothing changed for ${org!.name}: ${detail}`)}`);
 
-  // Take the old main number out, keeping it to put back if the new one fails.
-  if (mainOrder) await db.from("number_orders").update({ status: "released", updated_at: new Date().toISOString() }).eq("id", mainOrder.id);
-  if (oldRow) await db.from("phone_numbers").delete().eq("organization_id", orgId).eq("e164", oldE164);
+  // Take the old main number out (one database function: the server cannot delete numbers itself).
+  // What it removed is kept, to put back if the new number cannot be set up.
+  let removed: Record<string, unknown> | null = null;
+  if (oldE164) {
+    const { data, error } = await db.rpc("release_main_number", { p_org: orgId, p_e164: oldE164 });
+    if (error) failed(`the old number could not be taken out (${error.message}).`);
+    removed = (data as Record<string, unknown> | null) ?? null;
+  }
 
   let result: ProvisionResult;
   try {
@@ -58,10 +64,16 @@ export async function replaceMainNumber(formData: FormData) {
     result = { ok: false, reason: "carrier_failed", message: (e instanceof Error ? e.message : "unknown error").slice(0, 200) };
   }
   if (!result.ok) {
-    if (oldRow) await db.from("phone_numbers").insert(oldRow);
-    if (mainOrder) await db.from("number_orders").update({ status: "active", updated_at: new Date().toISOString() }).eq("id", mainOrder.id);
+    if (removed) {
+      const put = await db.from("phone_numbers").insert(removed);
+      if (put.error) console.error("could not put the old number back", orgId, put.error.message);
+    }
+    if (mainOrder) {
+      const back2 = await db.from("number_orders").update({ status: "active", updated_at: new Date().toISOString() }).eq("id", mainOrder.id);
+      if (back2.error) console.error("could not reactivate the old order", orgId, back2.error.message);
+    }
     await audit(user.id, orgId, "number.replace_failed", { e164, old: oldE164, reason: result.reason });
-    back(`tx_pick=${encodeURIComponent(e164)}&tx_via=${carrier}&tx=failed&tx_detail=${encodeURIComponent(`Nothing changed for ${org!.name}: ${result.message}`)}`);
+    failed(result.message);
   }
   await audit(user.id, orgId, "number.replaced", { e164, old: oldE164, carrier });
   revalidatePath("/dashboard", "layout");

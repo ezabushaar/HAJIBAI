@@ -48,7 +48,7 @@ export default async function PlatformStatus({ searchParams }: { searchParams: P
     ...(txContains ? { tx_contains: txContains } : {}),
     ...(txDepth ? { tx_more: String(txDepth) } : {}),
   }).toString();
-  const txList = s.telnyxKey && txArea
+  const txList = s.telnyxKey && txArea && !txPick
     ? await browseAllNumbers({ areaCode: txArea, state: null, city: txCity, pattern: txPattern, contains: txContains, depth: txDepth })
     : null;
   const txOrgs = txPick && s.serverDatabase
@@ -132,6 +132,29 @@ export default async function PlatformStatus({ searchParams }: { searchParams: P
               Every number Telnyx and Twilio have for the search, easiest to remember first. Only normal-price numbers are shown.{telnyxConnected ? "" : " Press Connect Telnyx above before buying a Telnyx number."}
             </p>
             {txMsg ? <p className={`text-sm ${sp.tx === "ok" ? "text-success-text" : "text-danger-text"}`}>{txMsg}</p> : null}
+            {txPick && (txVia === "twilio" || telnyxConnected) ? (
+              <form id="pick" action={replaceMainNumber} className={`${panel} scroll-mt-4 space-y-3 p-4`}>
+                <p className="text-sm text-neutral-600">Make this the business&apos;s main number</p>
+                <p className="font-mono text-2xl font-medium tabular-nums" dir="ltr">{formatPhone(txPick)}</p>
+                <input type="hidden" name="e164" value={txPick} />
+                <input type="hidden" name="via" value={txVia} />
+                <label className="block text-sm">
+                  <span className="block font-medium">Business</span>
+                  <select name="org" required className="mt-1 w-full max-w-md rounded-md border border-neutral-300 px-3 py-2">
+                    <option value="">Choose</option>
+                    {txOrgs.map((o) => <option key={o.id as string} value={o.id as string}>{o.name as string}</option>)}
+                  </select>
+                </label>
+                <label className="flex items-start gap-2 text-sm">
+                  <input type="checkbox" name="confirm" value="yes" className="mt-1" />
+                  <span>Buy this number from {txVia === "twilio" ? "Twilio (about $1.15 a month)" : "Telnyx (about $1 a month)"} and make it this business&apos;s main number. Its old main number stops answering for it.</span>
+                </label>
+                <div className="flex flex-wrap items-center gap-4">
+                  <SubmitButton className={btn} pendingText="Buying and connecting...">Buy and switch</SubmitButton>
+                  <a className={link} href={`/admin/status?${txQuery}#telnyx`}>Back to the list</a>
+                </div>
+              </form>
+            ) : null}
             <form method="get" action="/admin/status#telnyx" className="flex flex-wrap items-end gap-2">
               <label className="text-sm">
                 <span className="block font-medium">Area code</span>
@@ -156,26 +179,6 @@ export default async function PlatformStatus({ searchParams }: { searchParams: P
               </label>
               <button className={btn}>Show numbers</button>
             </form>
-            {txPick && (txVia === "twilio" || telnyxConnected) ? (
-              <form action={replaceMainNumber} className={`${panel} space-y-3 p-4`}>
-                <p className="text-sm text-neutral-600">Make this the business&apos;s main number</p>
-                <p className="font-mono text-2xl font-medium tabular-nums" dir="ltr">{formatPhone(txPick)}</p>
-                <input type="hidden" name="e164" value={txPick} />
-                <input type="hidden" name="via" value={txVia} />
-                <label className="block text-sm">
-                  <span className="block font-medium">Business</span>
-                  <select name="org" required className="mt-1 w-full max-w-md rounded-md border border-neutral-300 px-3 py-2">
-                    <option value="">Choose</option>
-                    {txOrgs.map((o) => <option key={o.id as string} value={o.id as string}>{o.name as string}</option>)}
-                  </select>
-                </label>
-                <label className="flex items-start gap-2 text-sm">
-                  <input type="checkbox" name="confirm" value="yes" className="mt-1" />
-                  <span>Buy this number from {txVia === "twilio" ? "Twilio (about $1.15 a month)" : "Telnyx (about $1 a month)"} and make it this business&apos;s main number. Its old main number stops answering for it.</span>
-                </label>
-                <SubmitButton className={btn} pendingText="Buying and connecting...">Buy and switch</SubmitButton>
-              </form>
-            ) : null}
             {txList?.errors.length ? <p className="text-sm text-danger-text">{txList.errors.join(" ")}</p> : null}
             {txList ? (
               <p className="text-sm text-neutral-600">
@@ -203,7 +206,7 @@ export default async function PlatformStatus({ searchParams }: { searchParams: P
                         ) : null}
                       </span>
                       {via === "twilio" || telnyxConnected ? (
-                        <Link className={link} href={`/admin/status?${txQuery}&tx_pick=${encodeURIComponent(n.e164)}&tx_via=${via}#telnyx`}>Pick</Link>
+                        <a className={`${btn} px-3 py-1.5 text-sm`} href={`/admin/status?${txQuery}&tx_pick=${encodeURIComponent(n.e164)}&tx_via=${via}#pick`}>Pick</a>
                       ) : null}
                     </li>
                   );
