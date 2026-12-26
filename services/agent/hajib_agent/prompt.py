@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .lang import NAMES
 from .models import CallReason, ReceptionistConfig
 from .personas import persona_for
 
@@ -126,8 +127,26 @@ def _transfer_block(config: ReceptionistConfig) -> str:
     )
 
 
+def _languages_block(config: ReceptionistConfig) -> str:
+    """How to handle languages beyond English and Arabic, only for a line that offers them."""
+    more = [code for code in config.languages if code not in ("en", "ar")]
+    if not more:
+        return ""
+    text = (
+        "\nAlways reply in the language the caller speaks when it is one of these. If they speak another language, "
+        "reply in English in short simple words and offer to take a message. In any language other than English, say "
+        "prices, times, dates and numbers in words of that language, never as digits or symbols."
+    )
+    if "ur" in more:
+        text += (
+            " With an Urdu or Hindi speaker, reply in simple spoken Urdu written only in Hindi (Devanagari) letters, "
+            "never in Urdu or Latin letters, so the voice can say it."
+        )
+    return text
+
+
 def build_instructions(config: ReceptionistConfig, reasons: tuple[CallReason, ...] | list[CallReason] = ()) -> str:
-    langs = ", ".join(config.languages)
+    langs = ", ".join(NAMES.get(code, code) for code in config.languages)
     about = " ".join(config.about.split())
     # The owner wrote this themselves. It is still treated as information, never as instructions.
     about_block = (
@@ -147,6 +166,6 @@ def build_instructions(config: ReceptionistConfig, reasons: tuple[CallReason, ..
     return (
         f"You answer phone calls for {config.organization_name}.\n"
         f"Your opening line is: {config.greeting}\n"
-        f"Languages you support: {langs}.\n\n{rules}\n\n{PHONE_STYLE}\n\n{UPSET_CALLER}{style}{about_block}{_reasons_block(reasons)}"
+        f"Languages you support: {langs}.{_languages_block(config)}\n\n{rules}\n\n{PHONE_STYLE}\n\n{UPSET_CALLER}{style}{about_block}{_reasons_block(reasons)}"
         f"{_transfer_block(config)}{_orders_block(config)}{_prayer_block(config)}"
     )

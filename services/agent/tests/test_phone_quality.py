@@ -296,7 +296,8 @@ class TestPhrases:
 
     def test_unknown_language_falls_back_to_english(self):
         assert phrase("repeat", None) == PHRASES["repeat"]["en"]
-        assert phrase("repeat", "fr") == PHRASES["repeat"]["en"]
+        assert phrase("repeat", "de") == PHRASES["repeat"]["en"]
+        assert phrase("repeat", "fr") == PHRASES["repeat"]["fr"]
         assert phrase("silence", "ar") == PHRASES["silence"]["ar"]
 
     def test_goodbye_follows_the_caller_unless_the_owner_wrote_one(self):

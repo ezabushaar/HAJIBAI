@@ -18,7 +18,7 @@ RUN pip install --no-cache-dir .
 # The models are NOT approved: Arabic quality has not been tested. Override any of them with an
 # agent secret of the same name once the bake-off picks the real ones.
 ENV SUPABASE_URL=https://anrzankfpmzxuclleakb.supabase.co \
-    HAJIB_STT_MODEL=deepgram/nova-3:multi \
+    HAJIB_STT_MODEL=assemblyai/universal-3-6-pro \
     HAJIB_LLM_MODEL=openai/gpt-4.1-mini \
     HAJIB_TTS_MODEL=cartesia/sonic-3:9626c31c-bec5-4cca-baa8-f8ba9e84c8bc
 

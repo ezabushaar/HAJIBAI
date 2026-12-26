@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 from .hours import evaluate_hours
 from .models import HoursWindow, ReceptionistConfig, ScheduleException
 
-from .speech import phrase
+from .speech import PHRASES, phrase
 
 DEFAULT_GOODBYE = phrase("goodbye", "en")
 SILENCE_PROMPT = phrase("silence", "en")
@@ -47,6 +47,9 @@ def choose_greeting(
 
 def goodbye_for(config: ReceptionistConfig, language: str | None = None) -> str:
     """The owner's own goodbye if they wrote one. Otherwise a plain goodbye in the caller's language."""
+    if language and language not in ("en", "ar") and language in PHRASES["goodbye"]:
+        # A caller speaking Spanish, French, Turkish or Urdu is not sent off in English.
+        return phrase("goodbye", language)
     return config.goodbye.strip() or (phrase("goodbye", language) if language else DEFAULT_GOODBYE)
 
 

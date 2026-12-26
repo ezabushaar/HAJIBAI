@@ -68,7 +68,9 @@ SPEAKS: dict[str, dict[str, str]] = {
     "fishaudio/s2.1-pro": {"en": "en", "ar": "ar"},
     "xai/tts-1": {"en": "en", "ar": "ar-SA"},
     "gradium/default": {"en": "en"},
-    ELEVEN_MODEL: {"en": "en", "ar": "ar"},
+    # Turbo v2.5 lists Spanish, French, Turkish and Hindi (elevenlabs.io, read 2026-12-25), not Urdu:
+    # Urdu is written in Hindi letters and spoken as Hindi (see lang.py).
+    ELEVEN_MODEL: {"en": "en", "ar": "ar", "es": "es", "fr": "fr", "tr": "tr", "ur": "hi"},
 }
 
 

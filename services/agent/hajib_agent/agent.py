@@ -39,7 +39,7 @@ from .outbound import (
 )
 from .fixtures import DEMO_A_NUMBER, demo_repository
 from .hooks import call_payload, clean_tags, notify_site, send_webhook
-from .lang import announce_language, reply_language_note, text_language
+from .lang import NAMES, announce_language, reply_language_note, text_language
 from .models import ToolResult
 from .prompt import build_instructions
 from .speech import MASJID_TERMS, MIN_UNHEARD_SPEECH, PHONE_TURN_HANDLING, TRANSCRIPTION_TIMEOUT, phrase, stt_keyterms
@@ -138,7 +138,13 @@ def eleven_tts(model: str, voice: str, default_model: str, default_voice: str):
 
 # Back-up models for an outage at one provider: the call switches over instead of going silent.
 # A different provider on purpose. Set to "off" to have no back-up.
-DEFAULT_STT_BACKUP = "assemblyai/universal-streaming-multilingual"
+DEFAULT_STT_BACKUP = "deepgram/nova-3:multi"
+# The listening model. AssemblyAI Universal-3.6 Pro hears 32 languages, among them English,
+# Arabic, Urdu, Turkish, Spanish and French (assemblyai.com/docs/streaming/multilingual-transcription,
+# read 2026-12-25). Deepgram's Nova-3 "multi" hears neither Arabic, Urdu nor Turkish, so the old
+# test default is moved up to this one; any other model set on purpose is kept.
+MULTILINGUAL_STT = "assemblyai/universal-3-6-pro"
+OLD_TEST_STT = "deepgram/nova-3:multi"
 DEFAULT_LLM_BACKUP = "google/gemini-2.5-flash"
 
 
@@ -152,6 +158,8 @@ def _backup(name: str, default: str, primary: str) -> str | None:
 def stt_with_backup():
     """The listening model, with a back-up from another provider run by LiveKit Inference."""
     primary = _require_env("HAJIB_STT_MODEL")
+    if primary.strip() == OLD_TEST_STT:
+        primary = MULTILINGUAL_STT
     backup = _backup("HAJIB_STT_BACKUP", DEFAULT_STT_BACKUP, primary)
     if backup is None:
         return primary
@@ -325,7 +333,8 @@ class Receptionist(Agent):
         self.tags: set[str] = set()
         self.review: list[str] = []  # why the owner should check this call, if anything
         self._voice_language: str | None = None
-        self.language: str | None = None  # the language of the last thing said, "en" or "ar"
+        self.language: str | None = None  # the language of the last thing said, such as "en" or "ar"
+        self.caller_language: str | None = None  # the language the caller last spoke
         self._end_call = end_call  # async (reason) -> None, set for live calls
         self._hand_over = hand_over  # () -> None, set for live calls: the receptionist leaves the call
 
@@ -337,7 +346,12 @@ class Receptionist(Agent):
     async def on_user_turn_completed(self, turn_ctx, new_message) -> None:
         """Pins the reply language to what the caller just said. Without this the model sometimes
         answers an Arabic caller in English, most often after a tool result written in English."""
-        note = reply_language_note(getattr(new_message, "text_content", None) or "")
+        said = getattr(new_message, "text_content", None) or ""
+        supported = tuple(getattr(self._config, "languages", ()) or ()) or None
+        heard = text_language(said, self.caller_language)
+        if heard:
+            self.caller_language = heard
+        note = reply_language_note(said, supported, self.caller_language)
         if note:
             turn_ctx.add_message(role="system", content=note)
 
@@ -348,7 +362,9 @@ class Receptionist(Agent):
         Arabic is read as Arabic. The words themselves are passed on untouched. Same shape as the
         SDK's own tts_node, which also hands back the default node.
         """
-        return Agent.default.tts_node(self, announce_language(text, self._follow_language), model_settings)
+        return Agent.default.tts_node(
+            self, announce_language(text, self._follow_language, lambda: self.caller_language), model_settings
+        )
 
     def _follow_language(self, language: str) -> None:
         self.language = language
@@ -458,9 +474,10 @@ class Receptionist(Agent):
             return False
 
     def _speak_like_caller(self) -> str:
-        return (
-            "Speak only in Arabic, short and polite." if self.language == "ar" else "Speak in English, short and polite."
-        )
+        name = NAMES.get(self.language or "en", "English")
+        if self.language == "ur":
+            return "Speak only in simple Urdu, written in Hindi (Devanagari) letters, short and polite."
+        return "Speak in English, short and polite." if name == "English" else f"Speak only in {name}, short and polite."
 
     @function_tool
     async def collect_number_by_keypad(self, context: RunContext, digits: int) -> str:

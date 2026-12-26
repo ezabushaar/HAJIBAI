@@ -27,7 +27,8 @@ def test_backups_come_from_another_provider():
 def test_backup_can_be_turned_off(monkeypatch):
     monkeypatch.setenv("HAJIB_STT_BACKUP", "off")
     monkeypatch.setenv("HAJIB_LLM_BACKUP", "off")
-    assert agent.stt_with_backup() == "deepgram/nova-3:multi"
+    # The old Deepgram test default is moved up to the multilingual listener.
+    assert agent.stt_with_backup() == agent.MULTILINGUAL_STT
     assert agent.llm_with_backup() == "openai/gpt-4.1-mini"
 
 
@@ -48,7 +49,8 @@ def test_backup_models_are_known_to_livekit():
             out += names(a) if typing.get_args(a) else [a]
         return out
 
-    assert agent.DEFAULT_STT_BACKUP in names(S.STTModels)
+    assert agent.DEFAULT_STT_BACKUP.split(":")[0] in names(S.STTModels)
+    assert agent.MULTILINGUAL_STT in names(S.STTModels)
     assert agent.DEFAULT_LLM_BACKUP in names(L.LLMModels)
 
 
@@ -66,3 +68,13 @@ def test_noise_cancellation_can_be_turned_off(monkeypatch):
     assert audio_in.room_options() is not None
     monkeypatch.setenv("HAJIB_NOISE_CANCELLATION", "off")
     assert audio_in.room_options() is None
+
+
+def test_the_listener_hears_arabic_urdu_and_turkish_and_its_backup_is_another_provider(monkeypatch):
+    monkeypatch.setenv("HAJIB_STT_BACKUP", "off")
+    monkeypatch.setenv("HAJIB_STT_MODEL", "deepgram/nova-3:multi")
+    assert agent.stt_with_backup() == "assemblyai/universal-3-6-pro"
+    # A model chosen on purpose is kept.
+    monkeypatch.setenv("HAJIB_STT_MODEL", "deepgram/nova-3:en")
+    assert agent.stt_with_backup() == "deepgram/nova-3:en"
+    assert agent.MULTILINGUAL_STT.split("/")[0] != agent.DEFAULT_STT_BACKUP.split("/")[0]

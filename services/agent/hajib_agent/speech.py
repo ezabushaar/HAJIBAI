@@ -238,6 +238,110 @@ PHRASES.update({
 })
 
 
+# The same lines in Spanish, French, Turkish and Urdu. Urdu is written in Hindi (Devanagari)
+# letters because the voice speaks it through Hindi (see lang.py).
+_MORE: dict[str, dict[str, str]] = {
+    "repeat": {
+        "es": "Perdón, no le escuché bien. ¿Me lo puede repetir?",
+        "fr": "Pardon, je n'ai pas bien entendu. Pouvez-vous répéter ?",
+        "tr": "Kusura bakmayın, tam duyamadım. Tekrar söyler misiniz?",
+        "ur": "माफ़ कीजिए, मैं ठीक से सुन नहीं पाया। क्या आप दोबारा बता सकते हैं?",
+    },
+    "silence": {
+        "es": "¿Sigue ahí?",
+        "fr": "Vous êtes toujours là ?",
+        "tr": "Hâlâ orada mısınız?",
+        "ur": "क्या आप अभी भी लाइन पर हैं?",
+    },
+    "wrap_up": {
+        "es": "Estamos cerca del límite de tiempo de esta llamada.",
+        "fr": "Nous approchons de la limite de temps de cet appel.",
+        "tr": "Bu görüşmenin süre sınırına yaklaştık.",
+        "ur": "इस कॉल का वक़्त लगभग ख़त्म होने वाला है।",
+    },
+    "transcribed": {
+        "es": "Esta llamada se transcribe.",
+        "fr": "Cet appel est transcrit.",
+        "tr": "Bu görüşme yazıya dökülmektedir.",
+        "ur": "इस कॉल को लिखा जा रहा है।",
+    },
+    "limited": {
+        "es": "Nuestra línea está limitada ahora mismo, pero puedo tomar un mensaje para el equipo.",
+        "fr": "Notre ligne est limitée pour le moment, mais je peux prendre un message pour l'équipe.",
+        "tr": "Hattımız şu anda kısıtlı, ama ekip için bir mesaj alabilirim.",
+        "ur": "हमारी लाइन अभी सीमित है, लेकिन मैं टीम के लिए आपका पैग़ाम ले सकता हूँ।",
+    },
+    "ai_intro": {
+        "es": "Soy el asistente de inteligencia artificial.",
+        "fr": "Je suis l'assistant IA.",
+        "tr": "Ben yapay zekâ asistanıyım.",
+        "ur": "मैं एआई असिस्टेंट हूँ।",
+    },
+    "monitored": {
+        "es": "Esta llamada puede ser supervisada.",
+        "fr": "Cet appel peut être écouté.",
+        "tr": "Bu görüşme dinlenebilir.",
+        "ur": "यह कॉल सुनी जा सकती है।",
+    },
+    "handover": {
+        "es": "Un momento, le comunico ahora con un miembro de nuestro equipo.",
+        "fr": "Un instant, je vous mets en relation avec un membre de notre équipe.",
+        "tr": "Bir saniye, sizi şimdi ekibimizden birine bağlıyorum.",
+        "ur": "एक लम्हा, मैं आपको अभी हमारी टीम के किसी साथी से मिलाता हूँ।",
+    },
+    "goodbye": {
+        "es": "Gracias por llamar. Adiós.",
+        "fr": "Merci de votre appel. Au revoir.",
+        "tr": "Aradığınız için teşekkürler. Hoşça kalın.",
+        "ur": "कॉल करने का शुक्रिया। ख़ुदा हाफ़िज़।",
+    },
+    "transfer_hold": {
+        "es": "Por favor espere mientras intento comunicarle.",
+        "fr": "Veuillez patienter, j'essaie de vous mettre en relation.",
+        "tr": "Lütfen bekleyin, sizi bağlamaya çalışıyorum.",
+        "ur": "बराए मेहरबानी इंतज़ार कीजिए, मैं आपको मिलाने की कोशिश कर रहा हूँ।",
+    },
+    "transfer_still_ringing": {
+        "es": "Sigue sonando. Gracias por esperar.",
+        "fr": "Ça sonne toujours. Merci de patienter.",
+        "tr": "Hâlâ çalıyor. Beklediğiniz için teşekkürler.",
+        "ur": "घंटी अभी बज रही है। इंतज़ार का शुक्रिया।",
+    },
+    "transfer_connected": {
+        "es": "Ya está comunicado. Adiós de parte de la recepción.",
+        "fr": "Vous êtes maintenant en ligne. Au revoir de la part de l'accueil.",
+        "tr": "Şimdi bağlandınız. Resepsiyondan hoşça kalın.",
+        "ur": "अब आप जुड़ गए हैं। ख़ुदा हाफ़िज़।",
+    },
+    "team_connecting": {
+        "es": "Gracias por llamar a {business}. Soy el asistente de inteligencia artificial. Le comunico ahora con {name}, un momento.",
+        "fr": "Merci d'avoir appelé {business}. Je suis l'assistant IA. Je vous mets en relation avec {name}, un instant.",
+        "tr": "{business} aradığınız için teşekkürler. Ben yapay zekâ asistanıyım. Sizi şimdi {name} ile bağlıyorum, bir saniye.",
+        "ur": "{business} को कॉल करने का शुक्रिया। मैं एआई असिस्टेंट हूँ। मैं आपको अभी {name} से मिलाता हूँ, एक लम्हा।",
+    },
+    "team_ringing": {
+        "es": "Le comunico con {name}, un momento.",
+        "fr": "Je vous mets en relation avec {name}, un instant.",
+        "tr": "Sizi {name} ile bağlıyorum, bir saniye.",
+        "ur": "मैं आपको {name} से मिला रहा हूँ, एक लम्हा।",
+    },
+    "team_still_ringing": {
+        "es": "Sigue sonando, gracias por esperar.",
+        "fr": "Ça sonne toujours, merci de patienter.",
+        "tr": "Hâlâ çalıyor, beklediğiniz için teşekkürler.",
+        "ur": "घंटी अभी बज रही है, इंतज़ार का शुक्रिया।",
+    },
+    "team_no_answer": {
+        "es": "{name} no está disponible ahora. Puedo tomarle un mensaje o ayudarle con otra cosa.",
+        "fr": "{name} n'est pas disponible pour le moment. Je peux prendre un message ou vous aider pour autre chose.",
+        "tr": "{name} şu anda müsait değil. Onun için mesaj alabilirim ya da başka bir konuda yardımcı olabilirim.",
+        "ur": "{name} अभी दस्तयाब नहीं हैं। मैं उनके लिए पैग़ाम ले सकता हूँ, या किसी और चीज़ में मदद कर सकता हूँ।",
+    },
+}
+for _name, _lines in _MORE.items():
+    PHRASES[_name].update(_lines)
+
+
 def phrase(name: str, language: str | None) -> str:
     """A system line in the caller's language. English when the language is unknown or unlisted."""
     lines = PHRASES[name]
