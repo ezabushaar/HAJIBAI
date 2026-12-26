@@ -1,0 +1,41 @@
+import { agentSignatureOk, book, findSlots } from "@/lib/server/calendar";
+
+export const maxDuration = 30;
+
+// The voice agent asks for free times and books them here, so calendar tokens stay on the website.
+// Every request is signed by the agent (agentSignatureOk); nothing else can call it.
+export async function POST(req: Request) {
+  const raw = await req.text();
+  if (!agentSignatureOk(raw, req.headers.get("x-hajib-ts"), req.headers.get("x-hajib-sign"))) {
+    return Response.json({ ok: false, reason: "unauthorized" }, { status: 401 });
+  }
+  let body: Record<string, unknown>;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return Response.json({ ok: false, reason: "bad_request" }, { status: 400 });
+  }
+  const org = String(body.org ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(org)) return Response.json({ ok: false, reason: "bad_request" }, { status: 400 });
+  try {
+    if (body.action === "slots") {
+      return Response.json(await findSlots(org, String(body.service ?? ""), String(body.day ?? "")));
+    }
+    if (body.action === "book") {
+      return Response.json(
+        await book(org, {
+          service: String(body.service ?? ""),
+          start: String(body.start ?? ""),
+          name: String(body.name ?? ""),
+          phone: String(body.phone ?? ""),
+          notes: String(body.notes ?? ""),
+          callId: typeof body.call_id === "string" && /^[0-9a-f-]{36}$/i.test(body.call_id) ? body.call_id : null,
+        }),
+      );
+    }
+  } catch (e) {
+    console.error("booking failed", e instanceof Error ? e.message : e);
+    return Response.json({ ok: false, reason: "calendar_error" });
+  }
+  return Response.json({ ok: false, reason: "bad_request" }, { status: 400 });
+}

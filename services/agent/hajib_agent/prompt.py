@@ -61,6 +61,21 @@ When a caller is upset, complaining, or asking for a refund:
 """.strip()
 
 
+def _booking_block(config: ReceptionistConfig) -> str:
+    if not (getattr(config, "booking_enabled", False) and getattr(config, "booking_services", ())):
+        return "\n\nYou cannot book appointments yourself. If someone wants an appointment, take a message with the day and time they prefer."
+    services = "; ".join(config.booking_services)
+    return (
+        "\n\nAppointments: you can book them. What can be booked: "
+        f"{services}. Ask what they want and which day suits them, then call find_appointment_times with the "
+        "service name and the date as YYYY-MM-DD. Offer two or three of the times it returns, in the caller's words "
+        "(\"Tuesday at 10\"), never a time it did not return. When they pick one, confirm their name and callback "
+        "number with check_callback, then call book_appointment with the exact start value of that time. Read the "
+        "booked day and time back. If the tool says the time was taken, offer the next free times. If booking fails, "
+        "apologize once and take a message with the time they wanted. Then call tag_call with booking."
+    )
+
+
 def _orders_block(config: ReceptionistConfig) -> str:
     if not config.orders_enabled:
         return "\n\nYou do not take orders on the phone. If someone wants to order, take a message."
@@ -166,5 +181,5 @@ def build_instructions(config: ReceptionistConfig, reasons: tuple[CallReason, ..
         f"You answer phone calls for {config.organization_name}.\n"
         f"Your opening line is: {config.greeting}\n"
         f"Languages you support: {langs}.{_languages_block(config)}\n\n{rules}\n\n{PHONE_STYLE}\n\n{UPSET_CALLER}{style}{about_block}{_reasons_block(reasons)}"
-        f"{_transfer_block(config)}{_orders_block(config)}{_prayer_block(config)}"
+        f"{_transfer_block(config)}{_orders_block(config)}{_booking_block(config)}{_prayer_block(config)}"
     )

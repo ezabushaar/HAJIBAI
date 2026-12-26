@@ -236,7 +236,23 @@ class SupabaseRepository:
             prayer_country=str(r.get("prayer_country") or ""),
             background_sound=str(r.get("background_sound") or "off"),
             hold_sound=str(r.get("hold_sound") or "music"),
+            booking_enabled=bool(r.get("booking_enabled") or False),
+            booking_services=self._booking_services(organization_id) if r.get("booking_enabled") else (),
         )
+
+    def _booking_services(self, organization_id: str) -> tuple[str, ...]:
+        try:
+            rows = self._get("booking_services", organization_id, active="true")
+        except Exception:  # noqa: BLE001 - before the migration the table is missing
+            logger.exception("could not read booking services")
+            return ()
+        out = []
+        for r in rows[:20]:
+            extra = f"{int(r.get('minutes') or 30)} min"
+            if r.get("price_note"):
+                extra += f", {str(r['price_note'])[:80]}"
+            out.append(f"{str(r.get('name') or '')[:80]} ({extra})")
+        return tuple(x for x in out if not x.startswith(" ("))
 
     def hours(self, organization_id: str) -> list[HoursWindow]:
         return [

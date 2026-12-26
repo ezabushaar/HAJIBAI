@@ -25,6 +25,7 @@ from .audio_in import room_options
 from .calls import SUMMARY_INSTRUCTIONS, Transcript, choose_greeting, goodbye_for
 from .team import directory, line_for_direct_number, ring_line
 from .dialer import DialResult, LiveKitDialer, NoCarrierDialer, dialer_from_env
+from .booking import book as book_slot, find_times
 from .warm import warm_enabled, warm_transfer
 from .outbound import (
     OutboundJob,
@@ -634,6 +635,36 @@ class Receptionist(Agent):
             if self._on_name is not None:
                 self._on_name(name)
         return _speak(result)
+
+    @function_tool
+    async def find_appointment_times(self, context: RunContext, service: str, day: str) -> str:
+        """Find free appointment times. service is what the caller wants to book, as listed in your instructions. day is the date, as YYYY-MM-DD."""
+        cfg = self._config
+        if not (cfg and getattr(cfg, "booking_enabled", False)):
+            return _speak(ToolResult(ok=False, data={"reason": "booking_off", "next": "take a message"}))
+        result = await asyncio.to_thread(find_times, cfg.organization_id, service, day)
+        if result.get("ok") and not result.get("times"):
+            result = {**result, "next": "say that day is full and ask about another day"}
+        elif not result.get("ok"):
+            result = {**result, "next": "take a message with the day and time they want"}
+        return _speak(ToolResult(ok=bool(result.get("ok")), data=result))
+
+    @function_tool
+    async def book_appointment(self, context: RunContext, service: str, start: str, name: str, callback: str, notes: str) -> str:
+        """Book a time the caller chose. start is the exact start value from find_appointment_times. name and callback were confirmed with check_callback. notes is anything they want the business to know, or an empty string."""
+        cfg = self._config
+        if not (cfg and getattr(cfg, "booking_enabled", False)):
+            return _speak(ToolResult(ok=False, data={"reason": "booking_off", "next": "take a message"}))
+        result = await asyncio.to_thread(book_slot, cfg.organization_id, service, start, name, callback, notes, getattr(self._box, "call_id", "") or None)
+        if result.get("ok"):
+            self.tags.add("booking")
+            if self._on_name is not None:
+                self._on_name(name)
+        elif result.get("reason") == "time_taken":
+            result = {**result, "next": "say that time was just taken and offer other times from find_appointment_times"}
+        else:
+            result = {**result, "next": "apologize and take a message with the time they wanted"}
+        return _speak(ToolResult(ok=bool(result.get("ok")), data=result))
 
     @function_tool
     async def get_prayer_times(self, context: RunContext, on_date: str) -> str:

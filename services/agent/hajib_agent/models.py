@@ -31,6 +31,8 @@ class ReceptionistConfig:
     prayer_country: str = ""
     background_sound: str = "off"  # off, office or busy: a quiet room sound under the voice
     ask_reason_first: bool = True  # ask what the call is about before connecting a person
+    booking_enabled: bool = False  # the receptionist may book appointments (booking.py)
+    booking_services: tuple[str, ...] = ()  # what can be booked, as "Name (30 min, From $50)"
     hold_sound: str = "music"  # what callers hear during a warm transfer: music, nasheed_1, nasheed_2, silence
 
 

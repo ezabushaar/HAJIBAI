@@ -23,6 +23,14 @@ export function config() {
   const smtpPort = Number(v("SMTP_PORT") ?? "465");
   const smsFrom = v("TWILIO_SMS_FROM");
   return {
+    // Appointment booking: OAuth apps registered by the owner at Google Cloud and Microsoft Entra.
+    // Only the client secrets are secret. Missing means that calendar cannot be connected.
+    googleCalendar: v("GOOGLE_CALENDAR_CLIENT_ID") && v("GOOGLE_CALENDAR_CLIENT_SECRET")
+      ? { clientId: v("GOOGLE_CALENDAR_CLIENT_ID") as string, clientSecret: v("GOOGLE_CALENDAR_CLIENT_SECRET") as string }
+      : null,
+    microsoftCalendar: v("MICROSOFT_CALENDAR_CLIENT_ID") && v("MICROSOFT_CALENDAR_CLIENT_SECRET")
+      ? { clientId: v("MICROSOFT_CALENDAR_CLIENT_ID") as string, clientSecret: v("MICROSOFT_CALENDAR_CLIENT_SECRET") as string }
+      : null,
     siteUrl: (v("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000").replace(/\/$/, ""),
     supabaseUrl: v("NEXT_PUBLIC_SUPABASE_URL"),
     serviceKey: v("SUPABASE_SERVICE_ROLE_KEY") ?? v("SUPABASE_SECRET_KEY"),

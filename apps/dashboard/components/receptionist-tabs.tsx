@@ -8,6 +8,7 @@ export const RECEPTIONIST_TABS = [
   { href: "/dashboard/knowledge", label: "Knowledge" },
   { href: "/dashboard/settings/hours", label: "Hours" },
   { href: "/dashboard/settings/staff", label: "Where calls go" },
+  { href: "/dashboard/settings/booking", label: "Appointments" },
   { href: "/dashboard/settings/calls", label: "More options" },
 ];
 
