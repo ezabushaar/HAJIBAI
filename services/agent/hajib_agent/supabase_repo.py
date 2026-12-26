@@ -236,6 +236,7 @@ class SupabaseRepository:
             prayer_country=str(r.get("prayer_country") or ""),
             background_sound=str(r.get("background_sound") or "off"),
             hold_sound=str(r.get("hold_sound") or "music"),
+            recording_enabled=bool(r.get("recording_enabled") or False),
             caller_texts=bool(r.get("caller_texts_enabled") or False),
             text_links=tuple(
                 str(x.get("label") or "")[:40] for x in (r.get("caller_text_links") or []) if isinstance(x, dict) and x.get("label")
@@ -561,6 +562,9 @@ class SupabaseRepository:
         """Mark the call for the owner to check, with a short reason."""
         if reason.strip():
             self._patch("calls", organization_id, call_id, {"review_reason": reason.strip()[:300]})
+
+    def set_recording(self, organization_id: str, call_id: str, path: str) -> None:
+        self._patch("calls", organization_id, call_id, {"recording_path": path[:300]})
 
     def finish_call(self, organization_id: str, call_id: str, duration_seconds: int, outcome: str) -> None:
         self._patch(

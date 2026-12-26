@@ -26,6 +26,7 @@ from .calls import SUMMARY_INSTRUCTIONS, Transcript, choose_greeting, goodbye_fo
 from .team import directory, line_for_direct_number, ring_line
 from .dialer import DialResult, LiveKitDialer, NoCarrierDialer, dialer_from_env
 from .booking import book as book_slot, find_times, text_caller as send_caller_text
+from .recording import recording_ready, start_recording
 from .warm import warm_enabled, warm_transfer
 from .outbound import (
     OutboundJob,
@@ -1088,6 +1089,9 @@ async def entrypoint(ctx: JobContext) -> None:
         greeting = f"{greeting} {phrase('monitored', 'ar' if _is_arabic(greeting) else 'en')}"
     if config.transcripts_enabled:
         greeting = f"{greeting} {phrase('transcribed', 'ar' if _is_arabic(greeting) else 'en')}"
+    recording = bool(getattr(config, "recording_enabled", False)) and not web_test and recording_ready()
+    if recording:
+        greeting = f"{greeting} {phrase('recorded', 'ar' if _is_arabic(greeting) else 'en')}"
 
     # A returning caller is greeted by name (looked up above). Only a name already on file is used.
 
@@ -1203,7 +1207,15 @@ async def entrypoint(ctx: JobContext) -> None:
 
         asyncio.create_task(_hand_over())
 
-    await session.start(agent=agent, room=ctx.room, record=False, **_hearing())  # audio recording stays off
+    await session.start(agent=agent, room=ctx.room, record=False, **_hearing())  # LiveKit's own recording stays off
+    if recording and call_id:
+        # The owner's recording (opt-in, told to the caller in the greeting), saved to their bucket.
+        path = await start_recording(ctx.api, ctx.room.name, config.organization_id, call_id)
+        if path and hasattr(repo, "set_recording"):
+            try:
+                await asyncio.to_thread(repo.set_recording, config.organization_id, call_id, path)
+            except Exception:
+                logger.exception("could not save the recording path")
     room_sound = await start_room_sound(config.background_sound, ctx.room, session)
     if room_sound is not None:
         ctx.add_shutdown_callback(room_sound.aclose)

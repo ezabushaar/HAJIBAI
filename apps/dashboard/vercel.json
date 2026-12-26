@@ -15,6 +15,10 @@
     {
       "path": "/api/cron/account-notices",
       "schedule": "15 15 * * *"
+    },
+    {
+      "path": "/api/cron/recordings",
+      "schedule": "45 9 * * *"
     }
   ]
 }

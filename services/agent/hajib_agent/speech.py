@@ -193,6 +193,18 @@ PHRASES: dict[str, dict[str, str]] = {
         "en": "This call may be monitored.",
         "ar": "قد تتم متابعة هذه المكالمة.",
     },
+    # Added to the greeting when the owner records calls.
+    "recorded": {
+        "en": "This call is recorded.",
+        "ar": "هذه المكالمة مسجلة.",
+        "es": "Esta llamada se graba.",
+        "fr": "Cet appel est enregistré.",
+        "tr": "Bu görüşme kaydediliyor.",
+        "ur": "یہ کال ریکارڈ کی جا رہی ہے۔",
+        "hi": "यह कॉल रिकॉर्ड की जा रही है।",
+        "fa": "این تماس ضبط می‌شود.",
+        "so": "Wicitaankan waa la duubayaa.",
+    },
     # Said when the owner takes over the call from the dashboard.
     "handover": {
         "en": "One moment, I'm connecting you with a member of our team now.",

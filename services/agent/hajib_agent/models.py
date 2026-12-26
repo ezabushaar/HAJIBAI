@@ -36,6 +36,7 @@ class ReceptionistConfig:
     caller_texts: bool = False  # the receptionist may text the caller the address or an owner's link
     text_links: tuple[str, ...] = ()  # labels of the links it may text, for example "menu"
     text_address: bool = False  # an address to text is set
+    recording_enabled: bool = False  # the owner turned call recording on (recording.py)
     hold_sound: str = "music"  # what callers hear during a warm transfer: music, nasheed_1, nasheed_2, silence
 
 

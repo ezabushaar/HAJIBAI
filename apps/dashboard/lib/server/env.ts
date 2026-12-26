@@ -97,6 +97,9 @@ export function config() {
     // Text messages go through the same Twilio account. Needs a number or messaging service.
     // Texts to callers from each business's own number. Off until A2P 10DLC registration is approved.
     callerSms: v("CALLER_SMS") === "1",
+    // Call recordings are written by the voice agent (RECORDING_S3_* on the agent). This switch only
+    // tells the dashboard they are set up there.
+    recordingReady: v("RECORDING_READY") === "1",
     sms:
       twilioAccount && twilioUser && twilioSecret && smsFrom
         ? { accountSid: twilioAccount, user: twilioUser, secret: twilioSecret, from: smsFrom }

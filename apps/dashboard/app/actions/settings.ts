@@ -252,6 +252,19 @@ export async function setLanguages(formData: FormData) {
   redirect(`${SETTINGS}?saved=languages#languages`);
 }
 
+// Call recording: off by default. Callers are told in the greeting when it is on.
+export async function saveRecording(formData: FormData) {
+  const { supabase, org } = await manager(formData, CALLS);
+  const days = Math.min(365, Math.max(1, Math.round(Number(formData.get("days")) || 30)));
+  const { error } = await supabase
+    .from("receptionist_configs")
+    .update({ recording_enabled: formData.get("enabled") === "on", recording_days: days, updated_at: new Date().toISOString() })
+    .eq("organization_id", org.id);
+  if (error) redirect(`${CALLS}?error=failed`);
+  refresh();
+  redirect(`${CALLS}?saved=recording#recording`);
+}
+
 // Texts to callers: on or off, the address to send, and up to five links (https only).
 export async function saveCallerTexts(formData: FormData) {
   const { supabase, org } = await manager(formData, CALLS);

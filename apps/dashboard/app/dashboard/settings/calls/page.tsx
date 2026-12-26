@@ -1,4 +1,4 @@
-import { addCallReason, blockNumber, removeCallReason, saveCallerTexts, saveCallHandling, saveEmailAlerts, saveWebhook, unblockNumber } from "@/app/actions/settings";
+import { addCallReason, blockNumber, removeCallReason, saveCallerTexts, saveCallHandling, saveRecording, saveEmailAlerts, saveWebhook, unblockNumber } from "@/app/actions/settings";
 import { cleanLinks } from "@/lib/core/caller-text";
 import { config } from "@/lib/server/env";
 import { FormError, SavedNote } from "@/components/notice";
@@ -39,6 +39,11 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
   } | null;
   const textLinks = cleanLinks(texts?.caller_text_links);
   const smsLive = config().callerSms;
+  const rec = (await supabase.from("receptionist_configs").select("recording_enabled, recording_days").maybeSingle()).data as {
+    recording_enabled?: boolean;
+    recording_days?: number;
+  } | null;
+  const recordingLive = config().recordingReady;
 
   return (
     <div className="space-y-10">
@@ -56,6 +61,23 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
         </span>
         <span aria-hidden className="text-xl">›</span>
       </a>
+
+      <Section id="recording" title={t("rec.title")} intro={t("rec.intro")}>
+        {!recordingLive ? <p className="mb-3 text-sm text-amber-800">{t("rec.notLive")}</p> : null}
+        {canEdit ? (
+          <form action={saveRecording} className="max-w-xl space-y-4">
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <input type="checkbox" name="enabled" defaultChecked={!!rec?.recording_enabled} className="h-4 w-4 accent-carbon" />
+              {t("rec.enable")}
+            </label>
+            <div>
+              <label htmlFor="rec-days" className={label}>{t("rec.days")}</label>
+              <input id="rec-days" name="days" type="number" min={1} max={365} defaultValue={rec?.recording_days ?? 30} className={`${input} mt-1 w-32`} />
+            </div>
+            <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
+          </form>
+        ) : null}
+      </Section>
 
       <Section id="texts" title={t("texts.title")} intro={t("texts.intro")}>
         {!smsLive ? <p className="mb-3 text-sm text-amber-800">{t("texts.notLive")}</p> : null}
