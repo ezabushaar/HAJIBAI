@@ -1,4 +1,4 @@
-import { addCallReason, blockNumber, removeCallReason, saveCallerTexts, saveCallHandling, saveChat, saveRecording, saveEmailAlerts, saveWebhook, unblockNumber } from "@/app/actions/settings";
+import { addCallReason, blockNumber, removeCallReason, saveCallerTexts, saveCallHandling, saveChat, savePrivacy, saveRecording, saveEmailAlerts, saveWebhook, unblockNumber } from "@/app/actions/settings";
 import { cleanLinks } from "@/lib/core/caller-text";
 import { config } from "@/lib/server/env";
 import { FormError, SavedNote } from "@/components/notice";
@@ -46,6 +46,7 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
   const recordingLive = config().recordingReady;
   const chat = (await supabase.from("receptionist_configs").select("chat_enabled, chat_key").maybeSingle()).data as { chat_enabled?: boolean; chat_key?: string | null } | null;
   const site = config().siteUrl;
+  const priv = (await supabase.from("receptionist_configs").select("privacy_mode, transcript_days").maybeSingle()).data as { privacy_mode?: boolean; transcript_days?: number | null } | null;
 
   return (
     <div className="space-y-10">
@@ -63,6 +64,23 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
         </span>
         <span aria-hidden className="text-xl">›</span>
       </a>
+
+      <Section id="privacy" title={t("priv.title")} intro={t("priv.intro")}>
+        {canEdit ? (
+          <form action={savePrivacy} className="max-w-xl space-y-4">
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <input type="checkbox" name="enabled" defaultChecked={!!priv?.privacy_mode} className="h-4 w-4 accent-carbon" />
+              {t("priv.enable")}
+            </label>
+            <div>
+              <label htmlFor="priv-days" className={label}>{t("priv.days")}</label>
+              <input id="priv-days" name="days" type="number" min={1} max={365} defaultValue={priv?.transcript_days ?? ""} className={`${input} mt-1 w-32`} />
+            </div>
+            <p className="text-xs text-neutral-600">{t("priv.baa")}</p>
+            <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
+          </form>
+        ) : null}
+      </Section>
 
       <Section id="chat" title={t("chat.title")} intro={t("chat.intro")}>
         {canEdit ? (

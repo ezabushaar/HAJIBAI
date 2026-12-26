@@ -19,11 +19,11 @@ export async function sendCallerText(
   if (!/^\+1\d{10}$/.test(input.to)) return { ok: false, reason: "not_a_mobile_number" };
   const db = adminDb();
   const [{ data: cfg }, { data: org }, { data: nums }] = await Promise.all([
-    db.from("receptionist_configs").select("display_name, caller_texts_enabled, caller_text_links, caller_text_address").eq("organization_id", orgId).maybeSingle(),
+    db.from("receptionist_configs").select("display_name, caller_texts_enabled, caller_text_links, caller_text_address, privacy_mode").eq("organization_id", orgId).maybeSingle(),
     db.from("organizations").select("name").eq("id", orgId).maybeSingle(),
     db.from("phone_numbers").select("e164, carrier, created_at").eq("organization_id", orgId).order("created_at", { ascending: false }).limit(1),
   ]);
-  if (!cfg?.caller_texts_enabled) return { ok: false, reason: "texts_off" };
+  if (!cfg?.caller_texts_enabled || cfg.privacy_mode) return { ok: false, reason: "texts_off" };
   const from = nums?.[0];
   if (!from) return { ok: false, reason: "no_number" };
 

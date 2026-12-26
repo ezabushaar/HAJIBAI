@@ -254,6 +254,21 @@ export async function setLanguages(formData: FormData) {
   redirect(`${SETTINGS}?saved=languages#languages`);
 }
 
+// Healthcare privacy mode and how long transcripts are kept (empty = kept).
+export async function savePrivacy(formData: FormData) {
+  const { supabase, org } = await manager(formData, CALLS);
+  const raw = String(formData.get("days") ?? "").trim();
+  const days = raw ? Math.min(365, Math.max(1, Math.round(Number(raw) || 30))) : null;
+  const on = formData.get("enabled") === "on";
+  const { error } = await supabase
+    .from("receptionist_configs")
+    .update({ privacy_mode: on, transcript_days: on && !days ? 30 : days, ...(on ? { caller_texts_enabled: false } : {}), updated_at: new Date().toISOString() })
+    .eq("organization_id", org.id);
+  if (error) redirect(`${CALLS}?error=failed`);
+  refresh();
+  redirect(`${CALLS}?saved=privacy#privacy`);
+}
+
 // Website chat: on or off. The public key is made the first time chat is turned on.
 export async function saveChat(formData: FormData) {
   const { supabase, org } = await manager(formData, CALLS);

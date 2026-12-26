@@ -18,6 +18,8 @@ export async function syncCallToCrm(callId: string): Promise<number> {
     .maybeSingle();
   if (!call?.caller_e164) return 0;
   const org = String(call.organization_id);
+  const { data: priv } = await db.from("receptionist_configs").select("privacy_mode").eq("organization_id", org).maybeSingle();
+  if (priv?.privacy_mode) return 0; // privacy mode: nothing leaves for outside CRMs
   const { data: conns } = await db.from("crm_connections").select("kind, token_enc, account_ref").eq("organization_id", org).eq("enabled", true);
   if (!conns?.length) return 0;
   const [{ data: o }, { data: msg }] = await Promise.all([

@@ -39,7 +39,7 @@ export async function POST(req: Request) {
 
   const org = claimed.organization_id as string;
   const [{ data: cfg }, { data: orgRow }, { data: members }] = await Promise.all([
-    db.from("receptionist_configs").select("email_alerts, timezone").eq("organization_id", org).maybeSingle(),
+    db.from("receptionist_configs").select("email_alerts, timezone, privacy_mode").eq("organization_id", org).maybeSingle(),
     db.from("organizations").select("name").eq("id", org).maybeSingle(),
     db.from("memberships").select("user_id").eq("organization_id", org).in("role", ["owner", "admin"]).limit(5),
   ]);
@@ -64,11 +64,12 @@ export async function POST(req: Request) {
   const mail = callEmail(
     {
       id: claimed.id as string,
-      caller: claimed.caller_e164 ? formatPhone(claimed.caller_e164 as string) : null,
-      callerName,
+      // Privacy mode: the email only says a call came in; details stay in the dashboard.
+      caller: cfg?.privacy_mode ? null : claimed.caller_e164 ? formatPhone(claimed.caller_e164 as string) : null,
+      callerName: cfg?.privacy_mode ? null : callerName,
       startedAt: claimed.started_at as string,
       seconds: claimed.duration_seconds as number | null,
-      summary: claimed.summary as string | null,
+      summary: cfg?.privacy_mode ? null : (claimed.summary as string | null),
       tags: claimed.tags as string[] | null,
       timeZone: (cfg?.timezone as string) || "UTC",
       reviewReason,
