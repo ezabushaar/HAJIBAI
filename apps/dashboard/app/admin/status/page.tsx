@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { btn, link, panel } from "@/components/ui";
+import { btn, btnQuiet, link, panel } from "@/components/ui";
 import { formatPhone } from "@/lib/core/phone";
 import { requirePlatformAdmin } from "@/lib/server/admin";
 import { adminDb } from "@/lib/server/admin-db";
@@ -13,7 +13,7 @@ import { telnyxSetupRow } from "@/lib/server/telnyx";
 import { browseAllNumbers } from "@/lib/server/provisioning";
 import { memorableTags } from "@/lib/core/memorable";
 import { parseCity, parseContains, parseDepth, parsePattern } from "@/lib/core/number-search";
-import { connectTelnyx, replaceMainNumber } from "@/app/actions/telnyx";
+import { connectTelnyx, connectTelnyxOutbound, replaceMainNumber } from "@/app/actions/telnyx";
 import { isUsLocalE164 } from "@/lib/core/phone";
 import { SubmitButton } from "@/components/submit-button";
 
@@ -61,6 +61,7 @@ export default async function PlatformStatus({ searchParams }: { searchParams: P
     ["Twilio", s.carrier, "TWILIO_ACCOUNT_SID, TWILIO_API_KEY_SID, TWILIO_API_KEY_SECRET, TWILIO_TRUNK_SID."],
     ["LiveKit", s.voicePlatform, "LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LIVEKIT_INBOUND_TRUNK_ID."],
     ["Telnyx key", s.telnyxKey, "TELNYX_API_KEY. New numbers are searched on Telnyx first; Twilio is the back-up."],
+    ["Telnyx outbound (transfers)", !!telnyx?.livekit_outbound_trunk_id, telnyx?.livekit_outbound_trunk_id ? "Transfers and outbound calls from Telnyx numbers show the business number." : "Off: transfers from Telnyx numbers go out over Twilio and show the Twilio number. Press Turn on Telnyx outbound below."],
     ["Telnyx connected to LiveKit", telnyxConnected, telnyxConnected ? `Calls to Telnyx numbers go to LiveKit${telnyx?.updated_at ? ` (set up ${telnyx.updated_at.slice(0, 10)})` : ""}.` : "Press Connect Telnyx below once the key is in."],
     ["Voice service marked live", s.voiceServiceLive, "VOICE_SERVICE_LIVE=1 once the voice agent is deployed and a real test call was answered. Until then customers are told that calls are not answered yet."],
     ["Live transfer marked on", s.transferLive, "TRANSFER_LIVE=1 once the voice agent has ALLOW_REAL_OUTBOUND=true and LIVEKIT_SIP_OUTBOUND_TRUNK_ID, and a real test transfer reached a person. Until then customers are told transfer is switched off."],
@@ -124,6 +125,16 @@ export default async function PlatformStatus({ searchParams }: { searchParams: P
             {telnyxConnected ? "Check Telnyx again" : "Connect Telnyx"}
           </SubmitButton>
         </form>
+        {telnyxConnected ? (
+          <form action={connectTelnyxOutbound} className="mt-3 space-y-2">
+            <p className="text-sm text-slate">
+              Outbound lets Hamza put callers through to staff from Telnyx numbers, showing the business number. It makes a Telnyx outbound profile (US and Canada only, $10 a day spending cap) and a LiveKit outbound trunk. Calls then cost Telnyx&apos;s per-minute rate. Buys no number. Safe to press again.
+            </p>
+            <SubmitButton className={btnQuiet} pendingText="Turning on...">
+              {telnyx?.livekit_outbound_trunk_id ? "Check Telnyx outbound again" : "Turn on Telnyx outbound"}
+            </SubmitButton>
+          </form>
+        ) : null}
 
         {s.telnyxKey ? (
           <div className="mt-6 space-y-3">

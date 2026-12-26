@@ -88,10 +88,14 @@ class LiveKitDialer:
         trunk_id: str,
         ring_seconds: int = DEFAULT_RING_SECONDS,
         monotonic: Callable[[], float] = time.monotonic,
+        caller_id: str | None = None,
     ) -> None:
         self._sip = sip
         self._room = room_name
         self._trunk = trunk_id
+        # The number staff see when their phone rings: the business's own number, when the trunk
+        # can send it (it is on the same carrier). None: the trunk's own number.
+        self.caller_id = caller_id
         self.ring_seconds = max(MIN_RING_SECONDS, min(MAX_RING_SECONDS, int(ring_seconds)))
         self._monotonic = monotonic
         self.participant_identity = ""  # set once a staff member answered
@@ -108,6 +112,7 @@ class LiveKitDialer:
             participant_name="Staff",
             wait_until_answered=True,
             hide_phone_number=True,
+            **({"sip_number": self.caller_id} if self.caller_id else {}),
         )
         request.ringing_timeout.seconds = self.ring_seconds
         started = self._monotonic()
@@ -139,14 +144,49 @@ def _switch_on(value: str | None) -> bool:
     return (value or "").strip().lower() in ("1", "true")
 
 
-def dialer_from_env(sip, room_name: str, environ: Mapping[str, str] | None = None) -> Dialer:
-    """The dialer for one call. Real dialing only with ALLOW_REAL_OUTBOUND and an outbound trunk."""
+CARRIERS = ("twilio", "telnyx")
+
+
+def outbound_trunk_for(carrier: str | None, environ: Mapping[str, str]) -> tuple[str | None, bool]:
+    """(trunk id, same carrier) for a business number on this carrier.
+
+    Each carrier has its own outbound trunk: LIVEKIT_SIP_OUTBOUND_TRUNK_ID for Twilio (the first
+    one, kept as is) and LIVEKIT_SIP_OUTBOUND_TRUNK_ID_TELNYX for Telnyx. A carrier only lets a
+    trunk send numbers it owns as caller ID, so "same carrier" says whether the business's own
+    number can be shown. A Telnyx number with no Telnyx trunk still transfers, over the Twilio
+    trunk, showing that trunk's number.
+    """
+    twilio = (environ.get("LIVEKIT_SIP_OUTBOUND_TRUNK_ID") or "").strip() or None
+    telnyx = (environ.get("LIVEKIT_SIP_OUTBOUND_TRUNK_ID_TELNYX") or "").strip() or None
+    if carrier == "telnyx":
+        return (telnyx, True) if telnyx else (twilio, False)
+    return (twilio, True) if twilio else (None, False)
+
+
+def dialer_from_env(
+    sip,
+    room_name: str,
+    environ: Mapping[str, str] | None = None,
+    carrier: str | None = None,
+    business_number: str | None = None,
+) -> Dialer:
+    """The dialer for one call. Real dialing only with ALLOW_REAL_OUTBOUND and an outbound trunk.
+
+    carrier and business_number are the dialed number's: the trunk is picked by carrier, and staff
+    see the business number when that trunk is on the same carrier.
+    """
     env = os.environ if environ is None else environ
     if not _switch_on(env.get("ALLOW_REAL_OUTBOUND")):
         return NoCarrierDialer()
-    trunk = (env.get("LIVEKIT_SIP_OUTBOUND_TRUNK_ID") or "").strip()
+    trunk, same = outbound_trunk_for(carrier, env)
     if not trunk:
-        logger.warning("ALLOW_REAL_OUTBOUND is on but LIVEKIT_SIP_OUTBOUND_TRUNK_ID is empty: transfer stays off")
+        logger.warning("ALLOW_REAL_OUTBOUND is on but there is no outbound trunk: transfer stays off")
         return NoCarrierDialer()
     ring = env.get("TRANSFER_RING_SECONDS") or ""
-    return LiveKitDialer(sip, room_name, trunk, int(ring) if ring.strip().isdigit() else DEFAULT_RING_SECONDS)
+    return LiveKitDialer(
+        sip,
+        room_name,
+        trunk,
+        int(ring) if ring.strip().isdigit() else DEFAULT_RING_SECONDS,
+        caller_id=business_number if same and business_number else None,
+    )

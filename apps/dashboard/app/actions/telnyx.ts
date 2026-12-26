@@ -8,7 +8,7 @@ import { provisionNumber, type ProvisionResult } from "@/lib/core/provisioning";
 import { requirePlatformAdmin } from "@/lib/server/admin";
 import { adminDb } from "@/lib/server/admin-db";
 import { provisionDeps } from "@/lib/server/provisioning";
-import { runTelnyxSetup } from "@/lib/server/telnyx";
+import { runTelnyxOutboundSetup, runTelnyxSetup } from "@/lib/server/telnyx";
 
 const back = (q: string): never => redirect(`/admin/status?${q}${q.includes("tx_pick=") ? "#pick" : "#telnyx"}`);
 const audit = (actor: string, organizationId: string | null, action: string, detail: Record<string, unknown>) =>
@@ -20,6 +20,16 @@ export async function connectTelnyx() {
   const user = await requirePlatformAdmin();
   const result = await runTelnyxSetup();
   await audit(user.id, null, result.ok ? "telnyx.setup_ok" : "telnyx.setup_failed", { detail: result.detail });
+  back(`telnyx=${result.ok ? "ok" : "failed"}&telnyx_detail=${encodeURIComponent(result.detail.slice(0, 300))}`);
+}
+
+// Turns on outbound calls from Telnyx numbers: transfers to staff and "Have Hajib call". It makes a
+// Telnyx voice profile (US and Canada, $10 a day cap), connection credentials and a LiveKit
+// outbound trunk. Calls then cost per minute on Telnyx. Platform admins only, by button.
+export async function connectTelnyxOutbound() {
+  const user = await requirePlatformAdmin();
+  const result = await runTelnyxOutboundSetup();
+  await audit(user.id, null, result.ok ? "telnyx.outbound_ok" : "telnyx.outbound_failed", { detail: result.detail });
   back(`telnyx=${result.ok ? "ok" : "failed"}&telnyx_detail=${encodeURIComponent(result.detail.slice(0, 300))}`);
 }
 

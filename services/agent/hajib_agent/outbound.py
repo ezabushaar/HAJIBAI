@@ -128,12 +128,18 @@ def parse_row(r: dict) -> OutboundCall:
     )
 
 
-def outbound_trunk(environ: Mapping[str, str]) -> str | None:
-    """The outbound trunk when real dialing is switched on, otherwise None."""
+def outbound_trunk(environ: Mapping[str, str], carrier: str | None = None) -> str | None:
+    """The outbound trunk for a call from a number on this carrier, when real dialing is on.
+
+    The call shows the organization's own number, which only that number's carrier accepts, so a
+    Telnyx number needs the Telnyx trunk (no fallback to Twilio here, unlike transfers).
+    """
     if not _switch_on(environ.get("ALLOW_REAL_OUTBOUND")):
         return None
-    trunk = (environ.get("LIVEKIT_SIP_OUTBOUND_TRUNK_ID") or "").strip()
-    return trunk or None
+    from .dialer import outbound_trunk_for
+
+    trunk, same = outbound_trunk_for(carrier, environ)
+    return trunk if trunk and same else None
 
 
 def ring_seconds(environ: Mapping[str, str]) -> int:
@@ -165,7 +171,13 @@ def prepare(repo: OutboundRepository, job: OutboundJob, environ: Mapping[str, st
     if row.created_at is None or (now - row.created_at).total_seconds() > MAX_QUEUE_SECONDS:
         _finish(repo, row, "not_attempted", "too old", now)
         return Stop("too_old")
-    trunk = outbound_trunk(environ)
+    carrier_of = getattr(repo, "number_carrier", None)
+    try:
+        carrier = carrier_of(row.from_e164) if carrier_of else None
+    except Exception:
+        logger.exception("could not read the number's carrier")
+        carrier = None
+    trunk = outbound_trunk(environ, carrier)
     if trunk is None:
         _finish(repo, row, "not_attempted", "outbound_off", now)
         return Stop("outbound_off")

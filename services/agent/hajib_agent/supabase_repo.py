@@ -7,6 +7,7 @@ key and migration 0002); tested against a fake HTTP transport only.
 """
 from __future__ import annotations
 
+import logging
 import json
 import urllib.parse
 import urllib.request
@@ -26,6 +27,8 @@ from .models import (
 )
 from .outbound import OutboundCall, parse_row
 from .usage import UsageCheck, parse_usage
+
+logger = logging.getLogger("hajib.repo")
 
 # Subscription states in which calls are still answered. past_due is a grace period while the
 # payment provider retries the card.
@@ -74,6 +77,7 @@ class SupabaseRepository:
         # message-only calls (the same mode as running out of minutes), so callers are not turned
         # away and the owner finds the messages when they come back.
         self.lapsed_orgs: set[str] = set()
+        self.carriers: dict[str, str] = {}  # dialed number -> "twilio" or "telnyx"
         self._headers = {"apikey": service_key, "Content-Type": "application/json"}
         if not service_key.startswith("sb_"):
             # The older service_role key is a token and is also sent as one. The newer secret keys
@@ -119,11 +123,13 @@ class SupabaseRepository:
 
     # -- routing by dialed number (the only query not scoped by organization) --------------
     def find_org_for_number(self, dialed_e164: str) -> str | None:
-        params = urllib.parse.urlencode({"select": "organization_id", "e164": f"eq.{dialed_e164}"})
+        params = urllib.parse.urlencode({"select": "organization_id,carrier", "e164": f"eq.{dialed_e164}"})
         rows = self._send("GET", f"{self._base}/phone_numbers?{params}", self._headers, None) or []
         if not rows:
             return None
         org_id = rows[0]["organization_id"]  # type: ignore[index]
+        # Which carrier the number is on picks the outbound trunk for transfers (dialer.py).
+        self.carriers[dialed_e164] = str(rows[0].get("carrier") or "twilio")  # type: ignore[union-attr]
         orgs = self._send(
             "GET",
             f"{self._base}/organizations?" + urllib.parse.urlencode({"select": "status", "id": f"eq.{org_id}"}),
@@ -147,6 +153,29 @@ class SupabaseRepository:
             return org
         self.lapsed_orgs.add(org)
         return org
+
+    def telnyx_outbound_trunk(self) -> str | None:
+        """The LiveKit outbound trunk to Telnyx the site set up (telnyx_setup), or None."""
+        if not hasattr(self, "_telnyx_out"):
+            try:
+                rows = self._send(
+                    "GET", f"{self._base}/telnyx_setup?select=livekit_outbound_trunk_id&id=eq.true", self._headers, None
+                ) or []
+                self._telnyx_out = str(rows[0].get("livekit_outbound_trunk_id") or "") or None if rows else None  # type: ignore[union-attr]
+            except Exception:
+                logger.warning("could not read the Telnyx outbound trunk", exc_info=True)
+                return None
+        return self._telnyx_out
+
+    def number_carrier(self, e164: str) -> str:
+        """"twilio" or "telnyx" for one of the platform's numbers (Twilio when unknown)."""
+        if e164 in self.carriers:
+            return self.carriers[e164]
+        params = urllib.parse.urlencode({"select": "carrier", "e164": f"eq.{e164}"})
+        rows = self._send("GET", f"{self._base}/phone_numbers?{params}", self._headers, None) or []
+        carrier = str(rows[0].get("carrier") or "twilio") if rows else "twilio"  # type: ignore[union-attr]
+        self.carriers[e164] = carrier
+        return carrier
 
     def _trial_usable(self, org_id: str, bill: dict) -> bool:
         """A free trial answers calls until its end date or its call allowance, whichever comes first."""

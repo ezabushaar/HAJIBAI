@@ -245,6 +245,17 @@ def _call_terms(config) -> list[str]:
     return stt_keyterms(config.organization_name, MASJID_TERMS if config.persona == "masjid" else ())
 
 
+def outbound_settings(repo) -> dict:
+    """The agent's settings, plus the Telnyx outbound trunk the site set up when no setting names one."""
+    env = dict(os.environ)
+    if not (env.get("LIVEKIT_SIP_OUTBOUND_TRUNK_ID_TELNYX") or "").strip():
+        find = getattr(repo, "telnyx_outbound_trunk", None)
+        trunk = find() if find else None
+        if trunk:
+            env["LIVEKIT_SIP_OUTBOUND_TRUNK_ID_TELNYX"] = trunk
+    return env
+
+
 def session_options(config) -> dict:
     """Everything AgentSession is built with for one phone call. Argument names checked against 1.9.1.
 
@@ -887,7 +898,10 @@ async def entrypoint(ctx: JobContext) -> None:
     # Live transfer dials only with ALLOW_REAL_OUTBOUND=true and an outbound trunk. See dialer.py.
     # A test call from the dashboard never rings a real staff phone: transfer reports "not connected".
     try:
-        dialer = NoCarrierDialer() if web_test else dialer_from_env(ctx.api.sip, ctx.room.name)
+        carrier = getattr(repo, "carriers", {}).get(dialed) if dialed else None
+        dialer = NoCarrierDialer() if web_test else dialer_from_env(
+            ctx.api.sip, ctx.room.name, outbound_settings(repo), carrier=carrier, business_number=dialed
+        )
     except Exception:
         logger.exception("transfer set-up failed, transfer stays off for this call")
         dialer = NoCarrierDialer()
@@ -1172,7 +1186,7 @@ async def run_outbound(ctx: JobContext, job: OutboundJob) -> None:
         ctx.shutdown(reason=f"outbound_{detail}")
 
     try:
-        prep = await asyncio.to_thread(prepare_outbound, repo, job, os.environ, datetime.now(timezone.utc))
+        prep = await asyncio.to_thread(prepare_outbound, repo, job, outbound_settings(repo), datetime.now(timezone.utc))
     except Exception:
         logger.exception("outbound call could not be prepared, nothing dialed")
         ctx.shutdown(reason="outbound_error")

@@ -192,3 +192,59 @@ export async function connectionHosts(creds: TelnyxCreds, fetchImpl: FetchLike, 
 export async function addConnectionHost(creds: TelnyxCreds, fetchImpl: FetchLike, connectionId: string, host: string): Promise<void> {
   await call(creds, fetchImpl, "POST", "/fqdns", { connection_id: connectionId, fqdn: host, port: 5060, dns_record_type: "a" });
 }
+
+// Outbound calls (transfers to staff, "Have Hajib call") from Telnyx numbers. Telnyx needs an
+// outbound voice profile on the connection and digest credentials that LiveKit's outbound trunk
+// sends (docs.livekit.io/telephony/start/providers/telnyx, read 2026-12-25). The profile allows US
+// and Canada only and has a daily spending cap, so a fault can never run up a large bill.
+export const OUTBOUND_DAILY_CAP_USD = "10.00";
+
+export async function createOutboundProfile(creds: TelnyxCreds, fetchImpl: FetchLike, name: string): Promise<string> {
+  const json = await call(creds, fetchImpl, "POST", "/outbound_voice_profiles", {
+    name,
+    traffic_type: "conversational",
+    service_plan: "global",
+    whitelisted_destinations: ["US", "CA"],
+    daily_spend_limit: OUTBOUND_DAILY_CAP_USD,
+    daily_spend_limit_enabled: true,
+    enabled: true,
+  });
+  const id = str(obj(json.data).id);
+  if (!id) throw new CarrierError("carrier did not return a voice profile id", 502, null);
+  return id;
+}
+
+export async function outboundProfileExists(creds: TelnyxCreds, fetchImpl: FetchLike, id: string): Promise<boolean> {
+  try {
+    const json = await call(creds, fetchImpl, "GET", `/outbound_voice_profiles/${encodeURIComponent(id)}`);
+    return str(obj(json.data).id) === id;
+  } catch (e) {
+    if (e instanceof CarrierError && e.status === 404) return false;
+    throw e;
+  }
+}
+
+// Turns on outbound calling for the connection: the voice profile and the credentials LiveKit
+// signs its calls with. The password is passed through and never returned or logged.
+export async function enableConnectionOutbound(
+  creds: TelnyxCreds,
+  fetchImpl: FetchLike,
+  connectionId: string,
+  profileId: string,
+  userName: string,
+  password: string,
+): Promise<void> {
+  await call(creds, fetchImpl, "PATCH", `/fqdn_connections/${encodeURIComponent(connectionId)}`, {
+    user_name: userName,
+    password,
+    outbound: { outbound_voice_profile_id: profileId },
+  });
+}
+
+// A user name and password for the connection, made from crypto randomness: letters and digits
+// only, as SIP digest credentials are safest that way.
+export function outboundCredentials(random: (n: number) => Uint8Array): { userName: string; password: string } {
+  const abc = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  const pick = (n: number) => Array.from(random(n), (b) => abc[b % abc.length]).join("");
+  return { userName: `hajib${pick(10).toLowerCase()}`, password: pick(32) };
+}

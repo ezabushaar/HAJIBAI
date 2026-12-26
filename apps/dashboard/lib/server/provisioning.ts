@@ -16,7 +16,7 @@ import {
 import { adminDb } from "./admin-db";
 import { config, integrationStatus } from "./env";
 import { orderStore } from "./stores";
-import { telnyxFetch, telnyxReady } from "./telnyx";
+import { addNumberToTelnyxOutbound, telnyxFetch, telnyxReady } from "./telnyx";
 
 const timedFetch: FetchLike = (url, init) =>
   fetch(url, { ...init, cache: "no-store", signal: AbortSignal.timeout(12_000) });
@@ -187,6 +187,9 @@ export function provisionDeps(): ProvisionDeps | null {
       }
       // "add" appends without duplicates, so repeating this call is harmless.
       await client.updateSipInboundTrunkFields(trunkId, { numbers: new ListUpdate({ add: [e164] }) });
+      // Telnyx numbers also go on the outbound trunk, once there is one, so transfers and
+      // outbound calls can show them. Best effort: the number already answers calls.
+      if (carrier === "telnyx") await addNumberToTelnyxOutbound(e164).catch((e) => console.warn("outbound trunk number add failed", String(e).slice(0, 120)));
     },
   };
   return {
