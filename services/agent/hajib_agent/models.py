@@ -31,6 +31,7 @@ class ReceptionistConfig:
     prayer_country: str = ""
     background_sound: str = "off"  # off, office or busy: a quiet room sound under the voice
     ask_reason_first: bool = True  # ask what the call is about before connecting a person
+    hold_sound: str = "music"  # what callers hear during a warm transfer: music, nasheed_1, nasheed_2, silence
 
 
 @dataclass(frozen=True)

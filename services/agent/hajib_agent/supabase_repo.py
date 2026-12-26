@@ -235,6 +235,7 @@ class SupabaseRepository:
             ask_reason_first=r.get("ask_reason_first") is not False,
             prayer_country=str(r.get("prayer_country") or ""),
             background_sound=str(r.get("background_sound") or "off"),
+            hold_sound=str(r.get("hold_sound") or "music"),
         )
 
     def hours(self, organization_id: str) -> list[HoursWindow]:

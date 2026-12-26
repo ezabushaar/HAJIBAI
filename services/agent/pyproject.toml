@@ -19,6 +19,9 @@ dev = ["pytest==9.2.0"]
 [tool.setuptools]
 packages = ["hajib_agent"]
 
+[tool.setuptools.package-data]
+hajib_agent = ["sounds/*.ogg"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]

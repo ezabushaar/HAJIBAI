@@ -74,6 +74,10 @@ function Toggle({ card, name, on, canEdit, locale }: { card: string; name: strin
 }
 
 // The things that set HAJIB apart, each in its own card with one clear switch.
+const HOLD_KEYS = ["music", "nasheed_1", "nasheed_2", "silence"] as const;
+type HoldKey = (typeof HOLD_KEYS)[number];
+const holdKey = (v: unknown): HoldKey => (HOLD_KEYS as readonly string[]).includes(String(v)) ? (v as HoldKey) : "music";
+
 export default async function SmartFeatures({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
   const sp = await searchParams;
   const { supabase, org } = await requireOrg();
@@ -206,6 +210,30 @@ export default async function SmartFeatures({ searchParams }: { searchParams: Pr
           </form>
         ) : null}
         <p className="mt-2 text-xs text-slate">{t("smart.sound.help")}</p>
+      </Card>
+
+      <Card
+        id="hold"
+        title={t("smart.hold.title")}
+        status={<span className={pill.success}>{t(`smart.hold.${holdKey(c.hold_sound)}`)}</span>}
+        intro={t("smart.hold.intro")}
+      >
+        {canEdit ? (
+          <form action={saveSmart} className="space-y-3">
+            <input type="hidden" name="card" value="hold" />
+            <fieldset className="space-y-2">
+              <legend className="sr-only">{t("smart.hold.title")}</legend>
+              {HOLD_KEYS.map((k) => (
+                <label key={k} className="flex flex-wrap items-center gap-3 rounded-xl border border-neutral-200 px-3 py-2 text-sm has-[:checked]:border-neutral-900">
+                  <input type="radio" name="hold_sound" value={k} defaultChecked={holdKey(c.hold_sound) === k} />
+                  <span className="min-w-32 font-medium">{t(`smart.hold.${k}`)}</span>
+                  {k.startsWith("nasheed") ? <audio controls preload="none" src={`/hold/${k.replace("_", "-")}.mp3`} className="h-8 max-w-full" /> : null}
+                </label>
+              ))}
+            </fieldset>
+            <SubmitButton className={btnQuiet} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
+          </form>
+        ) : null}
       </Card>
 
       <Card

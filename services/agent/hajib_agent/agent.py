@@ -505,6 +505,7 @@ class Receptionist(Agent):
                     caller_id=dialer.caller_id,
                     ring_seconds=dialer.ring_seconds,
                     chat_ctx=self.chat_ctx,
+                    hold_sound=getattr(self._config, "hold_sound", "music") if self._config else "music",
                 )
 
         result = await self._box.transfer_to_contact(

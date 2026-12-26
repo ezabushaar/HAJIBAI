@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 import os
+from pathlib import Path
 from typing import Mapping
 
 from .dialer import DialResult
@@ -28,6 +29,24 @@ conversation below. Then ask: "Can you take the call?"
 - If you hear a voicemail greeting, call voicemail_detected.
 Speak English unless the staff member speaks another language. Never invent details.
 """.strip()
+
+
+SOUNDS = Path(__file__).resolve().parent / "sounds"
+HOLD_FILES = {"nasheed_1": "nasheed-1.ogg", "nasheed_2": "nasheed-2.ogg"}
+
+
+def hold_audio_for(choice: str | None):
+    """The hold sound the owner picked. "music" keeps LiveKit's own hold music, "silence" plays
+    nothing, and a nasheed plays its file on a loop. A missing file falls back to the music."""
+    pick = (choice or "music").strip().lower()
+    if pick == "silence":
+        return None
+    name = HOLD_FILES.get(pick)
+    if not name or not (SOUNDS / name).is_file():
+        return "music"
+    from livekit.agents import AudioConfig
+
+    return AudioConfig(str(SOUNDS / name), volume=0.8)
 
 
 def warm_enabled(environ: Mapping[str, str] | None = None) -> bool:
@@ -53,6 +72,7 @@ async def warm_transfer(
     caller_id: str | None,
     ring_seconds: int,
     chat_ctx,
+    hold_sound: str | None = None,
 ) -> DialResult:
     """Ring, brief and connect. Never raises: every ending is a DialResult."""
     try:
@@ -67,6 +87,7 @@ async def warm_transfer(
             sip_trunk_id=trunk_id,
             **({"sip_number": caller_id} if caller_id else {}),
             ringing_timeout=float(ring_seconds),
+            **({} if (hold := hold_audio_for(hold_sound)) == "music" else {"hold_audio": hold}),
             chat_ctx=chat_ctx,
             instructions=WorkflowInstructions(persona=BRIEF.replace("{business}", business or "the business")),
         )

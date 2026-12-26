@@ -369,6 +369,7 @@ export async function saveEmailAlerts(formData: FormData) {
 }
 
 const SMART = "/dashboard/settings/smart";
+const HOLD_SOUNDS = ["music", "nasheed_1", "nasheed_2", "silence"];
 
 
 
@@ -394,6 +395,10 @@ export async function saveSmart(formData: FormData) {
   if (card === "sound") {
     const pick = String(formData.get("background_sound") ?? "off");
     changes = { background_sound: ["off", "office", "busy"].includes(pick) ? pick : "off" };
+  }
+  if (card === "hold") {
+    const pick = String(formData.get("hold_sound") ?? "music");
+    changes = { hold_sound: HOLD_SOUNDS.includes(pick) ? pick : "music" };
   }
   if (card === "prayer") changes = { prayer_city: text("prayer_city", 80), prayer_country: text("prayer_country", 80) };
   if (card === "revenue") {
