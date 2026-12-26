@@ -42,6 +42,12 @@ export function config() {
       twilioAccount && twilioUser && twilioSecret && twilioTrunk
         ? { accountSid: twilioAccount, user: twilioUser, secret: twilioSecret, trunkSid: twilioTrunk }
         : null,
+    // Telnyx: a second number carrier, searched first for new numbers (Twilio stays the back-up).
+    // The key is a secret, pasted into Vercel by the owner.
+    telnyx: v("TELNYX_API_KEY") ? { apiKey: v("TELNYX_API_KEY") as string } : null,
+    // LiveKit's SIP address, for example abc123.sip.livekit.cloud. Optional: when missing it is read
+    // from the Twilio trunk, which already sends its calls there.
+    livekitSipHost: v("LIVEKIT_SIP_HOST"),
     livekit:
       lkUrl && lkKey && lkSecret && lkTrunk
         ? { url: lkUrl.replace(/^ws/, "http"), key: lkKey, secret: lkSecret, inboundTrunkId: lkTrunk }
@@ -110,6 +116,7 @@ export function integrationStatus() {
     stripeWebhook: !!c.stripeWebhookSecret,
     stripeMode,
     carrier: !!c.twilio,
+    telnyxKey: !!c.telnyx,
     voicePlatform: !!c.livekit,
     webTestCalls: !!(c.livekitWeb && c.serviceKey),
     callEmails: !!(c.smtp && c.serviceKey),

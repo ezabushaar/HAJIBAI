@@ -16,6 +16,8 @@ export async function purchaseNumber(formData: FormData) {
   if (!canManage(org.role)) redirect("/dashboard/number?error=role");
   if (!(await featureOn(supabase, org.id, "number_purchase"))) redirect("/dashboard/number?error=feature_off");
   const e164 = String(formData.get("e164") ?? "");
+  // Which carrier offered the number (set by the search). Anything else means Twilio.
+  const carrier = String(formData.get("via") ?? "") === "telnyx" ? "telnyx" : "twilio";
   // A direct number for one team member, or the business's main number.
   const forUser = String(formData.get("for") ?? "");
   const kind = /^[0-9a-f-]{36}$/i.test(forUser) ? "direct" : "main";
@@ -35,12 +37,12 @@ export async function purchaseNumber(formData: FormData) {
       p_org: org.id, p_label: "Business", p_street: v("street"), p_detail: v("detail"), p_city: v("city"),
       p_state: v("state").toUpperCase(), p_postal: v("postal"), p_personal: false,
     });
-    if (error) redirect(`/dashboard/number?confirm=${encodeURIComponent(e164)}&error=address${back}`);
+    if (error) redirect(`/dashboard/number?confirm=${encodeURIComponent(e164)}${carrier === "telnyx" ? "&via=telnyx" : ""}&error=address${back}`);
   }
 
   let outcome: string;
   try {
-    const result = await provisionNumber(deps, { organizationId: org.id, userId: user.id, e164, kind, forUser: kind === "direct" ? forUser : null });
+    const result = await provisionNumber(deps, { organizationId: org.id, userId: user.id, e164, kind, forUser: kind === "direct" ? forUser : null, carrier });
     outcome = result.ok ? "done=1" : `error=${result.reason}`;
     // The new number is registered for 911 at the business address, under the business's name.
     if (result.ok) {

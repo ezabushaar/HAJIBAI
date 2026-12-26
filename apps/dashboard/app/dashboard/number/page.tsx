@@ -18,7 +18,7 @@ export async function generateMetadata() {
   return { title: (await getT()).t("number.title") };
 }
 
-type Params = { area?: string; state?: string; confirm?: string; error?: string; done?: string; for?: string };
+type Params = { area?: string; state?: string; confirm?: string; via?: string; error?: string; done?: string; for?: string };
 
 export default async function NumberPage({ searchParams }: { searchParams: Promise<Params> }) {
   const sp = await searchParams;
@@ -134,6 +134,7 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
           <div className="mt-5 flex flex-wrap gap-3">
             <form action={purchaseNumber} className="w-full space-y-4">
               <input type="hidden" name="e164" value={confirm} />
+              {sp.via === "telnyx" ? <input type="hidden" name="via" value="telnyx" /> : null}
               {forUser ? <input type="hidden" name="for" value={forUser} /> : null}
               {!hasAddress ? (
                 <fieldset className="space-y-3 rounded-xl border border-neutral-200 p-4">
@@ -237,7 +238,7 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
                 <span className="font-mono font-medium tabular-nums">{ltr(n.display)}</span>
                 <span className="ms-3 text-sm text-neutral-600">{[n.locality, n.region].filter(Boolean).join(", ")}</span>
               </span>
-              <Link href={`/dashboard/number?confirm=${encodeURIComponent(n.e164)}${keep}`} className={btnQuiet}>{t("number.chooseOne")}</Link>
+              <Link href={`/dashboard/number?confirm=${encodeURIComponent(n.e164)}${n.carrier === "telnyx" ? "&via=telnyx" : ""}${keep}`} className={btnQuiet}>{t("number.chooseOne")}</Link>
             </li>
           ))}
         </ul>

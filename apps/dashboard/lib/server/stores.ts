@@ -4,7 +4,7 @@ import type { BillingState, BillingStore } from "../core/billing";
 import type { Order, OrderStore } from "../core/provisioning";
 
 const LIVE = ["pending", "purchased", "active"];
-const ORDER_COLS = "id, organization_id, e164, status, twilio_sid, created_at, kind, for_user";
+const ORDER_COLS = "id, organization_id, e164, status, twilio_sid, carrier, created_at, kind, for_user";
 const OPEN = ["pending", "purchased"];
 
 const must = (error: { message: string } | null) => {
@@ -69,10 +69,10 @@ export function orderStore(db: SupabaseClient): OrderStore {
       const { error } = await db.from("team_lines").update({ direct_e164: e164 }).eq("organization_id", organizationId).eq("user_id", userId);
       must(error);
     },
-    async createOrder(organizationId, e164, userId, kind, forUser) {
+    async createOrder(organizationId, e164, userId, kind, forUser, carrier) {
       const { data, error } = await db
         .from("number_orders")
-        .insert({ organization_id: organizationId, e164, requested_by: userId, kind, for_user: forUser })
+        .insert({ organization_id: organizationId, e164, requested_by: userId, kind, for_user: forUser, carrier: carrier ?? "twilio" })
         .select(ORDER_COLS)
         .single();
       if (error?.code === "23505") return null; // another live order exists
@@ -86,11 +86,12 @@ export function orderStore(db: SupabaseClient): OrderStore {
         .eq("id", orderId);
       must(error);
     },
-    async attachNumber(organizationId, e164, twilioSid, kind) {
+    async attachNumber(organizationId, e164, twilioSid, kind, carrier) {
       const { error } = await db.from("phone_numbers").insert({
         organization_id: organizationId,
         e164,
         twilio_sid: twilioSid,
+        carrier: carrier ?? "twilio",
         source: "self_serve",
         label: kind === "direct" ? "Direct line" : "Main line",
       });

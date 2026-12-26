@@ -7,6 +7,8 @@ import { isUsLocalE164 } from "./phone";
 
 export type OrderStatus = "pending" | "purchased" | "active" | "failed";
 export type NumberKind = "main" | "direct";
+// Where a number is bought. Twilio is the default and the back-up; Telnyx is tried first when set up.
+export type CarrierName = "twilio" | "telnyx";
 export type Order = {
   id: string;
   kind?: NumberKind;
@@ -14,7 +16,9 @@ export type Order = {
   organization_id: string;
   e164: string;
   status: OrderStatus;
+  // The carrier's id for the number (a Twilio PN sid, or a Telnyx phone number id).
   twilio_sid: string | null;
+  carrier?: CarrierName;
   created_at: string;
 };
 
@@ -26,9 +30,9 @@ export type OrderStore = {
   // Numbers the organization already has: whether one is its main number, and how many in all.
   numbers(organizationId: string): Promise<{ hasMain: boolean; count: number }>;
   // Returns null when another purchase is in flight, or a second main number (unique indexes).
-  createOrder(organizationId: string, e164: string, userId: string, kind: NumberKind, forUser: string | null): Promise<Order | null>;
+  createOrder(organizationId: string, e164: string, userId: string, kind: NumberKind, forUser: string | null, carrier?: CarrierName): Promise<Order | null>;
   setOrder(orderId: string, patch: { status: OrderStatus; twilio_sid?: string; error?: string | null }): Promise<void>;
-  attachNumber(organizationId: string, e164: string, twilioSid: string, kind: NumberKind): Promise<void>;
+  attachNumber(organizationId: string, e164: string, twilioSid: string, kind: NumberKind, carrier?: CarrierName): Promise<void>;
   // A direct number bought for someone becomes their line's direct number.
   assignDirect(organizationId: string, userId: string, e164: string): Promise<void>;
   audit(organizationId: string, userId: string | null, action: string, detail: Record<string, unknown>): Promise<void>;
@@ -40,14 +44,17 @@ export type Carrier = {
   attachToTrunk(numberSid: string): Promise<void>;
 };
 
-export type SipWiring = { addNumber(e164: string): Promise<void> };
+// Adds the number to the LiveKit trunk that takes calls from its carrier.
+export type SipWiring = { addNumber(e164: string, carrier?: CarrierName): Promise<void> };
 
 export type ProvisionDeps = {
   enabled: boolean;
   maxPlatformNumbers: number;
   maxPerOrganization?: number;
   store: OrderStore;
+  // Twilio. Other carriers, when set up, are in carriers.
   carrier: Carrier;
+  carriers?: Partial<Record<Exclude<CarrierName, "twilio">, Carrier>>;
   sip: SipWiring;
   now: () => Date;
 };
@@ -80,16 +87,20 @@ const MESSAGES: Record<RefusalReason, string> = {
 };
 
 const refuse = (reason: RefusalReason): ProvisionResult => ({ ok: false, reason, message: MESSAGES[reason] });
+const carrierFor = (deps: ProvisionDeps, name: CarrierName | undefined): Carrier | null =>
+  !name || name === "twilio" ? deps.carrier : (deps.carriers?.[name] ?? null);
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 300);
 const PENDING_GRACE_MS = 2 * 60 * 1000;
 
 export async function provisionNumber(
   deps: ProvisionDeps,
-  input: { organizationId: string; userId: string; e164: string; kind?: NumberKind; forUser?: string | null },
+  input: { organizationId: string; userId: string; e164: string; kind?: NumberKind; forUser?: string | null; carrier?: CarrierName },
 ): Promise<ProvisionResult> {
   const kind: NumberKind = input.kind ?? "main";
-  const { store, carrier } = deps;
-  if (!deps.enabled) return refuse("disabled");
+  const { store } = deps;
+  const carrierName: CarrierName = input.carrier ?? "twilio";
+  const carrier = carrierFor(deps, carrierName);
+  if (!deps.enabled || !carrier) return refuse("disabled");
   if (!isUsLocalE164(input.e164)) return refuse("invalid_number");
   const billing = await store.billing(input.organizationId);
   if (!canBuyNumber(billing)) return refuse("billing");
@@ -107,9 +118,10 @@ export async function provisionNumber(
     return refuse("platform_limit");
   }
 
-  const order = await store.createOrder(input.organizationId, input.e164, input.userId, kind, input.forUser ?? null);
-  if (!order) return refuse("has_number");
-  await store.audit(input.organizationId, input.userId, "number.order_started", { e164: input.e164 });
+  const created = await store.createOrder(input.organizationId, input.e164, input.userId, kind, input.forUser ?? null, carrierName);
+  if (!created) return refuse("has_number");
+  const order: Order = { ...created, carrier: carrierName };
+  await store.audit(input.organizationId, input.userId, "number.order_started", { e164: input.e164, carrier: carrierName });
 
   let sid: string;
   try {
@@ -125,14 +137,16 @@ export async function provisionNumber(
     sid = owned.sid;
   }
   await store.setOrder(order.id, { status: "purchased", twilio_sid: sid, error: null });
-  await store.audit(input.organizationId, input.userId, "number.purchased", { e164: input.e164, twilio_sid: sid });
+  await store.audit(input.organizationId, input.userId, "number.purchased", { e164: input.e164, twilio_sid: sid, carrier: carrierName });
   return finishWiring(deps, { ...order, status: "purchased", twilio_sid: sid }, input.userId);
 }
 
 // Picks up an order that stopped half way. Safe to call any number of times.
 export async function resumeOrder(deps: ProvisionDeps, order: Order, userId: string | null): Promise<ProvisionResult> {
-  const { store, carrier } = deps;
+  const { store } = deps;
+  const carrier = carrierFor(deps, order.carrier);
   if (order.status === "active") return { ok: true, e164: order.e164 };
+  if (!carrier) return refuse("wiring_pending");
   if (order.status === "failed") return refuse("carrier_failed");
   if (order.status === "purchased" && order.twilio_sid) return finishWiring(deps, order, userId);
 
@@ -153,8 +167,8 @@ async function finishWiring(deps: ProvisionDeps, order: Order, userId: string | 
   const { store, sip } = deps;
   const sid = order.twilio_sid as string;
   try {
-    await sip.addNumber(order.e164);
-    await store.attachNumber(order.organization_id, order.e164, sid, order.kind ?? "main");
+    await sip.addNumber(order.e164, order.carrier ?? "twilio");
+    await store.attachNumber(order.organization_id, order.e164, sid, order.kind ?? "main", order.carrier ?? "twilio");
     if (order.kind === "direct" && order.for_user) await store.assignDirect(order.organization_id, order.for_user, order.e164);
     await store.setOrder(order.id, { status: "active", error: null });
     await store.audit(order.organization_id, userId, "number.activated", { e164: order.e164 });

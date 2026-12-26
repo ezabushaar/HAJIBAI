@@ -135,11 +135,17 @@ export async function syncNumberE911(orgId: string, e164: string): Promise<strin
   const creds = { accountSid: tw.accountSid, user: tw.user, secret: tw.secret };
   const { data: num } = await db
     .from("phone_numbers")
-    .select("e164, e911_location_id, e911_status")
+    .select("e164, e911_location_id, e911_status, carrier")
     .eq("organization_id", orgId)
     .eq("e164", e164)
     .maybeSingle();
   if (!num) return "no_number";
+  if (num.carrier === "telnyx") {
+    // 911 for numbers bought from Telnyx is set up at Telnyx, which this site does not do yet. The
+    // number answers calls; outside calls from it stay off until 911 is there.
+    await db.from("phone_numbers").update({ e911_status: "failed", e911_detail: "911 for Telnyx numbers is not set up yet", e911_checked_at: new Date().toISOString() }).eq("organization_id", orgId).eq("e164", e164);
+    return "unsupported";
+  }
   const { data: loc } = num.e911_location_id
     ? await db.from("emergency_locations").select(LOC_COLS).eq("id", num.e911_location_id).eq("organization_id", orgId).maybeSingle()
     : { data: null };

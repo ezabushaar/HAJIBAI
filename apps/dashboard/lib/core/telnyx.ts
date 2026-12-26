@@ -1,0 +1,178 @@
+// Telnyx REST calls for numbers bought from Telnyx and the SIP connection that sends their calls to
+// LiveKit. Pure: the key and fetch are passed in, so this file never reads the environment and can
+// be tested without the network. Never log the key.
+import { formatUs, isUsLocalE164 } from "./phone";
+import { CarrierError, type AvailableNumber, type FetchLike } from "./twilio";
+
+export type TelnyxCreds = { apiKey: string };
+
+const BASE = "https://api.telnyx.com/v2";
+
+// Telnyx's published SIP signaling addresses (https://sip.telnyx.com/voice.json, read 2026-12-25):
+// US, Canada, Europe, Australia, Asia Pacific, Middle East. Only calls from these reach the
+// LiveKit trunk for Telnyx numbers.
+export const TELNYX_SIGNALING_IPS = [
+  "192.76.120.10",
+  "64.16.250.10",
+  "192.76.120.31",
+  "64.16.250.13",
+  "185.246.41.140",
+  "185.246.41.141",
+  "103.115.244.145",
+  "103.115.244.146",
+  "103.115.244.158",
+  "103.115.244.159",
+  "185.246.42.128",
+  "185.246.42.129",
+];
+
+// A number that costs more than this a month or up front is a premium number; it is not offered.
+export const PRICE_CAP_USD = 2;
+
+type Json = Record<string, unknown>;
+const obj = (v: unknown): Json => (v && typeof v === "object" && !Array.isArray(v) ? (v as Json) : {});
+const str = (v: unknown): string => (typeof v === "string" ? v : typeof v === "number" ? String(v) : "");
+
+async function call(creds: TelnyxCreds, fetchImpl: FetchLike, method: "GET" | "POST" | "PATCH", path: string, body?: unknown): Promise<Json> {
+  const headers: Record<string, string> = { Authorization: `Bearer ${creds.apiKey}`, Accept: "application/json" };
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const res = await fetchImpl(`${BASE}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  const text = await res.text();
+  let json: Json = {};
+  try {
+    json = text ? obj(JSON.parse(text)) : {};
+  } catch {
+    json = {};
+  }
+  if (!res.ok) {
+    const first = obj(Array.isArray(json.errors) ? json.errors[0] : null);
+    const message = str(first.detail) || str(first.title) || `carrier request failed (${res.status})`;
+    const code = Number(first.code);
+    throw new CarrierError(message, res.status, Number.isFinite(code) ? code : null);
+  }
+  return json;
+}
+
+const titleCase = (s: string) => s.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
+
+// Local numbers Telnyx has right now. Best effort is off, so a search for 317 returns only 317
+// numbers, never a nearby area code dressed up as one.
+export async function searchLocalNumbers(
+  creds: TelnyxCreds,
+  fetchImpl: FetchLike,
+  query: { areaCode?: string | null; state?: string | null },
+  limit = 100,
+): Promise<AvailableNumber[]> {
+  const p = new URLSearchParams();
+  p.set("filter[country_code]", "US");
+  p.set("filter[phone_number_type]", "local");
+  p.set("filter[best_effort]", "false");
+  p.set("filter[exclude_held_numbers]", "true");
+  p.set("filter[limit]", String(Math.min(Math.max(limit, 1), 250)));
+  if (query.areaCode) p.set("filter[national_destination_code]", query.areaCode);
+  if (query.state) p.set("filter[administrative_area]", query.state);
+  const json = await call(creds, fetchImpl, "GET", `/available_phone_numbers?${p}`);
+  const out: AvailableNumber[] = [];
+  for (const raw of (Array.isArray(json.data) ? json.data : []).map(obj)) {
+    const e164 = str(raw.phone_number);
+    if (!isUsLocalE164(e164)) continue;
+    if (raw.best_effort === true) continue;
+    if (query.areaCode && !e164.startsWith(`+1${query.areaCode}`)) continue;
+    const cost = obj(raw.cost_information);
+    const monthly = Number(str(cost.monthly_cost) || "0");
+    const upfront = Number(str(cost.upfront_cost) || "0");
+    if (!(monthly <= PRICE_CAP_USD) || !(upfront <= PRICE_CAP_USD)) continue;
+    const regions = (Array.isArray(raw.region_information) ? raw.region_information : []).map(obj);
+    const place = regions.find((r) => r.region_type === "rate_center") ?? regions.find((r) => r.region_type === "location");
+    const state = regions.find((r) => r.region_type === "state");
+    out.push({
+      e164,
+      display: formatUs(e164),
+      locality: place ? titleCase(str(place.region_name)) : "",
+      region: state ? str(state.region_name) : "",
+      carrier: "telnyx",
+    });
+  }
+  return out;
+}
+
+export type TelnyxOwned = { sid: string; trunkSid: string | null };
+
+// The number on this Telnyx account, with the connection it is on. Null when the account does not
+// have it.
+export async function findOwnedNumber(creds: TelnyxCreds, fetchImpl: FetchLike, e164: string): Promise<TelnyxOwned | null> {
+  const p = new URLSearchParams({ "filter[phone_number]": e164.replace(/\D/g, "").slice(-10) });
+  const json = await call(creds, fetchImpl, "GET", `/phone_numbers?${p}`);
+  const hit = (Array.isArray(json.data) ? json.data : []).map(obj).find((n) => str(n.phone_number) === e164);
+  if (!hit || !str(hit.id)) return null;
+  return { sid: str(hit.id), trunkSid: str(hit.connection_id) || null };
+}
+
+// Buys the number on the LiveKit connection, so its calls go to LiveKit from the first ring. This
+// spends money. Waits a few seconds for Telnyx to finish the order.
+export async function buyNumber(
+  creds: TelnyxCreds,
+  fetchImpl: FetchLike,
+  input: { e164: string; connectionId: string; reference: string },
+  opts: { wait?: (ms: number) => Promise<void>; tries?: number } = {},
+): Promise<{ sid: string }> {
+  const created = obj(
+    (await call(creds, fetchImpl, "POST", "/number_orders", {
+      phone_numbers: [{ phone_number: input.e164 }],
+      connection_id: input.connectionId,
+      customer_reference: input.reference.slice(0, 64),
+    })).data,
+  );
+  const orderId = str(created.id);
+  if (!orderId) throw new CarrierError("carrier did not return an order id", 502, null);
+  let status = str(created.status) || "pending";
+  const wait = opts.wait ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  for (let i = 0; status === "pending" && i < (opts.tries ?? 4); i++) {
+    await wait(1200);
+    status = str(obj((await call(creds, fetchImpl, "GET", `/number_orders/${encodeURIComponent(orderId)}`)).data).status) || "pending";
+  }
+  if (status === "failure") throw new CarrierError("the carrier could not complete the order", 409, null);
+  const owned = await findOwnedNumber(creds, fetchImpl, input.e164);
+  if (!owned) throw new CarrierError(status === "success" ? "the bought number was not found at the carrier" : "the order is still pending at the carrier", 504, null);
+  return { sid: owned.sid };
+}
+
+// Moves a number onto the LiveKit connection.
+export async function attachToConnection(creds: TelnyxCreds, fetchImpl: FetchLike, numberId: string, connectionId: string): Promise<void> {
+  await call(creds, fetchImpl, "PATCH", `/phone_numbers/${encodeURIComponent(numberId)}`, { connection_id: connectionId });
+}
+
+// -- one-time setup: the SIP connection that sends calls to LiveKit ------------------------------
+
+export async function connectionExists(creds: TelnyxCreds, fetchImpl: FetchLike, id: string): Promise<boolean> {
+  try {
+    const json = await call(creds, fetchImpl, "GET", `/fqdn_connections/${encodeURIComponent(id)}`);
+    return !!str(obj(json.data).id);
+  } catch (e) {
+    if (e instanceof CarrierError && e.status === 404) return false;
+    throw e;
+  }
+}
+
+export async function createLiveKitConnection(creds: TelnyxCreds, fetchImpl: FetchLike, name: string): Promise<string> {
+  const json = await call(creds, fetchImpl, "POST", "/fqdn_connections", {
+    active: true,
+    anchorsite_override: "Latency",
+    connection_name: name,
+    transport_protocol: "TCP",
+    inbound: { ani_number_format: "+E.164", dnis_number_format: "+e164" },
+  });
+  const id = str(obj(json.data).id);
+  if (!id) throw new CarrierError("carrier did not return a connection id", 502, null);
+  return id;
+}
+
+export async function connectionHosts(creds: TelnyxCreds, fetchImpl: FetchLike, connectionId: string): Promise<string[]> {
+  const p = new URLSearchParams({ "filter[connection_id]": connectionId });
+  const json = await call(creds, fetchImpl, "GET", `/fqdns?${p}`);
+  return (Array.isArray(json.data) ? json.data : []).map(obj).map((f) => str(f.fqdn).toLowerCase()).filter(Boolean);
+}
+
+export async function addConnectionHost(creds: TelnyxCreds, fetchImpl: FetchLike, connectionId: string, host: string): Promise<void> {
+  await call(creds, fetchImpl, "POST", "/fqdns", { connection_id: connectionId, fqdn: host, port: 5060, dns_record_type: "a" });
+}

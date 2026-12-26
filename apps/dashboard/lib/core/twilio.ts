@@ -9,7 +9,8 @@ export type FetchLike = (
   init: { method: string; headers: Record<string, string>; body?: string },
 ) => Promise<{ ok: boolean; status: number; text(): Promise<string> }>;
 
-export type AvailableNumber = { e164: string; display: string; locality: string; region: string };
+// carrier: where the number is bought from. Missing means Twilio.
+export type AvailableNumber = { e164: string; display: string; locality: string; region: string; carrier?: "twilio" | "telnyx" };
 export type OwnedNumber = { sid: string; e164: string; trunkSid: string | null };
 
 export class CarrierError extends Error {
@@ -80,6 +81,32 @@ export async function searchLocalNumbers(
     });
   }
   return out;
+}
+
+// The LiveKit SIP address the Twilio trunk sends calls to (its origination URL), for example
+// "abc123.sip.livekit.cloud". Read only: nothing on the trunk is changed.
+export async function trunkLiveKitHosts(creds: TwilioCreds, fetchImpl: FetchLike, trunkSid: string): Promise<string[]> {
+  const url = `https://trunking.twilio.com/v1/Trunks/${encodeURIComponent(trunkSid)}/OriginationUrls?PageSize=20`;
+  const res = await fetchImpl(url, {
+    method: "GET",
+    headers: { Authorization: "Basic " + Buffer.from(`${creds.user}:${creds.secret}`).toString("base64"), Accept: "application/json" },
+  });
+  const text = await res.text();
+  if (!res.ok) throw new CarrierError(`carrier request failed (${res.status})`, res.status, null);
+  let json: Record<string, unknown> = {};
+  try {
+    json = text ? (JSON.parse(text) as Record<string, unknown>) : {};
+  } catch {
+    json = {};
+  }
+  const urls = Array.isArray(json.origination_urls) ? (json.origination_urls as Array<Record<string, unknown>>) : [];
+  const hosts: string[] = [];
+  for (const u of urls) {
+    const m = /^sips?:([^;:>\s]+)/i.exec(typeof u.sip_url === "string" ? u.sip_url : "");
+    const host = m?.[1]?.toLowerCase() ?? "";
+    if (host.endsWith(".sip.livekit.cloud") && !hosts.includes(host)) hosts.push(host);
+  }
+  return hosts;
 }
 
 // Buys the number and attaches it to the SIP trunk in one request. This spends money.
