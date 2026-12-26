@@ -39,3 +39,14 @@ describe("Telnyx 911", () => {
     expect(telnyxE911Status({ ...s2, status: "provisioning-failed" }, "addr1")).toBe("failed");
   });
 });
+
+import { createPortingDraft } from "../apps/dashboard/lib/core/telnyx";
+
+describe("Telnyx porting", () => {
+  it("creates a draft order for the numbers", async () => {
+    const { f, calls } = fake([[201, { data: [{ id: "po1", status: { value: "draft" } }] }]]);
+    expect(await createPortingDraft(creds, f, ["+13175550101"], "hajib-abc")).toEqual({ id: "po1", status: "draft" });
+    expect(calls[0].url).toMatch(/\/porting_orders$/);
+    expect(calls[0].body).toMatchObject({ phone_numbers: ["+13175550101"], customer_reference: "hajib-abc" });
+  });
+});

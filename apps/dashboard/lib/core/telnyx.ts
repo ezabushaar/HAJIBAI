@@ -318,3 +318,15 @@ export async function sendTelnyxSms(creds: TelnyxCreds, fetchImpl: FetchLike, in
   if (!id) throw new CarrierError("Telnyx returned no message id", 502, null);
   return id;
 }
+
+// ---- porting -----------------------------------------------------------------------------------
+
+// A draft porting order for numbers a business already owns. The draft costs nothing; the team then
+// completes the end-user details and the letter of authorization in the Telnyx portal and confirms it.
+export async function createPortingDraft(creds: TelnyxCreds, fetchImpl: FetchLike, numbers: string[], reference: string): Promise<{ id: string; status: string }> {
+  const json = await call(creds, fetchImpl, "POST", "/porting_orders", { phone_numbers: numbers, customer_reference: reference.slice(0, 60) });
+  const first = obj(Array.isArray(json.data) ? json.data[0] : json.data);
+  const id = str(first.id);
+  if (!id) throw new CarrierError("Telnyx returned no porting order", 502, null);
+  return { id, status: str(obj(first.status).value) || "draft" };
+}

@@ -61,6 +61,9 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
             <p>{t("number.offNote")}</p>
           )}
           <p>{t("number.forwardNote")}</p>
+          <p>
+            <Link href="/dashboard/number/port" className={link}>{t("port.link")}</Link>
+          </p>
           {!setup.steps.live ? (
             <p>{rich(t("number.approveRest"), { link: <Link href="/dashboard/settings" className={link}>{t("number.approveLink")}</Link> })}</p>
           ) : null}
