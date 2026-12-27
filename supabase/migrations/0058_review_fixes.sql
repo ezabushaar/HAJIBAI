@@ -10,7 +10,7 @@ grant select, insert, update, delete on booking_services to service_role, authen
 grant select on bookings, caller_texts, web_chats, port_requests to authenticated;
 
 -- 2. Adding a location follows the platform's sign-up rules and does not hand out a fresh free
---    trial: the new location starts with the source location's plan, or no trial at all.
+--    trial or a copied plan: the new location chooses and pays for its own plan.
 create or replace function public.add_location(p_source uuid, p_name text, p_timezone text)
 returns uuid language plpgsql security definer set search_path = public as $$
 declare
@@ -21,7 +21,6 @@ declare
   v_group uuid;
   v_type text;
   v_status text;
-  v_plan text;
 begin
   if v_uid is null then
     raise exception 'not signed in' using errcode = '28000';
@@ -53,9 +52,9 @@ begin
     values (v_name, v_slug, coalesce(v_type, 'other'), v_uid, v_group)
     returning id into v_org;
   insert into memberships (organization_id, user_id, role) values (v_org, v_uid, 'owner');
-  select plan into v_plan from billing_accounts where organization_id = p_source;
+  -- No free trial and no copied plan: each location picks and pays for its own plan.
   insert into billing_accounts (organization_id, plan, trial_ends_at, trial_call_limit)
-    values (v_org, coalesce(v_plan, 'trial'), now(), 0);
+    values (v_org, 'trial', now(), 0);
   insert into receptionist_configs (organization_id, display_name, timezone, languages, voice, persona, about)
     select v_org, v_name, p_timezone, languages, voice, persona, about from receptionist_configs where organization_id = p_source;
   if not found then
