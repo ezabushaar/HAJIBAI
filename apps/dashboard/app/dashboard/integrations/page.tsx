@@ -159,6 +159,7 @@ GET   /api/v1/stats?days=7            totals
 GET   /api/v1/calls?to_check=true     calls to check
 GET   /api/v1/calls/{id}              one call and transcript
 GET   /api/v1/messages?status=open    messages and orders
+GET   /api/v1/bookings                appointments the receptionist booked
 PATCH /api/v1/messages/{id}           {"status":"done"}  (write keys)
 GET   /api/v1/contacts?search=sara    callers`}</Code>
         </div>

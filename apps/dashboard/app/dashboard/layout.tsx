@@ -14,6 +14,7 @@ import { platformAdminRole } from "@/lib/server/admin";
 import { integrationStatus } from "@/lib/server/env";
 import { publicSettings } from "@/lib/server/platform";
 import { loadSetup } from "@/lib/setup";
+import { loadBrand } from "@/lib/server/brand";
 import { requireOrg } from "@/lib/supabase/server";
 import { PhoneBar } from "@/components/phone-bar";
 import { SettingsTabs } from "@/components/settings-tabs";
@@ -21,6 +22,8 @@ import { SETTINGS_TABS } from "@/lib/settings-tabs";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { org, user, supabase } = await requireOrg();
+  // White label: the brand set on this location's group (its first location), if any.
+  const brand = await loadBrand(org.id);
   const { t, locale, dir } = await getT();
   const [setup, unread, settings, adminRole, toCheck, usage] = await Promise.all([
     loadSetup(supabase),
@@ -97,6 +100,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
       </a>
       <AppNav
         orgName={org.name}
+        brandName={brand?.brand_name ?? null}
+        brandColor={brand?.brand_color ?? null}
         groups={groups}
         status={status}
         admin={platformAdmin}

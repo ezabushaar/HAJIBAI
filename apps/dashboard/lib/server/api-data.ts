@@ -77,6 +77,17 @@ export async function listMessages(a: ApiAuth, opts: { status?: unknown; limit?:
   return data ?? [];
 }
 
+// Appointments the receptionist booked, newest first (for Zapier and other tools).
+export async function listBookings(a: ApiAuth, opts: { limit?: unknown }) {
+  const { data } = await a.db
+    .from("bookings")
+    .select("id, call_id, service_name, starts_at, ends_at, caller_name, caller_phone, notes, status, created_at")
+    .eq("organization_id", a.orgId)
+    .order("created_at", { ascending: false })
+    .limit(clamp(opts.limit, 1, 100, 25));
+  return data ?? [];
+}
+
 export async function setMessageStatus(a: ApiAuth, id: unknown, status: unknown) {
   if (!a.canWrite) return { ok: false as const, error: "read_only_key" };
   if (typeof id !== "string" || !ID.test(id)) return { ok: false as const, error: "bad_id" };

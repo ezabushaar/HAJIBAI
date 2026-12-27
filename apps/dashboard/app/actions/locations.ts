@@ -36,3 +36,23 @@ export async function addLocation(formData: FormData) {
   revalidatePath("/dashboard", "layout");
   redirect("/dashboard/number");
 }
+
+// White label: the owner of the group's first location sets a name and color shown to everyone in
+// all its locations. Empty name clears it.
+export async function saveBranding(formData: FormData) {
+  const { org } = await requireOrg();
+  if (org.role !== "owner") redirect("/dashboard/org?error=role#branding");
+  const { loadBrand } = await import("@/lib/server/brand");
+  const { adminDb } = await import("@/lib/server/admin-db");
+  const brand = await loadBrand(org.id);
+  if (!brand || brand.root !== org.id) redirect("/dashboard/org?error=role#branding");
+  const name = String(formData.get("brand_name") ?? "").trim().slice(0, 40);
+  const color = String(formData.get("brand_color") ?? "").trim();
+  const { error } = await adminDb()
+    .from("organizations")
+    .update({ brand_name: name.length >= 2 ? name : null, brand_color: /^#[0-9a-f]{6}$/i.test(color) ? color : null })
+    .eq("id", org.id);
+  if (error) redirect("/dashboard/org?error=failed#branding");
+  revalidatePath("/dashboard", "layout");
+  redirect("/dashboard/org?saved=branding#branding");
+}

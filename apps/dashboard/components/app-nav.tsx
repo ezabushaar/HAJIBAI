@@ -49,6 +49,8 @@ const ENGLISH: NavLabels = {
 // go every day, and "More" opens the full menu as a drawer.
 export function AppNav({
   orgName,
+  brandName,
+  brandColor,
   groups,
   status,
   admin,
@@ -58,6 +60,8 @@ export function AppNav({
   labels = ENGLISH,
 }: {
   orgName: string;
+  brandName?: string | null;
+  brandColor?: string | null;
   groups: NavGroup[];
   status: LineStatus;
   admin: boolean;
@@ -132,11 +136,16 @@ export function AppNav({
         }`}
       >
         <div className="flex items-center gap-3 px-5 pb-2 pt-7">
-          <Link href="/dashboard" aria-label={labels.home} className={`flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[linear-gradient(135deg,#00d4b4,#007a69)] ${focus}`}>
+          <Link
+            href="/dashboard"
+            aria-label={labels.home}
+            style={brandColor ? { background: brandColor } : undefined}
+            className={`flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[linear-gradient(135deg,#00d4b4,#007a69)] ${focus}`}
+          >
             <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round"><path d="M5 9v6M9.5 5v14M14.5 8v8M19 10.5v3" /></svg>
           </Link>
           <div className="min-w-0 flex-1">
-            <div className="text-[22px] font-semibold leading-none tracking-[-0.03em]" dir="ltr">HAJIB.AI</div>
+            <div className="truncate text-[22px] font-semibold leading-none tracking-[-0.03em]" dir="auto">{brandName || "HAJIB.AI"}</div>
             <div className="mt-1.5 flex items-center gap-1.5 text-xs text-neutral-600">
               <span aria-hidden className={`h-1.5 w-1.5 shrink-0 rounded-full ${s.dot} ${status === "live" ? "hj-pulse" : ""}`} />
               <span className="truncate" dir="auto">{orgName}</span>

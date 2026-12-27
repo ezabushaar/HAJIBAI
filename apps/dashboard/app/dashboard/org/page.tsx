@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { addLocation, switchLocation } from "@/app/actions/locations";
+import { addLocation, saveBranding, switchLocation } from "@/app/actions/locations";
+import { loadBrand } from "@/lib/server/brand";
 import { changeBusinessAddress } from "@/app/actions/phone";
 import { TimezoneSelect } from "@/components/timezone-select";
 import { FormError, SavedNote } from "@/components/notice";
@@ -43,6 +44,7 @@ export default async function OrgSettings({ searchParams }: { searchParams: Prom
     </label>
   );
   const { data: myLocs } = await supabase.rpc("my_locations");
+  const brand = await loadBrand(org.id);
   const locations = ((myLocs ?? []) as Array<{ id: string; name: string; role: string }>).slice(0, 25);
   const card = (title: string, line: React.ReactNode, href: string, cta = t("org.open")) => (
     <div className={`${panel} flex flex-col gap-3 p-5`}>
@@ -161,6 +163,26 @@ export default async function OrgSettings({ searchParams }: { searchParams: Prom
           </details>
         ) : null}
       </section>
+
+      {org.role === "owner" && brand?.root === org.id ? (
+        <section id="branding" className={`${panel} space-y-4 p-5`}>
+          <div>
+            <h2 className="text-lg font-semibold">{t("brand.title")}</h2>
+            <p className="text-sm text-neutral-600">{t("brand.intro")}</p>
+          </div>
+          <form action={saveBranding} className="flex max-w-xl flex-wrap items-end gap-3">
+            <div className="min-w-48 flex-1">
+              <label htmlFor="brand-name" className={label}>{t("brand.name")}</label>
+              <input id="brand-name" name="brand_name" maxLength={40} defaultValue={brand.brand_name ?? ""} placeholder="HAJIB.AI" dir="auto" className={`${input} mt-1 w-full`} />
+            </div>
+            <div>
+              <label htmlFor="brand-color" className={label}>{t("brand.color")}</label>
+              <input id="brand-color" name="brand_color" type="color" defaultValue={brand.brand_color ?? "#00a38a"} className="mt-1 h-10 w-16 rounded-lg border border-neutral-300" />
+            </div>
+            <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
+          </form>
+        </section>
+      ) : null}
     </div>
   );
 }

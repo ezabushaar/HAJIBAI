@@ -1,4 +1,4 @@
-import { authenticate, business, callStats, getCall, listCalls, listContacts, listMessages, setMessageStatus } from "@/lib/server/api-data";
+import { authenticate, business, callStats, getCall, listBookings, listCalls, listContacts, listMessages, setMessageStatus } from "@/lib/server/api-data";
 
 // The HAJIB.AI public API, version 1. Authenticate with "Authorization: Bearer hjb_...".
 // Docs: /dashboard/integrations. Every answer is JSON; errors are {"error": "<code>"}.
@@ -21,6 +21,7 @@ async function handle(req: Request, path: string[]) {
       }
       if (a === "messages" && !b) return json({ messages: await listMessages(auth, { status: p.get("status"), limit: p.get("limit") }) });
       if (a === "contacts" && !b) return json({ contacts: await listContacts(auth, { limit: p.get("limit"), search: p.get("search") }) });
+      if (a === "bookings" && !b) return json({ bookings: await listBookings(auth, { limit: p.get("limit") }) });
       if (a === "stats" && !b) return json({ stats: await callStats(auth, p.get("days")) });
     }
     if (req.method === "PATCH" && a === "messages" && b && !c) {
