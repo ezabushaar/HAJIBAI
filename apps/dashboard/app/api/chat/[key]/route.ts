@@ -29,7 +29,19 @@ export async function POST(req: Request, { params }: { params: Promise<{ key: st
     return Response.json({ error: "limit" }, { status: 429 });
   }
 
+  // An active business with minutes left, like a phone call.
+  const [{ data: o }, { data: use }] = await Promise.all([
+    db.from("organizations").select("status").eq("id", org).maybeSingle(),
+    db.rpc("usage_check", { p_org: org }).maybeSingle(),
+  ]);
+  if (o?.status !== "active") return Response.json({ error: "not_found" }, { status: 404 });
+  const u = (use as { state?: string; at_limit?: string } | null) ?? null;
+  if (u?.state === "over" && u.at_limit !== "continue") return Response.json({ error: "limit" }, { status: 429 });
+
+  // Counted before anything is started, so parallel requests cannot slip past the limits.
   const room = `chat-${randomUUID()}`;
+  const { error: logError } = await db.from("web_chats").insert({ organization_id: org, room, visitor_hash: visitor });
+  if (logError) return Response.json({ error: "unavailable" }, { status: 503 });
   const lk = c.livekitWeb;
   try {
     await new RoomServiceClient(lk.httpUrl, lk.key, lk.secret).createRoom({ name: room, emptyTimeout: 120, departureTimeout: 30, maxParticipants: 2 });
@@ -40,7 +52,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ key: st
     console.error("chat setup failed", e instanceof Error ? e.message : "unknown error");
     return Response.json({ error: "unavailable" }, { status: 502 });
   }
-  await db.from("web_chats").insert({ organization_id: org, room, visitor_hash: visitor });
   const token = new AccessToken(lk.key, lk.secret, { identity: `visitor-${randomUUID().slice(0, 12)}`, name: "Website visitor", ttl: "30m" });
   token.addGrant({ room, roomJoin: true, canPublish: false, canSubscribe: true, canPublishData: true, canUpdateOwnMetadata: false });
   return Response.json({ url: lk.wsUrl, token: await token.toJwt() }, { headers: { "Cache-Control": "no-store" } });

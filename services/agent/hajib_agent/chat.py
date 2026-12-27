@@ -4,13 +4,17 @@ A visitor on a business's own website opens the chat bubble (the website's /chat
 website checks the business turned chat on, then creates a LiveKit room and a dispatch whose
 metadata says {"mode": "chat", "org_id": ...}. Only the website, with the platform's LiveKit key,
 can create that dispatch. The agent answers by text with the same knowledge and tools: answers,
-messages, bookings. Nothing is dialed and nothing is texted from a chat.
+messages, bookings. Nothing is dialed, and no text is sent: booking confirmations go only to
+the number a phone call came from, and a chat has none.
 """
 
 from __future__ import annotations
 
 import json
 import re
+
+CHAT_MAX_TURNS = 30  # visitor messages per chat
+CHAT_MAX_SECONDS = 20 * 60  # a chat closes after 20 minutes
 
 _UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 

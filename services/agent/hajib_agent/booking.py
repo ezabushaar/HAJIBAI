@@ -37,7 +37,8 @@ def sign(body: str, ts: str, service_key: str) -> str:
 
 def call_site(payload: dict, environ=os.environ, timeout: float = 12.0, opener=urllib.request.urlopen) -> dict:
     base = (environ.get("HAJIB_SITE_URL") or "https://hajib.ai").rstrip("/")
-    key = environ.get("SUPABASE_SERVICE_ROLE_KEY") or ""
+    # HAJIB_AGENT_SIGNING_SECRET, when set on both the agent and the website, replaces the service key.
+    key = environ.get("HAJIB_AGENT_SIGNING_SECRET") or environ.get("SUPABASE_SERVICE_ROLE_KEY") or ""
     if not key or not base.startswith("https://"):
         return {"ok": False, "reason": "not_configured"}
     body = json.dumps(payload, separators=(",", ":"))
@@ -58,7 +59,10 @@ def call_site(payload: dict, environ=os.environ, timeout: float = 12.0, opener=u
             data = json.loads(res.read().decode() or "{}")
             return data if isinstance(data, dict) else {"ok": False, "reason": "bad_answer"}
     except Exception as e:  # noqa: BLE001 - booking must never end a call
-        logger.warning("booking request failed: %s", e)
+        if getattr(e, "code", None) == 401:
+            logger.error("the website refused the agent's signature: check that both use the same secret key")
+        else:
+            logger.warning("booking request failed: %s", e)
         return {"ok": False, "reason": "calendar_unreachable"}
 
 
@@ -66,11 +70,13 @@ def find_times(org: str, service: str, day: str, **kw) -> dict:
     return call_site({"action": "slots", "org": org, "service": service, "day": day}, **kw)
 
 
-def book(org: str, service: str, start: str, name: str, phone: str, notes: str, call_id: str | None, **kw) -> dict:
-    return call_site(
-        {"action": "book", "org": org, "service": service, "start": start, "name": name, "phone": phone, "notes": notes, "call_id": call_id},
-        **kw,
-    )
+def book(org: str, service: str, start: str, name: str, phone: str, notes: str, call_id: str | None, caller: str | None = None, **kw) -> dict:
+    """caller is the number the call came from (from the phone network). Only then may the website
+    text a confirmation, and only to that number. Website chats pass None."""
+    payload = {"action": "book", "org": org, "service": service, "start": start, "name": name, "phone": phone, "notes": notes, "call_id": call_id}
+    if caller:
+        payload.update({"confirm_text": True, "caller": caller})
+    return call_site(payload, **kw)
 
 
 def text_caller(org: str, to: str, kind: str, link: str, call_id: str | None, **kw) -> dict:

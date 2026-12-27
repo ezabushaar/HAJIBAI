@@ -7,10 +7,20 @@ export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET?.trim();
   if (secret && req.headers.get("authorization") !== `Bearer ${secret}`) return new Response("Unauthorized", { status: 401 });
   const db = adminDb();
-  const { data: cfgs } = await db.from("receptionist_configs").select("organization_id, recording_days, transcript_days");
+  // Every organization, in pages of 1,000 (a recording made before recording was turned off still expires).
+  const cfgs: Array<{ organization_id: string; recording_days: number | null; transcript_days: number | null }> = [];
+  for (let from = 0; ; from += 1000) {
+    const { data } = await db
+      .from("receptionist_configs")
+      .select("organization_id, recording_days, transcript_days")
+      .order("organization_id")
+      .range(from, from + 999);
+    cfgs.push(...((data ?? []) as typeof cfgs));
+    if (!data || data.length < 1000) break;
+  }
   // Transcripts and summaries, for organizations that set a keep period (privacy mode).
   let cleared = 0;
-  for (const c of cfgs ?? []) {
+  for (const c of cfgs) {
     if (!c.transcript_days) continue;
     const before = new Date(Date.now() - Number(c.transcript_days) * 86_400_000).toISOString();
     const { data: done } = await db
@@ -23,7 +33,7 @@ export async function GET(req: Request) {
     cleared += done?.length ?? 0;
   }
   let removed = 0;
-  for (const c of cfgs ?? []) {
+  for (const c of cfgs) {
     const before = new Date(Date.now() - Number(c.recording_days ?? 30) * 86_400_000).toISOString();
     const { data: old } = await db
       .from("calls")

@@ -21,10 +21,11 @@ export async function sendCallerText(
   const [{ data: cfg }, { data: org }, { data: nums }] = await Promise.all([
     db.from("receptionist_configs").select("display_name, caller_texts_enabled, caller_text_links, caller_text_address, privacy_mode").eq("organization_id", orgId).maybeSingle(),
     db.from("organizations").select("name").eq("id", orgId).maybeSingle(),
-    db.from("phone_numbers").select("e164, carrier, created_at").eq("organization_id", orgId).order("created_at", { ascending: false }).limit(1),
+    db.from("phone_numbers").select("e164, carrier, label, created_at").eq("organization_id", orgId).order("created_at", { ascending: false }).limit(20),
   ]);
   if (!cfg?.caller_texts_enabled || cfg.privacy_mode) return { ok: false, reason: "texts_off" };
-  const from = nums?.[0];
+  // The business's main number, never a staff member's direct line.
+  const from = (nums ?? []).find((n) => n.label !== "Direct line");
   if (!from) return { ok: false, reason: "no_number" };
 
   // Limits: a few texts a call, and a few a day to one number.

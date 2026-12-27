@@ -185,7 +185,7 @@ export async function book(
     start,
     end,
   });
-  const { data } = await adminDb()
+  const { data, error: saveError } = await adminDb()
     .from("bookings")
     .insert({
       organization_id: orgId,
@@ -201,6 +201,8 @@ export async function book(
     })
     .select("id")
     .single();
+  // The event is already in the calendar; a failed save here is logged, and the booking stands.
+  if (saveError) console.error("booking saved to the calendar but not to HAJIB", saveError.message);
   return { ok: true, id: String(data?.id ?? ""), when: localLabel(start, s.tz), service: service.name };
 }
 

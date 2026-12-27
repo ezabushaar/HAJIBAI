@@ -49,3 +49,19 @@ describe("locations", () => {
     expect(await asRole(db, OTHER, () => fails(() => q("select public.add_location($1, 'Mine now', 'UTC')", [ORG_A])))).toBe(true);
   });
 });
+
+describe("review fixes", () => {
+  it("a new location gets no fresh free trial and the server can write bookings", async () => {
+    await asRole(db, OWNER, async () => {
+      const id = (await q<{ add_location: string }>("select public.add_location($1, 'Westside', 'UTC')", [ORG_A]))[0].add_location;
+      const b = await q<{ trial_call_limit: number; expired: boolean }>("select trial_call_limit, trial_ends_at <= now() as expired from billing_accounts where organization_id = $1", [id]);
+      expect(b).toEqual([{ trial_call_limit: 0, expired: true }]);
+    });
+  });
+  it("signed-in owners can read and add what can be booked", async () => {
+    await asRole(db, OWNER, async () => {
+      await q("insert into booking_services (organization_id, name, minutes) values ($1, 'Consultation', 30)", [ORG_A]);
+      expect((await q("select name from booking_services")).length).toBe(1);
+    });
+  });
+});

@@ -262,8 +262,8 @@ export async function applyPack(formData: FormData) {
   const pack = packFor(String(formData.get("pack") ?? ""));
   if (!pack) redirect(`${SETTINGS}?error=failed`);
   const [{ data: reasons }, { data: services }] = await Promise.all([
-    supabase.from("call_reasons").select("title"),
-    supabase.from("booking_services").select("name"),
+    supabase.from("call_reasons").select("title").eq("organization_id", org.id),
+    supabase.from("booking_services").select("name").eq("organization_id", org.id),
   ]);
   const haveReasons = new Set((reasons ?? []).map((r) => String(r.title).toLowerCase()));
   const haveServices = new Set((services ?? []).map((r) => String(r.name).toLowerCase()));
@@ -302,7 +302,7 @@ export async function savePrivacy(formData: FormData) {
 export async function saveChat(formData: FormData) {
   const { supabase, org } = await manager(formData, CALLS);
   const on = formData.get("enabled") === "on";
-  const { data: cur } = await supabase.from("receptionist_configs").select("chat_key").maybeSingle();
+  const { data: cur } = await supabase.from("receptionist_configs").select("chat_key").eq("organization_id", org.id).maybeSingle();
   const chat_key = (cur?.chat_key as string | null) || randomBytes(18).toString("base64url");
   const { error } = await supabase
     .from("receptionist_configs")

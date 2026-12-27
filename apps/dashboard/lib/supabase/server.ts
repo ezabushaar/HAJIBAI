@@ -10,10 +10,9 @@ import { fakeOn, fakeSupabase } from "./fake";
 export const LOCATION_COOKIE = "hajib_org";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function connect(url: string, anon: string, store: Awaited<ReturnType<typeof cookies>>) {
-  const active = store.get(LOCATION_COOKIE)?.value ?? "";
+function connect(url: string, anon: string, store: Awaited<ReturnType<typeof cookies>>, location?: string) {
   return createServerClient(url, anon, {
-    ...(UUID.test(active) ? { global: { headers: { "x-hajib-org": active } } } : {}),
+    ...(location && UUID.test(location) ? { global: { headers: { "x-hajib-org": location } } } : {}),
     cookies: {
       getAll: () => store.getAll(),
       setAll: (items) => {
@@ -27,28 +26,34 @@ function connect(url: string, anon: string, store: Awaited<ReturnType<typeof coo
   });
 }
 
-export async function supabaseServer(): Promise<ReturnType<typeof connect>> {
+export async function supabaseServer(location?: string): Promise<ReturnType<typeof connect>> {
   if (fakeOn()) return fakeSupabase() as unknown as ReturnType<typeof connect>;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anon) throw new Error("Supabase settings are missing");
-  return connect(url, anon, await cookies());
+  return connect(url, anon, await cookies(), location);
 }
 
 export type OrgContext = { id: string; name: string; role: string; businessType: string };
 
 export async function currentOrg() {
-  const supabase = await supabaseServer();
-  const { data: userData } = await supabase.auth.getUser();
+  const base = await supabaseServer();
+  const { data: userData } = await base.auth.getUser();
   if (!userData.user) return null;
-  // With a location chosen, the header already narrows memberships to it; without one, the first.
-  const { data: member } = await supabase
+  // The signed-in person's OWN memberships (never another member's row, whose role differs).
+  // The chosen location (cookie) wins when it is one of theirs; otherwise their first. A stale
+  // cookie for a location they left is ignored, so nobody is locked out.
+  const { data: rows } = await base
     .from("memberships")
     .select("organization_id, role, organizations(name, business_type)")
-    .order("created_at")
-    .limit(1)
-    .maybeSingle();
-  if (!member) return { supabase, user: userData.user, org: null as OrgContext | null };
+    .eq("user_id", userData.user.id)
+    .order("created_at");
+  const mine = rows ?? [];
+  const wanted = (await cookies()).get(LOCATION_COOKIE)?.value ?? "";
+  const member = mine.find((m) => m.organization_id === wanted) ?? mine[0];
+  if (!member) return { supabase: base, user: userData.user, org: null as OrgContext | null };
+  // Every query from here on sees only this location (row level security, migration 0054).
+  const supabase = mine.length > 1 ? await supabaseServer(member.organization_id as string) : base;
   const orgRel = member.organizations as unknown as { name: string; business_type: string } | null;
   const org: OrgContext = {
     id: member.organization_id as string,

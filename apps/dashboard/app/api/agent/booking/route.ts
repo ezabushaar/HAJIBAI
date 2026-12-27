@@ -43,11 +43,15 @@ export async function POST(req: Request) {
           notes: String(body.notes ?? ""),
           callId: typeof body.call_id === "string" && /^[0-9a-f-]{36}$/i.test(body.call_id) ? body.call_id : null,
       });
-      // A confirmation text to the number the booking was made for, when the owner turned texts on.
+      // A confirmation text, only to the caller on the line: the number the call came from (sent by
+      // the agent from the phone network, never typed or said) and only when it is the booking's
+      // number. Website chats send no verified number, so they never text.
       let texted = false;
-      if (booked.ok) {
+      if (booked.ok && body.confirm_text === true) {
         const phone = String(body.phone ?? "").replace(/[^\d+]/g, "");
-        const to = /^\+1\d{10}$/.test(phone) ? phone : /^1?\d{10}$/.test(phone) ? `+1${phone.slice(-10)}` : "";
+        const asked = /^\+1\d{10}$/.test(phone) ? phone : /^1?\d{10}$/.test(phone) ? `+1${phone.slice(-10)}` : "";
+        const verified = typeof body.caller === "string" && /^\+1\d{10}$/.test(body.caller) ? body.caller : "";
+        const to = asked && verified && asked === verified ? verified : "";
         if (to) {
           const sent = await sendCallerText(org, { to, callId: null, kind: "booking", when: booked.when, service: booked.service }).catch(() => null);
           texted = !!sent?.ok;

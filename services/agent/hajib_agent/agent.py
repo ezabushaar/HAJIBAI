@@ -27,7 +27,7 @@ from .calls import SUMMARY_INSTRUCTIONS, Transcript, choose_greeting, goodbye_fo
 from .team import directory, line_for_direct_number, ring_line
 from .dialer import DialResult, LiveKitDialer, NoCarrierDialer, dialer_from_env
 from .booking import book as book_slot, find_times, text_caller as send_caller_text
-from .chat import CHAT_RULES, chat_greeting, chat_job
+from .chat import CHAT_MAX_SECONDS, CHAT_MAX_TURNS, CHAT_RULES, chat_greeting, chat_job
 from .recording import recording_ready, start_recording
 from .warm import warm_enabled, warm_transfer
 from .outbound import (
@@ -659,7 +659,9 @@ class Receptionist(Agent):
         cfg = self._config
         if not (cfg and getattr(cfg, "booking_enabled", False)):
             return _speak(ToolResult(ok=False, data={"reason": "booking_off", "next": "take a message"}))
-        result = await asyncio.to_thread(book_slot, cfg.organization_id, service, start, name, callback, notes, getattr(self._box, "call_id", "") or None)
+        result = await asyncio.to_thread(
+            book_slot, cfg.organization_id, service, start, name, callback, notes, getattr(self._box, "call_id", "") or None, self._caller
+        )
         if result.get("ok"):
             self.tags.add("booking")
             if self._on_name is not None:
@@ -1466,13 +1468,44 @@ async def run_chat(ctx: JobContext, org: str) -> None:
     instructions = build_instructions(config) + CHAT_RULES
     agent = Receptionist(box, instructions, config=config)
     session = AgentSession(llm=llm_with_backup())
+    turns = {"n": 0, "closing": False}
+
+    async def _close(reason: str) -> None:
+        if turns["closing"]:
+            return
+        turns["closing"] = True
+        try:
+            await session.say("Thanks for chatting with us. For anything else, please call us.", add_to_chat_ctx=False)
+        except Exception:
+            pass
+        ctx.shutdown(reason=reason)
+
+    # Limits, so one visitor cannot run a chat forever: a number of messages and a time limit.
+    async def _on_text(sess: AgentSession, ev) -> None:
+        turns["n"] += 1
+        if turns["n"] > CHAT_MAX_TURNS:
+            await _close("chat_turn_limit")
+            return
+        text = str(getattr(ev, "text", "") or "")[:1000]
+        async with sess._claim_user_turn():
+            await sess.interrupt()
+            sess.generate_reply(user_input=text)
+
     await session.start(
         agent=agent,
         room=ctx.room,
         record=False,
-        room_options=room_io.RoomOptions(text_input=True, audio_input=False, audio_output=False, text_output=True),
+        room_options=room_io.RoomOptions(
+            text_input=room_io.TextInputOptions(text_input_cb=_on_text), audio_input=False, audio_output=False, text_output=True
+        ),
     )
     await session.say(chat_greeting(config.organization_name, text_language(config.greeting) or "en"), add_to_chat_ctx=True)
+
+    async def _timer() -> None:
+        await asyncio.sleep(CHAT_MAX_SECONDS)
+        await _close("chat_time_limit")
+
+    asyncio.create_task(_timer())
 
 
 if __name__ == "__main__":

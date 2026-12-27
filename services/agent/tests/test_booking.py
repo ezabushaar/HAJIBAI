@@ -78,3 +78,23 @@ def test_texts_block():
     assert _texts_block(_cfg(caller_texts=True)) == ""
     on = _texts_block(_cfg(caller_texts=True, text_address=True, text_links=("menu",)))
     assert "the address" in on and "menu" in on and "text_caller" in on
+
+
+def test_confirmation_only_with_the_verified_caller():
+    seen = []
+
+    def fake(payload, **kw):
+        seen.append(payload)
+        return {"ok": True}
+
+    import hajib_agent.booking as b
+
+    orig = b.call_site
+    b.call_site = fake
+    try:
+        b.book("o", "x", "t", "A", "+13175550101", "", None, caller="+13175550101")
+        b.book("o", "x", "t", "A", "+13175550101", "", None)
+    finally:
+        b.call_site = orig
+    assert seen[0]["confirm_text"] is True and seen[0]["caller"] == "+13175550101"
+    assert "confirm_text" not in seen[1] and "caller" not in seen[1]
