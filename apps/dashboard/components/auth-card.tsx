@@ -13,16 +13,43 @@ export type AuthMode = "login" | "signup" | "forgot" | "reset";
 const primary =
   "inline-flex h-12 w-full items-center justify-center rounded-full bg-carbon text-[15px] font-medium text-white shadow-[0_8px_20px_-8px_rgba(11,16,21,0.5)] transition-[background-color,transform] hover:bg-graphite active:scale-[0.99] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600";
 
-function Sent({ title, body }: { title: string; body: string }) {
+function Sent({ title, body, extra }: { title: string; body: string; extra?: React.ReactNode }) {
   return (
-    <div role="status" className="hj-pop mt-8 rounded-2xl bg-teal-50 p-5 ring-1 ring-teal-200">
-      <div className="flex items-center gap-2 font-semibold text-teal-900">
-        <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 6h16v12H4zM4 7l8 6 8-6" />
-        </svg>
+    <div role="status" className="hj-pop mt-8 rounded-2xl bg-mint p-5">
+      <div className="flex items-center gap-3 font-semibold text-ink">
+        <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-mint-ink">
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M4 6h16v12H4zM4 7l8 6 8-6" /></svg>
+        </span>
         {title}
       </div>
-      <p className="mt-1 text-sm text-teal-900/80">{body}</p>
+      <p className="mt-2 text-[15px] text-mint-ink">{body}</p>
+      {extra}
+    </div>
+  );
+}
+
+// Recovery screens (design v6): one clear state with what happened and the one thing to do next,
+// instead of a red line over a form.
+const RECOVERY: Record<string, { icon: string; title: MessageKey; body: MessageKey; action: MessageKey; href: (mode: AuthMode) => string }> = {
+  link: { icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2", title: "rec.link.t", body: "rec.link.b", action: "rec.link.a", href: () => "/login?method=link" },
+  rate: { icon: "M12 9v4M12 17h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z", title: "rec.rate.t", body: "rec.rate.b", action: "rec.rate.a", href: (m) => `/${m === "signup" ? "signup" : "login"}` },
+  unconfirmed: { icon: "M4 6h16v12H4zM4 7l8 6 8-6", title: "rec.unconf.t", body: "rec.unconf.b", action: "rec.unconf.a", href: () => "/login?method=link" },
+  closed: { icon: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4", title: "rec.closed.t", body: "rec.closed.b", action: "rec.closed.a", href: () => "/login" },
+  help: { icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01", title: "rec.help.t", body: "rec.help.b", action: "rec.help.a", href: () => "/login" },
+};
+
+function Recovery({ code, mode, t }: { code: string; mode: AuthMode; t: ReturnType<typeof translator> }) {
+  const r = RECOVERY[code];
+  return (
+    <div role="alert" className="hj-pop mt-8 rounded-2xl bg-sand p-5">
+      <div className="flex items-center gap-3 font-semibold text-ink">
+        <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-sand-ink">
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d={r.icon} /></svg>
+        </span>
+        {t(r.title)}
+      </div>
+      <p className="mt-2 text-[15px] leading-relaxed text-sand-ink">{t(r.body)}</p>
+      <Link href={r.href(mode)} className={`${primary} mt-4`}>{t(r.action)}</Link>
     </div>
   );
 }
@@ -82,10 +109,24 @@ export function AuthCard({
   const switchHref = (to: "password" | "link") => `/${mode}${to === "link" ? "?method=link" : ""}`;
 
   let body: React.ReactNode;
-  if (mode === "signup" && confirm) {
+  const recovery = error && RECOVERY[error] && mode !== "reset" ? error : null;
+  if (recovery) {
+    body = <Recovery code={recovery} mode={mode} t={t} />;
+  } else if (mode === "signup" && confirm) {
     body = <Sent title={t("auth.confirmTitle")} body={t("auth.confirmBody")} />;
   } else if (sent) {
-    body = <Sent title={t("auth.sentTitle")} body={mode === "forgot" ? t("auth.resetSentBody") : t("auth.sentBody")} />;
+    body = (
+      <Sent
+        title={t("auth.sentTitle")}
+        body={mode === "forgot" ? t("auth.resetSentBody") : t("auth.sentBody")}
+        extra={
+          <p className="mt-3 text-sm text-mint-ink">
+            {t("rec.sent.spam")}{" "}
+            <Link href={mode === "forgot" ? "/forgot" : `/${mode}?method=link`} className="font-medium underline underline-offset-2">{t("rec.sent.again")}</Link>
+          </p>
+        }
+      />
+    );
   } else if (mode === "reset") {
     body = (
       <form action={setPassword} className="mt-8 space-y-4">
@@ -128,7 +169,10 @@ export function AuthCard({
         />
         {!signup ? (
           <div className="-mt-1 text-end">
-            <Link href="/forgot" className={`${link} text-sm`}>{t("auth.forgotLink")}</Link>
+            <span className="flex flex-wrap justify-end gap-x-4">
+              <Link href="/login?error=help" className={`${link} text-sm`}>{t("rec.help.link")}</Link>
+              <Link href="/forgot" className={`${link} text-sm`}>{t("auth.forgotLink")}</Link>
+            </span>
           </div>
         ) : null}
         <SubmitButton className={primary} pendingText={signup ? t("auth.creating") : t("auth.signingIn")}>
@@ -150,7 +194,7 @@ export function AuthCard({
         <div key={`${mode}-${method}`} className="hj-enter mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
           <h1 className="text-[2rem] font-semibold leading-tight tracking-[-0.03em]">{t(titles[mode])}</h1>
           <p className="mt-2 text-[15px] leading-relaxed text-neutral-600">{t(intros[mode])}</p>
-          {errorText ? <p role="alert" className="hj-shake mt-6 rounded-xl bg-danger-subtle px-4 py-3 text-sm text-danger-text">{errorText}</p> : null}
+          {errorText && !recovery ? <p role="alert" className="hj-pop mt-6 rounded-xl bg-danger-subtle px-4 py-3 text-sm text-danger-text">{errorText}</p> : null}
           {body}
           {showSwitch ? (
             <div className="mt-6">

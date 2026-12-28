@@ -291,6 +291,26 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
           <Link href="/dashboard/number" className={`${btn} mt-4`}>{t("onb.chooseNumber")}</Link>
         </Step>
 
+        {setup.number ? (
+          <li className="rounded-2xl bg-sand p-4 sm:p-5">
+            <details className="group">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+                <span>
+                  <span className="block font-semibold text-ink">{t("fwd.title")}</span>
+                  <span className="block text-sm text-sand-ink">{t("fwd.sub")}</span>
+                </span>
+                <span aria-hidden className="text-xl text-sand-ink transition-transform duration-200 group-open:rotate-90 rtl:-scale-x-100">›</span>
+              </summary>
+              <ol className="mt-4 space-y-3 text-[15px] text-ink">
+                <li className="flex gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-semibold">1</span><span>{t("fwd.s1")} <bdi dir="ltr" className="rounded-md bg-white px-2 py-0.5 font-mono font-semibold">*72 {formatPhone(setup.number)}</bdi></span></li>
+                <li className="flex gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-semibold">2</span><span>{t("fwd.s2")}</span></li>
+                <li className="flex gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-semibold">3</span><span>{t("fwd.s3")}</span></li>
+              </ol>
+              <p className="mt-4 text-sm text-sand-ink">{t("fwd.undo")} <bdi dir="ltr" className="font-mono font-semibold">*73</bdi>. {t("fwd.carrier")}</p>
+            </details>
+          </li>
+        ) : null}
+
         <Step n={5} t={t} title={t("onb.step.live")} done={steps.live} open={current === "live"} summary={live ? t("onb.isLive") : t("onb.isApproved")}>
           <p className="text-neutral-600">{t("onb.liveIntro")}</p>
           <div className="mt-4 flex flex-wrap gap-3">
@@ -394,19 +414,19 @@ function Step({ n, t, title, done, open, summary, skipped, children }: {
   n: number; t: T; title: string; done: boolean; open: boolean; summary: string; skipped?: boolean; children: React.ReactNode;
 }) {
   return (
-    <li className={`${panel} transition-shadow duration-300 ${open ? "border-carbon shadow-[0_0_0_1px_var(--color-carbon)]" : ""} p-4 sm:p-5`} aria-current={open ? "step" : undefined}>
+    <li className={`${panel} transition-shadow duration-300 ${open ? "border-ink shadow-[0_0_0_1px_var(--color-ink)]" : ""} p-4 sm:p-5`} aria-current={open ? "step" : undefined}>
       <div className="flex items-start gap-4">
         <span
           aria-hidden
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-xs transition-colors duration-300 ${
-            done ? "bg-carbon text-white" : open ? "border border-carbon text-carbon" : "bg-neutral-100 text-neutral-500"
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-colors duration-300 ${
+            done ? "bg-teal-500 text-[#04201B]" : open ? "bg-ink text-white" : "bg-canvas text-neutral-600"
           }`}
         >
           {done ? (
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
               <path className="hj-draw" d="m5 12.5 4.5 4.5L19 7.5" />
             </svg>
-          ) : skipped ? "-" : `0${n}`}
+          ) : skipped ? "-" : n}
         </span>
         <div className="min-w-0 flex-1">
           <h2 className={`font-semibold leading-8 ${!open && !done ? "text-neutral-600" : ""}`}>
