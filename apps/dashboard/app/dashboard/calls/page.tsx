@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { CallDetail, callerName, endedText, lengthOf, TagChips, when, type CallFull, type CallSummary } from "@/components/call-detail";
 import { EmptyState, PageHeader } from "@/components/page";
-import { btnSmall, pill, segment, segmentItem } from "@/components/ui";
+import { btnSmall, input, pill, segment, segmentItem } from "@/components/ui";
 import { formatPhone } from "@/lib/core/phone";
 import { ltr } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
@@ -19,16 +19,43 @@ const ID = /^[0-9a-f-]{36}$/i;
 
 // An inbox: the list on the left, the chosen call on the right. On a phone the list and the call
 // take turns, and "All calls" goes back to the list.
-export default async function Calls({ searchParams }: { searchParams: Promise<{ id?: string; check?: string }> }) {
+const PAGE = 50;
+
+export default async function Calls({ searchParams }: { searchParams: Promise<{ id?: string; check?: string; q?: string; page?: string }> }) {
   const sp = await searchParams;
+  // Search: words in the summary, or digits of the caller's number. Characters that change the
+  // query's meaning are dropped, never passed through.
+  const q = (sp.q ?? "").replace(/[%,()*\\]/g, " ").trim().slice(0, 100);
+  const digits = q.replace(/\D/g, "");
+  const page = Math.max(0, Math.min(200, Number.parseInt(sp.page ?? "0", 10) || 0));
   const picked = sp.id && ID.test(sp.id) ? sp.id : null;
   const { supabase, org } = await requireOrg();
   const { t, locale } = await getT();
-  const { data } = await supabase
+  let query = supabase
     .from("calls")
     .select("id, caller_e164, started_at, duration_seconds, ended_reason, summary, tags, direction")
-    .order("started_at", { ascending: false })
-    .limit(100);
+    .order("started_at", { ascending: false });
+  if (q && digits.length >= 3 && digits.length === q.replace(/[\s()+-]/g, "").length) {
+    query = query.ilike("caller_e164", `%${digits}%`);
+  } else if (q) {
+    // Words: the summary, or a caller whose learned name matches.
+    const { data: byName } = await supabase.from("callers").select("e164").ilike("name", `%${q}%`).limit(50);
+    const nums = (byName ?? []).map((r) => r.e164 as string).filter((n) => /^\+?\d+$/.test(n));
+    query = nums.length ? query.or(`summary.ilike.%${q}%,caller_e164.in.(${nums.join(",")})`) : query.ilike("summary", `%${q}%`);
+  }
+  // One more than a page, to know whether there is a next page.
+  const { data: fetched } = await query.range(page * PAGE, page * PAGE + PAGE);
+  const hasMore = (fetched?.length ?? 0) > PAGE;
+  const data = (fetched ?? []).slice(0, PAGE);
+  const listHref = (over: { page?: number; q?: string; check?: boolean }) => {
+    const u = new URLSearchParams();
+    const qq = over.q ?? q;
+    if (qq) u.set("q", qq);
+    if (over.check ?? sp.check === "1") u.set("check", "1");
+    if (over.page) u.set("page", String(over.page));
+    const str = u.toString();
+    return str ? `/dashboard/calls?${str}` : "/dashboard/calls";
+  };
   const toCheck = await callsToCheck(supabase);
   const onlyCheck = sp.check === "1";
   const all = (data ?? []) as Array<CallSummary & { direction?: string | null }>;
@@ -52,17 +79,30 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
       <PageHeader title={t("calls.title")} actions={calls.length ? <a href="/dashboard/export/calls" className={btnSmall}>{t("common.downloadCsv")}</a> : null}>
         {t("calls.intro")}
       </PageHeader>
-      {all.length ? (
-        <nav aria-label={t("review.filter")} className={`${segment} mb-4`}>
-          <Link href="/dashboard/calls" className={segmentItem(!onlyCheck)} aria-current={!onlyCheck ? "page" : undefined}>{t("calls.all")}</Link>
-          <Link href="/dashboard/calls?check=1" className={segmentItem(onlyCheck)} aria-current={onlyCheck ? "page" : undefined}>
+      {all.length || q || page ? (
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+        <nav aria-label={t("review.filter")} className={segment}>
+          <Link href={listHref({ check: false, page: 0 })} className={segmentItem(!onlyCheck)} aria-current={!onlyCheck ? "page" : undefined}>{t("calls.all")}</Link>
+          <Link href={listHref({ check: true, page: 0 })} className={segmentItem(onlyCheck)} aria-current={onlyCheck ? "page" : undefined}>
             {t("review.toCheck")}{toCheck.size ? ` (${toCheck.size})` : ""}
           </Link>
         </nav>
+        <form role="search" action="/dashboard/calls" className="flex min-w-0 flex-1 gap-2 sm:max-w-sm">
+          {onlyCheck ? <input type="hidden" name="check" value="1" /> : null}
+          <label htmlFor="calls-q" className="sr-only">{t("calls.search")}</label>
+          <input id="calls-q" name="q" type="search" defaultValue={q} placeholder={t("calls.searchHint")} className={`${input} !h-11 !py-0`} />
+          <button type="submit" className={btnSmall}>{t("calls.searchGo")}</button>
+        </form>
+        </div>
+      ) : null}
+      {q && !calls.length ? (
+        <EmptyState title={t("calls.noMatchTitle", { q })} action={{ href: listHref({ q: "", page: 0 }), label: t("calls.clearSearch") }}>
+          {t("calls.noMatchBody")}
+        </EmptyState>
       ) : null}
       {onlyCheck && !calls.length && all.length ? (
         <p className="rounded-xl border border-neutral-200 bg-white p-6 text-sm text-neutral-600">{t("review.none")}</p>
-      ) : !calls.length ? (
+      ) : q && !calls.length ? null : !calls.length ? (
         <EmptyState title={t("calls.emptyTitle")} action={{ href: "/dashboard/number", label: t("calls.emptyAction") }}>
           {t("calls.emptyBody")}
         </EmptyState>
@@ -76,7 +116,7 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
                 return (
                   <li key={c.id}>
                     <Link
-                      href={`/dashboard/calls?${onlyCheck ? "check=1&" : ""}id=${c.id}`}
+                      href={`${listHref({ page })}${listHref({ page }).includes("?") ? "&" : "?"}id=${c.id}`}
                       aria-current={on ? "true" : undefined}
                       className={`flex gap-3 rounded-2xl px-3 py-3 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-600 ${
                         on ? "lg:bg-mint" : "hover:bg-[#f4f7f7]"
@@ -104,6 +144,13 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
                 );
               })}
             </ul>
+            {page || hasMore ? (
+              <div className="flex items-center justify-between gap-2 border-t border-line p-3 text-sm">
+                {page ? <Link href={listHref({ page: page - 1 })} className={btnSmall}>{t("calls.newer")}</Link> : <span />}
+                <span className="text-neutral-600">{t("calls.pageN", { n: page + 1 })}</span>
+                {hasMore ? <Link href={listHref({ page: page + 1 })} className={btnSmall}>{t("calls.older")}</Link> : <span />}
+              </div>
+            ) : null}
           </nav>
           <div className={`overflow-y-auto rounded-2xl border border-line bg-white p-6 sm:p-7 ${picked ? "" : "hidden lg:block"}`}>
             {picked ? (
