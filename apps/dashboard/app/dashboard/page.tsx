@@ -3,7 +3,7 @@ import { Avatar } from "@/components/avatar";
 import { endedText, lengthOf, when, type CallSummary } from "@/components/call-detail";
 import { LiveCall } from "@/components/live-call";
 import { TestCall } from "@/components/test-call";
-import { btn, caption, link, panel, pill, segment, segmentItem, tile, tileGrey, tileSoft } from "@/components/ui";
+import { btnQuiet, guide as guideCard, btn, caption, link, panel, pill, segment, segmentItem, tile, tileGrey, tileSoft } from "@/components/ui";
 import { callBuckets, callsByHour, HANG_UP_SECONDS, callStats, clock, parsePeriod, periodStart, PERIODS, smoothPath, type CallRow } from "@/lib/core/analytics";
 import { callbackScore, healthScore, money, revenueEstimate } from "@/lib/core/insights";
 import { formatPhone } from "@/lib/core/phone";
@@ -159,187 +159,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 
       <UsageNotice usage={usage} locale={locale} />
 
-      {/* Phones: the one thing that matters, in a dark card. */}
-      <Link href="/dashboard/messages" className="block rounded-3xl bg-[linear-gradient(110deg,#0b1015_35%,#007a69)] p-5 text-white focus-visible:outline-2 focus-visible:outline-teal-600 lg:hidden">
-        <p className="text-[1.6rem] font-medium leading-tight tracking-[-0.03em]">
-          {newCount ? t(newCount === 1 ? "home.f.waitingOne" : "home.f.waitingMany", { n: newCount }) : t("home.f.nobodyWaiting")}
-        </p>
-        <p className="mt-1 text-[15px] text-white/80">{t("home.f.answeredIn", { n: stats.answered, period: periodName })}</p>
-      </Link>
-
-      {/* Direction F: three tinted figures, then the week and the people waiting. */}
-      <section aria-label={t("home.results")} className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-        <Link href="/dashboard/messages" className={`${tile} block transition-transform max-sm:hidden hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-teal-600`}>
-          <div className="flex items-start justify-between">
-            <IconBox name="phone" />
-            <span className="text-[2rem] font-medium tabular-nums leading-none tracking-[-0.03em]">{newCount}</span>
-          </div>
-          <div className="mt-4 flex items-center justify-between gap-2">
-            <span className={caption}>{t("home.f.waiting")}</span>
-            {callbacks.overdue ? <span className="text-[13px] font-medium uppercase tracking-[0.08em] text-teal-800">{t("home.f.overDay", { n: callbacks.overdue })}</span> : null}
-          </div>
-          <svg aria-hidden viewBox="0 0 250 34" className="mt-3 h-9 w-full" preserveAspectRatio="none"><path d={spark(counts)} fill="none" stroke="#007a69" strokeWidth={2.2} strokeLinecap="round" /></svg>
-        </Link>
-        <Link href="/dashboard/results" className={`${tile} block transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-teal-600`}>
-          <div className="flex items-start justify-between">
-            <IconBox name="inbox" />
-            <span className="text-[2rem] font-medium tabular-nums leading-none tracking-[-0.03em]">{answeredShare == null ? "–" : `${answeredShare}%`}</span>
-          </div>
-          <div className="mt-4"><span className={caption}>{t("home.f.answered")}</span></div>
-          <svg aria-hidden viewBox="0 0 250 34" className="mt-3 h-9 w-full" preserveAspectRatio="none"><path d={spark(answeredCounts)} fill="none" stroke="#1ac7aa" strokeWidth={2.2} strokeLinecap="round" /></svg>
-        </Link>
-        <Link href="/dashboard/calls" className={`${tileGrey} block transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-teal-600`}>
-          <div className="flex items-start justify-between">
-            <IconBox name="voice" />
-            <span className="text-[2rem] font-medium tabular-nums leading-none tracking-[-0.03em]">{stats.total}</span>
-          </div>
-          <div className="mt-4"><span className={caption}>{t("home.f.callsIn", { period: periodName })}</span></div>
-          <svg aria-hidden viewBox="0 0 250 34" className="mt-3 h-9 w-full" preserveAspectRatio="none">
-            <polyline fill="none" stroke="#0b1015" strokeWidth={2.4} strokeLinejoin="round" points={counts.flatMap((c, i) => {
-              const top = Math.max(1, ...counts);
-              const x0 = (i / counts.length) * 250;
-              const x1 = ((i + 1) / counts.length) * 250;
-              const y = 30 - (c / top) * 24;
-              return [`${x0.toFixed(1)},${y.toFixed(1)}`, `${x1.toFixed(1)},${y.toFixed(1)}`];
-            }).join(" ")} />
-          </svg>
-        </Link>
-      </section>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-6">
-          <section aria-labelledby="calls-title" className="max-lg:order-2">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 id="calls-title" className="text-xl font-medium tracking-[-0.02em]">{t("home.f.callsWeek")}</h2>
-              <nav className={`${segment} text-sm`} aria-label={t("overview.period")}>
-                {PERIODS.map(([key, english]) => (
-                  <Link key={key} href={key === "7d" ? "/dashboard" : `/dashboard?p=${key}`} aria-current={key === period ? "page" : undefined} className={`${segmentItem(key === period)} !py-1.5 !text-sm`}>
-                    {t.maybe(`period.${key}`) ?? english}
-                  </Link>
-                ))}
-              </nav>
-            </div>
-            <figure className={`${panel} mt-3 px-4 pb-4 pt-12 sm:px-6`}>
-              <div className="flex h-40 items-end gap-1 sm:gap-2" role="img" aria-label={t(period === "24h" ? "home.chartHour" : "home.chartDay", { list: buckets.map((b) => `${b.label} ${b.count}`).join(t("home.listSep")) })}>
-                {buckets.map((b, i) => {
-                  const isPeak = i === peakIndex && b.count > 0;
-                  return (
-                    <div key={b.start} className="group relative flex h-full flex-1 flex-col items-center justify-end">
-                      <span className={`pointer-events-none absolute -top-9 whitespace-nowrap rounded-lg bg-carbon px-2 py-1 text-xs text-white ${isPeak ? "block" : "hidden group-hover:block"}`}>
-                        {b.label} {b.count}
-                      </span>
-                      <div
-                        className={`w-full max-w-[12px] rounded-full ${isPeak ? "bg-[linear-gradient(180deg,#00d4b4,#007a69)]" : b.count ? "bg-[#bfeee4] group-hover:bg-teal-300" : "bg-[#e6efee]"}`}
-                        style={{ height: b.count ? `${Math.max(10, (b.count / peak) * 100)}%` : "6px" }}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-              <div aria-hidden className="mt-3 flex gap-1 text-[13px] text-neutral-500 sm:gap-2">
-                {buckets.map((b, i) => {
-                  const every = buckets.length > 12 ? Math.ceil(buckets.length / 6) : 1;
-                  return <span key={b.start} className="flex-1 truncate text-center">{(buckets.length - 1 - i) % every === 0 ? b.label : ""}</span>;
-                })}
-              </div>
-            </figure>
-          </section>
-
-          <section aria-labelledby="todo-title">
-            <div className="flex items-center justify-between gap-3 border-b border-line pb-2">
-              <h2 id="todo-title" className="text-xl font-medium tracking-[-0.02em]">{t("home.f.waitingForYou")}</h2>
-              {newCount ? <Link href="/dashboard/messages" className="text-[13px] font-medium uppercase tracking-[0.08em] text-teal-800 hover:underline">{t("home.seeAll")}</Link> : null}
-            </div>
-            {messages.length ? (
-              <ul className="divide-y divide-line">
-                {messages.map((m) => (
-                  <li key={m.id} className="flex items-center gap-3 py-3">
-                    <Avatar name={m.caller_name} seed={m.callback_phone ?? m.id} />
-                    <Link href="/dashboard/messages" className="min-w-0 flex-1 rounded-lg focus-visible:outline-2 focus-visible:outline-teal-600">
-                      <span className="block truncate font-medium" dir="auto">{m.caller_name || t("common.unknownCaller")}</span>
-                      <span className="line-clamp-2 text-[15px] text-neutral-600" dir="auto">{m.body}</span>
-                    </Link>
-                    <time dateTime={m.created_at} className="hidden shrink-0 text-[15px] text-neutral-600 sm:block">{when(m.created_at, locale)}</time>
-                    {m.urgency === "urgent" ? <span className={`${pill.danger} hidden sm:inline-flex`}>{t("common.urgent")}</span> : null}
-                    {m.callback_phone ? (
-                      <a href={`tel:${m.callback_phone}`} className={`${btn} shrink-0`}>{t("home.f.callBack")}</a>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="py-4 text-[15px] text-neutral-600">{t("home.caughtUp")}</p>
-            )}
-          </section>
-        </div>
-
-        <div className="min-w-0 space-y-4">
-          <section aria-labelledby="hours-title">
-            <h2 id="hours-title" className="text-xl font-medium tracking-[-0.02em]">{t("home.f.byHour")}</h2>
-            {rows.length ? (
-              <figure className="mt-3">
-                <svg role="img" aria-label={t("home.f.byHour")} viewBox="0 0 300 115" className="h-36 w-full" preserveAspectRatio="none">
-                  <defs>
-                    <linearGradient id="hj-hour-fill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0" stopColor="#00b89c" stopOpacity="0.55" />
-                      <stop offset="1" stopColor="#00b89c" stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
-                  <path d={`${hourLine} L300,115 L0,115 Z`} fill="url(#hj-hour-fill)" />
-                  <path d={hourLine} fill="none" stroke="#00b89c" strokeWidth={2.4} />
-                </svg>
-                <div aria-hidden className="mt-2 flex justify-between text-[13px] text-neutral-500" dir="ltr">
-                  {[fromHour, Math.round(fromHour + (toHour - fromHour) / 3), Math.round(fromHour + (2 * (toHour - fromHour)) / 3), toHour].map((h) => (
-                    <span key={h}>{hourLabel(h)}</span>
-                  ))}
-                </div>
-              </figure>
-            ) : (
-              <p className="mt-3 text-[15px] text-neutral-600">{t("home.f.noHours")}</p>
-            )}
-          </section>
-          <dl className="grid grid-cols-2 gap-3">
-            <SmallTile icon="clock" label={t("home.avgLength")} value={clock(stats.avgSeconds)} />
-            <SmallTile icon="people" label={t("home.f.leads")} value={String(leads)} />
-            <SmallTile icon="inbox" label={t("home.f.messages")} value={String(taken.count ?? 0)} />
-            <SmallTile icon="voice" label={t("home.f.missed")} value={String(stats.hangUps)} grey />
-          </dl>
-          {canTest ? (
-            <div className="[&_button]:h-14 [&_button]:w-full [&_button]:rounded-full [&_button]:text-[17px]">
-              <TestCall locale={locale} label={t("home.f.testReceptionist")} />
-            </div>
-          ) : (
-            <Link href={next?.href ?? "/dashboard/settings"} className={`${btn} h-14 w-full text-[17px]`}>{next?.label ?? t("home.f.testReceptionist")}</Link>
-          )}
-        </div>
-      </div>
-
-      <section aria-labelledby="needs-title" className={`${panel} p-5 sm:p-6`}>
-        <h2 id="needs-title" className="text-[17px] font-semibold tracking-[-0.015em]">{t("needs.title")}</h2>
-        {needs.length ? (
-          <ul className="mt-3 divide-y divide-neutral-100">
-            {needs.map((n) => (
-              <li key={n.key}>
-                <Link
-                  href={n.href}
-                  className="group flex items-center gap-3 rounded-lg py-3 text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
-                >
-                  <span
-                    aria-hidden
-                    className={`h-2.5 w-2.5 shrink-0 rounded-full ${n.tone === "danger" ? "bg-danger" : n.tone === "warning" ? "bg-warning" : "bg-teal-500"}`}
-                  />
-                  <span className="min-w-0 flex-1">{n.text}</span>
-                  <span className="shrink-0 text-sm font-medium text-teal-700 group-hover:underline">{n.action}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-2 text-[15px] text-neutral-600">{t("needs.allClear")}</p>
-        )}
-      </section>
-
-
       {/* The one dark card: is the line answering, and how to hear it. */}
       <section id="test-call" aria-label={t("home.yourReceptionist")} className="relative scroll-mt-6 overflow-hidden rounded-3xl bg-ink p-5 text-white sm:p-7">
         <div aria-hidden className="pointer-events-none absolute -end-16 -top-24 h-72 w-72 rounded-full border border-white/5" />
@@ -363,7 +182,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               {setup.number && published ? (
                 <a
                   href={`tel:${setup.number}`}
-                  className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-medium text-carbon transition-transform hover:bg-neutral-100 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400"
+                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-medium text-carbon transition-transform hover:bg-neutral-100 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400"
                 >
                   <PhoneGlyph />
                   {t("home.callToTest")}
@@ -371,14 +190,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               ) : next && !canTest ? (
                 <Link
                   href={next.href}
-                  className="inline-flex h-10 items-center rounded-full bg-teal-500 px-4 text-sm font-medium text-carbon hover:bg-teal-400 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300"
+                  className="inline-flex h-11 items-center rounded-xl bg-teal-500 px-4 text-sm font-medium text-carbon hover:bg-teal-400 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300"
                 >
                   {next.label}
                 </Link>
               ) : null}
               <Link
                 href="/dashboard/settings"
-                className="inline-flex h-10 items-center rounded-full border border-white/20 px-4 text-sm font-medium text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400"
+                className="inline-flex h-11 items-center rounded-xl border border-white/20 px-4 text-sm font-medium text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400"
               >
                 {t("home.editGreeting")}
               </Link>
@@ -456,6 +275,135 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         </section>
       ) : null}
 
+      <section aria-labelledby="todo-title">
+            <div className="flex items-center justify-between gap-3 border-b border-line pb-2">
+              <h2 id="todo-title" className="text-xl font-medium tracking-[-0.02em]">{t("home.f.waitingForYou")}</h2>
+              {newCount ? <Link href="/dashboard/messages" className="text-sm font-medium text-teal-700 hover:underline">{t("home.seeAll")}</Link> : null}
+            </div>
+            {messages.length ? (
+              <ul className="divide-y divide-line">
+                {messages.map((m) => (
+                  <li key={m.id} className="flex items-center gap-3 py-3">
+                    <Avatar name={m.caller_name} seed={m.callback_phone ?? m.id} />
+                    <Link href={`/dashboard/messages?id=${m.id}`} className="min-w-0 flex-1 rounded-lg focus-visible:outline-2 focus-visible:outline-teal-600">
+                      <span className="block truncate font-medium" dir="auto">{m.caller_name || t("common.unknownCaller")}</span>
+                      <span className="line-clamp-2 text-[15px] text-neutral-600" dir="auto">{m.body}</span>
+                    </Link>
+                    <time dateTime={m.created_at} className="hidden shrink-0 text-[15px] text-neutral-600 sm:block">{when(m.created_at, locale)}</time>
+                    {m.urgency === "urgent" ? <span className={`${pill.danger} hidden sm:inline-flex`}>{t("common.urgent")}</span> : null}
+                    <span aria-hidden className="text-neutral-400 rtl:-scale-x-100">›</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="py-4 text-[15px] text-neutral-600">{t("home.caughtUp")}</p>
+            )}
+          </section>
+      {/* Today, in one line instead of tiles. */}
+      <p className="text-[15px] text-neutral-600">
+        <span className="font-medium text-ink">{t("home.today")}</span>{" "}
+        {t("home.todayLine", { calls: stats.total, period: periodName, answered: answeredShare == null ? "–" : `${answeredShare}%`, waiting: newCount, avg: clock(stats.avgSeconds) })}
+      </p>
+      {/* One suggestion at a time (sand), the rest a tap away. */}
+      {needs.length ? (
+        <section aria-labelledby="needs-title" className={`${guideCard} flex flex-col gap-3`}>
+          <h2 id="needs-title" className="sr-only">{t("needs.title")}</h2>
+          <Link href={needs[0].href} className="group flex flex-wrap items-center gap-3 rounded-lg text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
+            <span aria-hidden className={`h-2.5 w-2.5 shrink-0 rounded-full ${needs[0].tone === "danger" ? "bg-danger" : needs[0].tone === "warning" ? "bg-warning" : "bg-teal-500"}`} />
+            <span className="min-w-0 flex-1 font-medium text-ink">{needs[0].text}</span>
+            <span className={`${btnQuiet} !h-11`}>{needs[0].action}</span>
+          </Link>
+          {needs.length > 1 ? (
+            <details className="text-[15px]">
+              <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-sand-ink">{t("home.moreNeeds", { n: needs.length - 1 })}</summary>
+              <ul className="mt-1 divide-y divide-sand-2">
+                {needs.slice(1).map((n) => (
+                  <li key={n.key}>
+                    <Link href={n.href} className="group flex min-h-11 items-center gap-3 py-2 focus-visible:outline-2 focus-visible:outline-teal-600">
+                      <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${n.tone === "danger" ? "bg-danger" : n.tone === "warning" ? "bg-warning" : "bg-teal-500"}`} />
+                      <span className="min-w-0 flex-1">{n.text}</span>
+                      <span className="shrink-0 text-sm font-medium text-teal-700 group-hover:underline">{n.action}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
+        </section>
+      ) : (
+        <p className="text-[15px] text-neutral-600">{t("needs.allClear")}</p>
+      )}
+      {/* The detail, below the fold: the week, then results and health. */}
+      <div className="border-t border-line pt-6">
+        <h2 className="text-xl font-semibold tracking-[-0.02em]">{t("home.thisWeek")}</h2>
+      </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="min-w-0">
+          <section aria-labelledby="calls-title">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="calls-title" className="text-xl font-medium tracking-[-0.02em]">{t("home.f.callsWeek")}</h2>
+              <nav className={`${segment} text-sm`} aria-label={t("overview.period")}>
+                {PERIODS.map(([key, english]) => (
+                  <Link key={key} href={key === "7d" ? "/dashboard" : `/dashboard?p=${key}`} aria-current={key === period ? "page" : undefined} className={`${segmentItem(key === period)} !py-1.5 !text-sm`}>
+                    {t.maybe(`period.${key}`) ?? english}
+                  </Link>
+                ))}
+              </nav>
+            </div>
+            <figure className={`${panel} mt-3 px-4 pb-4 pt-12 sm:px-6`}>
+              <div className="flex h-40 items-end gap-1 sm:gap-2" role="img" aria-label={t(period === "24h" ? "home.chartHour" : "home.chartDay", { list: buckets.map((b) => `${b.label} ${b.count}`).join(t("home.listSep")) })}>
+                {buckets.map((b, i) => {
+                  const isPeak = i === peakIndex && b.count > 0;
+                  return (
+                    <div key={b.start} className="group relative flex h-full flex-1 flex-col items-center justify-end">
+                      <span className={`pointer-events-none absolute -top-9 whitespace-nowrap rounded-lg bg-carbon px-2 py-1 text-xs text-white ${isPeak ? "block" : "hidden group-hover:block"}`}>
+                        {b.label} {b.count}
+                      </span>
+                      <div
+                        className={`w-full max-w-[12px] rounded-full ${isPeak ? "bg-[linear-gradient(180deg,#00d4b4,#007a69)]" : b.count ? "bg-[#bfeee4] group-hover:bg-teal-300" : "bg-[#e6efee]"}`}
+                        style={{ height: b.count ? `${Math.max(10, (b.count / peak) * 100)}%` : "6px" }}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+              <div aria-hidden className="mt-3 flex gap-1 text-[13px] text-neutral-500 sm:gap-2">
+                {buckets.map((b, i) => {
+                  const every = buckets.length > 12 ? Math.ceil(buckets.length / 6) : 1;
+                  return <span key={b.start} className="flex-1 truncate text-center">{(buckets.length - 1 - i) % every === 0 ? b.label : ""}</span>;
+                })}
+              </div>
+            </figure>
+          </section>
+
+        </div>
+        <div className="min-w-0">
+          <section aria-labelledby="hours-title">
+            <h2 id="hours-title" className="text-xl font-medium tracking-[-0.02em]">{t("home.f.byHour")}</h2>
+            {rows.length ? (
+              <figure className="mt-3">
+                <svg role="img" aria-label={t("home.f.byHour")} viewBox="0 0 300 115" className="h-36 w-full" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="hj-hour-fill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stopColor="#00b89c" stopOpacity="0.55" />
+                      <stop offset="1" stopColor="#00b89c" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path d={`${hourLine} L300,115 L0,115 Z`} fill="url(#hj-hour-fill)" />
+                  <path d={hourLine} fill="none" stroke="#00b89c" strokeWidth={2.4} />
+                </svg>
+                <div aria-hidden className="mt-2 flex justify-between text-[13px] text-neutral-500" dir="ltr">
+                  {[fromHour, Math.round(fromHour + (toHour - fromHour) / 3), Math.round(fromHour + (2 * (toHour - fromHour)) / 3), toHour].map((h) => (
+                    <span key={h}>{hourLabel(h)}</span>
+                  ))}
+                </div>
+              </figure>
+            ) : (
+              <p className="mt-3 text-[15px] text-neutral-600">{t("home.f.noHours")}</p>
+            )}
+          </section>
+        </div>
+      </div>
       <section aria-label={t("home.results")} className={`grid grid-cols-1 gap-4 ${estimate != null ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
         {estimate != null ? (
         <Link href="/dashboard/settings/smart#revenue" className={`${panel} block p-5 transition-colors hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-teal-600`}>
