@@ -1,10 +1,11 @@
+import { OpenFromHash } from "@/components/open-from-hash";
 import Link from "next/link";
 import { addLocation, saveBranding, switchLocation } from "@/app/actions/locations";
 import { loadBrand } from "@/lib/server/brand";
 import { changeBusinessAddress } from "@/app/actions/phone";
 import { TimezoneSelect } from "@/components/timezone-select";
 import { FormError, SavedNote } from "@/components/notice";
-import { PageHeader } from "@/components/page";
+import { PageHeader, LinkRow, SettingGroup, SettingRow } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
 import { btn, btnSmall, input, label, panel, pill } from "@/components/ui";
 import { formatPhone } from "@/lib/core/phone";
@@ -46,13 +47,6 @@ export default async function OrgSettings({ searchParams }: { searchParams: Prom
   const { data: myLocs } = await supabase.rpc("my_locations");
   const brand = await loadBrand(org.id);
   const locations = ((myLocs ?? []) as Array<{ id: string; name: string; role: string }>).slice(0, 25);
-  const card = (title: string, line: React.ReactNode, href: string, cta = t("org.open")) => (
-    <div className={`${panel} flex flex-col gap-3 p-5`}>
-      <h2 className="text-lg font-semibold">{title}</h2>
-      <div className="flex-1 text-[15px] leading-relaxed text-neutral-600">{line}</div>
-      <Link href={href} className={`${btnSmall} w-fit`}>{cta}</Link>
-    </div>
-  );
 
   return (
     <div className="space-y-8">
@@ -64,14 +58,10 @@ export default async function OrgSettings({ searchParams }: { searchParams: Prom
         </div>
       ) : null}
 
-      <section id="address" className={`${panel} scroll-mt-20 p-5 sm:p-6`}>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="text-lg font-semibold">{t("org.address")}</h2>
-            <p className="mt-1 text-sm text-neutral-600">{t("org.addressIntro")}</p>
-          </div>
-        </div>
-        <p className="mt-4 text-[17px] font-medium" dir="auto">{current ? addr(current) : t("org.addressNone")}</p>
+      <OpenFromHash />
+      <SettingGroup title={t("org.g.business")}>
+        <SettingRow id="address" icon="shield" iconTone="sand" title={t("org.address")} intro={t("org.addressIntro")} state={current ? addr(current) : t("org.addressNone")} tone={current ? (numbers.some((n) => n.e911_status === "failed") ? "wait" : "on") : "wait"}>
+        <p className="text-[17px] font-medium" dir="auto">{current ? addr(current) : t("org.addressNone")}</p>
         <ul className="mt-3 flex flex-wrap gap-2">
           {numbers.map((n) => (
             <li key={n.e164} className={E911_TONE[n.e911_status] ?? pill.idle}>
@@ -87,7 +77,7 @@ export default async function OrgSettings({ searchParams }: { searchParams: Prom
             </p>
           ))}
         {manager ? (
-          <details className="mt-4" open={!current}>
+          <details className="mt-4" open>
             <summary className={`${btnSmall} w-fit cursor-pointer list-none`}>{t("org.change")}</summary>
             <form action={changeBusinessAddress} className="mt-4 grid gap-3 sm:grid-cols-2">
               {field("street", t("phone.street"), current?.street ?? "", { required: true, maxLength: 120, autoComplete: "address-line1" })}
@@ -103,31 +93,8 @@ export default async function OrgSettings({ searchParams }: { searchParams: Prom
             </form>
           </details>
         ) : null}
-      </section>
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {card(
-          t("org.numbers"),
-          numbers.length ? numbers.map((n) => <span key={n.e164} className="me-3 font-medium text-carbon">{ltr(formatPhone(n.e164))}</span>) : t("org.numbersNone"),
-          "/dashboard/number",
-          t("org.manage"),
-        )}
-        {card(t("org.billing"), t("billing.title"), "/dashboard/billing", t("org.manage"))}
-        {card(t("org.team"), t("org.teamCount", { n: String(members.length) }), "/dashboard/settings/team", t("org.manage"))}
-        {card(
-          t("org.notifications"),
-          recipients.count ? t("org.notificationsCount", { n: String(recipients.count) }) : t("org.notificationsNone"),
-          "/dashboard/settings/notifications",
-        )}
-        {card(t("org.integrations"), t("org.integrationsIntro"), "/dashboard/integrations")}
-        {card(t("org.account"), t("org.accountIntro"), "/dashboard/account")}
-      </div>
-
-      <section id="locations" className={`${panel} space-y-4 p-5`}>
-        <div>
-          <h2 className="text-lg font-semibold">{t("loc.title")}</h2>
-          <p className="text-sm text-neutral-600">{t("loc.intro")}</p>
-        </div>
+        </SettingRow>
+        <SettingRow id="locations" icon="store" iconTone="ink" title={t("loc.title")} intro={t("loc.intro")} state={locations.length > 1 ? t("org.s.locations", { n: locations.length }) : t("org.s.oneLocation")}>
         {locations.length > 1 ? (
           <ul className="space-y-2">
             {locations.map((l) => (
@@ -162,14 +129,9 @@ export default async function OrgSettings({ searchParams }: { searchParams: Prom
             </form>
           </details>
         ) : null}
-      </section>
-
-      {org.role === "owner" && brand?.root === org.id ? (
-        <section id="branding" className={`${panel} space-y-4 p-5`}>
-          <div>
-            <h2 className="text-lg font-semibold">{t("brand.title")}</h2>
-            <p className="text-sm text-neutral-600">{t("brand.intro")}</p>
-          </div>
+        </SettingRow>
+        {org.role === "owner" && brand?.root === org.id ? (
+          <SettingRow id="branding" icon="smile" iconTone="ink" title={t("brand.title")} intro={t("brand.intro")} state={brand.brand_name || "HAJIB.AI"}>
           <form action={saveBranding} className="flex max-w-xl flex-wrap items-end gap-3">
             <div className="min-w-48 flex-1">
               <label htmlFor="brand-name" className={label}>{t("brand.name")}</label>
@@ -181,8 +143,21 @@ export default async function OrgSettings({ searchParams }: { searchParams: Prom
             </div>
             <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
           </form>
-        </section>
-      ) : null}
+          </SettingRow>
+        ) : null}
+      </SettingGroup>
+
+      <SettingGroup title={t("org.g.settings")}>
+        <LinkRow href="/dashboard/number" icon="phone" iconTone="teal" title={t("org.numbers")} state={numbers.length ? numbers.map((n) => ltr(formatPhone(n.e164))).join(", ") : t("org.numbersNone")} tone={numbers.length ? "on" : "wait"} />
+        <LinkRow href="/dashboard/billing" icon="money" iconTone="sand" title={t("org.billing")} state={t("billing.title")} />
+        <LinkRow href="/dashboard/settings/team" icon="crm" iconTone="ink" title={t("org.team")} state={t("org.teamCount", { n: String(members.length) })} />
+        <LinkRow href="/dashboard/settings/notifications" icon="bell" iconTone="blue" title={t("org.notifications")} state={recipients.count ? t("org.notificationsCount", { n: String(recipients.count) }) : t("org.notificationsNone")} tone={recipients.count ? "on" : "wait"} />
+        <LinkRow href="/dashboard/integrations" icon="plug" iconTone="blue" title={t("org.integrations")} state={t("org.integrationsIntro")} />
+        <LinkRow href="/dashboard/account" icon="key" iconTone="ink" title={t("org.account")} state={t("org.accountIntro")} />
+      </SettingGroup>
+
+
+
     </div>
   );
 }

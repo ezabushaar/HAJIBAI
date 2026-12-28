@@ -90,3 +90,19 @@ export function SettingGroup({ title, note, children }: { title: string; note?: 
     </section>
   );
 }
+
+// A settings row that goes to another page (same look as SettingRow, an arrow instead of opening).
+export function LinkRow({ href, title, state, tone = "idle", icon, iconTone }: { href: string; title: React.ReactNode; state: React.ReactNode; tone?: "on" | "idle" | "wait"; icon?: RowIconName; iconTone?: RowTone }) {
+  return (
+    <Link href={href} className="group -mx-3 flex min-h-[4.5rem] items-center gap-4 rounded-xl border-b border-line px-3 py-3 transition-colors last:border-b-0 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
+      {icon ? <RowIcon name={icon} tone={iconTone} /> : null}
+      <span className="min-w-0 flex-1">
+        <span className="block text-[16px] font-semibold text-ink">{title}</span>
+        <StateChip tone={tone}>{state}</StateChip>
+      </span>
+      <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-400 transition-[transform,background-color] duration-200 group-hover:translate-x-0.5 group-hover:bg-white rtl:-scale-x-100">
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+      </span>
+    </Link>
+  );
+}

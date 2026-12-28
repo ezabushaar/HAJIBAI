@@ -13,6 +13,8 @@ import { getT } from "@/lib/i18n/server";
 import { rich } from "@/lib/i18n/rich";
 import { numberSearchReady, numberSetupReady, searchNumbers } from "@/lib/server/provisioning";
 import { loadSetup } from "@/lib/setup";
+import { OpenFromHash } from "@/components/open-from-hash";
+import { LinkRow, SettingGroup, SettingRow } from "@/components/page";
 import { loadReceptionistStatus } from "@/lib/server/receptionist-status";
 import { canManage, requireOrg } from "@/lib/supabase/server";
 
@@ -55,20 +57,30 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
             </Link>
           ) : null}
         </div>
-        <div className="max-w-2xl space-y-2 text-sm text-neutral-600">
-          {rs.state === "live" ? (
-            <p>{t("number.liveNote")}</p>
-          ) : rs.state !== "draft" ? (
-            <p>{t(`home.state.${rs.state === "unknown" ? "unknownSub" : rs.state === "setup" ? "setupSub" : "activatingSub"}`)}</p>
-          ) : null}
-          <p>{t("number.forwardNote")}</p>
-          <p>
-            <Link href="/dashboard/number/port" className={link}>{t("port.link")}</Link>
-          </p>
-          {!setup.steps.live ? (
-            <p>{rich(t("number.approveRest"), { link: <Link href="/dashboard/settings" className={link}>{t("number.approveLink")}</Link> })}</p>
-          ) : null}
-        </div>
+        <OpenFromHash />
+        <SettingGroup title={t("num.g.title")}>
+          <LinkRow
+            href="/dashboard?status=1"
+            icon="voice"
+            iconTone="teal"
+            title={t("num.r.answering")}
+            state={rs.state === "live" ? t("number.liveNote") : rs.state === "draft" ? t("status.v.draft") : t(`home.state.${rs.state === "unknown" ? "unknownSub" : rs.state === "setup" ? "setupSub" : "activatingSub"}`)}
+            tone={rs.state === "live" ? "on" : "wait"}
+          />
+          <LinkRow href="/dashboard/settings/phone" icon="shield" iconTone="sand" title={t("num.r.e911")} state={e911 ? (t.maybe(`phoneSet.carrier.${e911}`) ?? e911) : t("more.s.notSet")} tone={e911 === "registered" ? "on" : "wait"} />
+          <SettingRow id="forward" icon="callme" iconTone="teal" title={t("fwd.title")} intro={t("number.forwardNote")} state={t("fwd.sub")}>
+            <ol className="space-y-3 text-[15px] text-ink">
+              <li className="flex gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-canvas text-xs font-semibold">1</span><span>{t("fwd.s1")} <bdi dir="ltr" className="rounded-md bg-canvas px-2 py-0.5 font-mono font-semibold">*72 {formatPhone(setup.number)}</bdi></span></li>
+              <li className="flex gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-canvas text-xs font-semibold">2</span><span>{t("fwd.s2")}</span></li>
+              <li className="flex gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-canvas text-xs font-semibold">3</span><span>{t("fwd.s3")}</span></li>
+            </ol>
+            <p className="mt-4 text-sm text-neutral-600">{t("fwd.undo")} <bdi dir="ltr" className="font-mono font-semibold">*73</bdi>. {t("fwd.carrier")}</p>
+          </SettingRow>
+          <LinkRow href="/dashboard/number/port" icon="plug" iconTone="blue" title={t("port.link")} state={t("num.r.portState")} />
+        </SettingGroup>
+        {!setup.steps.live ? (
+          <p className="text-sm text-neutral-600">{rich(t("number.approveRest"), { link: <Link href="/dashboard/settings" className={link}>{t("number.approveLink")}</Link> })}</p>
+        ) : null}
       </section>
     );
   }

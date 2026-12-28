@@ -49,6 +49,14 @@ export default async function Contacts({ searchParams }: { searchParams: Promise
   const dueCount = all.filter((p) => p.follow_up_on && p.follow_up_on <= today).length;
   const people =
     filter === "all" ? all : filter === "due" ? all.filter((p) => p.follow_up_on && p.follow_up_on <= today) : all.filter((p) => (p.stage ?? "new") === filter);
+  // Possible duplicates (design v6): the same name on more than one number. Shown for the owner to
+  // check; nothing is merged automatically.
+  const byName = new Map<string, Row[]>();
+  for (const p of all) {
+    const k = (p.name ?? "").trim().toLowerCase();
+    if (k.length >= 2) byName.set(k, [...(byName.get(k) ?? []), p]);
+  }
+  const dupes = [...byName.values()].filter((g) => g.length > 1).slice(0, 5);
   const short = (iso: string) => new Date(iso).toLocaleDateString(dateLocale(locale), { month: "short", day: "numeric" });
   const href = (stage: string) => `/dashboard/contacts?${new URLSearchParams({ ...(q ? { q } : {}), ...(stage !== "all" ? { stage } : {}) })}`;
 
@@ -57,6 +65,22 @@ export default async function Contacts({ searchParams }: { searchParams: Promise
       <PageHeader title={t("contacts.title")}>{t("crm.intro")}</PageHeader>
       {sp.error ? <Notice tone="bad">{t.maybe(`crm.error.${sp.error}` as MessageKey) ?? t("crm.error.failed")}</Notice> : null}
       {!crmReady ? <Notice>{t("crm.notReady")}</Notice> : null}
+      {dupes.length ? (
+        <section aria-labelledby="dupes-title" className="rounded-2xl bg-sand p-5">
+          <h2 id="dupes-title" className="text-[15px] font-semibold text-ink">{t("dupes.title")}</h2>
+          <p className="mt-1 text-sm text-sand-ink">{t("dupes.body")}</p>
+          <ul className="mt-3 space-y-2">
+            {dupes.map((g) => (
+              <li key={g[0]!.e164} className="flex flex-wrap items-center gap-2 text-[15px] text-ink">
+                <span className="font-medium" dir="auto">{g[0]!.name}</span>
+                {g.map((p) => (
+                  <Link key={p.e164} href={`/dashboard/contacts/${p.id}`} className="rounded-full bg-white px-3 py-1 text-sm hover:underline" dir="ltr">{formatPhone(p.e164)}</Link>
+                ))}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <form className="flex w-full max-w-md gap-2" role="search">

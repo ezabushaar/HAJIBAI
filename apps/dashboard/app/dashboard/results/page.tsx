@@ -1,3 +1,4 @@
+import { RowIcon, type RowIconName } from "@/components/row-icon";
 import Link from "next/link";
 import { PageHeader } from "@/components/page";
 import { btnSmall, panel, segment, segmentItem } from "@/components/ui";
@@ -44,6 +45,31 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   return (
     <section className="space-y-6">
       <PageHeader title={t("results.title")}>{t("results.intro")}</PageHeader>
+
+      {/* Suggestions (design v6): the next things worth doing, each from this business's own calls. */}
+      {(() => {
+        const ideas: Array<{ text: string; href: string; action: string; icon: RowIconName }> = [];
+        if (questions[0]) ideas.push({ text: questions[0].times === 1 ? t("sug.questionOne", { q: questions[0].question }) : t("sug.question", { q: questions[0].question, n: questions[0].times }), href: `/dashboard/knowledge?tab=questions`, action: t("sug.answer"), icon: "honest" });
+        if (failed.count) ideas.push({ text: failed.count === 1 ? t("sug.transferOne") : t("sug.transfers", { n: failed.count }), href: "/dashboard/settings/staff", action: t("sug.check"), icon: "phone" });
+        if (out.total >= 10 && out.hungUp / out.total > 0.2) ideas.push({ text: t("sug.hangups", { pct: Math.round((out.hungUp / out.total) * 100) }), href: "/dashboard/settings", action: t("sug.greeting"), icon: "voice" });
+        if (out.total && out.messages / out.total > 0.4) ideas.push({ text: t("sug.messages", { pct: Math.round((out.messages / out.total) * 100) }), href: "/dashboard/knowledge", action: t("sug.addAnswers"), icon: "list" });
+        return ideas.length ? (
+          <section aria-labelledby="sug-title" className="rounded-2xl bg-sand p-5">
+            <h2 id="sug-title" className="text-[15px] font-semibold text-ink">{t("sug.title")}</h2>
+            <ul className="mt-2 divide-y divide-sand-2">
+              {ideas.slice(0, 3).map((i) => (
+                <li key={i.text}>
+                  <Link href={i.href} className="group flex min-h-14 items-center gap-3 py-2 focus-visible:outline-2 focus-visible:outline-teal-600">
+                    <RowIcon name={i.icon} tone="sand" />
+                    <span className="min-w-0 flex-1 text-[15px] text-ink" dir="auto">{i.text}</span>
+                    <span className="shrink-0 text-sm font-medium text-teal-700 group-hover:underline">{i.action}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null;
+      })()}
 
       <div className={`${panel} p-5 sm:p-6`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
