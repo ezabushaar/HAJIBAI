@@ -20,9 +20,17 @@ const VIEWS = [
   ["done", "messages.done"],
 ] as const;
 
-export default async function Messages({ searchParams }: { searchParams: Promise<{ show?: string; id?: string }> }) {
+const FILTERS = [
+  ["all", "messages.f.all"],
+  ["urgent", "messages.f.urgent"],
+  ["overdue", "messages.f.overdue"],
+] as const;
+type Filter = (typeof FILTERS)[number][0];
+
+export default async function Messages({ searchParams }: { searchParams: Promise<{ show?: string; id?: string; f?: string }> }) {
   const params = await searchParams;
   const view = params.show === "done" ? "done" : "open";
+  const filter: Filter = params.f === "urgent" || params.f === "overdue" ? params.f : "all";
   const { supabase } = await requireOrg();
   const { t, locale } = await getT();
   const base = supabase
@@ -30,7 +38,16 @@ export default async function Messages({ searchParams }: { searchParams: Promise
     .select("id, caller_name, callback_phone, callback_email, body, urgency, status, created_at, kind, call_id")
     .order("created_at", { ascending: false })
     .limit(100);
-  const { data } = await (view === "done" ? base.eq("status", "done") : base.neq("status", "done"));
+  const { data: rows } = await (view === "done" ? base.eq("status", "done") : base.neq("status", "done"));
+  // Filters narrow the open list on the page (at most 100 rows), so they never change what is stored.
+  const data = (rows ?? []).filter((m) => (filter === "urgent" ? m.urgency === "urgent" : filter === "overdue" ? isOverdue(m) : true));
+  const qs = (f: Filter) => {
+    const q = new URLSearchParams();
+    if (view === "done") q.set("show", "done");
+    if (f !== "all") q.set("f", f);
+    const str = q.toString();
+    return str ? `/dashboard/messages?${str}` : "/dashboard/messages";
+  };
 
   return (
     <div>
@@ -49,7 +66,20 @@ export default async function Messages({ searchParams }: { searchParams: Promise
           </Link>
         ))}
       </nav>
-      {!data?.length ? (
+      {view === "open" && rows?.length ? (
+        <nav aria-label={t("messages.f.label")} className="-mt-2 mb-5 flex flex-wrap gap-2">
+          {FILTERS.map(([key, name]) => (
+            <Link key={key} href={qs(key)} aria-current={key === filter ? "true" : undefined} className={`${segmentItem(key === filter)} !h-11 text-sm`}>
+              {t(name)}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
+      {!data.length && filter !== "all" ? (
+        <EmptyState title={t("messages.f.noneTitle")} action={{ href: qs("all"), label: t("messages.f.showAll") }}>
+          {t("messages.f.noneBody")}
+        </EmptyState>
+      ) : !data.length ? (
         view === "open" ? (
           <EmptyState title={t("messages.emptyTitle")} action={{ href: "/dashboard/settings/calls", label: t("messages.emptyAction") }}>
             {t("messages.emptyBody")}
@@ -58,7 +88,7 @@ export default async function Messages({ searchParams }: { searchParams: Promise
           <EmptyState title={t("messages.doneEmptyTitle")}>{t("messages.doneEmptyBody")}</EmptyState>
         )
       ) : (
-        <MessageInbox data={data} view={view} picked={params.id} locale={locale} />
+        <MessageInbox data={data} view={view} picked={params.id} locale={locale} filter={filter} />
       )}
     </div>
   );
@@ -78,7 +108,7 @@ type Row = {
 };
 
 // Direction F inbox: the list on the left, the open message on the right with three ways to call back.
-async function MessageInbox({ data, view, picked, locale }: { data: Row[]; view: "open" | "done"; picked?: string; locale: "en" | "ar" }) {
+async function MessageInbox({ data, view, picked, locale, filter }: { data: Row[]; view: "open" | "done"; picked?: string; locale: "en" | "ar"; filter: Filter }) {
   const { supabase } = await requireOrg();
   const { t } = await getT();
   const open = data.find((m) => m.id === picked) ?? data[0];
@@ -101,12 +131,12 @@ async function MessageInbox({ data, view, picked, locale }: { data: Row[]; view:
   if (callerId && !(open?.callback_phone && same(open.callback_phone, callerId))) {
     numbers.push({ value: callerId, shown: formatPhone(callerId), label: t("mx.calledFrom"), fromMessage: false });
   }
-  const href = (id: string) => `/dashboard/messages?${view === "done" ? "show=done&" : ""}id=${id}`;
+  const href = (id: string) => `/dashboard/messages?${view === "done" ? "show=done&" : ""}${filter !== "all" ? `f=${filter}&` : ""}id=${id}`;
   const time = (iso: string) => new Date(iso).toLocaleString(dateLocale(locale), { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
   return (
     <div className="lg:grid lg:grid-cols-[22rem_1fr] lg:items-start lg:gap-5">
-      <nav aria-label={t("mx.list")} className={`rounded-3xl border border-line bg-white lg:sticky lg:top-6 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto ${chosen ? "hidden lg:block" : ""}`}>
+      <nav aria-label={t("mx.list")} className={`rounded-2xl border border-line bg-white lg:sticky lg:top-6 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto ${chosen ? "hidden lg:block" : ""}`}>
         <ul className="space-y-1 p-3">
           {data.map((m) => {
             const on = m.id === open?.id;
@@ -139,7 +169,7 @@ async function MessageInbox({ data, view, picked, locale }: { data: Row[]; view:
       </nav>
 
       {open ? (
-        <article className={`rounded-3xl border border-line bg-white p-5 sm:p-7 ${chosen ? "" : "hidden lg:block"}`}>
+        <article className={`rounded-2xl border border-line bg-white p-5 sm:p-7 ${chosen ? "" : "hidden lg:block"}`}>
           {chosen ? <Link href={view === "done" ? "/dashboard/messages?show=done" : "/dashboard/messages"} className={`${btnSmall} mb-5 lg:hidden`}>{t("messages.title")}</Link> : null}
           <header className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -156,7 +186,7 @@ async function MessageInbox({ data, view, picked, locale }: { data: Row[]; view:
             </div>
           </header>
 
-          <p className="mt-5 rounded-2xl bg-[#f4f7f7] px-5 py-4 text-[1.1rem] leading-relaxed" dir="auto">{open.body}</p>
+          <p className="mt-5 rounded-2xl bg-canvas px-5 py-4 text-[1.1rem] leading-relaxed" dir="auto">{open.body}</p>
           {open.callback_email ? (
             <p className="mt-3 text-sm">
               <a href={`mailto:${open.callback_email}`} className={link} dir="ltr">{open.callback_email}</a>
