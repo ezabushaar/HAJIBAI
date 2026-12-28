@@ -87,7 +87,7 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
             {t("review.toCheck")}{toCheck.size ? ` (${toCheck.size})` : ""}
           </Link>
         </nav>
-        <form role="search" action="/dashboard/calls" className="flex min-w-0 flex-1 gap-2 sm:max-w-sm">
+        <form role="search" action="/dashboard/calls" className="flex w-full min-w-0 gap-2 sm:w-auto sm:max-w-sm sm:flex-1">
           {onlyCheck ? <input type="hidden" name="check" value="1" /> : null}
           <label htmlFor="calls-q" className="sr-only">{t("calls.search")}</label>
           <input id="calls-q" name="q" type="search" defaultValue={q} placeholder={t("calls.searchHint")} className={`${input} !h-11 !py-0`} />
