@@ -50,7 +50,9 @@ export function callEmail(call: CallForEmail, orgName: string, siteUrl: string) 
   const tags = (call.tags ?? []).map((t) => TAGS[t]).filter(Boolean);
   const upset = (call.tags ?? []).includes("complaint");
   const urgent = upset || (call.tags ?? []).includes("urgent");
-  const subject = oneLine(`${upset ? "Upset caller: " : urgent ? "Urgent: " : ""}New call from ${who}`, 120);
+  // Safe preview (design v6): the subject and preheader can show on a locked phone, so they name
+  // the business, not the caller. Who called and what they said are in the email body.
+  const subject = oneLine(`${upset ? "Upset caller: " : urgent ? "Urgent: " : ""}New call for ${orgName}`, 120);
   const link = `${siteUrl.replace(/\/$/, "")}/dashboard/calls?id=${encodeURIComponent(call.id)}`;
   const when = at(call.startedAt, call.timeZone);
   const summary = call.summary?.trim() || "No summary for this call. Turn on transcripts to get one.";
@@ -80,7 +82,7 @@ export function callEmail(call: CallForEmail, orgName: string, siteUrl: string) 
   const html = emailLayout({
     live: true,
     wave: true,
-    preheader: clipText(summary, 110),
+    preheader: "Open it to see who called and what they needed.",
     eyebrow: `${orgName} · New call`,
     title: who,
     tone,

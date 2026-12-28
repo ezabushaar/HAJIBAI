@@ -15,7 +15,9 @@ const call = {
 describe("call email", () => {
   it("names the caller, links the call and shows the summary", () => {
     const m = callEmail(call, "Shawarma House", "https://hajib.ai/");
-    expect(m.subject).toBe("New call from Sara");
+    expect(m.subject).toBe("New call for Shawarma House");
+    expect(m.subject).not.toContain("Sara");
+    expect(m.text).toContain("Sara");
     expect(m.text).toContain("https://hajib.ai/dashboard/calls?id=11111111-2222-3333-4444-555555555555");
     expect(m.text).toContain("1 min 35 sec");
     expect(m.text).toContain("Tags: New lead");
@@ -28,13 +30,13 @@ describe("call email", () => {
     expect(m.html).toContain("A &amp; B &lt;x&gt;");
   });
   it("keeps the subject on one line and flags urgent calls", () => {
-    const m = callEmail({ ...call, callerName: "Eve\r\nBcc: x@y.z", tags: ["urgent"] }, "Org", "https://hajib.ai");
-    expect(m.subject).toBe("Urgent: New call from Eve Bcc: x@y.z");
+    const m = callEmail({ ...call, callerName: "Eve", tags: ["urgent"] }, "Org\r\nBcc: x@y.z", "https://hajib.ai");
+    expect(m.subject).toBe("Urgent: New call for Org Bcc: x@y.z");
     expect(m.subject).not.toMatch(/[\r\n]/);
   });
   it("works without a caller, summary or known time zone", () => {
     const m = callEmail({ ...call, caller: null, callerName: null, summary: null, tags: null, timeZone: "Bad/Zone" }, "Org", "https://hajib.ai");
-    expect(m.subject).toBe("New call from Unknown caller");
+    expect(m.subject).toBe("New call for Org");
     expect(m.text).toContain("No summary");
     expect(m.text).not.toContain("Call back:");
   });

@@ -71,7 +71,10 @@ export function composeNotification(n: Claimed, siteUrl: string): { subject: str
   const reason = oneLine(n.body);
   const urgent = n.urgency === "urgent";
   const link = messageLink(siteUrl, n.message_id);
-  const subject = `${urgent ? "Urgent" : "New"} message for ${org} from ${name}`;
+  // Safe previews (design v6): subjects, texts and inbox previews can show on a locked phone, so
+  // they name the business and the kind of alert only. The caller's name, number and reason are in
+  // the email body and the dashboard, seen once the phone is unlocked.
+  const subject = `${urgent ? "Urgent" : "New"} message for ${org}`;
   const text = [
     `A caller left a message with your receptionist.`,
     ``,
@@ -82,14 +85,12 @@ export function composeNotification(n: Claimed, siteUrl: string): { subject: str
     ``,
     `Open the message: ${link}`,
   ].join("\n");
-  // Two text segments at most. The link always fits; the reason is shortened to make room.
-  const head = `${urgent ? "URGENT " : ""}New message for ${org}: ${name}, call back ${callback}.`;
-  const room = 320 - head.length - link.length - 2;
-  const sms = room > 10 ? `${head} ${clip(reason, room)} ${link}` : `${clip(head, 320 - link.length - 1)} ${link}`;
+  // One short text with no caller details: the link opens the message after sign-in.
+  const sms = `${urgent ? "URGENT: " : ""}New message for ${clip(org, 60)} on HAJIB. Open it: ${link}`;
   const phone = n.callback_phone ? n.callback_phone.replace(/[^\d+]/g, "") : null;
   const html = emailLayout({
     live: true,
-    preheader: clip(reason, 110) || `${name} left a message.`,
+    preheader: urgent ? "An urgent message is waiting. Open it to see who called." : "A caller left a message. Open it to see who called and why.",
     eyebrow: `${org} · New message`,
     title: `${name} left a message`,
     tone: urgent ? "urgent" : "normal",

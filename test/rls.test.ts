@@ -30,6 +30,8 @@ beforeAll(async () => {
     create role anon nologin;
     create role authenticated nologin;
     create schema auth;
+    -- Supabase has auth.users; migrations may reference it (0061).
+    create table auth.users (id uuid primary key);
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
     grant usage on schema auth to authenticated;

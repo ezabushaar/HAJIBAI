@@ -13,6 +13,8 @@ export async function makeDb(): Promise<PGlite> {
     alter default privileges in schema public
       grant truncate, references, trigger on tables to anon, authenticated, service_role;
     create schema auth;
+    -- Supabase has auth.users; migrations may reference it (0061).
+    create table auth.users (id uuid primary key);
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
     grant usage on schema auth to anon, authenticated;

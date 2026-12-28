@@ -64,14 +64,17 @@ describe("settings validation", () => {
 describe("what staff receive", () => {
   it("names the caller, the callback number, the reason, the urgency and links to the message", () => {
     const n = composeNotification(row({ urgency: "urgent" }), "https://hajib.example/");
-    expect(n.subject).toBe("Urgent message for Masjid Example from Sara");
+    expect(n.subject).toBe("Urgent message for Masjid Example");
+    expect(n.subject).not.toContain("Sara");
     expect(n.text).toContain("Caller: Sara");
     expect(n.text).toContain("Call back: (317) 555-0123");
     expect(n.text).toContain("Reason: Wants to book a nikah on Friday.");
     expect(n.text).toContain("Urgency: urgent");
     expect(n.text).toContain("https://hajib.example/dashboard/messages#m-22222222-0000-0000-0000-000000000002");
     expect(n.sms).toContain("URGENT");
-    expect(n.sms).toContain("(317) 555-0123");
+    expect(n.sms).not.toContain("555-0123");
+    expect(n.sms).not.toContain("nikah");
+    expect(n.html).not.toContain("Wants to book a nikah on Friday.</span>");
     expect(n.sms).toContain("https://hajib.example/dashboard/messages#m-");
   });
 
@@ -86,7 +89,7 @@ describe("what staff receive", () => {
     const n = composeNotification(row({ caller_name: null, callback_phone: null, callback_email: "c@example.com" }), "https://h.example");
     expect(n.text).toContain("Caller: Unknown caller");
     expect(n.text).toContain("Call back: c@example.com");
-    expect(n.subject).toBe("New message for Masjid Example from Unknown caller");
+    expect(n.subject).toBe("New message for Masjid Example");
   });
 });
 
