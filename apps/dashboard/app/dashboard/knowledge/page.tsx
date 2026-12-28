@@ -152,20 +152,20 @@ export default async function Knowledge({
       <div>
         <ReceptionistTabs />
         <PageHeader title={t("knowledge.title")}>{t("kx.intro")}</PageHeader>
-        <dl className="-mt-2 grid grid-cols-3 gap-3 sm:max-w-xl">
-          <Link href={link({ tab: "all", status: "on" })} className="rounded-3xl bg-mint p-4 hover:-translate-y-0.5 transition-transform">
-            <dt className="text-[13px] font-medium uppercase tracking-[0.08em] text-neutral-600">{t("kx.live")}</dt>
-            <dd className="mt-1 text-[1.6rem] font-medium tabular-nums">{live}</dd>
+        <div className="-mt-2 grid grid-cols-3 gap-3 sm:max-w-xl">
+          <Link href={link({ tab: "all", status: "on" })} className="rounded-2xl bg-mint p-4 hover:-translate-y-0.5 transition-transform">
+            <span className="block text-[13px] font-medium text-neutral-600">{t("kx.live")}</span>
+            <span className="mt-1 block text-[1.6rem] font-medium tabular-nums">{live}</span>
           </Link>
-          <Link href={link({ tab: "all", status: "off" })} className="rounded-3xl bg-[#eef1f3] p-4 hover:-translate-y-0.5 transition-transform">
-            <dt className="text-[13px] font-medium uppercase tracking-[0.08em] text-neutral-600">{t("kx.off")}</dt>
-            <dd className="mt-1 text-[1.6rem] font-medium tabular-nums">{off}</dd>
+          <Link href={link({ tab: "all", status: "off" })} className="rounded-2xl bg-canvas p-4 hover:-translate-y-0.5 transition-transform">
+            <span className="block text-[13px] font-medium text-neutral-600">{t("kx.off")}</span>
+            <span className="mt-1 block text-[1.6rem] font-medium tabular-nums">{off}</span>
           </Link>
-          <Link href={link({ tab: "questions" })} className={`rounded-3xl p-4 hover:-translate-y-0.5 transition-transform ${waiting ? "bg-warning-subtle" : "bg-[#eef1f3]"}`}>
-            <dt className="text-[13px] font-medium uppercase tracking-[0.08em] text-neutral-600">{t("kx.unanswered")}</dt>
-            <dd className="mt-1 text-[1.6rem] font-medium tabular-nums">{waiting}</dd>
+          <Link href={link({ tab: "questions" })} className={`rounded-2xl p-4 hover:-translate-y-0.5 transition-transform ${waiting ? "bg-warning-subtle" : "bg-canvas"}`}>
+            <span className="block text-[13px] font-medium text-neutral-600">{t("kx.unanswered")}</span>
+            <span className="mt-1 block text-[1.6rem] font-medium tabular-nums">{waiting}</span>
           </Link>
-        </dl>
+        </div>
       </div>
 
       <nav aria-label={t("knowledge.title")} className={segment}>

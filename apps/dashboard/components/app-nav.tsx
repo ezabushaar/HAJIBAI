@@ -145,7 +145,7 @@ export function AppNav({
             href="/dashboard"
             aria-label={labels.home}
             style={brandColor ? { background: brandColor } : undefined}
-            className={`flex h-[40px] w-[34px] shrink-0 items-end justify-center rounded-[10px] ${brandColor ? "pt-1.5" : ""} ${focus}`}
+            className={`flex h-11 w-11 shrink-0 items-end justify-center rounded-[10px] ${brandColor ? "pt-1.5" : ""} ${focus}`}
           >
             {/* White label: the doorway in white on the brand colour. */}
             {brandColor ? <Doorway size={22} fill="#fff" bar={brandColor} /> : <Doorway size={28} />}

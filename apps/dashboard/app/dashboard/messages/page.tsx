@@ -173,7 +173,7 @@ async function MessageInbox({ data, view, picked, locale, filter, work }: { data
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-3">
                       <span className="truncate font-medium" dir="auto">{m.caller_name || t("common.unknownCaller")}</span>
-                      <time dateTime={m.created_at} className="shrink-0 text-xs text-neutral-500">{time(m.created_at)}</time>
+                      <time dateTime={m.created_at} className="shrink-0 text-xs text-neutral-600">{time(m.created_at)}</time>
                     </span>
                     <span className="mt-0.5 line-clamp-2 text-sm text-neutral-600" dir="auto">{m.body}</span>
                     <span className="mt-1.5 flex flex-wrap items-center gap-1.5">

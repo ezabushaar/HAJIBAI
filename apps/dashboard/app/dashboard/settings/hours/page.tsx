@@ -66,12 +66,11 @@ export default async function Hours({ searchParams }: { searchParams: Promise<{ 
       ) : null}
 
       <Section id="week" title={t("week.title")} intro={t("week.intro")}>
-        <div className="mb-5 flex flex-wrap items-center gap-2" role="tablist" aria-label={t("hours.title")}>
+        <div className="mb-5 flex flex-wrap items-center gap-2" role="group" aria-label={t("hours.title")}>
           {tabs.map((name) => (
             <a
               key={name}
-              role="tab"
-              aria-selected={name === current}
+              aria-current={name === current ? "true" : undefined}
               href={`?tab=${encodeURIComponent(name)}#week`}
               className={`inline-flex h-11 items-center rounded-full px-5 text-[15px] font-semibold ${name === current ? "bg-carbon text-white" : "bg-[#eef2ef] text-carbon hover:bg-[#e4e8e5]"}`}
               dir="auto"

@@ -5,7 +5,7 @@
 @theme {
   --color-carbon: #0a1a1f; /* v6 ink */
   --color-graphite: #252b32;
-  --color-slate: #667085;
+  --color-slate: #4c5e63; /* v6 secondary text: 4.5:1 or better on white, canvas and mint */
   --color-cloud: #f7f8fa;
 
   --color-neutral-25: #fbfcfd;
