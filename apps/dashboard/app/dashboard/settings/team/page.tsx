@@ -70,7 +70,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ e
                   <form action={changeRole} className="flex items-center gap-2 text-sm">
                     <input type="hidden" name="user_id" value={m.userId} />
                     <label htmlFor={`role-${m.userId}`} className="sr-only">{t("team.roleLabel")}</label>
-                    <select id={`role-${m.userId}`} name="role" defaultValue={m.role === "member" ? "staff" : m.role} className={`${input} h-9 w-32 py-1`}>
+                    <select id={`role-${m.userId}`} name="role" defaultValue={m.role === "member" ? "staff" : m.role} className={`${input} !h-11 w-36 !py-0`}>
                       <option value="owner">{t("team.role.owner")}</option>
                       <option value="admin">{t("team.role.admin")}</option>
                       <option value="staff">{t("team.role.staff")}</option>

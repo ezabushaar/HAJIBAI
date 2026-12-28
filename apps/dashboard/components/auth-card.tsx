@@ -1,3 +1,4 @@
+import { Doorway } from "@/components/doorway";
 import Link from "next/link";
 import { Wordmark } from "@/components/brand-mark";
 import { HtmlLang } from "@/components/html-lang";
@@ -192,17 +193,9 @@ export function AuthCard({
         </div>
       </div>
       <aside aria-hidden className="relative hidden overflow-hidden bg-carbon lg:block">
-        <svg viewBox="0 0 600 600" fill="none" className="hj-breathe absolute left-1/2 top-1/2 h-[60rem] w-[60rem] -translate-x-1/2 -translate-y-1/2 text-teal-400/30">
-          {[50, 95, 140, 185, 230, 275].map((r, i) => (
-            <circle key={r} cx="300" cy="300" r={r} stroke="currentColor" strokeWidth="1" opacity={0.6 - i * 0.08} />
-          ))}
-        </svg>
+        {/* v6: the doorway, still. Nothing loops on the sign-in page. */}
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="flex h-24 w-24 items-center justify-center gap-[4px] rounded-full bg-teal-500" dir="ltr">
-            {[14, 26, 38, 26, 14].map((h, i) => (
-              <span key={i} className="hj-voice-bar w-[5px] rounded-full bg-carbon" style={{ height: `${h}px`, animationDelay: `${i * -0.2}s` }} />
-            ))}
-          </div>
+          <Doorway size={160} bar="#0A1A1F" />
         </div>
         <p className="absolute inset-x-0 bottom-12 px-12 text-center text-lg font-medium text-white/80">{t("auth.tagline")}</p>
       </aside>

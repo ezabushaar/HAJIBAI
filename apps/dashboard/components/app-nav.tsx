@@ -161,7 +161,7 @@ export function AppNav({
             ref={closeRef}
             type="button"
             onClick={() => setOpen(false)}
-            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white lg:hidden ${focus}`}
+            className={`inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-white lg:hidden ${focus}`}
           >
             <Icon name="close" />
             <span className="sr-only">{labels.closeMenu}</span>
