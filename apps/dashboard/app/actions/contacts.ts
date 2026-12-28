@@ -99,3 +99,30 @@ export async function addContact(formData: FormData) {
   revalidatePath("/dashboard/contacts");
   redirect(`/dashboard/contacts/${data}`);
 }
+
+const UUID = /^[0-9a-f-]{36}$/i;
+
+// Merge (design v6): the other numbers become part of the kept contact. Nothing is deleted, and
+// each merged number can be split back out from the kept contact's page.
+export async function mergeContacts(formData: FormData) {
+  const { supabase } = await manager();
+  const keep = String(formData.get("keep") ?? "");
+  const dups = formData.getAll("dup").map(String).filter((d) => UUID.test(d) && d !== keep).slice(0, 10);
+  if (!UUID.test(keep) || !dups.length) redirect("/dashboard/contacts?error=failed");
+  for (const dup of dups) {
+    const { error } = await supabase.rpc("merge_contacts", { p_keep: keep, p_dup: dup });
+    if (error) redirect(`/dashboard/contacts/${keep}?error=${error.code === "PGRST202" ? "mergeNotReady" : "failed"}`);
+  }
+  revalidatePath("/dashboard/contacts");
+  redirect(`/dashboard/contacts/${keep}?saved=merged`);
+}
+
+export async function unmergeContact(formData: FormData) {
+  const { supabase } = await manager();
+  const id = String(formData.get("id") ?? "");
+  const back = String(formData.get("back") ?? "");
+  if (!UUID.test(id) || !UUID.test(back)) redirect("/dashboard/contacts?error=failed");
+  const { error } = await supabase.rpc("unmerge_contact", { p_id: id });
+  revalidatePath("/dashboard/contacts");
+  redirect(`/dashboard/contacts/${back}?${error ? "error=failed" : "saved=unmerged"}`);
+}

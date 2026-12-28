@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { addContact } from "@/app/actions/contacts";
+import { addContact, mergeContacts } from "@/app/actions/contacts";
 import { Avatar } from "@/components/avatar";
 import { STAGES, stagePill } from "@/components/crm";
 import { Notice } from "@/components/notice";
@@ -26,6 +26,7 @@ type Row = {
   labels?: string[];
   follow_up_on?: string | null;
   ai_call_ok?: boolean;
+  merged_into?: string | null;
 };
 
 // Everyone who called, as a simple CRM: stage, follow-ups due, labels, and a page per person.
@@ -44,7 +45,9 @@ export default async function Contacts({ searchParams }: { searchParams: Promise
     query = query.or(`name.ilike.%${safe}%,e164.ilike.%${safe.replace(/\D/g, "") || safe}%`);
   }
   const { data } = await query;
-  const all = (data ?? []) as Row[];
+  // Numbers merged into another contact are shown on that contact, not as their own row.
+  const all = ((data ?? []) as Row[]).filter((p) => !p.merged_into);
+  const mergeReady = (data ?? []).length > 0 && "merged_into" in (data ?? [])[0]!;
   const crmReady = all.length === 0 || "stage" in all[0]!;
   const dueCount = all.filter((p) => p.follow_up_on && p.follow_up_on <= today).length;
   const people =
@@ -76,6 +79,14 @@ export default async function Contacts({ searchParams }: { searchParams: Promise
                 {g.map((p) => (
                   <Link key={p.e164} href={`/dashboard/contacts/${p.id}`} className="rounded-full bg-white px-3 py-1 text-sm hover:underline" dir="ltr">{formatPhone(p.e164)}</Link>
                 ))}
+                {canEdit && mergeReady ? (
+                  <form action={mergeContacts} className="ms-auto">
+                    {/* Keeps the number with the most calls; the others join it and can be split back out. */}
+                    <input type="hidden" name="keep" value={[...g].sort((a, b) => b.call_count - a.call_count)[0]!.id} />
+                    {[...g].sort((a, b) => b.call_count - a.call_count).slice(1).map((p) => <input key={p.id} type="hidden" name="dup" value={p.id} />)}
+                    <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("dupes.merge")}</SubmitButton>
+                  </form>
+                ) : null}
               </li>
             ))}
           </ul>

@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { addNote, deleteNote, removeCaller, saveContact, setAiConsent } from "@/app/actions/contacts";
+import { notFound, redirect } from "next/navigation";
+import { addNote, deleteNote, mergeContacts, removeCaller, saveContact, setAiConsent, unmergeContact } from "@/app/actions/contacts";
 import { AiCallButton } from "@/components/ai-call";
 import { Avatar } from "@/components/avatar";
 import { endedText } from "@/components/call-detail";
@@ -30,12 +30,27 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
   const canEdit = canManage(org.role);
   const { data: c } = await supabase.from("callers").select("*").eq("id", id).maybeSingle();
   if (!c) notFound();
+  // A merged number opens the contact it belongs to.
+  if (c.merged_into) redirect(`/dashboard/contacts/${c.merged_into}`);
   const phone = c.e164 as string;
-  const [calls, msgs, notes] = await Promise.all([
-    supabase.from("calls").select("id, started_at, duration_seconds, ended_reason, summary, direction").eq("caller_e164", phone).order("started_at", { ascending: false }).limit(50),
-    supabase.from("messages").select("id, body, urgency, status, created_at").eq("callback_phone", phone).order("created_at", { ascending: false }).limit(50),
-    supabase.from("contact_notes").select("id, body, author_id, created_at").eq("caller_id", id).order("created_at", { ascending: false }).limit(100),
+  const mergeReady = "merged_into" in c;
+  const { data: mergedRows } = mergeReady
+    ? await supabase.from("callers").select("id, e164, name").eq("merged_into", id).limit(10)
+    : { data: [] };
+  const merged = (mergedRows ?? []) as { id: string; e164: string; name: string }[];
+  const phones = [phone, ...merged.map((m) => m.e164)];
+  const noteIds = [id, ...merged.map((m) => m.id)];
+  const [calls, msgs, notes, others] = await Promise.all([
+    supabase.from("calls").select("id, started_at, duration_seconds, ended_reason, summary, direction, caller_e164").in("caller_e164", phones).order("started_at", { ascending: false }).limit(50),
+    supabase.from("messages").select("id, body, urgency, status, created_at").in("callback_phone", phones).order("created_at", { ascending: false }).limit(50),
+    supabase.from("contact_notes").select("id, body, author_id, created_at").in("caller_id", noteIds).order("created_at", { ascending: false }).limit(100),
+    canEdit && mergeReady
+      ? supabase.from("callers").select("id, e164, name, merged_into").neq("id", id).order("last_call_at", { ascending: false, nullsFirst: false }).limit(300)
+      : Promise.resolve({ data: [] as { id: string; e164: string; name: string; merged_into: string | null }[] }),
   ]);
+  const candidates = ((others.data ?? []) as { id: string; e164: string; name: string; merged_into: string | null }[]).filter((o) => !o.merged_into);
+  const sameName = ((c.name as string) ?? "").trim().toLowerCase();
+  candidates.sort((a, b) => Number((b.name ?? "").trim().toLowerCase() === sameName) - Number((a.name ?? "").trim().toLowerCase() === sameName));
   const crmReady = "stage" in c;
   const items: Item[] = [
     ...(calls.data ?? []).map((x) => ({
@@ -79,7 +94,7 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
         <Avatar name={c.name as string} seed={phone} size="lg" />
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-xl font-semibold tracking-[-0.02em]" dir="auto">{(c.name as string) || t("contacts.noName")}</h1>
-          <div className="font-mono text-sm tabular-nums text-neutral-600">{ltr(formatPhone(phone))}</div>
+          <div className="font-mono text-sm tabular-nums text-neutral-600">{phones.map((p) => ltr(formatPhone(p))).join("  ·  ")}</div>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             {crmReady ? <span className={stagePill[stage] ?? pill.idle}>{t(`crm.stage.${stage}` as MessageKey)}</span> : null}
             {c.follow_up_on ? (
@@ -155,6 +170,42 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
                 <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{c.ai_call_ok ? t("contacts.aiOkOff") : t("contacts.aiOkOn")}</SubmitButton>
                 <p className="mt-1 text-xs text-neutral-600">{t("contacts.aiOkHelp")}</p>
               </form>
+              {mergeReady ? (
+                <details className="group" open={merged.length > 0}>
+                  <summary className={`${btnSmall} cursor-pointer list-none`}>{t("merge.title")}</summary>
+                  <div className="hj-row-body mt-2 space-y-3">
+                    <p className="text-xs text-neutral-600">{t("merge.help")}</p>
+                    {merged.length ? (
+                      <ul className="space-y-2">
+                        {merged.map((m) => (
+                          <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-canvas px-3 py-2 text-sm">
+                            <span dir="ltr" className="font-mono tabular-nums">{formatPhone(m.e164)}</span>
+                            <form action={unmergeContact}>
+                              <input type="hidden" name="id" value={m.id} />
+                              <input type="hidden" name="back" value={id} />
+                              <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("merge.undo")}</SubmitButton>
+                            </form>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    {candidates.length ? (
+                      <form action={mergeContacts} className="space-y-2">
+                        <input type="hidden" name="keep" value={id} />
+                        <div>
+                          <label htmlFor="merge-dup" className={label}>{t("merge.pick")}</label>
+                          <select id="merge-dup" name="dup" required className={`${input} mt-1`}>
+                            {candidates.map((o) => (
+                              <option key={o.id} value={o.id}>{`${o.name || t("contacts.noName")}, ${formatPhone(o.e164)}`}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("merge.go")}</SubmitButton>
+                      </form>
+                    ) : null}
+                  </div>
+                </details>
+              ) : null}
               <form action={removeCaller}>
                 <input type="hidden" name="id" value={id} />
                 <button className="text-xs text-danger-text underline-offset-2 hover:underline">{t("contacts.remove")}</button>

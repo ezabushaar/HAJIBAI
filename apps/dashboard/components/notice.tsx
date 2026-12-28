@@ -89,6 +89,8 @@ export function FormError({ code, locale = "en" }: { code?: string; locale?: Loc
 const SAVED: Record<string, string> = {
   password: "Password saved. Use it next time you sign in.",
   contact: "Contact saved.",
+  merged: "Merged. Calls and messages from both numbers now show here.",
+  unmerged: "Split out. That number is its own contact again.",
   live: "Saved and approved. Callers hear this greeting.",
   draft: "Saved as a draft. Callers do not hear it until you approve it.",
   voice: "Voice saved. The next call uses it.",

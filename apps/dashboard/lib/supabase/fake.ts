@@ -33,7 +33,12 @@ const TABLES: Record<string, unknown[]> = {
     { id: "c5", caller_e164: "+13175550160", started_at: ago(1500), duration_seconds: 65, ended_reason: "completed", summary: "Asked about delivery to Fishers.", tags: [], review_reason: null },
     { id: "c6", caller_e164: "+13175550177", started_at: ago(1600), duration_seconds: 90, ended_reason: "completed", summary: "Nut allergy question, took an urgent message.", tags: [], review_reason: null },
   ],
-  callers: [{ e164: "+13175550198", name: "Layla H." }, { e164: "+13175550131", name: "Omar" }, { e164: "+13175550177", name: "Sara K." }],
+  callers: [
+    { id: "f0000000-0000-4000-8000-000000000001", e164: "+13175550198", name: "Layla H.", call_count: 4, merged_into: null },
+    { id: "f0000000-0000-4000-8000-000000000002", e164: "+13175550131", name: "Omar", call_count: 2, merged_into: null },
+    { id: "f0000000-0000-4000-8000-000000000003", e164: "+13175550177", name: "Sara K.", call_count: 1, merged_into: null },
+    { id: "f0000000-0000-4000-8000-000000000004", e164: "+13175550164", name: "Layla H.", call_count: 1, merged_into: null },
+  ],
   receptionist_configs: [{ published: true, greeting: "Thanks for calling Bayt Grill. I'm the AI assistant. How can I help?", timezone: "America/Indiana/Indianapolis", job_value_cents: 0, close_rate: 0, live_listen: false, about: "", ask_reason_first: true }],
   hours_windows: [],
   knowledge_items: [
@@ -74,7 +79,9 @@ const TABLES: Record<string, unknown[]> = {
 type Result = { data: unknown; count: number | null; error: null };
 
 function builder(table: string) {
-  const rows = TABLES[table] ?? [];
+  // Simple filters are applied only to rows that have the column, so sample pages stay full.
+  let rows = TABLES[table] ?? [];
+  const keep = (col: string, ok: (v: unknown) => boolean) => { rows = rows.filter((r) => { const o = r as Record<string, unknown>; return !(col in o) || ok(o[col]); }); };
   let head = false;
   let one = false;
   const result = (): Result => ({ data: head ? null : one ? rows[0] ?? null : rows, count: rows.length, error: null });
@@ -83,6 +90,9 @@ function builder(table: string) {
       if (prop === "then") return (resolve: (r: Result) => void, reject: (e: unknown) => void) => Promise.resolve(result()).then(resolve, reject);
       if (prop === "maybeSingle" || prop === "single") return () => { one = true; return proxy; };
       if (prop === "select") return (_c?: string, opts?: { head?: boolean }) => { head = !!opts?.head; return proxy; };
+      if (prop === "eq") return (c: string, v: unknown) => { keep(c, (x) => x === v); return proxy; };
+      if (prop === "neq") return (c: string, v: unknown) => { keep(c, (x) => x !== v); return proxy; };
+      if (prop === "in") return (c: string, v: unknown[]) => { keep(c, (x) => v.includes(x)); return proxy; };
       return () => proxy;
     },
   });
