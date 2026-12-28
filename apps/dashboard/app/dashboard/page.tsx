@@ -15,6 +15,8 @@ import { canManage, requireOrg } from "@/lib/supabase/server";
 import { UsageNotice } from "@/components/usage";
 import { loadUsage } from "@/lib/usage";
 import { callsToCheck } from "@/lib/server/review";
+import { Doorway } from "@/components/doorway";
+import { receptionistStatus } from "@/lib/core/status";
 
 const BARS = [6, 10, 8, 14, 11, 18, 24, 16, 28, 22, 32, 20, 26, 14, 20, 12, 16, 9, 12, 7];
 
@@ -47,7 +49,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     loadUsage(supabase, org.id),
   ]);
   const monthAgo = new Date(Date.now() - 30 * 86_400_000).toISOString();
-  const [extras, leadCalls, recentMsgs, hoursCount, approvedCount, reasonsCount, liveCalls] = await Promise.all([
+  const [extras, leadCalls, recentMsgs, hoursCount, approvedCount, reasonsCount, liveCalls, beat, routed] = await Promise.all([
     supabase.from("receptionist_configs").select("job_value_cents, close_rate, live_listen, about").maybeSingle(),
     supabase.from("calls").select("id", { count: "exact", head: true }).gte("started_at", since).contains("tags", ["new_lead"]),
     supabase.from("messages").select("created_at, done_at, status").gte("created_at", monthAgo).limit(1000),
@@ -61,6 +63,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       .gte("started_at", new Date(Date.now() - 90 * 60_000).toISOString())
       .order("started_at", { ascending: false })
       .limit(5),
+    // Truthful status (migration 0036). If these tables are missing, status reads as unknown.
+    supabase.from("agent_heartbeats").select("last_seen_at").order("last_seen_at", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("receptionist_status").select("last_routed_call_at, applied_config_version").maybeSingle(),
   ]);
   const rows = (recent.data ?? []) as CallRow[];
   const stats = callStats(rows);
@@ -68,7 +73,23 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const buckets = callBuckets(rows, period, Date.now(), timeZone, dateLocale(locale));
   const peak = Math.max(1, ...buckets.map((b) => b.count));
   const status = integrationStatus();
-  const answering = status.voiceServiceLive;
+  const rs = receptionistStatus({
+    published: !!setup.config?.published,
+    hasNumber: !!setup.number,
+    heartbeatAt: (beat.data?.last_seen_at as string | undefined) ?? null,
+    lastRoutedCallAt: (routed.data?.last_routed_call_at as string | undefined) ?? null,
+    configVersion: (setup.config?.version as number | undefined) ?? null,
+    appliedVersion: (routed.data?.applied_config_version as number | undefined) ?? null,
+  });
+  const answering = rs.state === "live";
+  const timeOf = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString(dateLocale(locale), { hour: "numeric", minute: "2-digit", timeZone }) : "");
+  const stateLine = t(`home.state.${rs.state}` as MessageKey);
+  const subLine =
+    rs.state === "live"
+      ? t("home.state.confirmed", { time: timeOf(rs.confirmedAt) })
+      : rs.state === "unknown"
+        ? rs.lastConfirmedAt ? t("home.state.lastConfirmed", { time: timeOf(rs.lastConfirmedAt) }) : t("home.state.unknownSub")
+        : t(`home.state.${rs.state}Sub` as MessageKey);
   const canTest = status.webTestCalls && setup.steps.basics;
   const published = !!setup.config?.published;
   const calls = (latest.data ?? []) as CallSummary[];
@@ -117,14 +138,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       <UsageNotice usage={usage} locale={locale} />
 
       {/* The one dark card: is the line answering, and how to hear it. */}
-      <section aria-label={t("home.yourReceptionist")} className="relative overflow-hidden rounded-2xl bg-carbon p-5 text-white sm:p-7">
+      <section aria-label={t("home.yourReceptionist")} className="relative overflow-hidden rounded-3xl bg-ink p-5 text-white sm:p-7">
         <div aria-hidden className="pointer-events-none absolute -end-16 -top-24 h-72 w-72 rounded-full border border-white/5" />
         <div aria-hidden className="pointer-events-none absolute -end-4 -top-12 h-48 w-48 rounded-full border border-white/5" />
         <div className="relative flex flex-wrap items-end justify-between gap-6">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 text-sm text-white/70">
-              <span aria-hidden className={`h-2 w-2 rounded-full ${!published ? "bg-neutral-400" : answering ? "hj-pulse bg-teal-400" : "bg-warning"}`} />
-              {!published ? t("home.status.draft") : answering ? t("home.status.live") : t("home.status.pending")}
+            <div className="flex items-center gap-3">
+              <span className={`flex h-12 w-12 items-center justify-center rounded-xl ${rs.state === "unknown" ? "border border-dashed border-white/30" : "bg-white/5"}`}>
+                <Doorway size={22} fill={rs.state === "live" ? "#00B89C" : "#7D8F8C"} bar="#0A1A1F" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[17px] font-semibold">{stateLine}</span>
+                <span className="block text-sm text-white/60">{subLine}{rs.applying ? ` · ${t("home.state.applying")}` : ""}</span>
+              </span>
             </div>
             <div dir="ltr" className="mt-3 text-start text-[2rem] font-semibold tabular-nums tracking-[-0.035em] sm:text-[2.5rem]">
               {setup.number ? formatPhone(setup.number) : <span dir={locale === "ar" ? "rtl" : "ltr"} className="font-sans">{t("home.noNumber")}</span>}
@@ -159,7 +185,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             {BARS.map((h, i) => (
               <span
                 key={i}
-                className={`w-[4px] rounded-full ${published && answering ? "hj-voice-bar bg-teal-400" : "bg-white/20"}`}
+                className={`w-[4px] rounded-full ${answering ? "bg-teal-400/70" : "bg-white/20"}`}
                 style={{ height: `${h * 1.6}px`, animationDelay: `${(i % 7) * -0.2}s` }}
               />
             ))}
