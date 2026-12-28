@@ -21,6 +21,17 @@
   --color-neutral-900: #171c22;
   --color-neutral-950: #0b1015;
 
+  /* v6 identity: deep ink, signal teal, warm sand. */
+  --color-ink: #0a1a1f;
+  --color-ink-2: #12262c;
+  --color-sand: #f7f2e8;
+  --color-sand-2: #efe6d3;
+  --color-sand-ink: #6a5330;
+  --color-mint: #e3f5ee;
+  --color-mint-ink: #0b5d50;
+  --color-line: #e4e8e5;
+  --color-canvas: #f5f6f2;
+
   --color-teal-50: #e6faf6;
   --color-teal-100: #c2f2e8;
   --color-teal-200: #8ce6d3;
@@ -217,3 +228,14 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .hj-orb { animation: none; }
 }
+/* Doorway mark: the five voice bars move only while a call is really happening. */
+@keyframes hj-bar { 0%,100% { transform: scaleY(.35) } 50% { transform: scaleY(1) } }
+.hj-door[data-live="true"] rect { transform-box: fill-box; transform-origin: center bottom; animation: hj-bar 1.1s ease-in-out infinite; }
+.hj-door[data-live="true"] rect:nth-of-type(2) { animation-delay: -.2s }
+.hj-door[data-live="true"] rect:nth-of-type(3) { animation-delay: -.45s }
+.hj-door[data-live="true"] rect:nth-of-type(4) { animation-delay: -.7s }
+.hj-door[data-live="true"] rect:nth-of-type(5) { animation-delay: -.9s }
+@media (prefers-reduced-motion: reduce) { .hj-door rect { animation: none !important } }
+details.hj-faq > summary { list-style: none; cursor: pointer }
+details.hj-faq > summary::-webkit-details-marker { display: none }
+details.hj-faq[open] .hj-plus { transform: rotate(45deg) }

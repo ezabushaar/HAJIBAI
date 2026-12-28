@@ -19,13 +19,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // The homepage and the industry pages are static pages built with the taste-skill kit (public/assets):
+  // The homepage is the v6 React page (components/landing.tsx). The industry pages are still static pages built with the taste-skill kit (public/assets):
   // public/home.html, home-ar.html, for/<industry>.html and ar/for/<industry>.html. The live demo stays
   // a React page at /try/<industry>.
   async rewrites() {
     return { beforeFiles: [
-        { source: "/", destination: "/home.html" },
-        { source: "/ar", destination: "/home-ar.html" },
         { source: "/for/:slug([a-z-]+)", destination: "/for/:slug.html" },
         { source: "/ar/for/:slug([a-z-]+)", destination: "/ar/for/:slug.html" },
         // The blog: static pages built from content/blog by scripts/build-blog.mjs.
