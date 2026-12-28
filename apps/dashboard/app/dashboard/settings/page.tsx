@@ -76,7 +76,7 @@ export default async function General({ searchParams }: { searchParams: Promise<
 
       <OpenFromHash />
       <SettingGroup title={t("more.g.howSounds")}>
-        <SettingRow id="persona" title={t("general.persona")} intro={t("general.personaIntro")} state={t.maybe(`persona.${cfg?.persona ?? DEFAULT_PERSONA}.name`) ?? PERSONAS.find((x) => x.key === (cfg?.persona ?? DEFAULT_PERSONA))?.name ?? ""} tone={"idle"}>
+        <SettingRow id="persona" icon="smile" iconTone="ink" title={t("general.persona")} intro={t("general.personaIntro")} state={t.maybe(`persona.${cfg?.persona ?? DEFAULT_PERSONA}.name`) ?? PERSONAS.find((x) => x.key === (cfg?.persona ?? DEFAULT_PERSONA))?.name ?? ""} tone={"idle"}>
         {canEdit && cfg ? (
           <form action={savePersona} className="space-y-4">
             <fieldset className="grid gap-2 sm:grid-cols-3">
@@ -122,7 +122,7 @@ export default async function General({ searchParams }: { searchParams: Promise<
         )}
         </SettingRow>
 
-        <SettingRow id="voice" title={t("general.voice")} intro={t("general.voiceIntro")} state={voiceName} tone={"idle"}>
+        <SettingRow id="voice" icon="voice" iconTone="ink" title={t("general.voice")} intro={t("general.voiceIntro")} state={voiceName} tone={"idle"}>
         {canEdit && cfg ? (
           <form action={setVoice} className="space-y-3">
             <fieldset className="grid gap-2 sm:grid-cols-2">
@@ -148,7 +148,7 @@ export default async function General({ searchParams }: { searchParams: Promise<
         )}
         </SettingRow>
 
-        <SettingRow id="languages" title={t("general.languages")} intro={t("general.languagesIntro")} state={(cfg?.languages ?? ["en", "ar"]).map((code: string) => t.maybe(`lang.${code}`) ?? code).join(", ")} tone={"idle"}>
+        <SettingRow id="languages" icon="globe" iconTone="ink" title={t("general.languages")} intro={t("general.languagesIntro")} state={(cfg?.languages ?? ["en", "ar"]).map((code: string) => t.maybe(`lang.${code}`) ?? code).join(", ")} tone={"idle"}>
         {canEdit && cfg ? (
           <form action={setLanguages} className="space-y-3">
             <fieldset className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -173,7 +173,7 @@ export default async function General({ searchParams }: { searchParams: Promise<
         )}
         </SettingRow>
 
-        <SettingRow id="about" title={t("general.about")} intro={t("general.aboutIntro")} state={cfg?.about?.trim() ? t("more.s.written") : t("more.s.notSet")} tone={cfg?.about?.trim() ? "on" : "wait"}>
+        <SettingRow id="about" icon="store" iconTone="ink" title={t("general.about")} intro={t("general.aboutIntro")} state={cfg?.about?.trim() ? t("more.s.written") : t("more.s.notSet")} tone={cfg?.about?.trim() ? "on" : "wait"}>
         {canEdit && cfg ? (
           <form action={saveAbout} className="max-w-2xl space-y-3">
             <label htmlFor="about-text" className="sr-only">{t("general.about")}</label>

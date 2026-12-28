@@ -1,3 +1,4 @@
+import { RowIcon, type RowIconName } from "@/components/row-icon";
 import { OpenFromHash } from "@/components/open-from-hash";
 import { saveSmart } from "@/app/actions/settings";
 import { FormError, SavedNote } from "@/components/notice";
@@ -15,28 +16,35 @@ export async function generateMetadata() {
 
 // v6: each feature is one row (name and state); its settings open in place when tapped. A feature
 // with nothing to set (always on) shows its one-line explanation instead of opening.
+const SMART_ICONS: Record<string, RowIconName> = { callme: "callme", hours: "clock", honest: "honest", upset: "heart", listen: "headset", briefing: "digest", revenue: "money", sound: "room", hold: "hold", orders: "bag", prayer: "moon" };
+
 function Card({ id, title, status, children, intro }: { id: string; title: string; status?: React.ReactNode; intro: React.ReactNode; children?: React.ReactNode }) {
   const head = (
-    <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
-      <span id={`${id}-t`} className="text-[16px] font-semibold text-ink">{title}</span>
-      {status}
-    </span>
+    <>
+      {SMART_ICONS[id] ? <RowIcon name={SMART_ICONS[id]} tone={children ? "teal" : "ink"} /> : null}
+      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+        <span id={`${id}-t`} className="text-[16px] font-semibold text-ink">{title}</span>
+        {status}
+      </span>
+    </>
   );
   if (!children) {
     return (
       <section id={id} aria-labelledby={`${id}-t`} className="scroll-mt-20 border-b border-line py-4 last:border-b-0">
-        {head}
-        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-neutral-600">{intro}</p>
+        <div className="flex items-center gap-4">{head}</div>
+        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-neutral-600 sm:ps-14">{intro}</p>
       </section>
     );
   }
   return (
-    <details id={id} className="group scroll-mt-20 border-b border-line last:border-b-0">
-      <summary aria-labelledby={`${id}-t`} className="flex min-h-16 cursor-pointer list-none items-center gap-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 [&::-webkit-details-marker]:hidden">
+    <details id={id} className="hj-row group scroll-mt-20 border-b border-line last:border-b-0">
+      <summary aria-labelledby={`${id}-t`} className="-mx-3 flex min-h-[4.5rem] cursor-pointer list-none items-center gap-4 rounded-xl px-3 py-3 transition-colors hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 [&::-webkit-details-marker]:hidden">
         {head}
-        <span aria-hidden className="text-xl text-neutral-400 transition-transform duration-200 group-open:rotate-90 rtl:-scale-x-100">›</span>
+        <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-400 transition-[transform,background-color] duration-200 group-hover:bg-white group-open:rotate-90 rtl:-scale-x-100">
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+        </span>
       </summary>
-      <div className="pb-6 pt-1">
+      <div className="hj-row-body pb-6 pt-1 sm:ps-14">
         <p className="mb-4 max-w-2xl text-sm leading-relaxed text-neutral-600">{intro}</p>
         {children}
       </div>

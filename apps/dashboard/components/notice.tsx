@@ -118,5 +118,16 @@ const SAVED: Record<string, string> = {
 
 export function SavedNote({ code, locale = "en" }: { code?: string; locale?: Locale }) {
   if (!code || !SAVED[code]) return null;
-  return <Notice tone="ok">{(locale === "ar" && AR_SAVED[code]) || SAVED[code]}</Notice>;
+  // v6: a toast that pops up above the phone tab bar, says what was saved, and fades by itself.
+  // role="status" so screen readers announce it once.
+  return (
+    <div role="status" className="hj-toast pointer-events-none fixed inset-x-0 bottom-28 z-[70] flex justify-center px-4 lg:bottom-8">
+      <span className="pointer-events-auto inline-flex max-w-md items-center gap-2.5 rounded-2xl bg-ink px-4 py-3 text-[15px] font-medium text-white shadow-[0_24px_60px_-12px_rgba(10,26,31,.28),0_2px_8px_rgba(10,26,31,.06)]">
+        <span aria-hidden className="flex h-6 w-6 items-center justify-center rounded-full bg-teal-500 text-[#04201B]">
+          <svg viewBox="0 0 24 24" className="hj-check h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        </span>
+        {(locale === "ar" && AR_SAVED[code]) || SAVED[code]}
+      </span>
+    </div>
+  );
 }

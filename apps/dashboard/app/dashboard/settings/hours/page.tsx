@@ -1,7 +1,8 @@
+import { OpenFromHash } from "@/components/open-from-hash";
 import { addClosure, deleteSchedule, removeClosure, saveWeek, setTimezone } from "@/app/actions/settings";
 import { WeekEditor } from "@/components/week-editor";
 import { FormError, SavedNote } from "@/components/notice";
-import { Section } from "@/components/page";
+import { SettingGroup, SettingRow, Section } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
 import { TimezoneSelect } from "@/components/timezone-select";
 import { btnQuiet, btnSmall, input, label, link, panel } from "@/components/ui";
@@ -131,7 +132,9 @@ export default async function Hours({ searchParams }: { searchParams: Promise<{ 
           </aside>
         </div>
       </Section>
-      <Section id="closures" title={t("hours.closuresTitle")} intro={t("hours.closuresIntro")}>
+      <OpenFromHash />
+      <SettingGroup title={t("more.g.special")}>
+      <SettingRow id="closures" icon="holiday" iconTone="sand" title={t("hours.closuresTitle")} intro={t("hours.closuresIntro")} state={closures.data?.length ? t("more.s.closures", { n: closures.data.length }) : t("more.s.noneYet")} tone={closures.data?.length ? "on" : "idle"}>
         {closures.data?.length ? (
           <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>
             {closures.data.map((c) => (
@@ -205,7 +208,8 @@ export default async function Hours({ searchParams }: { searchParams: Promise<{ 
             <SubmitButton className={btnQuiet} pendingText={t("common.adding")}>{t("hours.addDay")}</SubmitButton>
           </form>
         ) : null}
-      </Section>
+      </SettingRow>
+      </SettingGroup>
     </div>
   );
 }

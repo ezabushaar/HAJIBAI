@@ -1,3 +1,4 @@
+import { OpenFromHash } from "@/components/open-from-hash";
 import Link from "next/link";
 import { connectCrm, disconnectCrm } from "@/app/actions/crm";
 import { revokeKey } from "@/app/actions/integrations";
@@ -5,10 +6,11 @@ import { adminDb } from "@/lib/server/admin-db";
 import { input, label } from "@/components/ui";
 import { ApiKeyForm } from "@/components/api-key-form";
 import { Notice } from "@/components/notice";
-import { PageHeader, Section } from "@/components/page";
+import { PageHeader, SettingGroup, SettingRow, StateChip } from "@/components/page";
+import { BrandLogo } from "@/components/brand-logo";
 import { SubmitButton } from "@/components/submit-button";
 import { btnSmall, link, panel, pill } from "@/components/ui";
-import { dateLocale } from "@/lib/i18n/messages";
+import { dateLocale, type MessageKey } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
 import { requestOrigin } from "@/lib/server/origin";
 import { canManage, requireOrg } from "@/lib/supabase/server";
@@ -24,6 +26,18 @@ function Code({ children }: { children: string }) {
     </pre>
   );
 }
+
+type Links = { webhook: boolean; calendar: string | null; crm: Set<string>; keys: boolean };
+const APPS: Array<{ key: string; name: string; href: string; status: (l: Links) => boolean }> = [
+  { key: "google", name: "Google Calendar", href: "/dashboard/settings/booking#calendar", status: (l) => l.calendar === "google" },
+  { key: "outlook", name: "Microsoft Outlook", href: "/dashboard/settings/booking#calendar", status: (l) => l.calendar === "microsoft" || l.calendar === "outlook" },
+  { key: "hubspot", name: "HubSpot", href: "/dashboard/integrations#crm", status: (l) => l.crm.has("hubspot") },
+  { key: "gohighlevel", name: "GoHighLevel", href: "/dashboard/integrations#crm", status: (l) => l.crm.has("gohighlevel") },
+  { key: "zapier", name: "Zapier", href: "/dashboard/settings/calls#integrations", status: (l) => l.webhook },
+  { key: "make", name: "Make", href: "/dashboard/settings/calls#integrations", status: (l) => l.webhook },
+  { key: "mcp", name: "AI assistants (MCP)", href: "/dashboard/integrations#mcp", status: (l) => l.keys },
+  { key: "rest", name: "REST API", href: "/dashboard/integrations#rest", status: (l) => l.keys },
+];
 
 // Connect HAJIB to other tools: API keys, the REST API, the MCP server for AI assistants, and the
 // per-call webhook for Zapier and Make.
@@ -41,26 +55,51 @@ export default async function Integrations({ searchParams }: { searchParams: Pro
     ? await adminDb().from("crm_connections").select("kind, account_ref, last_error, last_synced_at").eq("organization_id", org.id)
     : { data: [] };
   const crm = new Map((crmRows ?? []).map((r) => [String(r.kind), r]));
+  // What is connected, for the app tiles. Each read is on its own so one missing table never hides the page.
+  const [{ data: hook }, { data: cal }] = await Promise.all([
+    supabase.from("receptionist_configs").select("webhook_url").maybeSingle(),
+    admin ? adminDb().from("calendar_connections").select("provider").eq("organization_id", org.id).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+  const links: Links = {
+    webhook: !!hook?.webhook_url,
+    calendar: (cal?.provider as string | undefined) ?? null,
+    crm: new Set(crm.keys()),
+    keys: (keys ?? []).some((k) => !k.revoked_at),
+  };
   const day = (iso: string) => new Date(iso).toLocaleDateString(dateLocale(locale), { month: "short", day: "numeric", year: "numeric" });
 
   return (
     <div className="space-y-10">
       <PageHeader title={t("nav.integrations")}>{t("api.intro")}</PageHeader>
 
-      <Section id="apps" title={t("api.appsTitle")} intro={t("api.appsIntro")}>
-        <ul className="grid gap-3 sm:grid-cols-3">
-          {(["zapier", "mcp", "rest"] as const).map((k) => (
-            <li key={k} className={`${panel} p-4`}>
-              <div className="font-semibold">{t(`api.app.${k}.title`)}</div>
-              <p className="mt-1 text-sm text-neutral-600">{t(`api.app.${k}.body`)}</p>
-              {k === "zapier" ? <Link href="/dashboard/settings/calls#webhook" className={`${link} mt-2 inline-block text-sm`}>{t("api.app.zapier.link")}</Link> : null}
-            </li>
-          ))}
+      {/* Every app HAJIB connects to, one tile each, with where it stands and where to set it up. */}
+      <section aria-labelledby="apps-title">
+        <h2 id="apps-title" className="text-[15px] font-semibold text-ink">{t("api.appsTitle")}</h2>
+        <p className="mt-1 max-w-2xl text-sm text-neutral-600">{t("api.appsIntro")}</p>
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {APPS.map((a) => {
+            const on = a.status(links);
+            return (
+              <li key={a.key}>
+                <Link href={a.href} className="group flex h-full flex-col gap-3 rounded-2xl border border-line bg-white p-4 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
+                  <span className="flex items-center justify-between gap-2">
+                    <BrandLogo brand={a.key} name={a.name} />
+                    <StateChip tone={on ? "on" : "idle"}>{on ? t("more.s.connectedShort") : t("more.s.notConnected")}</StateChip>
+                  </span>
+                  <span className="text-[15px] font-semibold text-ink">{a.name}</span>
+                  <span className="text-sm text-neutral-600">{t(`apps.${a.key}` as MessageKey)}</span>
+                  <span className="mt-auto text-sm font-medium text-teal-700 group-hover:underline">{on ? t("apps.manage") : t("apps.setUp")}</span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
-      </Section>
+      </section>
 
+      <OpenFromHash />
+      <SettingGroup title={t("more.g.developers")}>
       {admin ? (
-        <Section id="crm" title={t("crmlink.title")} intro={t("crmlink.intro")}>
+        <SettingRow id="crm" icon="crm" iconTone="blue" title={t("crmlink.title")} intro={t("crmlink.intro")} state={crm.size ? t("more.s.crmConnected", { n: crm.size }) : t("more.s.notConnected")} tone={crm.size ? "on" : "idle"}>
           {sp.error === "crm" || sp.error === "crm_location" ? <Notice tone="bad">{t(sp.error === "crm" ? "crmlink.errToken" : "crmlink.errLocation")}</Notice> : null}
           {sp.saved === "crm" ? <Notice tone="ok">{t("crmlink.saved")}</Notice> : null}
           <ul className="grid gap-3 lg:grid-cols-2">
@@ -99,11 +138,11 @@ export default async function Integrations({ searchParams }: { searchParams: Pro
               );
             })}
           </ul>
-        </Section>
+        </SettingRow>
       ) : null}
 
       {admin ? (
-        <Section id="keys" title={t("api.keysTitle")} intro={t("api.keysIntro")}>
+        <SettingRow id="keys" icon="key" iconTone="ink" title={t("api.keysTitle")} intro={t("api.keysIntro")} state={(keys ?? []).filter((k) => !k.revoked_at).length ? t("more.s.keys", { n: (keys ?? []).filter((k) => !k.revoked_at).length }) : t("more.s.noneYet")} tone={"idle"}>
           <div className={`${panel} max-w-3xl p-4 sm:p-5`}>
             <ApiKeyForm locale={locale} />
           </div>
@@ -133,12 +172,12 @@ export default async function Integrations({ searchParams }: { searchParams: Pro
               ))}
             </ul>
           ) : null}
-        </Section>
+        </SettingRow>
       ) : (
-        <Notice>{t("api.adminOnly")}</Notice>
+        <div className="py-4"><Notice>{t("api.adminOnly")}</Notice></div>
       )}
 
-      <Section id="mcp" title={t("api.mcpTitle")} intro={t("api.mcpIntro")}>
+      <SettingRow id="mcp" icon="ai" iconTone="ink" title={t("api.mcpTitle")} intro={t("api.mcpIntro")} state={t("more.s.ready")} tone={"idle"}>
         <div className="max-w-3xl space-y-3">
           <Code>{`URL:     ${site}/api/mcp
 Header:  Authorization: Bearer hjb_your_key
@@ -147,9 +186,9 @@ Tools: get_business, call_stats, list_calls, get_call,
        list_messages, set_message_status, list_contacts`}</Code>
           <p className="text-sm text-neutral-600">{t("api.mcpHow")}</p>
         </div>
-      </Section>
+      </SettingRow>
 
-      <Section id="rest" title={t("api.restTitle")} intro={t("api.restIntro")}>
+      <SettingRow id="rest" icon="code" iconTone="ink" title={t("api.restTitle")} intro={t("api.restIntro")} state={t("more.s.ready")} tone={"idle"}>
         <div className="max-w-3xl space-y-3">
           <Code>{`curl ${site}/api/v1/calls?limit=10 \\
   -H "Authorization: Bearer hjb_your_key"
@@ -163,7 +202,8 @@ GET   /api/v1/bookings                appointments the receptionist booked
 PATCH /api/v1/messages/{id}           {"status":"done"}  (write keys)
 GET   /api/v1/contacts?search=sara    callers`}</Code>
         </div>
-      </Section>
+      </SettingRow>
+      </SettingGroup>
     </div>
   );
 }

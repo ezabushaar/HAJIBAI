@@ -1,6 +1,7 @@
+import { OpenFromHash } from "@/components/open-from-hash";
 import { addService, cancelBookingAction, disconnectCalendar, removeService, saveBookingRules } from "@/app/actions/booking";
 import { FormError, SavedNote } from "@/components/notice";
-import { Section } from "@/components/page";
+import { SettingGroup, SettingRow } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
 import { btnQuiet, btnSmall, input, label, panel, pill } from "@/components/ui";
 import { dateLocale } from "@/lib/i18n/messages";
@@ -65,7 +66,9 @@ export default async function BookingPage({ searchParams }: { searchParams: Prom
         <span className={enabled && ready ? pill.success : pill.idle}>{enabled && ready ? t("booking.on") : t("booking.off")}</span>
       </div>
 
-      <Section id="calendar" title={t("booking.calendar")} intro={t("booking.calendarIntro")}>
+      <OpenFromHash />
+      <SettingGroup title={t("more.g.booking")}>
+      <SettingRow id="calendar" icon="calendar" iconTone="teal" title={t("booking.calendar")} intro={t("booking.calendarIntro")} state={conn ? (conn.last_error ? t("more.s.problem") : t("more.s.connectedTo", { name: conn.provider === "google" ? "Google Calendar" : "Outlook" })) : t("more.s.notConnected")} tone={conn ? (conn.last_error ? "wait" : "on") : "wait"}>
         {conn ? (
           <div className={`${panel} space-y-3 p-4`}>
             <p className="text-sm">
@@ -88,9 +91,9 @@ export default async function BookingPage({ searchParams }: { searchParams: Prom
         ) : (
           <p className="text-sm text-neutral-600">{t("booking.noCalendar")}</p>
         )}
-      </Section>
+      </SettingRow>
 
-      <Section id="services" title={t("booking.services")} intro={t("booking.servicesIntro")}>
+      <SettingRow id="services" icon="list" iconTone="teal" title={t("booking.services")} intro={t("booking.servicesIntro")} state={services.length === 1 ? t("more.s.serviceOne") : services.length ? t("more.s.services", { n: services.length }) : t("more.s.noneYet")} tone={services.length ? "on" : "wait"}>
         {services.length ? (
           <ul className="space-y-2">
             {services.map((s) => (
@@ -136,9 +139,9 @@ export default async function BookingPage({ searchParams }: { searchParams: Prom
             </form>
           </details>
         ) : null}
-      </Section>
+      </SettingRow>
 
-      <Section id="rules" title={t("booking.rules")} intro={t("booking.rulesIntro")}>
+      <SettingRow id="rules" icon="clock" iconTone="teal" title={t("booking.rules")} intro={t("booking.rulesIntro")} state={t("more.s.bookRules", { days: Number(cfg?.booking_days_ahead ?? 14), notice: Number(cfg?.booking_notice_hours ?? 2) })} tone={"idle"}>
         {canEdit ? (
           <form action={saveBookingRules} className="max-w-xl space-y-4">
             <label className="flex items-center gap-2 text-sm font-medium">
@@ -172,9 +175,9 @@ export default async function BookingPage({ searchParams }: { searchParams: Prom
             <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
           </form>
         ) : null}
-      </Section>
+      </SettingRow>
 
-      <Section id="upcoming" title={t("booking.upcoming")} intro={t("booking.upcomingIntro")}>
+      <SettingRow id="upcoming" icon="holiday" iconTone="blue" title={t("booking.upcoming")} intro={t("booking.upcomingIntro")} state={upcoming.length ? t("more.s.upcoming", { n: upcoming.length }) : t("more.s.noneYet")} tone={upcoming.length ? "on" : "idle"}>
         {upcoming.length ? (
           <ul className="space-y-2">
             {upcoming.map((b) => (
@@ -198,7 +201,8 @@ export default async function BookingPage({ searchParams }: { searchParams: Prom
         ) : (
           <p className="text-sm text-neutral-600">{t("booking.noUpcoming")}</p>
         )}
-      </Section>
+      </SettingRow>
+      </SettingGroup>
     </div>
   );
 }

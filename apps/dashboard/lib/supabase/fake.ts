@@ -10,6 +10,11 @@ const TABLES: Record<string, unknown[]> = {
     { organization_id: ORG, user_id: "00000000-0000-4000-8000-0000000000aa", role: "owner", created_at: ago(90000), organizations: { name: "Bayt Grill", business_type: "restaurant" } },
     { organization_id: ORG, user_id: "00000000-0000-4000-8000-0000000000bb", role: "staff", created_at: ago(80000), organizations: { name: "Bayt Grill", business_type: "restaurant" } },
   ],
+  calendar_connections: [{ provider: "google", account_email: "owner@baytgrill.example", last_error: null }],
+  booking_services: [{ id: "b1", name: "Catering tasting", minutes: 30, price_note: "" }],
+  bookings: [],
+  crm_connections: [],
+  api_keys: [],
   message_events: [
     { kind: "assigned", actor_id: "00000000-0000-4000-8000-0000000000aa", detail: "00000000-0000-4000-8000-0000000000bb", created_at: ago(30) },
     { kind: "seen", actor_id: "00000000-0000-4000-8000-0000000000bb", detail: "", created_at: ago(20) },

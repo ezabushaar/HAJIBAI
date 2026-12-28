@@ -228,3 +228,45 @@ body {
 details.hj-faq > summary { list-style: none; cursor: pointer }
 details.hj-faq > summary::-webkit-details-marker { display: none }
 details.hj-faq[open] .hj-plus { transform: rotate(45deg) }
+
+/* Settings rows: the panel slides in when a row is opened. */
+@keyframes hj-row-in { from { opacity: 0; transform: translateY(-6px) } to { opacity: 1; transform: none } }
+.hj-row[open] > .hj-row-body { animation: hj-row-in 220ms cubic-bezier(.2,.7,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .hj-row[open] > .hj-row-body { animation: none } }
+
+/* On/off switches: a single checkbox in a settings row (not a multi-choice list) or .hj-switch.
+   The control is 44x26; its label row gives the full 44px touch height. */
+.hj-row-body input[type="checkbox"]:not(fieldset input),
+input[type="checkbox"].hj-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 44px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: #c9d3d0 radial-gradient(circle 10px at 13px 50%, #fff 96%, transparent 100%) no-repeat 0 0;
+  transition: background-color 180ms ease-out, background-position 180ms cubic-bezier(.2,.7,.2,1);
+  cursor: pointer;
+  vertical-align: middle;
+}
+.hj-row-body input[type="checkbox"]:not(fieldset input):checked,
+input[type="checkbox"].hj-switch:checked {
+  background-color: #00b89c;
+  background-position: 18px 0;
+}
+:is(.hj-row-body input[type="checkbox"]:not(fieldset input), input[type="checkbox"].hj-switch):focus-visible {
+  outline: 2px solid #007a69;
+  outline-offset: 2px;
+}
+[dir="rtl"] :is(.hj-row-body input[type="checkbox"]:not(fieldset input), input[type="checkbox"].hj-switch) { background-position: 18px 0; }
+[dir="rtl"] :is(.hj-row-body input[type="checkbox"]:not(fieldset input), input[type="checkbox"].hj-switch):checked { background-position: 0 0; }
+.hj-row-body label:has(> input[type="checkbox"]:not(fieldset input)) { display: inline-flex; min-height: 44px; align-items: center; gap: .75rem; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { input[type="checkbox"] { transition: none !important; } }
+
+/* Saved toast: rises 12px with a small overshoot, the check draws, then it fades after 3.8s. */
+@keyframes hj-toast { 0% { opacity: 0; transform: translateY(12px) scale(.96) } 8% { opacity: 1; transform: translateY(-2px) scale(1.01) } 12% { transform: none } 88% { opacity: 1 } 100% { opacity: 0; transform: translateY(6px) } }
+.hj-toast > span { animation: hj-toast 4.2s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes hj-draw { from { stroke-dasharray: 24; stroke-dashoffset: 24 } to { stroke-dasharray: 24; stroke-dashoffset: 0 } }
+.hj-check path { animation: hj-draw 360ms 200ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { .hj-toast > span { animation: hj-toast-still 4.2s step-end both } .hj-check path { animation: none } }
+@keyframes hj-toast-still { 0%, 99% { opacity: 1 } 100% { opacity: 0 } }

@@ -68,7 +68,7 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
 
       <OpenFromHash />
       <SettingGroup title={t("more.g.calls")}>
-        <SettingRow id="handling" title={t("callSettings.handling")} intro={t("callSettings.handlingIntro")} state={c?.transcripts_enabled ? t("more.s.transcripts") : t("more.s.noTranscripts")} tone={c?.transcripts_enabled ? "on" : "idle"}>
+        <SettingRow id="handling" icon="phone" iconTone="teal" title={t("callSettings.handling")} intro={t("callSettings.handlingIntro")} state={c?.transcripts_enabled ? t("more.s.transcripts") : t("more.s.noTranscripts")} tone={c?.transcripts_enabled ? "on" : "idle"}>
         {canEdit && c ? (
           <form action={saveCallHandling} className={`${panel} max-w-2xl space-y-5 p-4 sm:p-5`}>
             <label className="flex items-start gap-3">
@@ -113,7 +113,7 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
           <p className="text-sm text-neutral-600">{c.transcripts_enabled ? t("callSettings.transcriptsOn") : t("callSettings.transcriptsOff")}</p>
         ) : null}
         </SettingRow>
-        <SettingRow id="reasons" title={t("callSettings.reasons")} intro={t("callSettings.reasonsIntro")} state={reasons.data?.length ? t("more.s.reasons", { n: reasons.data.length }) : t("more.s.noneYet")} tone={reasons.data?.length ? "on" : "idle"}>
+        <SettingRow id="reasons" icon="list" iconTone="teal" title={t("callSettings.reasons")} intro={t("callSettings.reasonsIntro")} state={reasons.data?.length ? t("more.s.reasons", { n: reasons.data.length }) : t("more.s.noneYet")} tone={reasons.data?.length ? "on" : "idle"}>
         {reasons.data?.length ? (
           <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>
             {reasons.data.map((r) => (
@@ -156,7 +156,7 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
           </form>
         ) : null}
         </SettingRow>
-        <SettingRow id="blocked" title={t("callSettings.blocked")} intro={t("callSettings.blockedIntro")} state={blocked.data?.length ? t("more.s.blocked", { n: blocked.data.length }) : t("more.s.noneYet")} tone={"idle"}>
+        <SettingRow id="blocked" icon="block" iconTone="teal" title={t("callSettings.blocked")} intro={t("callSettings.blockedIntro")} state={blocked.data?.length ? t("more.s.blocked", { n: blocked.data.length }) : t("more.s.noneYet")} tone={"idle"}>
         {blocked.data?.length ? (
           <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>
             {blocked.data.map((b) => (
@@ -191,7 +191,7 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
           </form>
         ) : null}
         </SettingRow>
-        <SettingRow id="texts" title={t("texts.title")} intro={t("texts.intro")} state={texts?.caller_texts_enabled ? (smsLive ? t("more.s.on") : t("more.s.onWaiting")) : t("more.s.off")} tone={texts?.caller_texts_enabled ? (smsLive ? "on" : "wait") : "idle"}>
+        <SettingRow id="texts" icon="sms" iconTone="teal" title={t("texts.title")} intro={t("texts.intro")} state={texts?.caller_texts_enabled ? (smsLive ? t("more.s.on") : t("more.s.onWaiting")) : t("more.s.off")} tone={texts?.caller_texts_enabled ? (smsLive ? "on" : "wait") : "idle"}>
         {!smsLive ? <p className="mb-3 text-sm text-amber-800">{t("texts.notLive")}</p> : null}
         {canEdit ? (
           <form action={saveCallerTexts} className="max-w-xl space-y-4">
@@ -219,7 +219,7 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
       </SettingGroup>
 
       <SettingGroup title={t("more.g.privacy")}>
-        <SettingRow id="privacy" title={t("priv.title")} intro={t("priv.intro")} state={priv?.privacy_mode ? t("more.s.on") : t("more.s.off")} tone={priv?.privacy_mode ? "on" : "idle"}>
+        <SettingRow id="privacy" icon="shield" iconTone="sand" title={t("priv.title")} intro={t("priv.intro")} state={priv?.privacy_mode ? t("more.s.on") : t("more.s.off")} tone={priv?.privacy_mode ? "on" : "idle"}>
         {canEdit ? (
           <form action={savePrivacy} className="max-w-xl space-y-4">
             <label className="flex items-center gap-2 text-sm font-medium">
@@ -235,7 +235,7 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
           </form>
         ) : null}
         </SettingRow>
-        <SettingRow id="recording" title={t("rec.title")} intro={t("rec.intro")} state={rec?.recording_enabled ? (recordingLive ? t("more.s.recDays", { n: rec.recording_days ?? 30 }) : t("more.s.onWaiting")) : t("more.s.off")} tone={rec?.recording_enabled ? (recordingLive ? "on" : "wait") : "idle"}>
+        <SettingRow id="recording" icon="record" iconTone="sand" title={t("rec.title")} intro={t("rec.intro")} state={rec?.recording_enabled ? (recordingLive ? t("more.s.recDays", { n: rec.recording_days ?? 30 }) : t("more.s.onWaiting")) : t("more.s.off")} tone={rec?.recording_enabled ? (recordingLive ? "on" : "wait") : "idle"}>
         {!recordingLive ? <p className="mb-3 text-sm text-amber-800">{t("rec.notLive")}</p> : null}
         {canEdit ? (
           <form action={saveRecording} className="max-w-xl space-y-4">
@@ -254,7 +254,7 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
       </SettingGroup>
 
       <SettingGroup title={t("more.g.connections")}>
-        <SettingRow id="emails" title={t("callEmails.title")} intro={t("callEmails.intro")} state={c?.email_alerts ? t("more.s.on") : t("more.s.off")} tone={c?.email_alerts ? "on" : "idle"}>
+        <SettingRow id="emails" icon="mail" iconTone="blue" title={t("callEmails.title")} intro={t("callEmails.intro")} state={c?.email_alerts === false ? t("more.s.off") : emailReady ? t("more.s.on") : t("more.s.onWaiting")} tone={c?.email_alerts === false ? "idle" : emailReady ? "on" : "wait"}>
         {canEdit && c ? (
           <form action={saveEmailAlerts} className="flex flex-wrap items-center gap-3">
             <span className={c.email_alerts === false ? pill.idle : pill.success}>{c.email_alerts === false ? t("callEmails.off") : t("callEmails.on")}</span>
@@ -264,7 +264,7 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
           </form>
         ) : null}
         </SettingRow>
-        <SettingRow id="chat" title={t("chat.title")} intro={t("chat.intro")} state={chat?.chat_enabled ? t("more.s.on") : t("more.s.off")} tone={chat?.chat_enabled ? "on" : "idle"}>
+        <SettingRow id="chat" icon="chat" iconTone="blue" title={t("chat.title")} intro={t("chat.intro")} state={chat?.chat_enabled ? t("more.s.on") : t("more.s.off")} tone={chat?.chat_enabled ? "on" : "idle"}>
         {canEdit ? (
           <form action={saveChat} className="max-w-xl space-y-4">
             <label className="flex items-center gap-2 text-sm font-medium">
@@ -282,7 +282,7 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
           </div>
         ) : null}
         </SettingRow>
-        <SettingRow id="integrations" title={t("webhook.title", { apps: ltr("Zapier, Make") })} intro={t("webhook.intro")} state={c?.webhook_url ? t("more.s.connected") : t("more.s.notSet")} tone={c?.webhook_url ? "on" : "idle"}>
+        <SettingRow id="integrations" icon="plug" iconTone="blue" title={t("webhook.title", { apps: ltr("Zapier, Make") })} intro={t("webhook.intro")} state={c?.webhook_url ? t("more.s.connected") : t("more.s.notSet")} tone={c?.webhook_url ? "on" : "idle"}>
         {canEdit && c ? (
           <form action={saveWebhook} className="flex max-w-2xl flex-wrap items-end gap-3">
             <div className="min-w-72 flex-1">

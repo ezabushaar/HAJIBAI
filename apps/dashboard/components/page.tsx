@@ -1,3 +1,4 @@
+import { RowIcon, type RowIconName, type RowTone } from "@/components/row-icon";
 import Link from "next/link";
 import { btn } from "@/components/ui";
 
@@ -45,22 +46,22 @@ export function Section({ id, title, children, intro }: { id?: string; title: st
   );
 }
 
-// v6 settings row: a short line with the setting's name and its current state; the form opens in
-// place when tapped. Long settings pages become a list you can scan, one thing open at a time.
-export function SettingRow({ id, title, intro, state, tone = "idle", children }: { id: string; title: string; intro?: React.ReactNode; state: React.ReactNode; tone?: "on" | "idle" | "wait"; children?: React.ReactNode }) {
+// v6 settings row: an icon, the setting's name and its state; the form opens in place when tapped.
+// Motion answers the tap (the row lifts, the panel slides in 220 ms); nothing moves on its own.
+export function SettingRow({ id, title, intro, state, tone = "idle", icon, iconTone, children }: { id: string; title: string; intro?: React.ReactNode; state: React.ReactNode; tone?: "on" | "idle" | "wait"; icon?: RowIconName; iconTone?: RowTone; children?: React.ReactNode }) {
   return (
-    <details id={id} className="group scroll-mt-20 border-b border-line last:border-b-0">
-      <summary className="flex min-h-16 cursor-pointer list-none items-center gap-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 [&::-webkit-details-marker]:hidden">
+    <details id={id} className="hj-row group scroll-mt-20 border-b border-line last:border-b-0">
+      <summary className="-mx-3 flex min-h-[4.5rem] cursor-pointer list-none items-center gap-4 rounded-xl px-3 py-3 transition-colors hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 [&::-webkit-details-marker]:hidden">
+        {icon ? <RowIcon name={icon} tone={iconTone} /> : null}
         <span className="min-w-0 flex-1">
           <span id={`${id}-title`} className="block text-[16px] font-semibold text-ink">{title}</span>
-          <span className={`mt-0.5 flex items-center gap-1.5 text-sm ${tone === "on" ? "text-mint-ink" : tone === "wait" ? "text-warning-text" : "text-neutral-600"}`}>
-            {tone === "on" ? <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-teal-500" /> : null}
-            {state}
-          </span>
+          <StateChip tone={tone}>{state}</StateChip>
         </span>
-        <span aria-hidden className="text-xl text-neutral-400 transition-transform duration-200 group-open:rotate-90 rtl:-scale-x-100">›</span>
+        <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-400 transition-[transform,background-color] duration-200 group-hover:bg-white group-open:rotate-90 rtl:-scale-x-100">
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+        </span>
       </summary>
-      <div className="pb-6 pt-1">
+      <div className="hj-row-body pb-6 pt-1 sm:ps-14">
         {intro ? <p className="mb-4 max-w-2xl text-sm leading-relaxed text-neutral-600">{intro}</p> : null}
         {children}
       </div>
@@ -68,10 +69,23 @@ export function SettingRow({ id, title, intro, state, tone = "idle", children }:
   );
 }
 
-export function SettingGroup({ title, children }: { title: string; children: React.ReactNode }) {
+// The state under a setting's name: on (mint, with a dot), waiting (amber) or plain.
+export function StateChip({ tone = "idle", children }: { tone?: "on" | "idle" | "wait"; children: React.ReactNode }) {
+  return (
+    <span className={`mt-1 inline-flex max-w-full items-center gap-1.5 rounded-full text-[13px] font-medium ${tone === "on" ? "bg-mint px-2 py-0.5 text-mint-ink" : tone === "wait" ? "bg-warning-subtle px-2 py-0.5 text-warning-text" : "text-neutral-600"}`}>
+      {tone === "on" ? <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-teal-500" /> : tone === "wait" ? <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-warning" /> : null}
+      <span className="truncate">{children}</span>
+    </span>
+  );
+}
+
+export function SettingGroup({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
     <section aria-label={title}>
-      <h2 className="mb-1 text-sm font-semibold text-neutral-600">{title}</h2>
+      <div className="mb-2 flex items-baseline justify-between gap-3">
+        <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
+        {note ? <span className="text-sm text-neutral-600">{note}</span> : null}
+      </div>
       <div className="rounded-2xl border border-line bg-white px-5">{children}</div>
     </section>
   );

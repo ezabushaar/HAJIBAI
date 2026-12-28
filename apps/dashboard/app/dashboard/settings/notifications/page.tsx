@@ -1,6 +1,7 @@
+import { OpenFromHash } from "@/components/open-from-hash";
 import { addRecipient, removeRecipient, updateRecipient } from "@/app/actions/notifications";
 import { FormError, Notice, SavedNote } from "@/components/notice";
-import { Section } from "@/components/page";
+import { SettingGroup, SettingRow, Section } from "@/components/page";
 import { SubmitButton } from "@/components/submit-button";
 import { btnQuiet, btnSmall, input, label, panel, pill } from "@/components/ui";
 import { MAX_RECIPIENTS } from "@/lib/core/notify";
@@ -131,7 +132,9 @@ export default async function NotificationSettings({ searchParams }: { searchPar
         ) : null}
       </Section>
 
-      <Section id="log" title={t("notify.recent")} intro={t("notify.recentIntro")}>
+      <OpenFromHash />
+      <SettingGroup title={t("more.g.sent")}>
+      <SettingRow id="log" icon="history" iconTone="blue" title={t("notify.recent")} intro={t("notify.recentIntro")} state={recent.data?.length ? t("more.s.recent", { n: recent.data.length }) : t("more.s.noneYet")} tone={"idle"}>
         {recent.data?.length ? (
           <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>
             {recent.data.map((n) => {
@@ -155,7 +158,8 @@ export default async function NotificationSettings({ searchParams }: { searchPar
         ) : (
           <p className="text-sm text-neutral-600">{t("notify.none")}</p>
         )}
-      </Section>
+      </SettingRow>
+      </SettingGroup>
     </div>
   );
 }
