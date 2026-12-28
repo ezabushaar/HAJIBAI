@@ -2,7 +2,8 @@ import { addCallReason, blockNumber, removeCallReason, saveCallerTexts, saveCall
 import { cleanLinks } from "@/lib/core/caller-text";
 import { config } from "@/lib/server/env";
 import { FormError, SavedNote } from "@/components/notice";
-import { Section } from "@/components/page";
+import { SettingGroup, SettingRow } from "@/components/page";
+import { OpenFromHash } from "@/components/open-from-hash";
 import { SubmitButton } from "@/components/submit-button";
 import { btnQuiet, btnSmall, input, label, panel, pill } from "@/components/ui";
 import { formatPhone } from "@/lib/core/phone";
@@ -49,7 +50,7 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
   const priv = (await supabase.from("receptionist_configs").select("privacy_mode, transcript_days").maybeSingle()).data as { privacy_mode?: boolean; transcript_days?: number | null } | null;
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       {sp.error || sp.saved ? (
         <div className="space-y-2">
           <FormError code={sp.error} locale={locale} />
@@ -57,94 +58,17 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
         </div>
       ) : null}
 
-      <a href="/dashboard/settings/smart" className={`${panel} flex flex-wrap items-center justify-between gap-3 p-5 hover:border-neutral-300`}>
-        <span className="min-w-0">
+      <a href="/dashboard/settings/smart" className={`${panel} flex items-center justify-between gap-3 p-5 hover:border-neutral-300`}>
+        <span className="min-w-0 flex-1">
           <span className="block text-lg font-semibold">{t("nav.smart")}</span>
           <span className="block text-sm text-neutral-600">{t("more.smartLine")}</span>
         </span>
-        <span aria-hidden className="text-xl">›</span>
+        <span aria-hidden className="text-xl text-neutral-400 rtl:-scale-x-100">›</span>
       </a>
 
-      <Section id="privacy" title={t("priv.title")} intro={t("priv.intro")}>
-        {canEdit ? (
-          <form action={savePrivacy} className="max-w-xl space-y-4">
-            <label className="flex items-center gap-2 text-sm font-medium">
-              <input type="checkbox" name="enabled" defaultChecked={!!priv?.privacy_mode} className="h-4 w-4 accent-carbon" />
-              {t("priv.enable")}
-            </label>
-            <div>
-              <label htmlFor="priv-days" className={label}>{t("priv.days")}</label>
-              <input id="priv-days" name="days" type="number" min={1} max={365} defaultValue={priv?.transcript_days ?? ""} className={`${input} mt-1 w-32`} />
-            </div>
-            <p className="text-xs text-neutral-600">{t("priv.baa")}</p>
-            <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
-          </form>
-        ) : null}
-      </Section>
-
-      <Section id="chat" title={t("chat.title")} intro={t("chat.intro")}>
-        {canEdit ? (
-          <form action={saveChat} className="max-w-xl space-y-4">
-            <label className="flex items-center gap-2 text-sm font-medium">
-              <input type="checkbox" name="enabled" defaultChecked={!!chat?.chat_enabled} className="h-4 w-4 accent-carbon" />
-              {t("chat.enable")}
-            </label>
-            <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
-          </form>
-        ) : null}
-        {chat?.chat_enabled && chat.chat_key ? (
-          <div className="mt-4 max-w-2xl space-y-2">
-            <p className="text-sm">{t("chat.embed")}</p>
-            <pre dir="ltr" className="overflow-x-auto rounded-xl bg-neutral-900 p-3 text-xs text-white">{`<script src="${site}/hajib-chat.js" data-key="${chat.chat_key}" async></script>`}</pre>
-            <a href={`/chat/${chat.chat_key}`} target="_blank" rel="noreferrer" className="text-sm underline">{t("chat.try")}</a>
-          </div>
-        ) : null}
-      </Section>
-
-      <Section id="recording" title={t("rec.title")} intro={t("rec.intro")}>
-        {!recordingLive ? <p className="mb-3 text-sm text-amber-800">{t("rec.notLive")}</p> : null}
-        {canEdit ? (
-          <form action={saveRecording} className="max-w-xl space-y-4">
-            <label className="flex items-center gap-2 text-sm font-medium">
-              <input type="checkbox" name="enabled" defaultChecked={!!rec?.recording_enabled} className="h-4 w-4 accent-carbon" />
-              {t("rec.enable")}
-            </label>
-            <div>
-              <label htmlFor="rec-days" className={label}>{t("rec.days")}</label>
-              <input id="rec-days" name="days" type="number" min={1} max={365} defaultValue={rec?.recording_days ?? 30} className={`${input} mt-1 w-32`} />
-            </div>
-            <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
-          </form>
-        ) : null}
-      </Section>
-
-      <Section id="texts" title={t("texts.title")} intro={t("texts.intro")}>
-        {!smsLive ? <p className="mb-3 text-sm text-amber-800">{t("texts.notLive")}</p> : null}
-        {canEdit ? (
-          <form action={saveCallerTexts} className="max-w-xl space-y-4">
-            <label className="flex items-center gap-2 text-sm font-medium">
-              <input type="checkbox" name="enabled" defaultChecked={!!texts?.caller_texts_enabled} className="h-4 w-4 accent-carbon" />
-              {t("texts.enable")}
-            </label>
-            <div>
-              <label htmlFor="text-address" className={label}>{t("texts.address")}</label>
-              <input id="text-address" name="address" dir="auto" maxLength={200} defaultValue={texts?.caller_text_address ?? ""} placeholder="123 Main St, Indianapolis, IN 46222" className={`${input} mt-1 w-full`} />
-            </div>
-            <fieldset className="space-y-2">
-              <legend className={label}>{t("texts.links")}</legend>
-              {[0, 1, 2, 3, 4].map((i) => (
-                <div key={i} className="grid gap-2 sm:grid-cols-[10rem_1fr]">
-                  <input name="link_label" dir="auto" maxLength={40} defaultValue={textLinks[i]?.label ?? ""} placeholder={i === 0 ? t("texts.labelPlaceholder") : ""} aria-label={t("texts.linkLabel")} className={input} />
-                  <input name="link_url" type="url" dir="ltr" maxLength={300} defaultValue={textLinks[i]?.url ?? ""} placeholder={i === 0 ? "https://" : ""} aria-label={t("texts.linkUrl")} className={input} />
-                </div>
-              ))}
-            </fieldset>
-            <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
-          </form>
-        ) : null}
-      </Section>
-
-      <Section id="handling" title={t("callSettings.handling")} intro={t("callSettings.handlingIntro")}>
+      <OpenFromHash />
+      <SettingGroup title={t("more.g.calls")}>
+        <SettingRow id="handling" title={t("callSettings.handling")} intro={t("callSettings.handlingIntro")} state={c?.transcripts_enabled ? t("more.s.transcripts") : t("more.s.noTranscripts")} tone={c?.transcripts_enabled ? "on" : "idle"}>
         {canEdit && c ? (
           <form action={saveCallHandling} className={`${panel} max-w-2xl space-y-5 p-4 sm:p-5`}>
             <label className="flex items-start gap-3">
@@ -188,13 +112,8 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
         ) : c ? (
           <p className="text-sm text-neutral-600">{c.transcripts_enabled ? t("callSettings.transcriptsOn") : t("callSettings.transcriptsOff")}</p>
         ) : null}
-      </Section>
-
-      <Section
-        id="reasons"
-        title={t("callSettings.reasons")}
-        intro={t("callSettings.reasonsIntro")}
-      >
+        </SettingRow>
+        <SettingRow id="reasons" title={t("callSettings.reasons")} intro={t("callSettings.reasonsIntro")} state={reasons.data?.length ? t("more.s.reasons", { n: reasons.data.length }) : t("more.s.noneYet")} tone={reasons.data?.length ? "on" : "idle"}>
         {reasons.data?.length ? (
           <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>
             {reasons.data.map((r) => (
@@ -236,9 +155,8 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
             <SubmitButton className={btnQuiet} pendingText={t("common.adding")}>{t("callSettings.addReason")}</SubmitButton>
           </form>
         ) : null}
-      </Section>
-
-      <Section id="blocked" title={t("callSettings.blocked")} intro={t("callSettings.blockedIntro")}>
+        </SettingRow>
+        <SettingRow id="blocked" title={t("callSettings.blocked")} intro={t("callSettings.blockedIntro")} state={blocked.data?.length ? t("more.s.blocked", { n: blocked.data.length }) : t("more.s.noneYet")} tone={"idle"}>
         {blocked.data?.length ? (
           <ul className={`${panel} divide-y divide-neutral-200 text-sm`}>
             {blocked.data.map((b) => (
@@ -272,9 +190,71 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
             <SubmitButton className={btnQuiet} pendingText={t("callSettings.blocking")}>{t("callSettings.block")}</SubmitButton>
           </form>
         ) : null}
-      </Section>
+        </SettingRow>
+        <SettingRow id="texts" title={t("texts.title")} intro={t("texts.intro")} state={texts?.caller_texts_enabled ? (smsLive ? t("more.s.on") : t("more.s.onWaiting")) : t("more.s.off")} tone={texts?.caller_texts_enabled ? (smsLive ? "on" : "wait") : "idle"}>
+        {!smsLive ? <p className="mb-3 text-sm text-amber-800">{t("texts.notLive")}</p> : null}
+        {canEdit ? (
+          <form action={saveCallerTexts} className="max-w-xl space-y-4">
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <input type="checkbox" name="enabled" defaultChecked={!!texts?.caller_texts_enabled} className="h-4 w-4 accent-carbon" />
+              {t("texts.enable")}
+            </label>
+            <div>
+              <label htmlFor="text-address" className={label}>{t("texts.address")}</label>
+              <input id="text-address" name="address" dir="auto" maxLength={200} defaultValue={texts?.caller_text_address ?? ""} placeholder="123 Main St, Indianapolis, IN 46222" className={`${input} mt-1 w-full`} />
+            </div>
+            <fieldset className="space-y-2">
+              <legend className={label}>{t("texts.links")}</legend>
+              {[0, 1, 2, 3, 4].map((i) => (
+                <div key={i} className="grid gap-2 sm:grid-cols-[10rem_1fr]">
+                  <input name="link_label" dir="auto" maxLength={40} defaultValue={textLinks[i]?.label ?? ""} placeholder={i === 0 ? t("texts.labelPlaceholder") : ""} aria-label={t("texts.linkLabel")} className={input} />
+                  <input name="link_url" type="url" dir="ltr" maxLength={300} defaultValue={textLinks[i]?.url ?? ""} placeholder={i === 0 ? "https://" : ""} aria-label={t("texts.linkUrl")} className={input} />
+                </div>
+              ))}
+            </fieldset>
+            <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
+          </form>
+        ) : null}
+        </SettingRow>
+      </SettingGroup>
 
-      <Section id="emails" title={t("callEmails.title")} intro={t("callEmails.intro")}>
+      <SettingGroup title={t("more.g.privacy")}>
+        <SettingRow id="privacy" title={t("priv.title")} intro={t("priv.intro")} state={priv?.privacy_mode ? t("more.s.on") : t("more.s.off")} tone={priv?.privacy_mode ? "on" : "idle"}>
+        {canEdit ? (
+          <form action={savePrivacy} className="max-w-xl space-y-4">
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <input type="checkbox" name="enabled" defaultChecked={!!priv?.privacy_mode} className="h-4 w-4 accent-carbon" />
+              {t("priv.enable")}
+            </label>
+            <div>
+              <label htmlFor="priv-days" className={label}>{t("priv.days")}</label>
+              <input id="priv-days" name="days" type="number" min={1} max={365} defaultValue={priv?.transcript_days ?? ""} className={`${input} mt-1 w-32`} />
+            </div>
+            <p className="text-xs text-neutral-600">{t("priv.baa")}</p>
+            <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
+          </form>
+        ) : null}
+        </SettingRow>
+        <SettingRow id="recording" title={t("rec.title")} intro={t("rec.intro")} state={rec?.recording_enabled ? (recordingLive ? t("more.s.recDays", { n: rec.recording_days ?? 30 }) : t("more.s.onWaiting")) : t("more.s.off")} tone={rec?.recording_enabled ? (recordingLive ? "on" : "wait") : "idle"}>
+        {!recordingLive ? <p className="mb-3 text-sm text-amber-800">{t("rec.notLive")}</p> : null}
+        {canEdit ? (
+          <form action={saveRecording} className="max-w-xl space-y-4">
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <input type="checkbox" name="enabled" defaultChecked={!!rec?.recording_enabled} className="h-4 w-4 accent-carbon" />
+              {t("rec.enable")}
+            </label>
+            <div>
+              <label htmlFor="rec-days" className={label}>{t("rec.days")}</label>
+              <input id="rec-days" name="days" type="number" min={1} max={365} defaultValue={rec?.recording_days ?? 30} className={`${input} mt-1 w-32`} />
+            </div>
+            <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
+          </form>
+        ) : null}
+        </SettingRow>
+      </SettingGroup>
+
+      <SettingGroup title={t("more.g.connections")}>
+        <SettingRow id="emails" title={t("callEmails.title")} intro={t("callEmails.intro")} state={c?.email_alerts ? t("more.s.on") : t("more.s.off")} tone={c?.email_alerts ? "on" : "idle"}>
         {canEdit && c ? (
           <form action={saveEmailAlerts} className="flex flex-wrap items-center gap-3">
             <span className={c.email_alerts === false ? pill.idle : pill.success}>{c.email_alerts === false ? t("callEmails.off") : t("callEmails.on")}</span>
@@ -283,9 +263,26 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
             {!emailReady ? <span className="text-sm text-slate">{t("callEmails.notReady")}</span> : null}
           </form>
         ) : null}
-      </Section>
-
-      <Section id="integrations" title={t("webhook.title", { apps: ltr("Zapier, Make") })} intro={t("webhook.intro")}>
+        </SettingRow>
+        <SettingRow id="chat" title={t("chat.title")} intro={t("chat.intro")} state={chat?.chat_enabled ? t("more.s.on") : t("more.s.off")} tone={chat?.chat_enabled ? "on" : "idle"}>
+        {canEdit ? (
+          <form action={saveChat} className="max-w-xl space-y-4">
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <input type="checkbox" name="enabled" defaultChecked={!!chat?.chat_enabled} className="h-4 w-4 accent-carbon" />
+              {t("chat.enable")}
+            </label>
+            <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
+          </form>
+        ) : null}
+        {chat?.chat_enabled && chat.chat_key ? (
+          <div className="mt-4 max-w-2xl space-y-2">
+            <p className="text-sm">{t("chat.embed")}</p>
+            <pre dir="ltr" className="overflow-x-auto rounded-xl bg-neutral-900 p-3 text-xs text-white">{`<script src="${site}/hajib-chat.js" data-key="${chat.chat_key}" async></script>`}</pre>
+            <a href={`/chat/${chat.chat_key}`} target="_blank" rel="noreferrer" className="text-sm underline">{t("chat.try")}</a>
+          </div>
+        ) : null}
+        </SettingRow>
+        <SettingRow id="integrations" title={t("webhook.title", { apps: ltr("Zapier, Make") })} intro={t("webhook.intro")} state={c?.webhook_url ? t("more.s.connected") : t("more.s.notSet")} tone={c?.webhook_url ? "on" : "idle"}>
         {canEdit && c ? (
           <form action={saveWebhook} className="flex max-w-2xl flex-wrap items-end gap-3">
             <div className="min-w-72 flex-1">
@@ -296,7 +293,8 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
             <SubmitButton className={btnQuiet} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
           </form>
         ) : null}
-      </Section>
+        </SettingRow>
+      </SettingGroup>
     </div>
   );
 }

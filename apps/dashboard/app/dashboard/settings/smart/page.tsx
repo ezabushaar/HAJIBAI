@@ -1,3 +1,4 @@
+import { OpenFromHash } from "@/components/open-from-hash";
 import { saveSmart } from "@/app/actions/settings";
 import { FormError, SavedNote } from "@/components/notice";
 import { CallMe } from "@/components/call-me";
@@ -12,16 +13,34 @@ export async function generateMetadata() {
   return { title: (await getT()).t("smart.title") };
 }
 
+// v6: each feature is one row (name and state); its settings open in place when tapped. A feature
+// with nothing to set (always on) shows its one-line explanation instead of opening.
 function Card({ id, title, status, children, intro }: { id: string; title: string; status?: React.ReactNode; intro: React.ReactNode; children?: React.ReactNode }) {
+  const head = (
+    <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+      <span id={`${id}-t`} className="text-[16px] font-semibold text-ink">{title}</span>
+      {status}
+    </span>
+  );
+  if (!children) {
+    return (
+      <section id={id} aria-labelledby={`${id}-t`} className="scroll-mt-20 border-b border-line py-4 last:border-b-0">
+        {head}
+        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-neutral-600">{intro}</p>
+      </section>
+    );
+  }
   return (
-    <section id={id} aria-labelledby={`${id}-t`} className={`${panel} scroll-mt-20 p-5 sm:p-6`}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id={`${id}-t`} className="text-[17px] font-semibold tracking-[-0.015em]">{title}</h2>
-        {status}
+    <details id={id} className="group scroll-mt-20 border-b border-line last:border-b-0">
+      <summary aria-labelledby={`${id}-t`} className="flex min-h-16 cursor-pointer list-none items-center gap-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 [&::-webkit-details-marker]:hidden">
+        {head}
+        <span aria-hidden className="text-xl text-neutral-400 transition-transform duration-200 group-open:rotate-90 rtl:-scale-x-100">›</span>
+      </summary>
+      <div className="pb-6 pt-1">
+        <p className="mb-4 max-w-2xl text-sm leading-relaxed text-neutral-600">{intro}</p>
+        {children}
       </div>
-      <p className="mt-1 max-w-2xl text-sm leading-relaxed text-neutral-600">{intro}</p>
-      {children ? <div className="mt-4">{children}</div> : null}
-    </section>
+    </details>
   );
 }
 
@@ -100,6 +119,8 @@ export default async function SmartFeatures({ searchParams }: { searchParams: Pr
         </div>
       ) : null}
 
+      <OpenFromHash />
+      <div className="rounded-2xl border border-line bg-white px-5">
       <Card
         id="callme"
         title={t("callMe.title")}
@@ -295,6 +316,7 @@ export default async function SmartFeatures({ searchParams }: { searchParams: Pr
         ) : null}
         <p className="mt-2 text-xs text-slate">{t("smart.prayer.help")}</p>
       </Card>
+      </div>
     </div>
   );
 }

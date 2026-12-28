@@ -44,3 +44,35 @@ export function Section({ id, title, children, intro }: { id?: string; title: st
     </section>
   );
 }
+
+// v6 settings row: a short line with the setting's name and its current state; the form opens in
+// place when tapped. Long settings pages become a list you can scan, one thing open at a time.
+export function SettingRow({ id, title, intro, state, tone = "idle", children }: { id: string; title: string; intro?: React.ReactNode; state: React.ReactNode; tone?: "on" | "idle" | "wait"; children?: React.ReactNode }) {
+  return (
+    <details id={id} className="group scroll-mt-20 border-b border-line last:border-b-0">
+      <summary className="flex min-h-16 cursor-pointer list-none items-center gap-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0 flex-1">
+          <span id={`${id}-title`} className="block text-[16px] font-semibold text-ink">{title}</span>
+          <span className={`mt-0.5 flex items-center gap-1.5 text-sm ${tone === "on" ? "text-mint-ink" : tone === "wait" ? "text-warning-text" : "text-neutral-600"}`}>
+            {tone === "on" ? <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-teal-500" /> : null}
+            {state}
+          </span>
+        </span>
+        <span aria-hidden className="text-xl text-neutral-400 transition-transform duration-200 group-open:rotate-90 rtl:-scale-x-100">›</span>
+      </summary>
+      <div className="pb-6 pt-1">
+        {intro ? <p className="mb-4 max-w-2xl text-sm leading-relaxed text-neutral-600">{intro}</p> : null}
+        {children}
+      </div>
+    </details>
+  );
+}
+
+export function SettingGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section aria-label={title}>
+      <h2 className="mb-1 text-sm font-semibold text-neutral-600">{title}</h2>
+      <div className="rounded-2xl border border-line bg-white px-5">{children}</div>
+    </section>
+  );
+}

@@ -1,7 +1,8 @@
 import { applyPack, saveAbout, saveBasics, savePersona, setLanguages, setVoice } from "@/app/actions/settings";
 import { PACKS } from "@/lib/core/packs";
 import { FormError, SavedNote } from "@/components/notice";
-import { Section } from "@/components/page";
+import { Section, SettingGroup, SettingRow } from "@/components/page";
+import { OpenFromHash } from "@/components/open-from-hash";
 import { SubmitButton } from "@/components/submit-button";
 import { btn, btnAccent, btnQuiet, input, panel } from "@/components/ui";
 import { VoicePreview } from "@/components/voice-preview";
@@ -26,7 +27,7 @@ export default async function General({ searchParams }: { searchParams: Promise<
   const voiceName = VOICES.find((v) => v.key === currentVoice)?.name ?? "Jacqueline";
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       {sp.error || sp.saved ? (
         <div className="space-y-2">
           <FormError code={sp.error} locale={locale} />
@@ -73,7 +74,9 @@ export default async function General({ searchParams }: { searchParams: Promise<
         )}
       </Section>
 
-      <Section id="persona" title={t("general.persona")} intro={t("general.personaIntro")}>
+      <OpenFromHash />
+      <SettingGroup title={t("more.g.howSounds")}>
+        <SettingRow id="persona" title={t("general.persona")} intro={t("general.personaIntro")} state={t.maybe(`persona.${cfg?.persona ?? DEFAULT_PERSONA}.name`) ?? PERSONAS.find((x) => x.key === (cfg?.persona ?? DEFAULT_PERSONA))?.name ?? ""} tone={"idle"}>
         {canEdit && cfg ? (
           <form action={savePersona} className="space-y-4">
             <fieldset className="grid gap-2 sm:grid-cols-3">
@@ -117,9 +120,9 @@ export default async function General({ searchParams }: { searchParams: Promise<
         ) : (
           <p className="text-sm">{t.maybe(`persona.${PERSONAS.find((p) => p.key === cfg?.persona)?.key ?? DEFAULT_PERSONA}.name`) ?? "Warm front desk"}</p>
         )}
-      </Section>
+        </SettingRow>
 
-      <Section id="voice" title={t("general.voice")} intro={t("general.voiceIntro")}>
+        <SettingRow id="voice" title={t("general.voice")} intro={t("general.voiceIntro")} state={voiceName} tone={"idle"}>
         {canEdit && cfg ? (
           <form action={setVoice} className="space-y-3">
             <fieldset className="grid gap-2 sm:grid-cols-2">
@@ -143,9 +146,9 @@ export default async function General({ searchParams }: { searchParams: Promise<
         ) : (
           <p className="text-sm">{voiceName}</p>
         )}
-      </Section>
+        </SettingRow>
 
-      <Section id="languages" title={t("general.languages")} intro={t("general.languagesIntro")}>
+        <SettingRow id="languages" title={t("general.languages")} intro={t("general.languagesIntro")} state={(cfg?.languages ?? ["en", "ar"]).map((code: string) => t.maybe(`lang.${code}`) ?? code).join(", ")} tone={"idle"}>
         {canEdit && cfg ? (
           <form action={setLanguages} className="space-y-3">
             <fieldset className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -168,13 +171,9 @@ export default async function General({ searchParams }: { searchParams: Promise<
         ) : (
           <p className="text-sm">{(cfg?.languages ?? ["en", "ar"]).map((c: string) => LANGUAGES.find((l) => l.code === c)?.name ?? c).join(", ")}</p>
         )}
-      </Section>
+        </SettingRow>
 
-      <Section
-        id="about"
-        title={t("general.about")}
-        intro={t("general.aboutIntro")}
-      >
+        <SettingRow id="about" title={t("general.about")} intro={t("general.aboutIntro")} state={cfg?.about?.trim() ? t("more.s.written") : t("more.s.notSet")} tone={cfg?.about?.trim() ? "on" : "wait"}>
         {canEdit && cfg ? (
           <form action={saveAbout} className="max-w-2xl space-y-3">
             <label htmlFor="about-text" className="sr-only">{t("general.about")}</label>
@@ -195,7 +194,8 @@ export default async function General({ searchParams }: { searchParams: Promise<
         ) : (
           <p className="text-sm text-neutral-600">{t("general.noAbout")}</p>
         )}
-      </Section>
+        </SettingRow>
+      </SettingGroup>
 
       {!canEdit ? <p className="text-sm text-neutral-600">{t("general.onlyManager")}</p> : null}
     </div>
