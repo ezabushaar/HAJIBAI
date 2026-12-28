@@ -19,6 +19,7 @@ from datetime import date, datetime, timezone
 from livekit import api, rtc
 from livekit.agents import Agent, AgentServer, AgentSession, JobContext, RunContext, StopResponse, cli, function_tool
 
+from .status import record_routed_call, start_heartbeat
 from .ambience import start_room_sound
 from .demos import demo_call, demo_org_id, demo_repository as industry_demo_repository
 from .audio_in import room_options
@@ -555,6 +556,9 @@ async def entrypoint(ctx: JobContext) -> None:
 
     org = resolved.organization_id
     web_test = bool(test_org)
+    if not web_test and dialed and participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP:
+        # A real carrier call reached this business: routing works and this config version is in use.
+        asyncio.create_task(asyncio.to_thread(record_routed_call, repo, org, dialed, resolved.config.version))
     if web_test:
         # Test calls are short, are not logged as calls and do not count toward the trial.
         # Test calls are not logged and send nothing to the webhook. Their length follows the owner's own limit.
@@ -1121,4 +1125,6 @@ async def run_outbound(ctx: JobContext, job: OutboundJob) -> None:
 
 if __name__ == "__main__":
     check_settings()
+    if os.environ.get("HAJIB_DEMO_MODE") != "1":
+        start_heartbeat(load_repository(), os.environ.get("HAJIB_AGENT_VERSION", ""))
     cli.run_app(server)

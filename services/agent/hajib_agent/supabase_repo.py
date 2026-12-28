@@ -95,6 +95,30 @@ class SupabaseRepository:
         params = urllib.parse.urlencode({"id": f"eq.{row_id}", "organization_id": f"eq.{organization_id}"})
         self._send("PATCH", f"{self._base}/{table}?{params}", self._headers, json.dumps(changes).encode())
 
+    def _upsert(self, table: str, row: dict, on_conflict: str) -> None:
+        headers = {**self._headers, "Prefer": "resolution=merge-duplicates,return=minimal"}
+        url = f"{self._base}/{table}?{urllib.parse.urlencode({'on_conflict': on_conflict})}"
+        self._send("POST", url, headers, json.dumps(row).encode())
+
+    # -- truthful status (status.py) -------------------------------------------------------
+    def record_status(self, organization_id: str, dialed_e164: str, config_version: int, at: str) -> None:
+        if not organization_id:
+            raise ValueError("organization_id is required")
+        self._upsert(
+            "receptionist_status",
+            {
+                "organization_id": organization_id,
+                "last_routed_call_at": at,
+                "last_routed_number": dialed_e164,
+                "applied_config_version": config_version,
+                "applied_at": at,
+            },
+            "organization_id",
+        )
+
+    def heartbeat(self, worker_id: str, agent_version: str, at: str) -> None:
+        self._upsert("agent_heartbeats", {"worker_id": worker_id, "last_seen_at": at, "agent_version": agent_version}, "worker_id")
+
     # -- routing by dialed number (the only query not scoped by organization) --------------
     def find_org_for_number(self, dialed_e164: str) -> str | None:
         params = urllib.parse.urlencode({"select": "organization_id", "e164": f"eq.{dialed_e164}"})
