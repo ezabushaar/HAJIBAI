@@ -1,6 +1,7 @@
 import { addContact, removeContact, setAskReason, setContactActive, setContactTransfer } from "@/app/actions/staff";
 import { FormError } from "@/components/notice";
-import { Section } from "@/components/page";
+import { Section, SettingRow } from "@/components/page";
+import { OpenFromHash } from "@/components/open-from-hash";
 import { SubmitButton } from "@/components/submit-button";
 import { btnQuiet, btnSmall, input, label, panel, pill } from "@/components/ui";
 import { formatPhone } from "@/lib/core/phone";
@@ -48,6 +49,7 @@ export default async function Staff({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <div className="space-y-10">
+      <OpenFromHash />
       <Section id="people" title={t("staff.reaching")} intro={locale === "en" ? staffIntro(transferLive) : t(transferLive ? "staff.introOn" : "staff.introOff")}>
         {sp.error ? (
           <div className="mb-4">
@@ -55,7 +57,7 @@ export default async function Staff({ searchParams }: { searchParams: Promise<{ 
           </div>
         ) : null}
 
-        <div className={`${panel} mb-4 flex flex-wrap items-center justify-between gap-3 p-4 text-sm`}>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sand p-4 text-sm">
           <div className="min-w-0 max-w-xl">
             <div className="font-medium">{t("staff.askTitle")}</div>
             <p className="mt-0.5 text-neutral-600">{askFirst ? t("staff.askOn") : t("staff.askOff")}</p>
@@ -69,41 +71,29 @@ export default async function Staff({ searchParams }: { searchParams: Promise<{ 
         </div>
 
         {people.length ? (
-          <ul className="space-y-3">
+          <ul className="rounded-2xl border border-line bg-white px-5">
             {people.map((c) => {
               const receives = c.approved && schedule.has(c.id);
               const hoursLabel = schedule.get(c.id) ?? "";
               const role = c.role_label && c.role_label.trim().toLowerCase() !== c.display_name.trim().toLowerCase() ? c.role_label : null;
+              const sentence = c.handles?.trim()
+                ? t("rules.sentence", { topic: c.handles.trim(), name: c.display_name })
+                : c.is_default
+                  ? t("rules.sentenceDefault", { name: c.display_name })
+                  : t("rules.sentenceAny", { name: c.display_name });
+              const state = !c.active ? t("staff.offForNow") : receives ? (hoursLabel ? t("staff.allowedDuring", { hours: hoursLabel }) : t("staff.allowedAny")) : t("staff.notAllowed");
               return (
-                <li key={c.id} className={`${panel} p-4 sm:p-5`}>
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0 space-y-1">
-                      <div className="text-[17px] font-semibold" dir="auto">
-                        {c.display_name}
-                        {role ? <span className="font-normal text-neutral-600" dir="auto"> · {role}</span> : null}
-                      </div>
-                      {c.phone_e164 ? <div className="text-sm text-neutral-600 tabular-nums">{ltr(formatPhone(c.phone_e164))}</div> : null}
-                      <div className="flex flex-wrap gap-2 pt-1">
-                        {!c.active ? (
-                          <span className={pill.warning}>{t("staff.offForNow")}</span>
-                        ) : receives ? (
-                          <span className={pill.success}>{hoursLabel ? t("staff.allowedDuring", { hours: hoursLabel }) : t("staff.allowedAny")}</span>
-                        ) : (
-                          <span className={pill.idle}>{t("staff.notAllowed")}</span>
-                        )}
-                        {c.is_default ? <span className={pill.live}>{t("staff.defaultPill")}</span> : null}
-                      </div>
-                      {c.handles ? (
-                        <p className="pt-1 text-sm text-neutral-700">
-                          <span className="text-neutral-500">{t("staff.handles")}:</span> <bdi dir="auto">{c.handles}</bdi>
-                        </p>
-                      ) : null}
-                    </div>
-                  </div>
-                  {canEdit ? (
-                    <details className="group mt-3">
-                      <summary className={`${btnSmall} w-fit cursor-pointer list-none group-open:hidden`}>{t("common.edit")}</summary>
-                      <div className="mt-2 space-y-4 border-t border-neutral-200 pt-4">
+                <li key={c.id}>
+                  <SettingRow
+                    id={`person-${c.id}`}
+                    icon="phone"
+                    iconTone={receives && c.active ? "teal" : "ink"}
+                    title={<bdi dir="auto">{sentence}</bdi>}
+                    state={<>{state}{role ? ` · ${role}` : ""}{c.phone_e164 ? ` · ${ltr(formatPhone(c.phone_e164))}` : ""}{c.is_default ? ` · ${t("staff.defaultPill")}` : ""}</>}
+                    tone={!c.active ? "wait" : receives ? "on" : "idle"}
+                  >
+                    {canEdit ? (
+                      <div className="space-y-4">
                         <form action={setContactTransfer} className="max-w-xl space-y-4">
                           <input type="hidden" name="id" value={c.id} />
                           <div>
@@ -149,8 +139,8 @@ export default async function Staff({ searchParams }: { searchParams: Promise<{ 
                           </form>
                         </div>
                       </div>
-                    </details>
-                  ) : null}
+                    ) : null}
+                  </SettingRow>
                 </li>
               );
             })}

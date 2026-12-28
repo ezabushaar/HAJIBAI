@@ -5,6 +5,7 @@ import { getT } from "@/lib/i18n/server";
 // The receptionist's pages, as one row of tabs: the sidebar holds a single Receptionist link.
 export const RECEPTIONIST_TABS = [
   { href: "/dashboard/settings", label: "What callers hear" },
+  { href: "/dashboard/settings/capabilities", label: "What it can do" },
   { href: "/dashboard/knowledge", label: "Knowledge" },
   { href: "/dashboard/settings/hours", label: "Hours" },
   { href: "/dashboard/settings/staff", label: "Where calls go" },

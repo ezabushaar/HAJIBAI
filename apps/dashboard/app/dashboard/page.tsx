@@ -7,7 +7,7 @@ import { btnQuiet, guide as guideCard, btn, caption, link, panel, pill, segment,
 import { callBuckets, callsByHour, HANG_UP_SECONDS, callStats, clock, parsePeriod, periodStart, PERIODS, smoothPath, type CallRow } from "@/lib/core/analytics";
 import { callbackScore, healthScore, money, revenueEstimate } from "@/lib/core/insights";
 import { formatPhone } from "@/lib/core/phone";
-import { dateLocale, ltr, type MessageKey } from "@/lib/i18n/messages";
+import { dateLocale, ltr, type Locale, type MessageKey } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
 import { integrationStatus } from "@/lib/server/env";
 import { loadSetup } from "@/lib/setup";
@@ -28,8 +28,10 @@ function greeting(timeZone: string): MessageKey {
   return hour < 5 ? "home.evening" : hour < 12 ? "home.morning" : hour < 17 ? "home.afternoon" : "home.evening";
 }
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
-  const period = parsePeriod((await searchParams).p);
+export default async function Home({ searchParams }: { searchParams: Promise<{ p?: string; status?: string }> }) {
+  const sp = await searchParams;
+  const period = parsePeriod(sp.p);
+  const showStatus = sp.status === "1";
   const since = periodStart(period);
   const { supabase, org } = await requireOrg();
   const { t, locale } = await getT();
@@ -159,6 +161,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 
       <UsageNotice usage={usage} locale={locale} />
 
+      {calls.length === 1 && Date.now() - Date.parse(calls[0].started_at) < 48 * 3600_000 ? (
+        <section aria-label={t("moment.firstTitle")} className="flex flex-wrap items-center gap-4 rounded-2xl bg-mint p-5">
+          <span className="hj-halo-once flex h-14 w-14 shrink-0 items-end justify-center rounded-2xl bg-white pb-1.5"><Doorway size={30} /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[17px] font-semibold text-ink">{t("moment.firstTitle")}</span>
+            <span className="block text-[15px] text-mint-ink">{t("moment.firstBody")}</span>
+          </span>
+          <Link href={`/dashboard/calls?id=${calls[0].id}`} className={btnQuiet}>{t("moment.firstOpen")}</Link>
+        </section>
+      ) : null}
+
+      {showStatus ? <StatusSheet rs={rs} number={setup.number ?? null} locale={locale} t={t} back={sp.p ? `/dashboard?p=${sp.p}` : "/dashboard"} /> : null}
+
       {/* The one dark card: is the line answering, and how to hear it. */}
       <section id="test-call" aria-label={t("home.yourReceptionist")} className="relative scroll-mt-6 overflow-hidden rounded-3xl bg-ink p-5 text-white sm:p-7">
         <div aria-hidden className="pointer-events-none absolute -end-16 -top-24 h-72 w-72 rounded-full border border-white/5" />
@@ -200,6 +215,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
                 className="inline-flex h-11 items-center rounded-xl border border-white/20 px-4 text-sm font-medium text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400"
               >
                 {t("home.editGreeting")}
+              </Link>
+              <Link
+                href={`/dashboard?status=1${sp.p ? `&p=${sp.p}` : ""}`}
+                scroll={false}
+                className="inline-flex h-11 items-center rounded-xl px-3 text-sm font-medium text-teal-300 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400"
+              >
+                {t("status.details")}
               </Link>
             </div>
           </div>
@@ -296,7 +318,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
                 ))}
               </ul>
             ) : (
-              <p className="py-4 text-[15px] text-neutral-600">{t("home.caughtUp")}</p>
+              <div className="flex items-center gap-4 py-5">
+                <span className="hj-halo-once flex h-14 w-14 shrink-0 items-end justify-center rounded-2xl bg-mint pb-1.5"><Doorway size={30} /></span>
+                <span>
+                  <span className="block text-[16px] font-semibold text-ink">{calls.length ? t("moment.caughtUp") : t("moment.newTitle")}</span>
+                  <span className="block text-[15px] text-neutral-600">{calls.length ? t("home.caughtUp") : setup.number ? t("moment.newBody", { number: ltr(formatPhone(setup.number)) }) : t("moment.newNoNumber")}</span>
+                </span>
+              </div>
             )}
           </section>
       {/* Today, in one line instead of tiles. */}
@@ -547,6 +575,47 @@ function SmallTile({ icon, label, value, grey }: { icon: keyof typeof GLYPHS; la
       <IconBox name={icon} tone={grey ? "grey" : "mint"} />
       <dt className={`${caption} mt-4 !text-xs`}>{label}</dt>
       <dd className="mt-1 text-[1.4rem] font-medium tabular-nums tracking-[-0.02em]">{value}</dd>
+    </div>
+  );
+}
+
+// Status details (design v6): what the status says, and the facts behind it, with times.
+function StatusSheet({ rs, number, locale, t, back }: { rs: Awaited<ReturnType<typeof loadReceptionistStatus>>; number: string | null; locale: Locale; t: Awaited<ReturnType<typeof getT>>["t"]; back: string }) {
+  const f = rs.facts;
+  const at = (iso: string | null) => (iso ? new Date(iso).toLocaleString(dateLocale(locale), { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : null);
+  const ago = (iso: string | null) => {
+    if (!iso) return null;
+    const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+    return m < 1 ? t("status.justNow") : m < 120 ? t("status.minAgo", { n: m }) : at(iso);
+  };
+  const rows: Array<[string, string, boolean]> = [
+    [t("status.r.service"), f.heartbeatAt ? t("status.v.service", { when: ago(f.heartbeatAt) ?? "" }) : t("status.v.serviceNone"), rs.state !== "unknown" && !!f.heartbeatAt],
+    [t("status.r.line"), number ? ltr(formatPhone(number)) : t("status.v.noNumber"), !!number],
+    [t("status.r.routed"), f.lastRoutedCallAt ? t("status.v.routed", { when: at(f.lastRoutedCallAt) ?? "" }) : t("status.v.routedNone"), !!f.lastRoutedCallAt],
+    [t("status.r.settings"), !f.published ? t("status.v.draft") : rs.applying ? t("status.v.applying") : t("status.v.applied"), f.published && !rs.applying],
+  ];
+  return (
+    <div className="fixed inset-0 z-[60] flex items-end justify-center lg:items-stretch lg:justify-end">
+      <Link href={back} scroll={false} aria-label={t("status.close")} className="hj-fade absolute inset-0 bg-ink/30" />
+      <section role="dialog" aria-modal="true" aria-labelledby="status-title" className="hj-sheet relative max-h-[88vh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 shadow-[0_24px_60px_-12px_rgba(10,26,31,.28)] lg:h-full lg:max-h-none lg:w-[26rem] lg:rounded-none lg:rounded-s-3xl">
+        <div className="flex items-start justify-between gap-3">
+          <h2 id="status-title" className="text-xl font-semibold tracking-[-0.02em]">{t("status.title")}</h2>
+          <Link href={back} scroll={false} autoFocus className={btnQuiet}>{t("status.close")}</Link>
+        </div>
+        <p className="mt-2 text-[15px] font-medium text-ink">{t(`home.state.${rs.state}` as MessageKey)}</p>
+        <ul className="mt-5 divide-y divide-line rounded-2xl border border-line">
+          {rows.map(([k, v, ok]) => (
+            <li key={k} className="flex items-start gap-3 p-4">
+              <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${ok ? "bg-teal-500" : "border border-dashed border-neutral-500"}`} />
+              <span className="min-w-0">
+                <span className="block text-sm text-neutral-600">{k}</span>
+                <span className="block text-[15px] text-ink">{v}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-5 text-sm leading-relaxed text-neutral-600">{t("status.explain")}</p>
+      </section>
     </div>
   );
 }

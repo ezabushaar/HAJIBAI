@@ -48,7 +48,7 @@ export function Section({ id, title, children, intro }: { id?: string; title: st
 
 // v6 settings row: an icon, the setting's name and its state; the form opens in place when tapped.
 // Motion answers the tap (the row lifts, the panel slides in 220 ms); nothing moves on its own.
-export function SettingRow({ id, title, intro, state, tone = "idle", icon, iconTone, children }: { id: string; title: string; intro?: React.ReactNode; state: React.ReactNode; tone?: "on" | "idle" | "wait"; icon?: RowIconName; iconTone?: RowTone; children?: React.ReactNode }) {
+export function SettingRow({ id, title, intro, state, tone = "idle", icon, iconTone, children }: { id: string; title: React.ReactNode; intro?: React.ReactNode; state: React.ReactNode; tone?: "on" | "idle" | "wait"; icon?: RowIconName; iconTone?: RowTone; children?: React.ReactNode }) {
   return (
     <details id={id} className="hj-row group scroll-mt-20 border-b border-line last:border-b-0">
       <summary className="-mx-3 flex min-h-[4.5rem] cursor-pointer list-none items-center gap-4 rounded-xl px-3 py-3 transition-colors hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 [&::-webkit-details-marker]:hidden">

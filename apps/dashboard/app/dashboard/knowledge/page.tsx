@@ -1,3 +1,7 @@
+import { loadReceptionistStatus } from "@/lib/server/receptionist-status";
+import { loadSetup } from "@/lib/setup";
+import { RowIcon } from "@/components/row-icon";
+import { StateChip } from "@/components/page";
 import Link from "next/link";
 import { addNote, answerGap, dismissGap, readSite, removePiece, removeSource, setApproval, setManyApproval, setPriority, updatePiece } from "@/app/actions/knowledge";
 import { addAnswer } from "@/app/actions/settings";
@@ -83,6 +87,8 @@ export default async function Knowledge({
 }) {
   const sp = await searchParams;
   const { supabase, org } = await requireOrg();
+  // Publish state (design v6): saved answers are in use once a real call has used this settings version.
+  const rs = await loadReceptionistStatus(supabase, await loadSetup(supabase));
   const { t, locale } = await getT();
   const canEdit = canManage(org.role);
   const tab: Tab = sp.tab === "questions" || sp.tab === "add" ? sp.tab : "all";
@@ -152,7 +158,11 @@ export default async function Knowledge({
       <div>
         <ReceptionistTabs />
         <PageHeader title={t("knowledge.title")}>{t("kx.intro")}</PageHeader>
-        <div className="-mt-2 grid grid-cols-3 gap-3 sm:max-w-xl">
+        <p className="flex items-center gap-2 text-sm">
+          <span aria-hidden className={`h-2 w-2 rounded-full ${!rs.facts.published ? "bg-neutral-400" : rs.applying ? "bg-warning" : "bg-teal-500"}`} />
+          <span className="text-neutral-700">{!rs.facts.published ? t("status.v.draft") : rs.applying ? t("status.v.applying") : t("kx.inUse")}</span>
+        </p>
+        <div className="grid grid-cols-3 gap-3 sm:max-w-xl">
           <Link href={link({ tab: "all", status: "on" })} className="rounded-2xl bg-mint p-4 hover:-translate-y-0.5 transition-transform">
             <span className="block text-[13px] font-medium text-neutral-600">{t("kx.live")}</span>
             <span className="mt-1 block text-[1.6rem] font-medium tabular-nums">{live}</span>
@@ -219,20 +229,30 @@ export default async function Knowledge({
           </div>
 
           {items.length ? (
-            <ul className="space-y-3">
+            <ul className="rounded-2xl border border-line bg-white px-5">
               {items.map((item) => (
-                <li key={item.id} className={`rounded-3xl border bg-white p-5 ${item.approved ? "border-line" : "border-dashed border-neutral-300 bg-[#fafbfb]"}`}>
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <h3 dir="auto" className="min-w-0 flex-1 text-[16px] font-medium">{item.question}</h3>
-                    <span className="flex shrink-0 flex-wrap gap-1.5">
-                      {item.category === "faq" ? <span className={pill.live}>★ {t("kx.main")}</span> : <span className={pill.idle}>{kindName[item.category] ?? item.category}</span>}
-                      <span className={item.approved ? pill.success : pill.warning}>{item.approved ? t("kx.isLive") : t("kx.isOff")}</span>
-                    </span>
-                  </div>
-                  <p dir="auto" className="mt-2 line-clamp-4 whitespace-pre-line text-[15px] leading-relaxed text-neutral-700">{item.answer}</p>
-                  {item.source && !item.source.startsWith("answered") ? <p className="mt-2 truncate text-xs text-neutral-500" dir="auto">{t("kx.from", { source: item.source })}</p> : null}
-                  {canEdit ? (
-                    <div className="mt-4 flex flex-wrap items-center gap-2">
+                <li key={item.id}>
+                  <details id={`k-${item.id}`} className="hj-row group border-b border-line last:border-b-0">
+                    <summary className="-mx-3 flex min-h-[4.5rem] cursor-pointer list-none items-center gap-4 rounded-xl px-3 py-3 transition-colors hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 [&::-webkit-details-marker]:hidden">
+                      <RowIcon name={item.category === "faq" ? "honest" : item.category === "page" ? "globe" : "digest"} tone={item.approved ? (item.category === "faq" ? "teal" : "ink") : "sand"} />
+                      <span className="min-w-0 flex-1">
+                        <span dir="auto" className="block truncate text-[16px] font-semibold text-ink">{item.question}</span>
+                        <span dir="auto" className="block truncate text-sm text-neutral-600">{item.answer}</span>
+                      </span>
+                      <StateChip tone={item.approved ? "on" : "wait"}>{item.approved ? (item.category === "faq" ? `★ ${t("kx.main")}` : t("kx.isLive")) : t("kx.isOff")}</StateChip>
+                      <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-neutral-400 transition-transform duration-200 group-open:rotate-90 rtl:-scale-x-100">
+                        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+                      </span>
+                    </summary>
+                    <div className="hj-row-body space-y-4 pb-6 pt-1 sm:ps-14">
+                      <p dir="auto" className="whitespace-pre-line text-[15px] leading-relaxed text-neutral-700">{item.answer}</p>
+                      <p className="text-xs text-neutral-600">
+                        {item.category === "faq" ? `★ ${t("kx.main")}` : kindName[item.category] ?? item.category}
+                        {item.source && !item.source.startsWith("answered") ? <span dir="auto"> · {t("kx.from", { source: item.source })}</span> : null}
+                      </p>
+                      {canEdit ? (
+                        <>
+                          <div className="flex flex-wrap items-center gap-2">
                       <form action={setApproval}>
                         <input type="hidden" name="piece" value={item.id} />
                         <input type="hidden" name="approve" value={item.approved ? "0" : "1"} />
@@ -243,9 +263,12 @@ export default async function Knowledge({
                         <input type="hidden" name="on" value={item.category === "faq" ? "0" : "1"} />
                         <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{item.category === "faq" ? t("kx.unmain") : t("kx.makeMain")}</SubmitButton>
                       </form>
-                      <details className="group w-full sm:w-auto sm:flex-1">
-                        <summary className={`${btnSmall} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>{t("kx.edit")}</summary>
-                        <form action={updatePiece} className="mt-3 grid gap-2 rounded-2xl bg-[#f4f7f7] p-4">
+                      <form action={removePiece} className="ms-auto">
+                        <input type="hidden" name="piece" value={item.id} />
+                        <SubmitButton className="h-9 rounded-full px-3 text-[13px] text-danger-text hover:bg-danger-subtle focus-visible:outline-2 focus-visible:outline-teal-600" pendingText={t("common.removing")}>{t("common.remove")}</SubmitButton>
+                      </form>
+                          </div>
+                          <form action={updatePiece} className="grid gap-2 rounded-2xl bg-canvas p-4">
                           <input type="hidden" name="piece" value={item.id} />
                           <input type="hidden" name="back" value={here} />
                           <label className={label} htmlFor={`kq-${item.id}`}>{t("knowledge.question")}</label>
@@ -255,13 +278,10 @@ export default async function Knowledge({
                           <p className="text-xs text-neutral-600">{t("kx.editNote")}</p>
                           <div><SubmitButton className={btn} pendingText={t("common.saving")}>{t("kx.saveEdit")}</SubmitButton></div>
                         </form>
-                      </details>
-                      <form action={removePiece} className="ms-auto">
-                        <input type="hidden" name="piece" value={item.id} />
-                        <SubmitButton className="h-9 rounded-full px-3 text-[13px] text-danger-text hover:bg-danger-subtle focus-visible:outline-2 focus-visible:outline-teal-600" pendingText={t("common.removing")}>{t("common.remove")}</SubmitButton>
-                      </form>
+                        </>
+                      ) : null}
                     </div>
-                  ) : null}
+                  </details>
                 </li>
               ))}
             </ul>
