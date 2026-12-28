@@ -53,7 +53,17 @@ from .prayer import prayer_times
 from .voices import is_default, language_code, voice_for
 
 logger = logging.getLogger("hajib.agent")
-server = AgentServer()
+def _setup_process(proc) -> None:
+    """Runs in every process that can take a call. Its heartbeat is proof the agent can answer."""
+    if os.environ.get("HAJIB_DEMO_MODE") == "1":
+        return
+    try:
+        start_heartbeat(load_repository(), os.environ.get("HAJIB_AGENT_VERSION", ""))
+    except Exception:
+        logger.exception("could not start the heartbeat")
+
+
+server = AgentServer(setup_fnc=_setup_process)
 
 
 def _require_env(name: str) -> str:
@@ -1125,6 +1135,4 @@ async def run_outbound(ctx: JobContext, job: OutboundJob) -> None:
 
 if __name__ == "__main__":
     check_settings()
-    if os.environ.get("HAJIB_DEMO_MODE") != "1":
-        start_heartbeat(load_repository(), os.environ.get("HAJIB_AGENT_VERSION", ""))
     cli.run_app(server)
