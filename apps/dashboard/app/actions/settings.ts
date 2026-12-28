@@ -360,12 +360,38 @@ export async function saveAbout(formData: FormData) {
 }
 
 export async function setMessageStatus(formData: FormData) {
-  const { supabase } = await requireOrg();
+  const { supabase, org, user } = await requireOrg();
   const status = String(formData.get("status"));
   if (!["new", "seen", "done"].includes(status)) return;
+  const id = String(formData.get("id"));
   // Row level security limits this to messages in the user's own organization.
-  await supabase.from("messages").update({ status }).eq("id", String(formData.get("id")));
+  const { data: before } = await supabase.from("messages").select("status").eq("id", id).maybeSingle();
+  const { error } = await supabase.from("messages").update({ status }).eq("id", id);
+  if (!error && before) {
+    const kind = status === "done" ? "done" : before.status === "done" ? "reopened" : status === "seen" ? "seen" : null;
+    if (kind) await logMessageEvent(supabase, org.id, id, user.id, kind);
+  }
   revalidatePath("/dashboard", "layout");
+}
+
+// The request's history (migration 0061). Best effort: before that migration, nothing is logged.
+async function logMessageEvent(supabase: Awaited<ReturnType<typeof requireOrg>>["supabase"], orgId: string, messageId: string, actorId: string, kind: string, detail = "") {
+  await supabase.from("message_events").insert({ organization_id: orgId, message_id: messageId, actor_id: actorId, kind, detail });
+}
+
+// Who is handling a request. Anyone on the team can take or hand over a request; the person must
+// be a member of this location (checked against its own memberships).
+export async function assignMessage(formData: FormData) {
+  const { supabase, org, user } = await requireOrg();
+  const id = String(formData.get("id"));
+  const to = String(formData.get("to") ?? "");
+  if (to) {
+    const { data: member } = await supabase.from("memberships").select("user_id").eq("organization_id", org.id).eq("user_id", to).maybeSingle();
+    if (!member) return;
+  }
+  const { error } = await supabase.from("messages").update({ assigned_to: to || null }).eq("id", id);
+  if (!error) await logMessageEvent(supabase, org.id, id, user.id, to ? "assigned" : "unassigned", to);
+  revalidatePath("/dashboard/messages");
 }
 
 // How calls are handled: transcripts, silence, length, goodbye and the after-hours greeting.

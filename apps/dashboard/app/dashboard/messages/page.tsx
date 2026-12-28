@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { setMessageStatus } from "@/app/actions/settings";
+import { assignMessage, setMessageStatus } from "@/app/actions/settings";
+import { loadMembers, type Member } from "@/lib/server/team";
 import { CallBackOptions, type CallBackNumber } from "@/components/call-back";
 import { Avatar } from "@/components/avatar";
 import { EmptyState, PageHeader } from "@/components/page";
@@ -7,7 +8,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { btnSmall, link, pill, segment, segmentItem } from "@/components/ui";
 import { isOverdue } from "@/lib/core/insights";
 import { formatPhone, plausibleCallback } from "@/lib/core/phone";
-import { dateLocale } from "@/lib/i18n/messages";
+import { dateLocale, type MessageKey } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
 import { requireOrg } from "@/lib/supabase/server";
 
@@ -22,6 +23,7 @@ const VIEWS = [
 
 const FILTERS = [
   ["all", "messages.f.all"],
+  ["mine", "messages.f.mine"],
   ["urgent", "messages.f.urgent"],
   ["overdue", "messages.f.overdue"],
 ] as const;
@@ -30,8 +32,8 @@ type Filter = (typeof FILTERS)[number][0];
 export default async function Messages({ searchParams }: { searchParams: Promise<{ show?: string; id?: string; f?: string }> }) {
   const params = await searchParams;
   const view = params.show === "done" ? "done" : "open";
-  const filter: Filter = params.f === "urgent" || params.f === "overdue" ? params.f : "all";
-  const { supabase } = await requireOrg();
+  const filter: Filter = params.f === "urgent" || params.f === "overdue" || params.f === "mine" ? params.f : "all";
+  const { supabase, org, user } = await requireOrg();
   const { t, locale } = await getT();
   const base = supabase
     .from("messages")
@@ -39,8 +41,16 @@ export default async function Messages({ searchParams }: { searchParams: Promise
     .order("created_at", { ascending: false })
     .limit(100);
   const { data: rows } = await (view === "done" ? base.eq("status", "done") : base.neq("status", "done"));
+  // Assignment (migration 0061) is read on its own, so the inbox still works before that migration.
+  const ids = (rows ?? []).map((m) => m.id);
+  const work = ids.length ? await supabase.from("messages").select("id, assigned_to").in("id", ids) : { data: [], error: null };
+  const canAssign = !work.error;
+  const assigned = new Map<string, string | null>((work.data ?? []).map((r) => [r.id as string, (r.assigned_to as string | null) ?? null]));
   // Filters narrow the open list on the page (at most 100 rows), so they never change what is stored.
-  const data = (rows ?? []).filter((m) => (filter === "urgent" ? m.urgency === "urgent" : filter === "overdue" ? isOverdue(m) : true));
+  const data = (rows ?? []).filter((m) =>
+    filter === "urgent" ? m.urgency === "urgent" : filter === "overdue" ? isOverdue(m) : filter === "mine" ? assigned.get(m.id) === user.id : true,
+  );
+  const members = canAssign ? await loadMembers(supabase, org.id) : [];
   const qs = (f: Filter) => {
     const q = new URLSearchParams();
     if (view === "done") q.set("show", "done");
@@ -68,7 +78,7 @@ export default async function Messages({ searchParams }: { searchParams: Promise
       </nav>
       {view === "open" && rows?.length ? (
         <nav aria-label={t("messages.f.label")} className="-mt-2 mb-5 flex flex-wrap gap-2">
-          {FILTERS.map(([key, name]) => (
+          {FILTERS.filter(([key]) => key !== "mine" || canAssign).map(([key, name]) => (
             <Link key={key} href={qs(key)} aria-current={key === filter ? "true" : undefined} className={`${segmentItem(key === filter)} !h-11 text-sm`}>
               {t(name)}
             </Link>
@@ -88,7 +98,7 @@ export default async function Messages({ searchParams }: { searchParams: Promise
           <EmptyState title={t("messages.doneEmptyTitle")}>{t("messages.doneEmptyBody")}</EmptyState>
         )
       ) : (
-        <MessageInbox data={data} view={view} picked={params.id} locale={locale} filter={filter} />
+        <MessageInbox data={data} view={view} picked={params.id} locale={locale} filter={filter} work={canAssign ? { assigned, members, me: user.id } : null} />
       )}
     </div>
   );
@@ -108,7 +118,9 @@ type Row = {
 };
 
 // Direction F inbox: the list on the left, the open message on the right with three ways to call back.
-async function MessageInbox({ data, view, picked, locale, filter }: { data: Row[]; view: "open" | "done"; picked?: string; locale: "en" | "ar"; filter: Filter }) {
+type Work = { assigned: Map<string, string | null>; members: Member[]; me: string };
+
+async function MessageInbox({ data, view, picked, locale, filter, work }: { data: Row[]; view: "open" | "done"; picked?: string; locale: "en" | "ar"; filter: Filter; work: Work | null }) {
   const { supabase } = await requireOrg();
   const { t } = await getT();
   const open = data.find((m) => m.id === picked) ?? data[0];
@@ -117,6 +129,16 @@ async function MessageInbox({ data, view, picked, locale, filter }: { data: Row[
     ? await supabase.from("calls").select("caller_e164").eq("id", open.call_id).maybeSingle()
     : { data: null };
   const callerId = (call?.caller_e164 as string | undefined) ?? null;
+  const { data: events } = work && open
+    ? await supabase.from("message_events").select("kind, actor_id, detail, created_at").eq("message_id", open.id).order("created_at").limit(50)
+    : { data: null };
+  const who = (id: string | null | undefined) => {
+    if (!id || !work) return t("mx.someone");
+    if (id === work.me) return t("mx.you");
+    const m = work.members.find((x) => x.userId === id);
+    return m?.email?.split("@")[0] ?? t("mx.teammate");
+  };
+  const owner = work && open ? work.assigned.get(open.id) ?? null : null;
   const numbers: CallBackNumber[] = [];
   if (open?.callback_phone) {
     numbers.push({
@@ -159,6 +181,7 @@ async function MessageInbox({ data, view, picked, locale, filter }: { data: Row[
                       {m.urgency === "urgent" ? <span className={pill.danger}>{t("common.urgent")}</span> : null}
                       {isOverdue(m) ? <span className={pill.warning}>{t("messages.overdue")}</span> : null}
                       {m.kind === "order" ? <span className={pill.idle}>{t("messages.order")}</span> : null}
+                      {work?.assigned.get(m.id) ? <span className={pill.idle}>{work.assigned.get(m.id) === work.me ? t("mx.yours") : t("mx.taken")}</span> : null}
                     </span>
                   </span>
                 </Link>
@@ -203,6 +226,45 @@ async function MessageInbox({ data, view, picked, locale, filter }: { data: Row[
               <p className="text-[15px] text-neutral-600">{t("messages.noContactGiven")}</p>
             )}
           </section>
+
+          {work ? (
+            <section aria-labelledby="who-title" className="mt-7 flex flex-wrap items-end gap-3">
+              <form action={assignMessage} className="flex flex-wrap items-end gap-2">
+                <input type="hidden" name="id" value={open.id} />
+                <label className="flex flex-col gap-1 text-sm font-medium" id="who-title">
+                  {t("mx.handledBy")}
+                  <select name="to" defaultValue={owner ?? ""} className="h-11 min-w-48 rounded-xl border border-[#768884] bg-white px-3 text-[15px]">
+                    <option value="">{t("mx.anyone")}</option>
+                    {work.members.map((m) => (
+                      <option key={m.userId} value={m.userId}>{m.userId === work.me ? t("mx.meOption") : m.email ?? t("mx.teammate")}</option>
+                    ))}
+                  </select>
+                </label>
+                <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("mx.assign")}</SubmitButton>
+              </form>
+              {owner !== work.me ? (
+                <form action={assignMessage}>
+                  <input type="hidden" name="id" value={open.id} />
+                  <input type="hidden" name="to" value={work.me} />
+                  <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("mx.takeIt")}</SubmitButton>
+                </form>
+              ) : null}
+            </section>
+          ) : null}
+
+          {events?.length ? (
+            <section aria-labelledby="hist-title" className="mt-7">
+              <h3 id="hist-title" className="mb-2 text-sm font-semibold">{t("mx.history")}</h3>
+              <ol className="space-y-1.5 border-s border-line ps-4 text-sm text-neutral-600">
+                {events.map((e, i) => (
+                  <li key={i}>
+                    <span className="text-ink">{t(`mx.ev.${e.kind}` as MessageKey, { who: who(e.actor_id as string), to: who(e.detail as string) })}</span>{" "}
+                    <time dateTime={e.created_at as string}>{time(e.created_at as string)}</time>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
 
           <div className="mt-7 flex flex-wrap items-center gap-2 border-t border-line pt-5">
             <form action={setMessageStatus} className="contents">
