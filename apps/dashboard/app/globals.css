@@ -3,7 +3,7 @@
 /* HAJIB.AI design tokens, from the brand book (version 1.0). Black and white lead, teal is the
    signal: the dot, the live state, focus. Never teal text on white below teal-700. */
 @theme {
-  --color-carbon: #0b1015;
+  --color-carbon: #0a1a1f; /* v6 ink */
   --color-graphite: #252b32;
   --color-slate: #667085;
   --color-cloud: #f7f8fa;
