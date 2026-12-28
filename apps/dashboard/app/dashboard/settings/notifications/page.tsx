@@ -1,3 +1,4 @@
+import { composeNotification } from "@/lib/core/notify";
 import { OpenFromHash } from "@/components/open-from-hash";
 import { addRecipient, removeRecipient, updateRecipient } from "@/app/actions/notifications";
 import { FormError, Notice, SavedNote } from "@/components/notice";
@@ -8,7 +9,7 @@ import { MAX_RECIPIENTS } from "@/lib/core/notify";
 import { formatPhone } from "@/lib/core/phone";
 import { dateLocale } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
-import { integrationStatus } from "@/lib/server/env";
+import { config, integrationStatus } from "@/lib/server/env";
 import { canManage, requireOrg } from "@/lib/supabase/server";
 
 export async function generateMetadata() {
@@ -133,6 +134,33 @@ export default async function NotificationSettings({ searchParams }: { searchPar
       </Section>
 
       <OpenFromHash />
+      <SettingGroup title={t("tpl.g")}>
+        <SettingRow id="preview" icon="mail" iconTone="blue" title={t("tpl.title")} intro={t("tpl.intro")} state={t("tpl.state")}>
+          {(() => {
+            // The real templates, filled with a made-up caller, so this is exactly what is sent.
+            const sample = composeNotification(
+              { id: "sample", organization_id: org.id, message_id: "sample", channel: "email", address: "", attempts: 0, caller_name: t("tpl.sampleName"), callback_phone: "+13175550100", callback_email: null, body: t("tpl.sampleBody"), urgency: "normal", org_name: org.name },
+              config().siteUrl || "https://hajib.ai",
+            );
+            return (
+              <div className="grid gap-5 lg:grid-cols-[1fr_18rem]">
+                <figure>
+                  <figcaption className="mb-2 text-sm font-medium text-neutral-600">{t("tpl.email")} · <span className="text-ink" dir="auto">{sample.subject}</span></figcaption>
+                  <iframe title={t("tpl.email")} sandbox="" srcDoc={sample.html} className="h-[28rem] w-full rounded-2xl border border-line bg-white" />
+                </figure>
+                <figure>
+                  <figcaption className="mb-2 text-sm font-medium text-neutral-600">{t("tpl.sms")}</figcaption>
+                  <div className="rounded-3xl bg-canvas p-4">
+                    <p className="rounded-2xl rounded-ss-md bg-white p-3 text-sm leading-relaxed text-ink shadow-[0_1px_2px_rgba(10,26,31,.06)]" dir="ltr">{sample.sms}</p>
+                  </div>
+                  <p className="mt-3 text-xs text-neutral-600">{t("tpl.note")}</p>
+                </figure>
+              </div>
+            );
+          })()}
+        </SettingRow>
+      </SettingGroup>
+
       <SettingGroup title={t("more.g.sent")}>
       <SettingRow id="log" icon="history" iconTone="blue" title={t("notify.recent")} intro={t("notify.recentIntro")} state={recent.data?.length ? t("more.s.recent", { n: recent.data.length }) : t("more.s.noneYet")} tone={"idle"}>
         {recent.data?.length ? (

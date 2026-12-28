@@ -1,3 +1,4 @@
+import { NoAccess } from "@/components/no-access";
 import { openPortal, startCheckout } from "@/app/actions/billing";
 import { SubmitButton } from "@/components/submit-button";
 import { FormError, Notice } from "@/components/notice";
@@ -101,7 +102,7 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
           {billing?.status === "past_due" ? (
             <Notice tone="warn">{t("billing.pastDue")}</Notice>
           ) : null}
-          {!manager ? <p className="text-sm text-neutral-600">{t("billing.onlyManager")}</p> : null}
+          {!manager ? <NoAccess who="admin" /> : null}
           {manager && setup.needsCheckout ? (
             ready ? (
               <form action={startCheckout}>

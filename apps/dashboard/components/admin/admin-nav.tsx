@@ -30,7 +30,7 @@ export function AdminNav({ nav }: { nav: Array<[string, string]> }) {
             href={href}
             aria-current={active ? "page" : undefined}
             className={`flex h-11 shrink-0 items-center gap-3.5 rounded-xl px-4 text-[15px] font-medium transition-colors ${focus} ${
-              active ? "bg-carbon text-white" : "text-neutral-600 hover:bg-white hover:text-carbon"
+              active ? "bg-teal-500 text-[#04201B]" : "text-white/75 hover:bg-white/10 hover:text-white"
             }`}
           >
             <svg aria-hidden viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">

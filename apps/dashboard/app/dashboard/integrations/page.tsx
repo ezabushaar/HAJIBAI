@@ -8,6 +8,7 @@ import { ApiKeyForm } from "@/components/api-key-form";
 import { Notice } from "@/components/notice";
 import { PageHeader, SettingGroup, SettingRow, StateChip } from "@/components/page";
 import { BrandLogo } from "@/components/brand-logo";
+import { NoAccess } from "@/components/no-access";
 import { SubmitButton } from "@/components/submit-button";
 import { btnSmall, link, panel, pill } from "@/components/ui";
 import { dateLocale, type MessageKey } from "@/lib/i18n/messages";
@@ -174,7 +175,7 @@ export default async function Integrations({ searchParams }: { searchParams: Pro
           ) : null}
         </SettingRow>
       ) : (
-        <div className="py-4"><Notice>{t("api.adminOnly")}</Notice></div>
+        <div className="py-4"><NoAccess who="admin" /></div>
       )}
 
       <SettingRow id="mcp" icon="ai" iconTone="ink" title={t("api.mcpTitle")} intro={t("api.mcpIntro")} state={t("more.s.ready")} tone={"idle"}>
