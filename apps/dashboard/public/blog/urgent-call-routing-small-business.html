@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://hajib.ai/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#f4f7f7">
+<meta name="theme-color" content="#f5f6f2">
 <link rel="canonical" href="https://hajib.ai/blog/urgent-call-routing-small-business">
 <link rel="alternate" type="text/plain" href="https://hajib.ai/llms.txt" title="llms.txt">
 <link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -25,13 +25,13 @@
 <link rel="stylesheet" href="/assets/ui/base.css">
 <style>
 :root {
-  --p-bg: #f4f7f7; --p-surface: #e8efee; --p-ink: #0b1015; --p-muted: #475467;
-  --p-accent: #00b89c; --p-accent-ink: #0b1015; --p-action: #00b89c; --p-action-ink: #0b1015;
-  --p-inv-bg: #0b1015; --p-inv-surface: #181d22; --p-inv-ink: #f4f7f7; --p-inv-muted: #919598;
-  --p-inv-accent: #00b89c; --p-inv-accent-ink: #0b1015; --p-inv-action: #00b89c; --p-inv-action-ink: #0b1015;
+  --p-bg: #f5f6f2; --p-surface: #f7f2e8; --p-ink: #0a1a1f; --p-muted: #4c5e63;
+  --p-accent: #00b89c; --p-accent-ink: #04201b; --p-action: #00b89c; --p-action-ink: #04201b;
+  --p-inv-bg: #0a1a1f; --p-inv-surface: #12262c; --p-inv-ink: #f2f7f5; --p-inv-muted: #a9bdb8;
+  --p-inv-accent: #00b89c; --p-inv-accent-ink: #04201b; --p-inv-action: #00b89c; --p-inv-action-ink: #04201b;
   --font-display: "Geist", system-ui, sans-serif;
   --font-text: "Geist", "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --display-weight: 500; --display-tracking: -0.035em;
+  --display-weight: 600; --display-tracking: -0.035em;
 }
 .blog { padding: clamp(40px, 7vw, 96px) 0; }
 .blog__crumbs { font-size: 14px; color: var(--p-muted); margin-bottom: 20px; }
@@ -48,14 +48,15 @@
 .prose ul, .prose ol { padding-left: 1.3em; }
 .prose li { margin: 6px 0; }
 .prose a { color: inherit; text-decoration-color: var(--p-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-.prose blockquote { margin: 24px 0; padding: 16px 20px; background: var(--p-surface); border-left: 3px solid var(--p-accent); border-radius: 10px; }
+.prose blockquote { margin: 24px 0; padding: 16px 20px; background: var(--p-surface); border-inline-start: 3px solid var(--p-accent); border-radius: 12px; }
 .prose blockquote p { margin: 0; }
 .toc { position: sticky; top: 96px; font-size: 14px; }
-.toc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--p-muted); margin: 0 0 12px; }
+.toc h2 { font-size: 14px; font-weight: 600; color: var(--p-muted); margin: 0 0 12px; }
 .toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .toc a { color: var(--p-muted); text-decoration: none; }
 .toc a:hover { color: var(--p-ink); }
-.cta { margin-top: 56px; padding: 28px; border-radius: 18px; background: var(--p-inv-bg); color: var(--p-inv-ink); }
+.cta { margin-top: 56px; padding: 28px; border-radius: 24px; background: var(--p-inv-bg); color: var(--p-inv-ink); }
+.btn--primary, .cta .btn--primary { color: #04201b; }
 .cta h2 { margin: 0 0 8px; font-size: 24px; font-weight: 600; }
 .cta p { color: var(--p-inv-muted); margin: 0 0 18px; }
 .posts { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-top: 48px; }
