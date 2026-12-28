@@ -105,9 +105,9 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
               })}
             </ul>
           </nav>
-          <div className={`overflow-y-auto rounded-3xl bg-carbon p-6 text-white sm:p-7 ${picked ? "" : "hidden lg:block"}`}>
+          <div className={`overflow-y-auto rounded-2xl border border-line bg-white p-6 sm:p-7 ${picked ? "" : "hidden lg:block"}`}>
             {picked ? (
-              <Link href={onlyCheck ? "/dashboard/calls?check=1" : "/dashboard/calls"} className={`${btnSmall} mb-5 !bg-white/10 !text-white lg:hidden`}>{onlyCheck ? t("review.backToList") : t("calls.backToAll")}</Link>
+              <Link href={onlyCheck ? "/dashboard/calls?check=1" : "/dashboard/calls"} className={`${btnSmall} mb-5 lg:hidden`}>{onlyCheck ? t("review.backToList") : t("calls.backToAll")}</Link>
             ) : null}
             {open && open.direction !== "outbound" && open.duration_seconds == null && Date.now() - Date.parse(open.started_at) < 90 * 60_000 ? (
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50/60 px-4 py-3">
@@ -121,9 +121,9 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
             {open && toCheck.has(open.id) ? <CheckCall id={open.id} reason={toCheck.get(open.id) ?? ""} locale={locale} /> : null}
             {open?.direction === "outbound" ? <span className={`${pill.idle} mb-3`}>{t("calls.outbound")}</span> : null}
             {open ? (
-              <CallDetail call={open as CallFull} name={open.caller_e164 ? names.get(open.caller_e164) : undefined} locale={locale} tone="dark" />
+              <CallDetail call={open as CallFull} name={open.caller_e164 ? names.get(open.caller_e164) : undefined} locale={locale} />
             ) : (
-              <p className="text-sm text-white/60">{t("calls.notFound")}</p>
+              <p className="text-sm text-neutral-600">{t("calls.notFound")}</p>
             )}
           </div>
         </div>

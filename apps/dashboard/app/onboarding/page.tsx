@@ -22,6 +22,7 @@ import { formatPhone, US_STATES } from "@/lib/core/phone";
 import { integrationStatus } from "@/lib/server/env";
 import { confirmedEmail, invitesForEmail } from "@/lib/server/team";
 import { loadSetup } from "@/lib/setup";
+import { loadReceptionistStatus } from "@/lib/server/receptionist-status";
 import { canManage, currentOrg } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Set up your receptionist" };
@@ -140,6 +141,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
     ctx.supabase.from("knowledge_sources").select("id, title, url").eq("kind", "website").limit(1),
   ]);
   const status = integrationStatus();
+  const live = (await loadReceptionistStatus(ctx.supabase, setup)).state === "live";
   const { steps } = setup;
   const site = sites.data?.[0] ?? null;
   const siteProblem = !!sp.error && (sp.error.startsWith("site_") || sp.error === "rate");
@@ -289,7 +291,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
           <Link href="/dashboard/number" className={`${btn} mt-4`}>{t("onb.chooseNumber")}</Link>
         </Step>
 
-        <Step n={5} t={t} title={t("onb.step.live")} done={steps.live} open={current === "live"} summary={status.voiceServiceLive ? t("onb.isLive") : t("onb.isApproved")}>
+        <Step n={5} t={t} title={t("onb.step.live")} done={steps.live} open={current === "live"} summary={live ? t("onb.isLive") : t("onb.isApproved")}>
           <p className="text-neutral-600">{t("onb.liveIntro")}</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <form action={setLive}>
@@ -305,7 +307,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
       {current === "done" ? (
         <div className="mt-8">
           <Celebrate title={t("onb.doneTitle")}>
-            {status.voiceServiceLive
+            {live
               ? t("onb.doneLive", { number: setup.number ? formatPhone(setup.number) : t("onb.yourNumber") })
               : t("onb.donePending", { number: setup.number ? formatPhone(setup.number) : t("onb.yourNumber") })}
           </Celebrate>

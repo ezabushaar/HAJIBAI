@@ -11,9 +11,9 @@ import { parseCity, parseContains, parseDepth, parsePattern } from "@/lib/core/n
 import { ltr } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
 import { rich } from "@/lib/i18n/rich";
-import { integrationStatus } from "@/lib/server/env";
 import { numberSearchReady, numberSetupReady, searchNumbers } from "@/lib/server/provisioning";
 import { loadSetup } from "@/lib/setup";
+import { loadReceptionistStatus } from "@/lib/server/receptionist-status";
 import { canManage, requireOrg } from "@/lib/supabase/server";
 
 export async function generateMetadata() {
@@ -30,6 +30,7 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
   const { supabase, org } = await requireOrg();
   const { t, locale } = await getT();
   const setup = await loadSetup(supabase);
+  const rs = await loadReceptionistStatus(supabase, setup);
   const manager = canManage(org.role);
   // ?for=<member> picks a direct number for one team member instead of the main number.
   const forUser = sp.for && /^[0-9a-f-]{36}$/i.test(sp.for) ? sp.for : null;
@@ -55,11 +56,11 @@ export default async function NumberPage({ searchParams }: { searchParams: Promi
           ) : null}
         </div>
         <div className="max-w-2xl space-y-2 text-sm text-neutral-600">
-          {integrationStatus().voiceServiceLive ? (
+          {rs.state === "live" ? (
             <p>{t("number.liveNote")}</p>
-          ) : (
-            <p>{t("number.offNote")}</p>
-          )}
+          ) : rs.state !== "draft" ? (
+            <p>{t(`home.state.${rs.state === "unknown" ? "unknownSub" : rs.state === "setup" ? "setupSub" : "activatingSub"}`)}</p>
+          ) : null}
           <p>{t("number.forwardNote")}</p>
           <p>
             <Link href="/dashboard/number/port" className={link}>{t("port.link")}</Link>
