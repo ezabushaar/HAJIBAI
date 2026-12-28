@@ -7,15 +7,18 @@ import { CompactMark } from "@/components/brand-mark";
 
 export type NavItem = { href: string; label: string; icon: IconName; badge?: number; badgeLabel?: string; badgeTone?: "warning"; also?: string[]; exclude?: string[] };
 export type NavGroup = { label?: string; items: NavItem[] };
-export type LineStatus = "live" | "draft" | "pending";
+export type LineStatus = "live" | "draft" | "setup" | "activating" | "unknown";
 type IconName = keyof typeof ICONS;
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600";
 
+// Status words and marks. "Live" is never animated here: the mark moves only on a real call.
 const STATUS: Record<LineStatus, { text: string; dot: string }> = {
   live: { text: "Answering calls", dot: "bg-teal-500" },
   draft: { text: "Draft, not answering", dot: "bg-neutral-400" },
-  pending: { text: "Approved, not answering yet", dot: "bg-warning" },
+  setup: { text: "No phone number yet", dot: "bg-neutral-400" },
+  activating: { text: "Turning on", dot: "bg-[#1D5FA0]" },
+  unknown: { text: "Can't confirm right now", dot: "border border-dashed border-neutral-500 bg-white" },
 };
 
 // Words in the shell. The layout passes them in the user's language; English is the default.
@@ -32,7 +35,7 @@ export type NavLabels = {
   tabs: Record<string, string>;
 };
 const ENGLISH: NavLabels = {
-  status: { live: STATUS.live.text, draft: STATUS.draft.text, pending: STATUS.pending.text },
+  status: { live: STATUS.live.text, draft: STATUS.draft.text, setup: STATUS.setup.text, activating: STATUS.activating.text, unknown: STATUS.unknown.text },
   home: "HAJIB.AI, home",
   menu: "Menu",
   main: "Main",
@@ -121,7 +124,7 @@ export function AppNav({
         </Link>
         <span className="min-w-0 flex-1 truncate text-[15px] font-semibold" dir="auto">{orgName}</span>
         <span className="flex items-center gap-1.5 text-xs text-neutral-600">
-          <span aria-hidden className={`h-2 w-2 rounded-full ${s.dot} ${status === "live" ? "hj-pulse" : ""}`} />
+          <span aria-hidden className={`h-2 w-2 rounded-full ${s.dot}`} />
           <span className="max-sm:sr-only">{s.text}</span>
         </span>
       </header>
@@ -147,7 +150,7 @@ export function AppNav({
           <div className="min-w-0 flex-1">
             <div className="truncate text-[22px] font-semibold leading-none tracking-[-0.03em]" dir="auto">{brandName || "HAJIB.AI"}</div>
             <div className="mt-1.5 flex items-center gap-1.5 text-xs text-neutral-600">
-              <span aria-hidden className={`h-1.5 w-1.5 shrink-0 rounded-full ${s.dot} ${status === "live" ? "hj-pulse" : ""}`} />
+              <span aria-hidden className={`h-1.5 w-1.5 shrink-0 rounded-full ${s.dot}`} />
               <span className="truncate" dir="auto">{orgName}</span>
             </div>
           </div>

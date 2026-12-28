@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { signOut } from "@/app/actions/auth";
 import { setLanguage } from "@/app/actions/language";
+import { loadReceptionistStatus } from "@/lib/server/receptionist-status";
 import { AppNav, type LineStatus, type NavGroup } from "@/components/app-nav";
 import { Avatar } from "@/components/avatar";
 import { HtmlLang } from "@/components/html-lang";
@@ -11,7 +12,6 @@ import { Notice } from "@/components/notice";
 import { groupLabel, navLabel } from "@/lib/i18n/nav";
 import { getT } from "@/lib/i18n/server";
 import { platformAdminRole } from "@/lib/server/admin";
-import { integrationStatus } from "@/lib/server/env";
 import { publicSettings } from "@/lib/server/platform";
 import { loadSetup } from "@/lib/setup";
 import { loadBrand } from "@/lib/server/brand";
@@ -34,10 +34,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
     supabase.from("calls").select("id", { count: "exact", head: true }).not("review_reason", "is", null).is("reviewed_at", null),
     loadUsage(supabase, org.id).catch(() => null),
   ]);
+  const rs = await loadReceptionistStatus(supabase, setup);
   // The platform owner gets a way into the platform page. Nobody else sees that it exists.
   const platformAdmin = !!adminRole;
-  // "Live" is only said when the phone service is really answering, not just because it is approved.
-  const status: LineStatus = !setup.config?.published ? "draft" : integrationStatus().voiceServiceLive ? "live" : "pending";
+  // "Live" only from the voice agent's own check-ins and a real routed call (lib/core/status.ts).
+  const status: LineStatus = rs.state;
   const english: NavGroup[] = [
     {
       items: [
@@ -106,7 +107,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         status={status}
         admin={platformAdmin}
         labels={{
-          status: { live: t("nav.status.live"), draft: t("nav.status.draft"), pending: t("common.approvedNotAnswering") },
+          status: { live: t("nav.status.live"), draft: t("nav.status.draft"), setup: t("nav.status.setup"), activating: t("nav.status.activating"), unknown: t("nav.status.unknown") },
           home: t("nav.home"),
           menu: t("nav.menu"),
           main: t("nav.main"),
@@ -161,8 +162,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
               {new Date().toLocaleDateString(locale === "ar" ? "ar" : "en-US", { month: "short", day: "numeric", year: "numeric" })}
             </span>
             <span className="inline-flex items-center gap-2 text-sm text-neutral-700">
-              <span aria-hidden className={`h-2.5 w-2.5 rounded-full ring-4 ${status === "live" ? "hj-pulse bg-teal-500 ring-teal-100" : status === "pending" ? "bg-warning ring-warning-subtle" : "bg-neutral-400 ring-neutral-100"}`} />
-              {status === "live" ? t("shell.live") : status === "pending" ? t("common.approvedNotAnswering") : t("nav.status.draft")}
+              <span aria-hidden className={`h-2.5 w-2.5 rounded-full ring-4 ${status === "live" ? "bg-teal-500 ring-teal-100" : status === "activating" ? "bg-[#1D5FA0] ring-[#E8F1FB]" : status === "unknown" ? "border border-dashed border-neutral-500 bg-white ring-transparent" : "bg-neutral-400 ring-neutral-100"}`} />
+              {t(`nav.status.${status}`)}
             </span>
             <Link href="/dashboard/account" aria-label={t("nav.account")} className="rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
               <Avatar name={email.split("@")[0]?.replace(/[._-]+/g, " ")} seed={email} />

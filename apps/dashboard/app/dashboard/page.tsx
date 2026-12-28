@@ -16,7 +16,7 @@ import { UsageNotice } from "@/components/usage";
 import { loadUsage } from "@/lib/usage";
 import { callsToCheck } from "@/lib/server/review";
 import { Doorway } from "@/components/doorway";
-import { receptionistStatus } from "@/lib/core/status";
+import { loadReceptionistStatus } from "@/lib/server/receptionist-status";
 
 const BARS = [6, 10, 8, 14, 11, 18, 24, 16, 28, 22, 32, 20, 26, 14, 20, 12, 16, 9, 12, 7];
 
@@ -49,7 +49,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     loadUsage(supabase, org.id),
   ]);
   const monthAgo = new Date(Date.now() - 30 * 86_400_000).toISOString();
-  const [extras, leadCalls, recentMsgs, hoursCount, approvedCount, reasonsCount, liveCalls, recipients, beat, routed] = await Promise.all([
+  const [extras, leadCalls, recentMsgs, hoursCount, approvedCount, reasonsCount, liveCalls, recipients, rs] = await Promise.all([
     supabase.from("receptionist_configs").select("job_value_cents, close_rate, live_listen, about").maybeSingle(),
     supabase.from("calls").select("id", { count: "exact", head: true }).gte("started_at", since).contains("tags", ["new_lead"]),
     supabase.from("messages").select("created_at, done_at, status").gte("created_at", monthAgo).limit(1000),
@@ -64,9 +64,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       .order("started_at", { ascending: false })
       .limit(5),
     supabase.from("notification_recipients").select("id", { count: "exact", head: true }).eq("enabled", true),
-    // Truthful status (migration 0059). If these tables are missing, status reads as unknown.
-    supabase.from("agent_heartbeats").select("last_seen_at").order("last_seen_at", { ascending: false }).limit(1).maybeSingle(),
-    supabase.from("receptionist_status").select("last_routed_call_at, applied_config_version").maybeSingle(),
+    loadReceptionistStatus(supabase, setup),
   ]);
   const rows = (recent.data ?? []) as CallRow[];
   const stats = callStats(rows);
@@ -74,14 +72,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const buckets = callBuckets(rows, period, Date.now(), timeZone, dateLocale(locale));
   const peak = Math.max(1, ...buckets.map((b) => b.count));
   const status = integrationStatus();
-  const rs = receptionistStatus({
-    published: !!setup.config?.published,
-    hasNumber: !!setup.number,
-    heartbeatAt: (beat.data?.last_seen_at as string | undefined) ?? null,
-    lastRoutedCallAt: (routed.data?.last_routed_call_at as string | undefined) ?? null,
-    configVersion: (setup.config?.version as number | undefined) ?? null,
-    appliedVersion: (routed.data?.applied_config_version as number | undefined) ?? null,
-  });
   const answering = rs.state === "live";
   const timeOf = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString(dateLocale(locale), { hour: "numeric", minute: "2-digit", timeZone }) : "");
   const stateLine = t(`home.state.${rs.state}` as MessageKey);
