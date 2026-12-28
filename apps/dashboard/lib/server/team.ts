@@ -97,29 +97,32 @@ export async function invitesForEmail(email: string): Promise<OpenInvite[]> {
 }
 
 export type TokenInvite =
-  | { state: "open"; id: string; orgName: string; forThisUser: boolean }
-  | { state: "invalid" };
+  | { state: "open"; id: string; orgName: string; role: "admin" | "staff"; forThisUser: boolean }
+  | { state: "expired" | "revoked" | "used" | "invalid" };
 
-// What a link's token points at. Expired, used, revoked and unknown links all look the same.
+// What a link's token points at. Expired and revoked links say so (design v6), so the person knows
+// to ask for a new one; the organization name is never shown for a link that cannot be used.
 export async function inviteByTokenHash(hash: string, email: string | null): Promise<TokenInvite> {
   if (!integrationStatus().serverDatabase) return { state: "invalid" };
   const { data } = await adminDb()
     .from("org_invitations")
-    .select("id, email, expires_at, accepted_at, revoked_at, organizations(name, status)")
+    .select("id, email, role, expires_at, accepted_at, revoked_at, organizations(name, status)")
     .eq("token_hash", hash)
     .maybeSingle();
   const row = data as unknown as {
     id: string;
     email: string;
+    role: string | null;
     expires_at: string;
     accepted_at: string | null;
     revoked_at: string | null;
     organizations: { name: string; status: string } | null;
   } | null;
-  if (!row || row.accepted_at || row.revoked_at || new Date(row.expires_at) <= new Date() || row.organizations?.status !== "active") {
-    return { state: "invalid" };
-  }
-  return { state: "open", id: row.id, orgName: row.organizations.name, forThisUser: !!email && row.email === email };
+  if (!row || row.organizations?.status !== "active") return { state: "invalid" };
+  if (row.accepted_at) return { state: "used" };
+  if (row.revoked_at) return { state: "revoked" };
+  if (new Date(row.expires_at) <= new Date()) return { state: "expired" };
+  return { state: "open", id: row.id, orgName: row.organizations.name, role: row.role === "admin" ? "admin" : "staff", forThisUser: !!email && row.email === email };
 }
 
 export type JoinResult = { ok: true } | { ok: false; reason: "invalid" | "other_email" | "has_org" | "unconfirmed" | "failed" };
