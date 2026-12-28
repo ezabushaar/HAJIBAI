@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CompactMark } from "@/components/brand-mark";
+import { Doorway } from "@/components/doorway";
 
 export type NavItem = { href: string; label: string; icon: IconName; badge?: number; badgeLabel?: string; badgeTone?: "warning"; also?: string[]; exclude?: string[] };
 export type NavGroup = { label?: string; items: NavItem[] };
@@ -118,9 +119,10 @@ export function AppNav({
   return (
     <>
       {/* Phone and tablet top bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 bg-[#f6f9f9]/90 px-4 backdrop-blur-md lg:hidden">
-        <Link href="/dashboard" aria-label={labels.home} className={`rounded p-1 ${focus}`}>
-          <CompactMark className="h-4 w-auto text-carbon" />
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 bg-canvas/90 px-4 backdrop-blur-md lg:hidden">
+        <Link href="/dashboard" aria-label={labels.home} className={`flex items-center gap-2 rounded p-1 ${focus}`}>
+          <Doorway size={18} />
+          <CompactMark className="h-4 w-auto text-ink" />
         </Link>
         <span className="min-w-0 flex-1 truncate text-[15px] font-semibold" dir="auto">{orgName}</span>
         <span className="flex items-center gap-1.5 text-xs text-neutral-600">
@@ -129,12 +131,12 @@ export function AppNav({
         </span>
       </header>
 
-      {open ? <div aria-hidden className="hj-fade fixed inset-0 z-40 bg-carbon/30 backdrop-blur-[2px] lg:hidden" onClick={() => setOpen(false)} /> : null}
+      {open ? <div aria-hidden className="hj-fade fixed inset-0 z-40 bg-ink/30 backdrop-blur-[2px] lg:hidden" onClick={() => setOpen(false)} /> : null}
 
       <aside
         id="app-sidebar"
         aria-label={labels.menu}
-        className={`fixed inset-y-0 start-0 z-50 flex w-[17rem] flex-col bg-[#f4f7f7] transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.2,0,0,1)] lg:inset-y-6 lg:start-6 lg:z-20 lg:translate-x-0 lg:rounded-s-[2.5rem] lg:shadow-[-10px_30px_80px_-20px_rgba(0,184,156,0.18)] ${
+        className={`fixed inset-y-0 start-0 z-50 flex w-[17rem] flex-col bg-canvas transition-[transform,visibility] duration-[220ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] lg:inset-y-6 lg:start-6 lg:z-20 lg:translate-x-0 ${
           open ? "translate-x-0 shadow-2xl" : "max-lg:invisible max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full"
         }`}
       >
@@ -143,9 +145,10 @@ export function AppNav({
             href="/dashboard"
             aria-label={labels.home}
             style={brandColor ? { background: brandColor } : undefined}
-            className={`flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[linear-gradient(135deg,#00d4b4,#007a69)] ${focus}`}
+            className={`flex h-[40px] w-[34px] shrink-0 items-end justify-center rounded-[10px] ${brandColor ? "pt-1.5" : ""} ${focus}`}
           >
-            <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round"><path d="M5 9v6M9.5 5v14M14.5 8v8M19 10.5v3" /></svg>
+            {/* White label: the doorway in white on the brand colour. */}
+            {brandColor ? <Doorway size={22} fill="#fff" bar={brandColor} /> : <Doorway size={28} />}
           </Link>
           <div className="min-w-0 flex-1">
             <div className="truncate text-[22px] font-semibold leading-none tracking-[-0.03em]" dir="auto">{brandName || "HAJIB.AI"}</div>
@@ -216,7 +219,7 @@ export function AppNav({
       {/* Phone and tablet tab bar: a floating Carbon pill, the open page in a teal circle. */}
       <nav
         aria-label={labels.quick}
-        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 rounded-full bg-carbon shadow-[0_12px_30px_-10px_rgba(11,16,21,0.6)] lg:hidden"
+        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 rounded-full bg-ink shadow-[0_24px_60px_-12px_rgba(10,26,31,.28),0_2px_8px_rgba(10,26,31,.06)] lg:hidden"
       >
         <ul className="mx-auto grid max-w-lg grid-cols-5">
           {tabs.map((t) => (
@@ -226,7 +229,7 @@ export function AppNav({
                 aria-current={t.on ? "page" : undefined}
                 className={`relative flex h-16 items-center justify-center rounded-full ${focus}`}
               >
-                <span className={`flex h-12 w-12 items-center justify-center rounded-full transition-colors ${t.on ? "bg-teal-500 text-carbon" : "text-white/80"}`}>
+                <span className={`flex h-12 w-12 items-center justify-center rounded-full transition-colors ${t.on ? "bg-teal-500 text-[#04201B]" : "text-white/80"}`}>
                   <Icon name={t.icon} className="h-5 w-5" />
                 </span>
                 <span className="sr-only">{t.label}</span>

@@ -83,7 +83,7 @@ export function WeekEditor({
           ))}
         </div>
       ) : null}
-      <ul className="divide-y divide-neutral-200 rounded-3xl border border-[#e6ecec] bg-white">
+      <ul className="divide-y divide-neutral-200 rounded-3xl border border-line bg-white">
         {week.map((ranges, d) => {
           const open = ranges.length > 0;
           return (

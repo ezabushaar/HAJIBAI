@@ -246,12 +246,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           </section>
 
           <section aria-labelledby="todo-title">
-            <div className="flex items-center justify-between gap-3 border-b border-[#e6ecec] pb-2">
+            <div className="flex items-center justify-between gap-3 border-b border-line pb-2">
               <h2 id="todo-title" className="text-xl font-medium tracking-[-0.02em]">{t("home.f.waitingForYou")}</h2>
               {newCount ? <Link href="/dashboard/messages" className="text-[13px] font-medium uppercase tracking-[0.08em] text-teal-800 hover:underline">{t("home.seeAll")}</Link> : null}
             </div>
             {messages.length ? (
-              <ul className="divide-y divide-[#e6ecec]">
+              <ul className="divide-y divide-line">
                 {messages.map((m) => (
                   <li key={m.id} className="flex items-center gap-3 py-3">
                     <Avatar name={m.caller_name} seed={m.callback_phone ?? m.id} />

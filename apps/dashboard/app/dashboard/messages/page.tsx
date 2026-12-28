@@ -106,7 +106,7 @@ async function MessageInbox({ data, view, picked, locale }: { data: Row[]; view:
 
   return (
     <div className="lg:grid lg:grid-cols-[22rem_1fr] lg:items-start lg:gap-5">
-      <nav aria-label={t("mx.list")} className={`rounded-3xl border border-[#e6ecec] bg-white lg:sticky lg:top-6 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto ${chosen ? "hidden lg:block" : ""}`}>
+      <nav aria-label={t("mx.list")} className={`rounded-3xl border border-line bg-white lg:sticky lg:top-6 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto ${chosen ? "hidden lg:block" : ""}`}>
         <ul className="space-y-1 p-3">
           {data.map((m) => {
             const on = m.id === open?.id;
@@ -115,7 +115,7 @@ async function MessageInbox({ data, view, picked, locale }: { data: Row[]; view:
                 <Link
                   href={href(m.id)}
                   aria-current={on ? "true" : undefined}
-                  className={`flex gap-3 rounded-2xl px-3 py-3 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-600 ${on ? "lg:bg-[#e3f6f1]" : "hover:bg-[#f4f7f7]"}`}
+                  className={`flex gap-3 rounded-2xl px-3 py-3 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-600 ${on ? "lg:bg-mint" : "hover:bg-[#f4f7f7]"}`}
                 >
                   <Avatar name={m.caller_name} seed={m.callback_phone ?? m.id} />
                   <span className="min-w-0 flex-1">
@@ -139,7 +139,7 @@ async function MessageInbox({ data, view, picked, locale }: { data: Row[]; view:
       </nav>
 
       {open ? (
-        <article className={`rounded-3xl border border-[#e6ecec] bg-white p-5 sm:p-7 ${chosen ? "" : "hidden lg:block"}`}>
+        <article className={`rounded-3xl border border-line bg-white p-5 sm:p-7 ${chosen ? "" : "hidden lg:block"}`}>
           {chosen ? <Link href={view === "done" ? "/dashboard/messages?show=done" : "/dashboard/messages"} className={`${btnSmall} mb-5 lg:hidden`}>{t("messages.title")}</Link> : null}
           <header className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -174,7 +174,7 @@ async function MessageInbox({ data, view, picked, locale }: { data: Row[]; view:
             )}
           </section>
 
-          <div className="mt-7 flex flex-wrap items-center gap-2 border-t border-[#e6ecec] pt-5">
+          <div className="mt-7 flex flex-wrap items-center gap-2 border-t border-line pt-5">
             <form action={setMessageStatus} className="contents">
               <input type="hidden" name="id" value={open.id} />
               {open.status !== "done" ? (

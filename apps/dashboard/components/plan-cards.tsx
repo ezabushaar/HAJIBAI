@@ -76,7 +76,7 @@ export function PlanCards({
                   ? "bg-[linear-gradient(160deg,#0b1015_55%,#007a69)] text-white ring-2 ring-teal-500"
                   : dark
                     ? "bg-white/[0.06] text-white ring-1 ring-white/15"
-                    : "border border-[#e6ecec] bg-white"
+                    : "border border-line bg-white"
               }`}
             >
               {featured ? (

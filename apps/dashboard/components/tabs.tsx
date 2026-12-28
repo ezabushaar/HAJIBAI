@@ -18,7 +18,7 @@ export function TabNav({ label, tabs, className = "" }: { label: string; tabs: A
                 href={tab.href}
                 aria-current={on ? "page" : undefined}
                 className={`block rounded-full px-4 py-2 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 ${
-                  on ? "bg-carbon text-white" : "bg-[#eef2f2] text-carbon hover:bg-[#e3e9e9]"
+                  on ? "bg-carbon text-white" : "bg-[#eef2ef] text-carbon hover:bg-[#e4e8e5]"
                 }`}
               >
                 {tab.label}

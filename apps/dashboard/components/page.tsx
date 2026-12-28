@@ -17,7 +17,7 @@ export function PageHeader({ title, children, actions }: { title: React.ReactNod
 // What a page shows when it has nothing yet: what will appear here, and the one thing to do next.
 export function EmptyState({ title, children, action }: { title: string; children: React.ReactNode; action?: { href: string; label: string } }) {
   return (
-    <div className="rounded-3xl border border-dashed border-[#d5dfdf] bg-[#f6f9f9] px-6 py-12 text-center">
+    <div className="rounded-3xl border border-dashed border-[#d5dfdf] bg-canvas px-6 py-12 text-center">
       <span aria-hidden className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-neutral-100 text-neutral-500">
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
           <path d="M12 4v16M8 8v8M16 8v8M4 11v2M20 11v2" />

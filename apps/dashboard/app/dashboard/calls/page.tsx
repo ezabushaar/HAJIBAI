@@ -68,7 +68,7 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
         </EmptyState>
       ) : (
         <div className="lg:grid lg:h-[calc(100vh-15rem)] lg:min-h-[32rem] lg:grid-cols-[23rem_1fr] lg:gap-5">
-          <nav aria-label={t("calls.title")} className={`overflow-y-auto rounded-3xl border border-[#e6ecec] bg-white ${picked ? "hidden lg:block" : ""}`}>
+          <nav aria-label={t("calls.title")} className={`overflow-y-auto rounded-3xl border border-line bg-white ${picked ? "hidden lg:block" : ""}`}>
             <ul className="space-y-1 p-3">
               {calls.map((c) => {
                 const on = c.id === openId;
@@ -79,7 +79,7 @@ export default async function Calls({ searchParams }: { searchParams: Promise<{ 
                       href={`/dashboard/calls?${onlyCheck ? "check=1&" : ""}id=${c.id}`}
                       aria-current={on ? "true" : undefined}
                       className={`flex gap-3 rounded-2xl px-3 py-3 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-600 ${
-                        on ? "lg:bg-[#e3f6f1]" : "hover:bg-[#f4f7f7]"
+                        on ? "lg:bg-mint" : "hover:bg-[#f4f7f7]"
                       }`}
                     >
                       <Avatar name={name} seed={c.caller_e164} />

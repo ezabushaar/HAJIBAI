@@ -73,7 +73,7 @@ export default async function Hours({ searchParams }: { searchParams: Promise<{ 
               role="tab"
               aria-selected={name === current}
               href={`?tab=${encodeURIComponent(name)}#week`}
-              className={`inline-flex h-11 items-center rounded-full px-5 text-[15px] font-semibold ${name === current ? "bg-carbon text-white" : "bg-[#eef2f2] text-carbon hover:bg-[#e3e9e9]"}`}
+              className={`inline-flex h-11 items-center rounded-full px-5 text-[15px] font-semibold ${name === current ? "bg-carbon text-white" : "bg-[#eef2ef] text-carbon hover:bg-[#e4e8e5]"}`}
               dir="auto"
             >
               {name}
@@ -112,7 +112,7 @@ export default async function Hours({ searchParams }: { searchParams: Promise<{ 
             />
           </div>
           <aside className="flex min-w-0 flex-[1_1_280px] flex-col gap-4">
-            <div className="rounded-3xl bg-[#e3f6f1] p-5">
+            <div className="rounded-3xl bg-mint p-5">
               <p className="text-sm font-semibold text-teal-800">{t("week.today")}</p>
               <p className="mt-1 text-[15px] leading-relaxed" dir="auto">{todayLine}</p>
             </div>

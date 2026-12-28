@@ -153,7 +153,7 @@ export default async function Knowledge({
         <ReceptionistTabs />
         <PageHeader title={t("knowledge.title")}>{t("kx.intro")}</PageHeader>
         <dl className="-mt-2 grid grid-cols-3 gap-3 sm:max-w-xl">
-          <Link href={link({ tab: "all", status: "on" })} className="rounded-3xl bg-[#e3f6f1] p-4 hover:-translate-y-0.5 transition-transform">
+          <Link href={link({ tab: "all", status: "on" })} className="rounded-3xl bg-mint p-4 hover:-translate-y-0.5 transition-transform">
             <dt className="text-[13px] font-medium uppercase tracking-[0.08em] text-neutral-600">{t("kx.live")}</dt>
             <dd className="mt-1 text-[1.6rem] font-medium tabular-nums">{live}</dd>
           </Link>
@@ -221,7 +221,7 @@ export default async function Knowledge({
           {items.length ? (
             <ul className="space-y-3">
               {items.map((item) => (
-                <li key={item.id} className={`rounded-3xl border bg-white p-5 ${item.approved ? "border-[#e6ecec]" : "border-dashed border-neutral-300 bg-[#fafbfb]"}`}>
+                <li key={item.id} className={`rounded-3xl border bg-white p-5 ${item.approved ? "border-line" : "border-dashed border-neutral-300 bg-[#fafbfb]"}`}>
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <h3 dir="auto" className="min-w-0 flex-1 text-[16px] font-medium">{item.question}</h3>
                     <span className="flex shrink-0 flex-wrap gap-1.5">

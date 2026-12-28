@@ -22,7 +22,7 @@ function Kpi({ label, value, note, href }: { label: string; value: React.ReactNo
     </>
   );
   return href ? (
-    <Link href={href} className="block rounded-3xl bg-[#e3f6f1] p-5 transition-transform hover:-translate-y-0.5">{body}</Link>
+    <Link href={href} className="block rounded-3xl bg-mint p-5 transition-transform hover:-translate-y-0.5">{body}</Link>
   ) : (
     <div className="rounded-3xl bg-[#eef1f3] p-5">{body}</div>
   );
@@ -87,7 +87,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
               key={r}
               href={`/admin?range=${r}`}
               aria-current={r === range ? "page" : undefined}
-              className={`rounded-full px-4 py-1.5 font-medium ${r === range ? "bg-carbon text-white" : "bg-[#eef2f2] text-carbon hover:bg-[#e3e9e9]"}`}
+              className={`rounded-full px-4 py-1.5 font-medium ${r === range ? "bg-carbon text-white" : "bg-[#eef2ef] text-carbon hover:bg-[#e4e8e5]"}`}
             >
               {r} days
             </Link>

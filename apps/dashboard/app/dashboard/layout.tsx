@@ -150,7 +150,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       {/* Direction F: on wide screens the app sits in one white rounded frame on the mint canvas,
           the sidebar inside it. Phones keep the full-width layout with the tab bar. */}
       <main id="main" className="min-w-0 pb-24 lg:ps-[calc(17rem+1.5rem)] lg:pe-6 lg:pb-6 lg:pt-6">
-        <div className="lg:min-h-[calc(100vh-3rem)] lg:rounded-e-[2.5rem] lg:bg-white lg:shadow-[30px_30px_80px_-20px_rgba(0,184,156,0.18)]">
+        <div className="lg:min-h-[calc(100vh-3rem)] lg:rounded-3xl lg:border lg:border-line lg:bg-white">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
           <div className="mb-6 hidden items-center justify-end gap-3 lg:flex">
             <Link href="/dashboard#test-call" className="me-auto inline-flex h-11 items-center gap-2.5 rounded-full bg-[#e3f1ee] ps-1.5 pe-5 text-[15px] font-medium hover:bg-[#d8ece7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">

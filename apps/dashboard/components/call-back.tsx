@@ -18,7 +18,7 @@ export function CallBackOptions({ numbers, messageId, locale = "en" }: { numbers
   if (!n) return <p className="text-[15px] text-neutral-600">{t("mx.noNumber")}</p>;
   const digits = n.value.replace(/[^\d+]/g, "");
   const shape = "flex flex-col rounded-3xl p-4";
-  const card = `${shape} border border-[#e6ecec] bg-white`;
+  const card = `${shape} border border-line bg-white`;
   const action = `mt-auto inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-medium ${focus}`;
   return (
     <div className="space-y-4">
@@ -27,7 +27,7 @@ export function CallBackOptions({ numbers, messageId, locale = "en" }: { numbers
           <legend className="text-[13px] font-medium uppercase tracking-[0.08em] text-neutral-600">{t("mx.whichNumber")}</legend>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {numbers.map((num, i) => (
-              <label key={num.value} className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3 ${i === picked ? "border-carbon bg-white" : "border-[#e6ecec] bg-[#f6f9f9]"}`}>
+              <label key={num.value} className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3 ${i === picked ? "border-carbon bg-white" : "border-line bg-canvas"}`}>
                 <input type="radio" name={`num-${messageId}`} checked={i === picked} onChange={() => setPicked(i)} className="mt-1 accent-teal-600" />
                 <span className="min-w-0">
                   <span className="block text-sm text-neutral-600">{num.label}</span>
@@ -54,7 +54,7 @@ export function CallBackOptions({ numbers, messageId, locale = "en" }: { numbers
           <p className="mb-4 mt-1 text-sm text-neutral-600">{t("mx.businessNote")}</p>
           <a href={`/dashboard/dialer?to=${encodeURIComponent(digits)}`} className={`${action} bg-carbon text-white hover:bg-graphite`}>{t("mx.call")}</a>
         </div>
-        <div className={`${shape} bg-[#e3f6f1]`}>
+        <div className={`${shape} bg-mint`}>
           <Glyph d="M5 9v6M9.5 5v14M14.5 8v8M19 10.5v3" />
           <div className="mt-3 font-medium">{t("mx.hajib")}</div>
           <p className="mb-4 mt-1 text-sm text-neutral-700">{t("mx.hajibNote")}</p>
@@ -76,7 +76,7 @@ export function CallBackOptions({ numbers, messageId, locale = "en" }: { numbers
 
 function Glyph({ d }: { d: string }) {
   return (
-    <span aria-hidden className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#eef2f2] text-teal-800">
+    <span aria-hidden className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#eef2ef] text-teal-800">
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
     </span>
   );
