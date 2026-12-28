@@ -1,385 +1,318 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand-mark";
+import { Doorway } from "@/components/doorway";
 import { TestCall } from "@/components/test-call";
 import { INDUSTRIES } from "@/lib/industries";
 import type { Locale } from "@/lib/landing-copy";
 import type { PlanPrice } from "@/lib/server/stripe";
 
-// The public page, product first: a short promise, then a wall of real-looking HAJIB screens.
-// The wall is the one bold thing. Everything after it is short. Numbers on the wall are labelled
-// "Sample"; the price is read from Stripe and never written here.
+// The public page, v6 identity: deep ink, signal teal, warm sand. The one bold thing is the
+// doorway in the hero, where a visitor can talk to Hajib live. Every claim on this page is
+// something HAJIB does today (see lib/industries.ts). The price is read from Stripe, never
+// written here. Customer stories stay off until customers give written permission.
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600";
-const primary = `inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-teal-500 px-6 text-[15px] font-semibold text-carbon transition-[transform,background-color] hover:bg-teal-400 active:scale-[0.98] ${focus}`;
-const secondary = `inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-neutral-300 bg-white px-6 text-[15px] font-semibold text-carbon transition-colors hover:bg-neutral-50 ${focus}`;
-const card = "rounded-2xl border border-neutral-200 bg-white p-5";
+const btn = `inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 text-[15px] font-semibold transition-[transform,background-color] active:scale-[0.97] ${focus}`;
+const primary = `${btn} bg-teal-500 text-[#04201B] hover:bg-teal-400`;
+const quiet = `${btn} border border-line bg-white text-ink hover:border-neutral-300`;
 
 const COPY = {
   en: {
-    nav: { product: "Product", industries: "Industries", pricing: "Pricing", other: "العربية", signIn: "Sign in", start: "Get started" },
-    newTag: "New",
-    newText: "Team phone with extensions and 911",
-    l1: "Every call answered.",
-    l2: "Every customer kept.",
-    sub: "HAJIB.AI picks up your business line in English or Arabic, answers what you approved, and hands your team a clean note for the rest.",
-    cta1: "Talk to Hajib now",
-    cta2: "Get started",
-    chips: ["English and Arabic", "Answers 24/7", "Says it is an AI", "911 ready"],
+    nav: { how: "How it works", industries: "Industries", pricing: "Pricing", other: "العربية", signIn: "Sign in", start: "Start free" },
+    h1: "Your phone, answered the way you would.",
+    lead: "HAJIB answers your business line in English and Arabic, gives callers the answers you approved, and hands you the rest, ready to act on.",
+    cta1: "Start free",
+    cta2: "Talk to Hajib now",
+    keep: "Works with the number you already have: forward your line to your HAJIB number.",
     demoTitle: "Talk to Hajib now",
-    demoBody: "A live AI call to a sample restaurant, right in your browser. No sign-up.",
+    demoBody: "A live AI call to a sample restaurant, in your browser. No sign-up.",
     demoMore: "Try it for another business",
-    sample: "Sample",
-    stepsTitle: "Live in four steps",
+    sampleLabel: "Sample call, written for this page",
+    caller: "Caller",
+    indEyebrow: "Built for how you already work",
+    indTitle: "Businesses that live on the phone.",
+    indAll: "All industries",
+    arEyebrow: "Arabic is not an add-on",
+    arTitle: "Your callers speak Arabic. So does HAJIB.",
+    arLead: "Callers talk in the language they are comfortable in, and Hajib switches in the same call. The whole dashboard works in Arabic, right to left.",
+    callerSaid: "Caller said",
+    youRead: "You read",
+    youReadText: "Asked for Jumuah times. Answered in Arabic.",
+    howEyebrow: "How it works",
+    howTitle: "Ready in one sitting.",
     steps: [
-      ["Sign up", "Email sign-in, no password."],
-      ["Teach it", "Greeting, hours and your top questions."],
-      ["Pick a number", "A local number, connected for you."],
-      ["Approve", "Nothing reaches callers until you say go."],
+      ["Teach it your business", "Greeting, hours and your top questions. You approve every answer it gives."],
+      ["Hear it first", "Talk to it in your browser before any caller does."],
+      ["Pick a number and go", "A local number, connected for you. Nothing reaches callers until you say go."],
     ],
-    industriesTitle: "Built for businesses that live on the phone",
-    finalTitle: "Stop sending customers to voicemail.",
+    promEyebrow: "Promises we keep",
+    promTitle: "Trust is built into how it works.",
+    promises: [
+      ["Says it is an AI", "Every call starts honestly. Callers know they are talking to an AI assistant."],
+      ["Only answers what you approved", "If the answer is not in what you approved, it takes a message instead of guessing."],
+      ["Hands your team a clean note", "Every call ends with who called, what they need, and what to do next."],
+      ["911 ready", "Team phone numbers can carry a registered 911 address."],
+    ],
+    priceEyebrow: "Pricing",
+    priceTitle: "One plan. You see the price before you pay.",
     per: "per",
     pending: "You see the price before anything is charged.",
-    priceLine: "One plan. You see the price before you pay.",
+    faqTitle: "Questions owners ask",
+    faq: [
+      ["Can I keep my current phone number?", "Yes. You get a new local number, and you forward your current line to it whenever you want Hajib to answer. Moving your existing number onto HAJIB is not available yet."],
+      ["What happens when it does not know an answer?", "It takes a message and puts it in your inbox for your team."],
+      ["Can I hear it before callers do?", "Yes. You can talk to it in your browser at any time, before or after it goes live."],
+      ["Does it speak Arabic?", "Yes. It answers in English or Arabic and can switch in the same call."],
+    ],
+    finalTitle: "Stop sending customers to voicemail.",
     terms: "Terms",
     privacy: "Privacy",
   },
   ar: {
-    nav: { product: "المنتج", industries: "القطاعات", pricing: "الأسعار", other: "English", signIn: "تسجيل الدخول", start: "ابدأ الآن" },
-    newTag: "جديد",
-    newText: "هاتف للفريق مع تحويلات و٩١١",
-    l1: "كل مكالمة لها رد.",
-    l2: "وكل زبون يبقى معك.",
-    sub: "حاجب يرد على خط نشاطك بالعربي أو الإنجليزي، يجاوب بما وافقت عليه، ويعطي فريقك ملاحظة واضحة للباقي.",
-    cta1: "كلّم حاجب الآن",
-    cta2: "ابدأ الآن",
-    chips: ["عربي وإنجليزي", "يرد ٢٤ ساعة", "يقول إنه مساعد ذكي", "جاهز لـ ٩١١"],
+    nav: { how: "كيف يعمل", industries: "القطاعات", pricing: "الأسعار", other: "English", signIn: "تسجيل الدخول", start: "ابدأ مجانًا" },
+    h1: "هاتفك، يُردّ عليه كما تردّ أنت.",
+    lead: "حاجب يردّ على خط عملك بالعربية والإنجليزية، ويجيب المتصلين بما وافقت عليه، ويسلّمك الباقي جاهزًا للتنفيذ.",
+    cta1: "ابدأ مجانًا",
+    cta2: "كلّم حاجب الآن",
+    keep: "يعمل مع رقمك الحالي: حوّل خطك إلى رقم حاجب.",
     demoTitle: "كلّم حاجب الآن",
     demoBody: "مكالمة حقيقية مع مطعم تجريبي، من المتصفح مباشرة. بدون تسجيل.",
     demoMore: "جرّبه لنشاط آخر",
-    sample: "مثال",
-    stepsTitle: "جاهز في أربع خطوات",
+    sampleLabel: "مكالمة نموذجية كُتبت لهذه الصفحة",
+    caller: "المتصل",
+    indEyebrow: "مصمم لطريقة عملك",
+    indTitle: "أنشطة تعيش على الهاتف.",
+    indAll: "كل القطاعات",
+    arEyebrow: "العربية ليست إضافة",
+    arTitle: "عملاؤك يتحدثون العربية، وكذلك حاجب.",
+    arLead: "يتحدث المتصل باللغة التي تريحه، ويبدّل حاجب في المكالمة نفسها. ولوحة التحكم كاملة بالعربية من اليمين إلى اليسار.",
+    callerSaid: "قال المتصل",
+    youRead: "تقرأ أنت",
+    youReadText: "سأل عن موعد صلاة الجمعة. أُجيب بالعربية.",
+    howEyebrow: "كيف يعمل",
+    howTitle: "جاهز في جلسة واحدة.",
     steps: [
-      ["سجّل", "دخول بالإيميل بدون كلمة مرور."],
-      ["علّمه", "الترحيب والمواعيد وأكثر الأسئلة."],
-      ["اختر رقمك", "رقم محلي يُربط لك تلقائياً."],
-      ["وافق", "لا شيء يصل للمتصل قبل موافقتك."],
+      ["عرّفه بنشاطك", "الترحيب والمواعيد وأكثر الأسئلة. توافق على كل إجابة يقدمها."],
+      ["اسمعه أولًا", "كلّمه من المتصفح قبل أي متصل."],
+      ["اختر رقمك وابدأ", "رقم محلي يُربط لك. لا شيء يصل للمتصل قبل موافقتك."],
     ],
-    industriesTitle: "مصمم للأنشطة اللي تعيش على الهاتف",
-    finalTitle: "لا ترسل زبائنك للبريد الصوتي.",
+    promEyebrow: "وعود نفي بها",
+    promTitle: "الثقة جزء من طريقة عمله.",
+    promises: [
+      ["يقول إنه مساعد ذكي", "تبدأ كل مكالمة بصدق. يعرف المتصل أنه يتحدث مع مساعد ذكي."],
+      ["يجيب فقط بما وافقت عليه", "إن لم تكن الإجابة ضمن ما وافقت عليه، يأخذ رسالة بدل التخمين."],
+      ["يسلّم فريقك ملاحظة واضحة", "تنتهي كل مكالمة بمن اتصل، وماذا يريد، وما الخطوة التالية."],
+      ["جاهز لـ ٩١١", "أرقام هاتف الفريق يمكن أن تحمل عنوانًا مسجلًا لـ ٩١١."],
+    ],
+    priceEyebrow: "الأسعار",
+    priceTitle: "خطة واحدة. تشوف السعر قبل الدفع.",
     per: "لكل",
     pending: "تشوف السعر قبل أي دفع.",
-    priceLine: "خطة واحدة. تشوف السعر قبل الدفع.",
+    faqTitle: "أسئلة يطرحها أصحاب الأعمال",
+    faq: [
+      ["هل أستطيع الاحتفاظ برقمي الحالي؟", "نعم. تحصل على رقم محلي جديد، وتحوّل خطك الحالي إليه متى أردت أن يرد حاجب. نقل رقمك الحالي إلى حاجب غير متاح بعد."],
+      ["ماذا يحدث حين لا يعرف الإجابة؟", "يأخذ رسالة ويضعها في صندوق الوارد لفريقك."],
+      ["هل أستطيع سماعه قبل المتصلين؟", "نعم. تستطيع التحدث معه من المتصفح في أي وقت، قبل التفعيل وبعده."],
+      ["هل يتحدث العربية؟", "نعم. يجيب بالعربية أو الإنجليزية ويمكنه التبديل في المكالمة نفسها."],
+    ],
+    finalTitle: "لا ترسل زبائنك للبريد الصوتي.",
     terms: "الشروط",
     privacy: "الخصوصية",
   },
 } as const;
 
-const HOURS = [20, 35, 55, 40, 30, 45, 60, 80, 100, 92, 70, 50, 38, 25];
-const WEEK: Array<[string, string, boolean]> = [
-  ["Mon", "11 AM - 10 PM", true],
-  ["Tue", "11 AM - 10 PM", true],
-  ["Wed", "11 AM - 10 PM", true],
-  ["Thu", "11 AM - 10 PM", true],
-  ["Fri", "11 AM - 11 PM", true],
-  ["Sat", "12 PM - 11 PM", true],
-  ["Sun", "Closed", false],
-];
-const MESSAGES = [
-  { i: "LH", n: "Layla H.", t: "Catering for 40, call back tomorrow", c: "bg-teal-50 text-teal-800" },
-  { i: "O", n: "Omar", t: "2 shawarma plates, pickup 7:00", c: "bg-blue-50 text-blue-800" },
-  { i: "ع", n: "عبدالله", t: "يسأل عن صينية المشاوي العائلية", c: "bg-orange-50 text-orange-800" },
-  { i: "SK", n: "Sara K.", t: "Allergy question for the manager", c: "bg-neutral-100 text-neutral-700" },
-];
-const ANSWERS = [
-  { q: "Are you open Sunday?", a: "Closed Sundays.", ok: true },
-  { q: "Do you deliver?", a: "Within 5 miles, after 4 PM.", ok: true },
-  { q: "Is the meat halal?", a: "Waiting for your answer", ok: false },
-  { q: "Do you cater?", a: "Takes a message for the manager.", ok: true },
-];
-const TEAM = [
-  { i: "S", n: "Sara", r: "Front desk", x: "104", c: "bg-green-500" },
-  { i: "Y", n: "Yusuf", r: "Manager", x: "101", c: "bg-green-500" },
-  { i: "N", n: "Nadia", r: "Catering", x: "107", c: "bg-amber-500" },
-  { i: "M", n: "Mo", r: "Kitchen", x: "110", c: "bg-neutral-400" },
-];
-
-function SampleTag({ text }: { text: string }) {
-  return <span className="text-xs font-normal text-neutral-500">{text}</span>;
-}
-
-// The wall: the product as the picture. Left to right on every language, like a screenshot.
-function ProductWall({ sample, demo }: { sample: string; demo: React.ReactNode }) {
-  return (
-    <div dir="ltr" lang="en" className="relative mx-auto max-w-[1400px] px-4 sm:px-6">
-      <div className="grid items-start gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {/* column 1 */}
-        <div className="hidden flex-col gap-4 md:flex lg:mt-10">
-          <div className={`${card} flex flex-col gap-4`}>
-            <div className="flex justify-between text-sm font-semibold">Today <SampleTag text={sample} /></div>
-            <div className="grid grid-cols-2 gap-3">
-              {[
-                ["Calls answered", "48", ""],
-                ["Missed", "0", "text-teal-600"],
-                ["Messages", "11", ""],
-                ["Urgent", "1", "text-red-600"],
-              ].map(([k, v, c]) => (
-                <div key={k}>
-                  <div className="text-xs text-neutral-500">{k}</div>
-                  <div className={`text-3xl font-bold tabular-nums ${c}`}>{v}</div>
-                </div>
-              ))}
-            </div>
-            <div aria-hidden className="flex h-16 items-end gap-1">
-              {HOURS.map((v, i) => (
-                <span key={i} className={`flex-1 rounded-t ${i === 8 ? "bg-teal-500" : "bg-teal-100"}`} style={{ height: `${v}%` }} />
-              ))}
-            </div>
-          </div>
-          <div className={`${card} flex flex-col gap-3`}>
-            <div className="text-sm font-semibold">Your number</div>
-            <div className="font-mono text-2xl">(317) 555-0142</div>
-            <div className="flex flex-wrap gap-2 text-xs">
-              <span className="rounded-full bg-teal-50 px-2.5 py-1 font-semibold text-teal-800">Live</span>
-              <span className="rounded-full bg-neutral-100 px-2.5 py-1">Indianapolis</span>
-              <span className="rounded-full bg-neutral-100 px-2.5 py-1">911 registered</span>
-            </div>
-          </div>
-          <div className={`${card} flex flex-col gap-2.5`}>
-            <div className="text-sm font-semibold">Hours</div>
-            {WEEK.map(([d, h, on]) => (
-              <div key={d} className="flex items-center justify-between text-[13px]">
-                <span className="w-10 text-neutral-500">{d}</span>
-                <span className="flex-1 text-neutral-700">{h}</span>
-                <span aria-hidden className={`relative h-[18px] w-[30px] rounded-full ${on ? "bg-teal-500" : "bg-neutral-300"}`}>
-                  <span className={`absolute top-0.5 h-3.5 w-3.5 rounded-full bg-white ${on ? "right-0.5" : "left-0.5"}`} />
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* column 2: the real demo sits here */}
-        <div className="flex flex-col gap-4">
-          {demo}
-          <div className={`${card} flex flex-col`}>
-            <div className="mb-2 flex justify-between text-sm font-semibold">Messages <SampleTag text={sample} /></div>
-            {MESSAGES.map((m) => (
-              <div key={m.n} className="flex gap-2.5 border-t border-neutral-100 py-2.5">
-                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold ${m.c}`}>{m.i}</span>
-                <div className="flex min-w-0 flex-col">
-                  <span className="text-[13px] font-semibold">{m.n}</span>
-                  <span dir="auto" className="truncate text-[13px] text-neutral-500">{m.t}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* column 3 */}
-        <div className="flex flex-col gap-4 lg:mt-16">
-          <div className={`${card} flex flex-col items-center gap-3`}>
-            <div className="flex w-full justify-between text-sm font-semibold">Calls by language <SampleTag text={sample} /></div>
-            <svg role="img" aria-label="Sample: 62 percent English, 38 percent Arabic" width="150" height="150" viewBox="0 0 42 42">
-              <circle cx="21" cy="21" r="15.9" fill="none" stroke="#f2f4f7" strokeWidth="5" />
-              <circle cx="21" cy="21" r="15.9" fill="none" stroke="#0b1015" strokeWidth="5" strokeDasharray="62 38" strokeDashoffset="25" />
-              <circle cx="21" cy="21" r="15.9" fill="none" stroke="#00b89c" strokeWidth="5" strokeDasharray="38 62" strokeDashoffset="63" />
-            </svg>
-            <div className="flex gap-4 text-[13px]">
-              <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-carbon" />English 62%</span>
-              <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-teal-500" />Arabic 38%</span>
-            </div>
-          </div>
-          <div className={`${card} flex flex-col`}>
-            <div className="mb-2 text-sm font-semibold">Approved answers</div>
-            {ANSWERS.map((a) => (
-              <div key={a.q} className="flex items-center justify-between gap-2.5 border-t border-neutral-100 py-2">
-                <div className="flex flex-col">
-                  <span className="text-[13px] font-semibold">{a.q}</span>
-                  <span className="text-xs text-neutral-500">{a.a}</span>
-                </div>
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${a.ok ? "bg-teal-50 text-teal-800" : "bg-amber-100 text-amber-900"}`}>{a.ok ? "Approved" : "Needs you"}</span>
-              </div>
-            ))}
-          </div>
-          <div className="flex gap-3 rounded-2xl border border-red-200 bg-red-50 p-4">
-            <span className="hj-pulse mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-red-600" />
-            <div className="flex flex-col">
-              <span className="text-sm font-semibold text-red-900">Urgent: water heater leak</span>
-              <span className="text-[13px] text-red-700">Mike R. · texted to on-call tech · 2:14 AM</span>
-            </div>
-          </div>
-        </div>
-
-        {/* column 4 */}
-        <div className="hidden flex-col gap-4 lg:mt-5 lg:flex">
-          <div className={`${card} flex flex-col gap-3`}>
-            <div className="flex justify-between text-sm font-semibold">Team phone <span className="text-xs font-normal text-neutral-500">4 people</span></div>
-            {TEAM.map((p) => (
-              <div key={p.x} className="flex items-center gap-2.5">
-                <span className="relative flex h-[34px] w-[34px] items-center justify-center rounded-full bg-neutral-100 text-[13px] font-semibold">
-                  {p.i}
-                  <span className={`absolute -bottom-px -right-px h-2.5 w-2.5 rounded-full border-2 border-white ${p.c}`} />
-                </span>
-                <div className="flex flex-1 flex-col">
-                  <span className="text-[13px] font-semibold">{p.n}</span>
-                  <span className="text-xs text-neutral-500">{p.r}</span>
-                </div>
-                <span className="font-mono text-[13px] text-neutral-600">{p.x}</span>
-              </div>
-            ))}
-          </div>
-          <div className="flex flex-col gap-3 rounded-2xl bg-carbon p-5 text-white">
-            <div className="text-center font-mono text-2xl tracking-[0.06em]">104</div>
-            <div aria-hidden className="grid grid-cols-3 gap-2">
-              {"123456789*0#".split("").map((k) => (
-                <span key={k} className="flex h-11 items-center justify-center rounded-lg bg-white/[0.07] font-mono">{k}</span>
-              ))}
-            </div>
-            <span className="flex h-11 items-center justify-center rounded-full bg-teal-500 text-[15px] font-semibold text-carbon">Call Sara, ext. 104</span>
-          </div>
-          <div lang="ar" dir="rtl" className={`${card} flex flex-col gap-2`}>
-            <span className="text-[13px] text-neutral-500">مكالمة بالعربي · الآن</span>
-            <span className="text-[15px]">&quot;متى تسكرون الليلة؟&quot;</span>
-            <span className="text-sm font-semibold text-teal-700">حاجب: مفتوحين لحد الساعة ١٠ الليلة.</span>
-          </div>
-        </div>
-      </div>
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-48 bg-gradient-to-b from-white/0 to-white lg:block" />
-    </div>
-  );
-}
-
 export function Landing({ locale, price }: { locale: Locale; price: PlanPrice | null }) {
   const t = COPY[locale];
   const ar = locale === "ar";
   const base = ar ? "/ar" : "";
-  const wrap = "mx-auto max-w-6xl px-5 sm:px-8";
+  const wrap = "mx-auto w-full max-w-6xl px-5 sm:px-8";
   const h1 = ar
-    ? "font-display-ar font-bold leading-[1.3] text-[clamp(2.4rem,6vw,4.5rem)]"
-    : "font-bold leading-[1.02] tracking-[-0.045em] text-[clamp(2.75rem,7vw,5.25rem)]";
+    ? "font-display-ar font-bold leading-[1.3] text-[clamp(2.3rem,5.4vw,4rem)]"
+    : "font-semibold leading-[1.03] tracking-[-0.04em] text-[clamp(2.6rem,6vw,4.6rem)]";
   const h2 = ar
-    ? "font-display-ar font-bold leading-[1.3] text-[clamp(1.75rem,3.2vw,2.75rem)]"
-    : "font-bold leading-[1.08] tracking-[-0.035em] text-[clamp(2rem,3.8vw,2.75rem)]";
-
-  const demo = (
-    <div id="demo" className="scroll-mt-24 rounded-2xl bg-carbon p-5 text-white" dir={ar ? "rtl" : "ltr"} lang={locale}>
-      <div className="flex items-center justify-between text-[13px] text-white/60">
-        <span className="flex items-center gap-2"><span className="hj-pulse h-2 w-2 rounded-full bg-teal-400" />{t.demoTitle}</span>
-      </div>
-      <div aria-hidden className="my-4 flex h-9 items-center gap-1">
-        {Array.from({ length: 22 }, (_, i) => (
-          <span key={i} className="hj-voice-bar h-8 flex-1 rounded-sm bg-teal-400" style={{ animationDelay: `${((i * 0.09) % 1.6).toFixed(2)}s` }} />
-        ))}
-      </div>
-      <p className="mb-4 text-sm leading-relaxed text-white/75">{t.demoBody}</p>
-      <TestCall tone="dark" locale={locale} demo="restaurants" label={t.demoTitle} />
-      <Link href={`${base}/for/clinics#demo`} className={`mt-4 inline-block rounded text-[13px] text-teal-300 underline-offset-4 hover:underline ${focus}`}>{t.demoMore}</Link>
-    </div>
-  );
+    ? "font-display-ar font-bold leading-[1.35] text-[clamp(1.7rem,3vw,2.5rem)]"
+    : "font-semibold leading-[1.1] tracking-[-0.03em] text-[clamp(1.9rem,3.4vw,2.6rem)]";
+  const eyebrow = "text-sm font-semibold text-teal-700";
+  const rest = INDUSTRIES.find((i) => i.slug === "restaurants")!;
+  const featured = INDUSTRIES.slice(0, 6);
 
   return (
-    <div lang={locale} dir={ar ? "rtl" : "ltr"} className="bg-white text-carbon">
-      <header className="sticky top-0 z-40 border-b border-neutral-100 bg-white/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-6 px-5 sm:px-8">
-          <Link href={ar ? "/ar" : "/"} className={`shrink-0 rounded p-1 ${focus}`} aria-label="HAJIB.AI">
-            <Wordmark className="h-[18px] w-auto text-carbon" />
+    <div lang={locale} dir={ar ? "rtl" : "ltr"} className="bg-white text-ink">
+      <header className="sticky top-0 z-40 border-b border-line/70 bg-white/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+          <Link href={ar ? "/ar" : "/"} className={`flex shrink-0 items-center gap-2.5 rounded p-1 ${focus}`} aria-label="HAJIB.AI">
+            <Doorway size={22} />
+            <Wordmark className="h-[16px] w-auto text-ink" />
           </Link>
           <nav className="hidden items-center gap-1 text-sm text-neutral-600 md:flex">
-            {[
-              ["#demo", t.nav.product],
-              ["#industries", t.nav.industries],
-              ["#pricing", t.nav.pricing],
-            ].map(([href, text]) => (
-              <a key={href} href={href} className={`inline-flex h-9 items-center rounded-full px-3 hover:bg-neutral-100 hover:text-carbon ${focus}`}>{text}</a>
+            {[["#how", t.nav.how], ["#industries", t.nav.industries], ["#pricing", t.nav.pricing]].map(([href, text]) => (
+              <a key={href} href={href} className={`inline-flex h-11 items-center rounded-full px-3 hover:text-ink ${focus}`}>{text}</a>
             ))}
           </nav>
           <div className="flex items-center gap-1 text-sm sm:gap-2">
-            <Link href={ar ? "/" : "/ar"} lang={ar ? "en" : "ar"} className={`inline-flex h-9 items-center rounded-full border border-neutral-200 px-3 hover:bg-neutral-50 ${focus}`}>{t.nav.other}</Link>
-            <Link href="/login" className={`hidden h-9 items-center rounded-full px-3 text-neutral-600 hover:text-carbon sm:inline-flex ${focus}`}>{t.nav.signIn}</Link>
-            <Link href="/signup" className={`inline-flex h-9 items-center rounded-full bg-carbon px-4 font-semibold text-white hover:bg-graphite ${focus}`}>{t.nav.start}</Link>
+            <Link href={ar ? "/" : "/ar"} lang={ar ? "en" : "ar"} className={`inline-flex h-11 items-center rounded-full px-3 text-neutral-700 hover:text-ink ${focus}`}>{t.nav.other}</Link>
+            <Link href="/login" className={`hidden h-11 items-center rounded-full px-3 text-neutral-700 hover:text-ink sm:inline-flex ${focus}`}>{t.nav.signIn}</Link>
+            <Link href="/signup" className={`inline-flex h-11 items-center rounded-full bg-ink px-4 font-semibold text-white hover:bg-ink-2 ${focus}`}>{t.nav.start}</Link>
           </div>
         </div>
       </header>
 
       <main>
-        <section className={`${wrap} hj-enter flex flex-col items-center gap-6 pb-14 pt-14 text-center sm:pt-20`}>
-          <a href="#demo" className={`inline-flex items-center gap-2 rounded-full border border-neutral-200 py-1.5 pe-3.5 ps-2 text-sm text-neutral-700 hover:bg-neutral-50 ${focus}`}>
-            <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800">{t.newTag}</span>
-            {t.newText}
-          </a>
-          <h1 className={h1}>
-            {t.l1}
-            <br />
-            <span className="text-teal-600">{t.l2}</span>
-          </h1>
-          <p className={`max-w-2xl text-lg text-neutral-600 sm:text-xl ${ar ? "leading-[1.9]" : "leading-relaxed"}`}>{t.sub}</p>
-          <div className="mt-1 flex flex-wrap justify-center gap-3">
-            <a href="#demo" className={primary}>
-              <svg aria-hidden viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
-              {t.cta1}
-            </a>
-            <Link href="/signup" className={secondary}>{t.cta2}</Link>
+        {/* Hero: the promise on one side, the live doorway on the other. */}
+        <section className={`${wrap} hj-enter grid items-center gap-10 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.05fr_1fr]`}>
+          <div className="flex flex-col gap-6">
+            <h1 className={h1}>{t.h1}</h1>
+            <p className={`max-w-xl text-lg text-neutral-600 sm:text-xl ${ar ? "leading-[1.9]" : "leading-relaxed"}`}>{t.lead}</p>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/signup" className={primary}>{t.cta1}</Link>
+              <a href="#demo" className={quiet}>{t.cta2}</a>
+            </div>
+            <p className="text-sm text-neutral-500">{t.keep}</p>
           </div>
-          <ul className="mt-2 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-neutral-500">
-            {t.chips.map((c) => (
-              <li key={c} className="flex items-center gap-2"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-teal-500" />{c}</li>
-            ))}
-          </ul>
+
+          <div id="demo" className="scroll-mt-24 overflow-hidden rounded-3xl bg-ink text-white">
+            <div className="relative flex items-end justify-center gap-6 px-6 pt-8">
+              <Doorway size={120} bar="#0A1A1F" />
+              <div className="mb-3 flex flex-1 flex-col gap-2 text-[14px]" dir={ar ? "rtl" : "ltr"} lang={locale}>
+                <span className="text-[12px] text-white/50">{t.sampleLabel}</span>
+                {rest[locale].sample.slice(1, 3).map(([who, text], i) => (
+                  <div key={i} className={`max-w-[34ch] rounded-2xl px-3.5 py-2.5 ${who === "caller" ? "self-start bg-white/10" : "self-end bg-teal-500/15 text-teal-100"}`}>
+                    <span className="block text-[11px] text-white/50">{who === "caller" ? t.caller : ar ? "حاجب" : "Hajib"}</span>
+                    {text}
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="border-t border-white/10 p-6" dir={ar ? "rtl" : "ltr"} lang={locale}>
+              <p className="mb-4 text-sm leading-relaxed text-white/70">{t.demoBody}</p>
+              <TestCall tone="dark" locale={locale} demo="restaurants" label={t.demoTitle} />
+              <Link href={`${base}/for/clinics#demo`} className={`mt-4 inline-flex min-h-11 items-center rounded text-[14px] text-teal-300 underline-offset-4 hover:underline ${focus}`}>{t.demoMore}</Link>
+            </div>
+          </div>
         </section>
 
-        <section aria-label={t.nav.product} className="pb-16">
-          <ProductWall sample={t.sample} demo={demo} />
+        {/* Industries on sand. */}
+        <section id="industries" className="scroll-mt-20 bg-sand py-20">
+          <div className={wrap}>
+            <p className={eyebrow}>{t.indEyebrow}</p>
+            <h2 className={`mt-2 max-w-2xl ${h2}`}>{t.indTitle}</h2>
+            <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {featured.map((ind) => (
+                <Link key={ind.slug} href={`${base}/for/${ind.slug}`} className={`group flex flex-col gap-3 rounded-2xl bg-white p-5 transition-colors hover:bg-white/70 ${focus}`}>
+                  <span className="flex items-center gap-2.5 text-[15px] font-semibold">
+                    <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5 text-teal-700" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d={ind.icon} /></svg>
+                    {ind[locale].name}
+                  </span>
+                  <span className="text-[15px] text-neutral-600">&ldquo;{ind[locale].asks[0]}&rdquo;</span>
+                  <span className="mt-auto text-sm font-medium text-teal-700 group-hover:underline">{ind[locale].does[0][0]}</span>
+                </Link>
+              ))}
+            </div>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {INDUSTRIES.slice(6).map((ind) => (
+                <Link key={ind.slug} href={`${base}/for/${ind.slug}`} className={`inline-flex h-11 items-center rounded-full border border-sand-2 bg-white/60 px-4 text-[15px] hover:bg-white ${focus}`}>{ind[locale].name}</Link>
+              ))}
+            </div>
+          </div>
         </section>
 
-        <section className={`${wrap} pb-20`}>
-          <h2 className={`text-center ${h2}`}>{t.stepsTitle}</h2>
-          <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Arabic on ink. */}
+        <section className="bg-ink py-20 text-white">
+          <div className={`${wrap} grid gap-10 lg:grid-cols-2 lg:items-center`}>
+            <div>
+              <p className="text-sm font-semibold text-teal-300">{t.arEyebrow}</p>
+              <h2 className={`mt-2 ${h2}`}>{t.arTitle}</h2>
+              <p className={`mt-4 max-w-xl text-lg text-white/70 ${ar ? "leading-[1.9]" : "leading-relaxed"}`}>{t.arLead}</p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <p lang="ar" dir="rtl" className="font-display-ar text-[clamp(1.8rem,3.4vw,2.8rem)] font-bold leading-[1.4] text-teal-300">هاتفك، يُردّ عليه كما تردّ أنت.</p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-2xl bg-white/5 p-4"><span className="block text-xs text-white/50">{t.callerSaid}</span><span lang="ar" dir="rtl" className="mt-1 block text-[15px]">متى صلاة الجمعة هذا الأسبوع؟</span></div>
+                <div className="rounded-2xl bg-white/5 p-4"><span className="block text-xs text-white/50">{t.youRead}</span><span className="mt-1 block text-[15px]">{t.youReadText}</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* How it works: a real sequence, so it is numbered. */}
+        <section id="how" className={`${wrap} scroll-mt-20 py-20`}>
+          <p className={eyebrow}>{t.howEyebrow}</p>
+          <h2 className={`mt-2 ${h2}`}>{t.howTitle}</h2>
+          <ol className="mt-10 grid gap-8 md:grid-cols-3">
             {t.steps.map(([a, b], i) => (
-              <li key={a} className="flex flex-col gap-2.5 rounded-2xl bg-neutral-50 p-6">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-carbon text-sm font-semibold text-white">{i + 1}</span>
-                <span className="text-lg font-semibold">{a}</span>
+              <li key={a} className="flex flex-col gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-mint text-sm font-semibold text-mint-ink">{i + 1}</span>
+                <span className="mt-2 text-lg font-semibold">{a}</span>
                 <span className="text-[15px] leading-relaxed text-neutral-600">{b}</span>
               </li>
             ))}
           </ol>
         </section>
 
-        <section id="industries" className={`${wrap} scroll-mt-24 pb-20`}>
-          <h2 className={`text-center ${h2}`}>{t.industriesTitle}</h2>
-          <div className="mt-8 flex flex-wrap justify-center gap-2.5">
-            {INDUSTRIES.map((ind) => (
-              <Link key={ind.slug} href={`${base}/for/${ind.slug}`} className={`inline-flex h-11 items-center rounded-full border border-neutral-200 px-4 text-[15px] hover:border-neutral-300 hover:bg-neutral-50 ${focus}`}>
-                {ind[locale].name}
-              </Link>
+        <section className={`${wrap} pb-20`}>
+          <p className={eyebrow}>{t.promEyebrow}</p>
+          <h2 className={`mt-2 ${h2}`}>{t.promTitle}</h2>
+          <div className="mt-10 grid gap-x-10 gap-y-8 border-t border-line pt-8 sm:grid-cols-2">
+            {t.promises.map(([a, b]) => (
+              <div key={a}>
+                <span className="text-[17px] font-semibold">{a}</span>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-neutral-600">{b}</p>
+              </div>
             ))}
           </div>
         </section>
 
-        <section id="pricing" className="scroll-mt-24 px-4 pb-10 sm:px-8">
-          <div className="mx-auto flex max-w-[1400px] flex-col items-start justify-between gap-8 rounded-[28px] bg-carbon p-8 text-white sm:p-14 lg:flex-row lg:items-center">
-            <div className="flex flex-col gap-3">
-              <h2 className={h2}>{t.finalTitle}</h2>
+        <section id="pricing" className="scroll-mt-20 bg-sand py-20">
+          <div className={`${wrap} flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end`}>
+            <div>
+              <p className={eyebrow}>{t.priceEyebrow}</p>
+              <h2 className={`mt-2 max-w-xl ${h2}`}>{t.priceTitle}</h2>
               {price ? (
-                <p className="text-lg text-white/70">
-                  <span className="text-3xl font-semibold tabular-nums text-white">{price.amountLabel}</span> {t.per} {price.interval}. {t.pending}
+                <p className="mt-4 text-lg text-neutral-700">
+                  <span className="text-4xl font-semibold tabular-nums text-ink">{price.amountLabel}</span> {t.per} {price.interval}. {t.pending}
                 </p>
-              ) : (
-                <p className="text-lg text-white/70">{t.priceLine}</p>
-              )}
+              ) : null}
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/signup" className={primary}>{t.cta1}</Link>
+              <a href="#demo" className={quiet}>{t.cta2}</a>
+            </div>
+          </div>
+        </section>
+
+        <section className={`${wrap} max-w-3xl py-20`}>
+          <h2 className={h2}>{t.faqTitle}</h2>
+          <div className="mt-8 border-t border-line">
+            {t.faq.map(([q, a]) => (
+              <details key={q} className="hj-faq border-b border-line">
+                <summary className={`flex min-h-14 items-center justify-between gap-4 py-3 text-[17px] font-medium ${focus}`}>
+                  {q}
+                  <span aria-hidden className="hj-plus text-2xl font-light text-neutral-400 transition-transform">+</span>
+                </summary>
+                <p className="pb-5 text-[15px] leading-relaxed text-neutral-600">{a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section className="px-4 pb-10 sm:px-8">
+          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 rounded-3xl bg-ink p-8 text-white sm:p-14 lg:flex-row lg:items-center">
+            <div className="flex items-center gap-5">
+              <Doorway size={44} bar="#0A1A1F" />
+              <h2 className={h2}>{t.finalTitle}</h2>
             </div>
             <div className="flex shrink-0 flex-wrap gap-3">
-              <a href="#demo" className={primary}>{t.cta1}</a>
-              <Link href="/signup" className={`inline-flex h-12 items-center rounded-xl border border-white/25 px-6 text-[15px] font-semibold hover:bg-white/10 ${focus}`}>{t.cta2}</Link>
+              <Link href="/signup" className={primary}>{t.cta1}</Link>
+              <a href="#demo" className={`${btn} border border-white/25 hover:bg-white/10`}>{t.cta2}</a>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="mx-auto flex max-w-[1400px] justify-between px-5 pb-10 pt-6 text-sm text-neutral-500 sm:px-8">
-        <span>© HAJIB.AI</span>
-        <span className="flex gap-6">
-          <Link href="/legal/terms" className={`rounded hover:text-carbon ${focus}`}>{t.terms}</Link>
-          <Link href="/legal/privacy" className={`rounded hover:text-carbon ${focus}`}>{t.privacy}</Link>
+      <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 pb-10 pt-6 text-sm text-neutral-500 sm:px-8">
+        <span className="flex items-center gap-2"><Doorway size={16} />© Hajib LLC</span>
+        <span className="flex gap-2">
+          <Link href="/legal/terms" className={`inline-flex min-h-11 items-center rounded px-2 hover:text-ink ${focus}`}>{t.terms}</Link>
+          <Link href="/legal/privacy" className={`inline-flex min-h-11 items-center rounded px-2 hover:text-ink ${focus}`}>{t.privacy}</Link>
         </span>
       </footer>
     </div>
