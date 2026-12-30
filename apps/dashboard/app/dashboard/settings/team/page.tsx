@@ -5,6 +5,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { InviteForm, ResendForm } from "@/components/team-forms";
 import { btnSmall, input, mono, panel, pill } from "@/components/ui";
 import { canManageTeam } from "@/lib/core/invites";
+import { supportVisits } from "@/lib/server/support";
 import { dateLocale, type Locale } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
 import { loadInvites, loadMembers } from "@/lib/server/team";
@@ -39,6 +40,8 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ e
   const errorText = (code: string) => t.maybe(`team.error.${code}`) ?? ERRORS[code] ?? t("team.error.failed");
   const isOwner = canManageTeam(org.role);
   const [members, invites] = await Promise.all([loadMembers(supabase, org.id), isOwner ? loadInvites(supabase, org.id) : Promise.resolve([])]);
+  // HAJIB support visits on this business (migration 0066). Empty before it, or for staff.
+  const visits = isOwner || org.role === "admin" ? await supportVisits(supabase).catch(() => []) : [];
   const owners = members.filter((m) => m.role === "owner").length;
   const now = Date.now();
 
@@ -93,6 +96,31 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ e
           })}
         </ul>
       </Section>
+
+      {isOwner || org.role === "admin" ? (
+        <Section id="support" title={t("support.visitsTitle")}>
+          <p className="mb-3 max-w-2xl text-sm text-neutral-600">{t("support.visitsIntro")}</p>
+          {visits.length ? (
+            <ul className="space-y-3">
+              {visits.map((v) => (
+                <li key={v.id} className={`${panel} space-y-1 p-4 text-sm`}>
+                  <p className="font-medium" dir="auto">
+                    {new Date(v.started_at).toLocaleString(locale === "ar" ? "ar" : "en-US", { dateStyle: "medium", timeStyle: "short" })}
+                    {" "}
+                    <span className="font-normal text-neutral-600" dir="ltr">{v.staff_email}</span>
+                  </p>
+                  <p dir="auto">{t("support.reason", { reason: v.reason })}</p>
+                  <p className="text-neutral-600">
+                    {v.pages.length ? t("support.pages", { pages: v.pages.map((p) => p.replace("/dashboard", "") || "/").join(", ") }) : t("support.noPages")}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-neutral-600">{t("support.none")}</p>
+          )}
+        </Section>
+      ) : null}
 
       <Section id="roles" title={t("team.rolesTitle")}>
         <ul className="grid gap-3 sm:grid-cols-3">

@@ -7,6 +7,8 @@ import { currentOrg } from "@/lib/supabase/server";
 export async function POST(req: Request) {
   const ctx = await currentOrg();
   if (!ctx?.org) return Response.json({ error: "signed_out" }, { status: 401 });
+  // HAJIB support sessions see the dashboard; they never call, listen to or ring anyone.
+  if (ctx.org.role === "support") return Response.json({ error: "support_session" }, { status: 403 });
   const deps = outboundDeps();
   if (!deps) return Response.json({ error: "not_configured" }, { status: 503 });
   const body = await req.json().catch(() => null);

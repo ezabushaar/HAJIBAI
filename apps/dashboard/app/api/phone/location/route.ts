@@ -9,6 +9,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function POST(req: Request) {
   const ctx = await currentOrg();
   if (!ctx?.org) return Response.json({ error: "signed_out" }, { status: 401 });
+  // HAJIB support sessions see the dashboard; they never call, listen to or ring anyone.
+  if (ctx.org.role === "support") return Response.json({ error: "support_session" }, { status: 403 });
   const body = (await req.json().catch(() => ({}))) as { location?: string };
   if (typeof body.location !== "string" || !UUID.test(body.location)) return Response.json({ error: "invalid" }, { status: 400 });
   const db = await supabaseServer();

@@ -9,6 +9,8 @@ import { config } from "@/lib/server/env";
 export async function GET(req: Request) {
   const ctx = await currentOrg();
   if (!ctx?.org) return Response.json({ error: "signed_out" }, { status: 401 });
+  // HAJIB support sessions see the dashboard; they never call, listen to or ring anyone.
+  if (ctx.org.role === "support") return Response.json({ error: "support_session" }, { status: 403 });
   const c = config();
   if (!c.serviceKey) return Response.json({ error: "not_configured" }, { status: 503 });
   const p = await loadPhoneContext(ctx.org.id, ctx.user.id);

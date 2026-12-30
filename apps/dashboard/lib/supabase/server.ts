@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { activeSupport } from "@/lib/server/support";
 import { redirect } from "next/navigation";
 import { fakeOn, fakeSupabase } from "./fake";
 
@@ -40,6 +41,14 @@ export async function currentOrg() {
   const base = await supabaseServer();
   const { data: userData } = await base.auth.getUser();
   if (!userData.user) return null;
+  // A HAJIB support session (migration 0066): that one business, with staff-level access.
+  const support = await activeSupport(userData.user.id).catch(() => null);
+  if (support) {
+    const scoped = await supabaseServer(support.organization_id);
+    const { data: o } = await scoped.from("organizations").select("name, business_type").eq("id", support.organization_id).maybeSingle();
+    const org: OrgContext = { id: support.organization_id, name: (o?.name as string) || support.org_name, role: "support", businessType: (o?.business_type as string) || "other" };
+    return { supabase: scoped, user: userData.user, org: org as OrgContext | null, support };
+  }
   // The signed-in person's OWN memberships (never another member's row, whose role differs).
   // The chosen location (cookie) wins when it is one of theirs; otherwise their first. A stale
   // cookie for a location they left is ignored, so nobody is locked out.
@@ -51,9 +60,10 @@ export async function currentOrg() {
   const mine = rows ?? [];
   const wanted = (await cookies()).get(LOCATION_COOKIE)?.value ?? "";
   const member = mine.find((m) => m.organization_id === wanted) ?? mine[0];
-  if (!member) return { supabase: base, user: userData.user, org: null as OrgContext | null };
-  // Every query from here on sees only this location (row level security, migration 0054).
-  const supabase = mine.length > 1 ? await supabaseServer(member.organization_id as string) : base;
+  if (!member) return { supabase: base, user: userData.user, org: null as OrgContext | null, support: null };
+  // Every query from here on sees only this location (row level security, migration 0054). Always
+  // named, so an open support session elsewhere never mixes into a person's own business.
+  const supabase = await supabaseServer(member.organization_id as string);
   const orgRel = member.organizations as unknown as { name: string; business_type: string } | null;
   const org: OrgContext = {
     id: member.organization_id as string,
@@ -61,7 +71,7 @@ export async function currentOrg() {
     role: member.role as string,
     businessType: orgRel?.business_type ?? "other",
   };
-  return { supabase, user: userData.user, org: org as OrgContext | null };
+  return { supabase, user: userData.user, org: org as OrgContext | null, support: null };
 }
 
 // For pages that only make sense inside an organization.
@@ -69,7 +79,7 @@ export async function requireOrg() {
   const ctx = await currentOrg();
   if (!ctx) redirect("/login");
   if (!ctx.org) redirect("/onboarding");
-  return { supabase: ctx.supabase, user: ctx.user, org: ctx.org };
+  return { supabase: ctx.supabase, user: ctx.user, org: ctx.org, support: ctx.support };
 }
 
 export const canManage = (role: string) => role === "owner" || role === "admin";

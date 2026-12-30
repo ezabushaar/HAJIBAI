@@ -11,6 +11,10 @@ import { loadUsage } from "@/lib/usage";
 import { Notice } from "@/components/notice";
 import { groupLabel, navLabel } from "@/lib/i18n/nav";
 import { getT } from "@/lib/i18n/server";
+import { closeSupportSession } from "@/app/actions/support";
+import { SubmitButton } from "@/components/submit-button";
+import { btnSmall } from "@/components/ui";
+import { logSupportView } from "@/lib/server/support";
 import { platformAdminRole } from "@/lib/server/admin";
 import { publicSettings } from "@/lib/server/platform";
 import { loadSetup } from "@/lib/setup";
@@ -21,7 +25,9 @@ import { SettingsTabs } from "@/components/settings-tabs";
 import { SETTINGS_TABS } from "@/lib/settings-tabs";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { org, user, supabase } = await requireOrg();
+  const { org, user, supabase, support } = await requireOrg();
+  // HAJIB support session: every page opened is written down for the owner.
+  if (support) await logSupportView(support.id).catch(() => undefined);
   // White label: the brand set on this location's group (its first location), if any.
   const brand = await loadBrand(org.id);
   const { t, locale, dir } = await getT();
@@ -169,6 +175,16 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <Avatar name={email.split("@")[0]?.replace(/[._-]+/g, " ")} seed={email} />
             </Link>
           </div>
+          {support ? (
+            <div role="status" className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-[#f7dc9c] bg-[#fff8e6] px-4 py-3 text-sm text-ink" dir="auto">
+              <span className="font-semibold">{t("support.banner", { org: org.name })}</span>
+              <span className="text-neutral-700">{t("support.reason", { reason: support.reason })}</span>
+              <span className="text-neutral-700">{t("support.until", { time: new Date(support.expires_at).toLocaleTimeString(locale === "ar" ? "ar" : "en-US", { hour: "numeric", minute: "2-digit" }) })}</span>
+              <form action={closeSupportSession} className="ms-auto">
+                <SubmitButton className={btnSmall} pendingText={t("support.ending")}>{t("support.end")}</SubmitButton>
+              </form>
+            </div>
+          ) : null}
           {settings.announcement ? (
             <div className="mb-6" dir="auto"><Notice tone={settings.tone === "warning" ? "warn" : "info"}>{settings.announcement}</Notice></div>
           ) : null}
@@ -181,7 +197,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </div>
         </div>
       </main>
-      <PhoneBar locale={locale} orgId={org.id} userId={user.id} />
+      {support ? null : <PhoneBar locale={locale} orgId={org.id} userId={user.id} />}
     </div>
   );
 }

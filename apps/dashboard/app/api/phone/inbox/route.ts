@@ -5,6 +5,8 @@ import { supabaseServer, currentOrg } from "@/lib/supabase/server";
 export async function GET() {
   const ctx = await currentOrg();
   if (!ctx?.org) return Response.json({ rings: [], alerts: [] }, { status: 401 });
+  // HAJIB support sessions see the dashboard; they never call, listen to or ring anyone.
+  if (ctx.org.role === "support") return Response.json({ error: "support_session" }, { status: 403 });
   const db = await supabaseServer();
   const now = new Date();
   const [rings, alerts] = await Promise.all([

@@ -8,6 +8,7 @@ import { Confirm as ConfirmBox, ResultNotice } from "@/components/admin/form-bit
 import { BarChart } from "@/components/admin/bar-chart";
 import { Notice } from "@/components/notice";
 import { SubmitButton } from "@/components/submit-button";
+import { openSupportSession } from "@/app/actions/support";
 import { btn, btnDanger, input, label, link, mono, overline, panel, pill } from "@/components/ui";
 import { dailyTotals, HANG_UP_SECONDS, num, SEGMENTS, segmentOf, subscriptionInForce, UUID_RE, type AdminOrgRow } from "@/lib/core/admin";
 import { clock } from "@/lib/core/analytics";
@@ -30,6 +31,8 @@ const DONE: Record<string, string> = {
   reactivated: "Organization reactivated.",
 };
 const ERRORS: Record<string, string> = {
+  support_reason: "Write a short reason the owner will read, then open the session.",
+  support_failed: "The support session could not be started. Nothing was opened.",
   confirm: "Tick the confirmation box first. Nothing was changed.",
   confirm_name: "Type the organization's name exactly to suspend it. Nothing was changed.",
   note: "Give a reason of 3 to 500 characters. It is kept in the audit trail. Nothing was changed.",
@@ -252,6 +255,21 @@ export default async function AdminOrg({
       ) : null}
 
       <OrgUsageSection res={usageRes} orgId={d.org.id} orgName={d.org.name} done={sp.usage_done} error={sp.usage_error} />
+
+      <section id="support" className="scroll-mt-6">
+        <h2 className="text-lg font-semibold">Support session</h2>
+        <p className="mt-1 max-w-2xl text-sm text-neutral-600">
+          Opens this business&apos;s dashboard as it looks to their staff, for 60 minutes. You can see calls, messages and contacts and mark messages handled; you cannot change settings, billing, the number or the team. The owners and admins are emailed with your reason, and they see every page you open.
+        </p>
+        <form action={openSupportSession} className={`${panel} mt-3 flex max-w-2xl flex-wrap items-end gap-3 p-4`}>
+          <input type="hidden" name="org" value={d.org.id} />
+          <div className="min-w-0 flex-1">
+            <label htmlFor="support-reason" className="text-sm font-medium">Reason the owner will read</label>
+            <input id="support-reason" name="reason" required minLength={3} maxLength={300} placeholder="Checking why calls are not being emailed, as you asked" className="mt-1 h-11 w-full rounded-xl border border-neutral-300 px-3 text-sm" />
+          </div>
+          <SubmitButton className={btn} pendingText="Opening...">Open as support</SubmitButton>
+        </form>
+      </section>
 
       <section id="actions" className="scroll-mt-6">
         <h2 className="text-lg font-semibold">Staff actions</h2>

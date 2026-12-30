@@ -10,6 +10,8 @@ export async function proxy(request: NextRequest) {
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anon) return NextResponse.next({ request });
 
+  // The page being opened, for the support session log (lib/server/support.ts).
+  request.headers.set("x-hajib-path", request.nextUrl.pathname.slice(0, 300));
   let response = NextResponse.next({ request });
   const supabase = createServerClient(url, anon, {
     cookies: {
