@@ -76,13 +76,36 @@ export async function createCheckoutUrl(input: {
   return session.url;
 }
 
-export async function createPortalUrl(customerId: string): Promise<string | null> {
+// Opens Stripe's billing page. With a flow it goes straight to one step (design v6): "update_card"
+// shows only the card form (and pays an open invoice with the new card); "plan" shows Stripe's own
+// confirmation with the exact prorated price for switching to that plan. Stripe does the charging.
+export type PortalFlow = { type: "update_card" } | { type: "plan"; plan: PlanKey; subscriptionId: string };
+
+export async function createPortalUrl(customerId: string, flow?: PortalFlow): Promise<string | null> {
   const s = stripe();
   if (!s) return null;
+  const return_url = `${await requestOrigin()}/dashboard/billing`;
+  let flow_data: Stripe.BillingPortal.SessionCreateParams.FlowData | undefined;
+  if (flow?.type === "update_card") {
+    flow_data = { type: "payment_method_update", after_completion: { type: "redirect", redirect: { return_url: `${return_url}?done=card` } } };
+  } else if (flow?.type === "plan") {
+    const sub = await s.subscriptions.retrieve(flow.subscriptionId);
+    const item = sub.items.data[0];
+    if (sub.customer === customerId || (typeof sub.customer !== "string" && sub.customer.id === customerId)) {
+      if (item) {
+        flow_data = {
+          type: "subscription_update_confirm",
+          subscription_update_confirm: { subscription: sub.id, items: [{ id: item.id, price: await planPriceId(s, flow.plan), quantity: 1 }] },
+          after_completion: { type: "redirect", redirect: { return_url: `${return_url}?done=plan` } },
+        };
+      }
+    }
+  }
   const session = await s.billingPortal.sessions.create({
     customer: customerId,
     configuration: await ensurePortal(s),
-    return_url: `${await requestOrigin()}/dashboard/billing`,
+    return_url,
+    ...(flow_data ? { flow_data } : {}),
   });
   return session.url;
 }

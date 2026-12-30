@@ -48,7 +48,7 @@ from .hooks import call_payload, clean_tags, notify_site, send_webhook
 from .lang import NAMES, announce_language, asked_for_language, reply_language_note, text_language
 from .models import ToolResult
 from .prompt import build_instructions
-from .speech import MASJID_TERMS, MIN_UNHEARD_SPEECH, PHONE_TURN_HANDLING, TRANSCRIPTION_TIMEOUT, phrase, stt_keyterms
+from .speech import has_phrase, MASJID_TERMS, MIN_UNHEARD_SPEECH, PHONE_TURN_HANDLING, TRANSCRIPTION_TIMEOUT, phrase, stt_keyterms
 from .repository import TenantRepository
 from .tenant import Fallback, TenantContext, call_test_number, resolve_tenant, resolve_test_tenant, test_call, web_test_org
 from .tools import ToolBox
@@ -369,7 +369,18 @@ async def _off(fn, *args) -> ToolResult:
             logger.warning("tool %s took %.2fs", name, took)
 
 
-async def save_call_end(save_details, org, call_id, kept, reason, tags, summarize=None, timeout=None) -> str | None:
+def finish_with_details(finish_call, org, call_id, seconds, outcome, details) -> bool:
+    """Length and outcome, plus how the call ended and its words, in one write when the store takes
+    them (True). An older store without that option still gets the length (False)."""
+    try:
+        finish_call(org, call_id, seconds, outcome, details=details)
+        return True
+    except TypeError:
+        finish_call(org, call_id, seconds, outcome)
+        return False
+
+
+async def save_call_end(save_details, org, call_id, kept, reason, tags, summarize=None, timeout=None, skip_first=False) -> str | None:
     """Save how the call ended and its words, then its summary. Returns the summary, or None.
 
     Words first, summary second: the summary needs one more AI request, and the worker can be
@@ -382,7 +393,8 @@ async def save_call_end(save_details, org, call_id, kept, reason, tags, summariz
         except TypeError:
             save_details(org, call_id, kept, summary, reason)
 
-    await asyncio.to_thread(_save, None)
+    if not skip_first:
+        await asyncio.to_thread(_save, None)
     if summarize is None:
         return None
     try:
@@ -934,22 +946,32 @@ async def entrypoint(ctx: JobContext) -> None:
     async def _close_call_record() -> None:
         if not call_id:
             return
+        # One write carries the length, how it ended, the tags and the words. A separate second
+        # write was being lost at the end of calls, so nothing important waits for it any more.
+        kept = transcript.turns if config.transcripts_enabled else None
+        try:
+            tags = clean_tags(agent_ref["agent"].tags) if agent_ref.get("agent") else []
+        except Exception:
+            tags = []
+        details_saved = False
         try:
             if finish_call is not None:
-                await asyncio.to_thread(finish_call, org, call_id, int(time.monotonic() - started), "completed")
+                details_saved = await asyncio.to_thread(
+                    finish_with_details, finish_call, org, call_id, int(time.monotonic() - started), "completed",
+                    {"ended_reason": ended["reason"], "tags": tags, "transcript": kept},
+                )
         except Exception:
-            logger.exception("could not save the call length")
+            logger.exception("could not save the end of the call")
         try:
             box.flush_gaps()
         except Exception:
             logger.exception("could not report unanswered questions")
         try:
             if save_details is not None:
-                kept = transcript.turns if config.transcripts_enabled else None
-                tags = clean_tags(agent_ref["agent"].tags) if agent_ref.get("agent") else []
                 summary = await save_call_end(
                     save_details, org, call_id, kept, ended["reason"], tags,
                     _summary if config.transcripts_enabled else None,
+                    skip_first=details_saved,
                 )
                 if config.webhook_url:
                     payload = call_payload(
@@ -1108,10 +1130,15 @@ async def entrypoint(ctx: JobContext) -> None:
     # Honest from the first sentence: if the owner's greeting does not say it is an AI, add it.
     if not _says_ai(greeting):
         greeting = f"{greeting} {phrase('ai_intro', 'ar' if _is_arabic(greeting) else 'en')}"
-    if config.live_listen and not web_test:
-        greeting = f"{greeting} {phrase('monitored', 'ar' if _is_arabic(greeting) else 'en')}"
-    if config.transcripts_enabled:
-        greeting = f"{greeting} {phrase('transcribed', 'ar' if _is_arabic(greeting) else 'en')}"
+    lang = "ar" if _is_arabic(greeting) else "en"
+    monitored = config.live_listen and not web_test
+    if monitored and config.transcripts_enabled and has_phrase("monitored_transcribed", lang):
+        greeting = f"{greeting} {phrase('monitored_transcribed', lang)}"
+    else:
+        if monitored:
+            greeting = f"{greeting} {phrase('monitored', lang)}"
+        if config.transcripts_enabled:
+            greeting = f"{greeting} {phrase('transcribed', lang)}"
     recording = bool(getattr(config, "recording_enabled", False)) and not web_test and recording_ready()
     if recording:
         greeting = f"{greeting} {phrase('recorded', 'ar' if _is_arabic(greeting) else 'en')}"
@@ -1416,15 +1443,20 @@ async def run_outbound(ctx: JobContext, job: OutboundJob) -> None:
         try:
             finish_call = getattr(repo, "finish_call", None)
             save_details = getattr(repo, "save_call_details", None)
-            if finish_call is not None:
-                await asyncio.to_thread(finish_call, org, call_id, seconds, "completed")
             tags = clean_tags(agent_ref["agent"].tags) if agent_ref.get("agent") else []
+            kept = transcript.turns if config.transcripts_enabled else None
+            details_saved = False
+            if finish_call is not None:
+                details_saved = await asyncio.to_thread(
+                    finish_with_details, finish_call, org, call_id, seconds, "completed",
+                    {"ended_reason": ended["reason"], "tags": tags, "transcript": kept},
+                )
             summary = None
             if save_details is not None:
-                kept = transcript.turns if config.transcripts_enabled else None
                 summary = await save_call_end(
                     save_details, org, call_id, kept, ended["reason"], tags,
                     (lambda: summarize(transcript)) if config.transcripts_enabled else None,
+                    skip_first=details_saved,
                 )
             if config.webhook_url:
                 payload = call_payload(

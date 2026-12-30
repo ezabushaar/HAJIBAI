@@ -51,3 +51,36 @@ def test_supabase_upsert_shape():
     m, u, h, b = calls[0]
     assert m == "POST" and "receptionist_status?on_conflict=organization_id" in u
     assert "merge-duplicates" in h["Prefer"] and b"\"applied_config_version\": 3" in b
+
+
+def test_call_end_saves_words_in_the_same_write_as_the_length():
+    from hajib_agent.agent import finish_with_details
+    from hajib_agent.supabase_repo import SupabaseRepository
+
+    repo = SupabaseRepository("https://x.supabase.co", "k")
+    sent = []
+    repo._send = lambda m, u, h, b=None: sent.append((m, u, b))
+    ok = finish_with_details(repo.finish_call, "org", "cid", 42, "completed",
+                             {"ended_reason": "caller_hung_up", "tags": ["booking"], "transcript": [{"role": "caller", "text": "hi"}]})
+    assert ok is True and len(sent) == 1
+    import json
+    body = json.loads(sent[0][2])
+    assert body["duration_seconds"] == 42 and body["ended_reason"] == "caller_hung_up"
+    assert body["tags"] == ["booking"] and body["transcript"][0]["text"] == "hi"
+
+
+def test_old_store_without_details_still_gets_the_length():
+    from hajib_agent.agent import finish_with_details
+
+    calls = []
+    def finish(org, cid, seconds, outcome):
+        calls.append(seconds)
+    assert finish_with_details(finish, "o", "c", 9, "completed", {"ended_reason": "x"}) is False
+    assert calls == [9]
+
+
+def test_monitored_and_transcribed_is_one_sentence():
+    from hajib_agent.speech import has_phrase, phrase
+
+    assert phrase("monitored_transcribed", "en") == "This call may be monitored and transcribed."
+    assert has_phrase("monitored_transcribed", "ar") and not has_phrase("monitored_transcribed", "xx")

@@ -193,6 +193,18 @@ PHRASES: dict[str, dict[str, str]] = {
         "en": "This call may be monitored.",
         "ar": "قد تتم متابعة هذه المكالمة.",
     },
+    # Live listen and transcripts both on: one sentence instead of two (only where it is written).
+    "monitored_transcribed": {
+        "en": "This call may be monitored and transcribed.",
+        "ar": "قد تتم متابعة هذه المكالمة وتحويلها إلى نص مكتوب.",
+        "es": "Esta llamada puede ser supervisada y se transcribe.",
+        "fr": "Cet appel peut être écouté et il est transcrit.",
+        "tr": "Bu görüşme dinlenebilir ve yazıya dökülüyor.",
+        "ur": "یہ کال سنی جا سکتی ہے اور اسے لکھا جا رہا ہے۔",
+        "hi": "यह कॉल सुनी जा सकती है और इसे लिखा जा रहा है।",
+        "fa": "ممکن است این تماس شنیده شود و متن آن نوشته می‌شود.",
+        "so": "Wicitaankan waa la dhageysan karaa, waana la qorayaa.",
+    },
     # Added to the greeting when the owner records calls.
     "recorded": {
         "en": "This call is recorded.",
@@ -435,6 +447,11 @@ _MORE_2: dict[str, dict[str, str]] = {
 for _more in (_MORE, _MORE_2):
     for _name, _lines in _more.items():
         PHRASES[_name].update(_lines)
+
+
+def has_phrase(name: str, language: str | None) -> bool:
+    """Is this line written in that language (no English fallback)?"""
+    return (language or "en") in PHRASES.get(name, {})
 
 
 def phrase(name: str, language: str | None) -> str:

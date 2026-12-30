@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { needsCheckout, type BillingState } from "@/lib/core/billing";
 import { isPlanKey } from "@/lib/core/plans";
-import { createCheckoutUrl, createPortalUrl } from "@/lib/server/stripe";
+import { createCheckoutUrl, createPortalUrl, type PortalFlow } from "@/lib/server/stripe";
 import { redactKeys } from "@/lib/core/redact";
 import { integrationStatus } from "@/lib/server/env";
 
@@ -41,13 +41,19 @@ export async function startCheckout(formData: FormData) {
   redirect(url);
 }
 
-export async function openPortal() {
+export async function openPortal(formData?: FormData) {
   const { supabase, org } = await requireOrg();
   if (!canManage(org.role)) redirect("/dashboard/billing?error=role");
-  const { data: billing } = await supabase.from("billing_accounts").select("stripe_customer_id").maybeSingle();
+  const { data: billing } = await supabase.from("billing_accounts").select("stripe_customer_id, stripe_subscription_id").maybeSingle();
   const customerId = billing?.stripe_customer_id as string | null | undefined;
   if (!customerId) redirect("/dashboard/billing");
-  const url = await createPortalUrl(customerId).catch(logStripe("billing portal", org.id));
+  // Straight to one Stripe step when a button asks for it: the card form, or a plan switch.
+  const want = String(formData?.get("flow") ?? "");
+  const plan = String(formData?.get("plan") ?? "");
+  const sub = billing?.stripe_subscription_id as string | null | undefined;
+  const flow: PortalFlow | undefined =
+    want === "card" ? { type: "update_card" } : want === "plan" && isPlanKey(plan) && sub ? { type: "plan", plan, subscriptionId: sub } : undefined;
+  const url = await createPortalUrl(customerId, flow).catch(logStripe("billing portal", org.id));
   if (!url) redirect(`/dashboard/billing?error=${integrationStatus().billingReady ? "billing_failed" : "billing_closed"}`);
   redirect(url);
 }

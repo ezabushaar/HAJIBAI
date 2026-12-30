@@ -32,7 +32,7 @@ const STATUS_TEXT: Record<string, string> = {
   paused: "Paused. Calls are not being answered.",
 };
 
-export default async function Billing({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function Billing({ searchParams }: { searchParams: Promise<{ error?: string; done?: string }> }) {
   const sp = await searchParams;
   const { supabase, org } = await requireOrg();
   const { t, locale } = await getT();
@@ -102,6 +102,8 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
           {billing?.status === "past_due" ? (
             <Notice tone="warn">{t("billing.pastDue")}</Notice>
           ) : null}
+          {sp.done === "card" ? <p role="status" className="hj-pop text-sm text-mint-ink">{t("billing.done.card")}</p> : null}
+          {sp.done === "plan" ? <p role="status" className="hj-pop text-sm text-mint-ink">{t("billing.done.plan")}</p> : null}
           {!manager ? <NoAccess who="admin" /> : null}
           {manager && setup.needsCheckout ? (
             ready ? (
@@ -114,9 +116,15 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
             )
           ) : null}
           {manager && billing?.stripe_customer_id ? (
-            <form action={openPortal}>
-              <SubmitButton className={btnQuiet} pendingText={t("billing.opening")}>{t("billing.portal")}</SubmitButton>
-            </form>
+            <div className="flex flex-wrap gap-2">
+              <form action={openPortal}>
+                <input type="hidden" name="flow" value="card" />
+                <SubmitButton className={billing.status === "past_due" ? btn : btnQuiet} pendingText={t("billing.opening")}>{t("billing.updateCard")}</SubmitButton>
+              </form>
+              <form action={openPortal}>
+                <SubmitButton className={btnQuiet} pendingText={t("billing.opening")}>{t("billing.portal")}</SubmitButton>
+              </form>
+            </div>
           ) : null}
         </div>
       )}
@@ -131,8 +139,11 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
               const paying = billing?.plan !== "trial" && (billing?.status === "active" || billing?.status === "past_due");
               if (!manager) return null;
               if (paying) {
+                if (plan === billing?.plan) return null;
                 return (
                   <form action={openPortal}>
+                    <input type="hidden" name="flow" value="plan" />
+                    <input type="hidden" name="plan" value={plan} />
                     <SubmitButton className={`${btnQuiet} w-full`} pendingText={t("billing.opening")}>{t("billing.switchPlan")}</SubmitButton>
                   </form>
                 );

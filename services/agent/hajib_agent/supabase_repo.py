@@ -590,14 +590,19 @@ class SupabaseRepository:
     def set_recording(self, organization_id: str, call_id: str, path: str) -> None:
         self._patch("calls", organization_id, call_id, {"recording_path": path[:300]})
 
-    def finish_call(self, organization_id: str, call_id: str, duration_seconds: int, outcome: str) -> None:
-        self._patch(
-            "calls",
-            organization_id,
-            call_id,
-            {
-                "ended_at": datetime.now(timezone.utc).isoformat(),
-                "duration_seconds": max(0, int(duration_seconds)),
-                "outcome": outcome,
-            },
-        )
+    def finish_call(
+        self, organization_id: str, call_id: str, duration_seconds: int, outcome: str, details: dict | None = None
+    ) -> None:
+        patch: dict = {
+            "ended_at": datetime.now(timezone.utc).isoformat(),
+            "duration_seconds": max(0, int(duration_seconds)),
+            "outcome": outcome,
+        }
+        if details:
+            if details.get("ended_reason"):
+                patch["ended_reason"] = str(details["ended_reason"])[:40]
+            if details.get("tags"):
+                patch["tags"] = list(details["tags"])
+            if details.get("transcript") is not None:
+                patch["transcript"] = details["transcript"]
+        self._patch("calls", organization_id, call_id, patch)

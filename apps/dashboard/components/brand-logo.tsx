@@ -2,7 +2,10 @@
 // company's official file (from its brand or press kit, used under its brand rules) into
 // public/brands/<key>.svg and add the key to OFFICIAL below. Until then a plain monogram tile
 // with the name shows, so nothing pretends to be the real logo.
-const OFFICIAL = new Set<string>([]);
+// Google Calendar, HubSpot, Zapier and Make: official marks from the Simple Icons set (v16.42.0),
+// in each brand's own color. Outlook and HighLevel are not in that set, so they keep the monogram
+// until their own press-kit files are added.
+const OFFICIAL = new Set<string>(["google", "hubspot", "zapier", "make"]);
 
 const MONO: Record<string, string> = {
   zapier: "Z",
