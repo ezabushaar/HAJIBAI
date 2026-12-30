@@ -2,7 +2,9 @@ import { adminCheckRegistration, adminDeclineRegistration, adminFileRegistration
 import { SubmitButton } from "@/components/submit-button";
 import { btn, btnSmall, input, panel } from "@/components/ui";
 import { formatEin, formProblems } from "@/lib/core/text-registration";
+import { notFound } from "next/navigation";
 import { requirePlatformAdmin } from "@/lib/server/admin";
+import { config } from "@/lib/server/env";
 import { listRegistrations } from "@/lib/server/text-registration";
 
 export const metadata = { title: "Texting registrations" };
@@ -21,6 +23,7 @@ const LABEL: Record<string, string> = {
 // business's own name, which Telnyx charges for. Nothing is filed without a click here.
 export default async function Texting({ searchParams }: { searchParams: Promise<{ done?: string; error?: string }> }) {
   await requirePlatformAdmin();
+  if (!config().textingFeature) notFound();
   const sp = await searchParams;
   const rows = await listRegistrations();
   const waiting = rows.filter((r) => r.status === "requested");

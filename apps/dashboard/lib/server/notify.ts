@@ -43,7 +43,8 @@ export function notifySenders(): Senders {
       return info.messageId;
     };
   }
-  if (c.sms) {
+  // Staff alert texts are on hold with the rest of texting (HAJIB_TEXTING).
+  if (c.sms && c.textingFeature) {
     const sms = c.sms;
     senders.sms = (to, body) =>
       sendSms({ accountSid: sms.accountSid, user: sms.user, secret: sms.secret }, fetch, { from: sms.from, to, body });

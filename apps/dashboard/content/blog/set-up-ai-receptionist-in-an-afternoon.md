@@ -178,6 +178,6 @@ After the first week, a weekly review is usually enough.
 
 ## How HAJIB.AI handles this
 
-The steps above follow how HAJIB.AI works. You write the answers once, get a local phone number, approve the receptionist and forward your line. Nothing reaches a caller until you approve it. The receptionist says it is an AI in its first sentence on every call, answers only from your approved answers, and takes a message with a callback number when it has none. Callers can speak English or Arabic and switch by speaking it, while your team reads every note in English. Urgent calls are flagged and sent to the right person by text, and holidays and closures change the answer on that day only. You can keep your current number.
+The steps above follow how HAJIB.AI works. You write the answers once, get a local phone number, approve the receptionist and forward your line. Nothing reaches a caller until you approve it. The receptionist says it is an AI in its first sentence on every call, answers only from your approved answers, and takes a message with a callback number when it has none. Callers can speak English or Arabic and switch by speaking it, while your team reads every note in English. Urgent calls are flagged and sent to the right person by email, and holidays and closures change the answer on that day only. You can keep your current number.
 
 You can start a free trial, no card needed, at [https://hajib.ai/signup](https://hajib.ai/signup).

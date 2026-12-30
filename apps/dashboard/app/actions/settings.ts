@@ -13,6 +13,7 @@ import { isPersona, isSpeed } from "@/lib/core/personas";
 import { packFor } from "@/lib/core/packs";
 import { isVoice, isLanguage } from "@/lib/core/voices";
 import { canManage, requireOrg, supabaseServer } from "@/lib/supabase/server";
+import { config } from "@/lib/server/env";
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -328,6 +329,7 @@ export async function saveRecording(formData: FormData) {
 
 // Texts to callers: on or off, the address to send, and up to five links (https only).
 export async function saveCallerTexts(formData: FormData) {
+  if (!config().textingFeature) redirect(CALLS);
   const { supabase, org } = await manager(formData, CALLS);
   const labels = formData.getAll("link_label").map((v) => String(v).trim().slice(0, 40));
   const urls = formData.getAll("link_url").map((v) => String(v).trim().slice(0, 300));

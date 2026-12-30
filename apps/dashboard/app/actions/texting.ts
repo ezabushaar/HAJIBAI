@@ -5,12 +5,16 @@ import { redirect } from "next/navigation";
 import { formProblems, readForm } from "@/lib/core/text-registration";
 import { requireAdmin } from "@/lib/server/admin";
 import { declineRequest, fileBrand, refreshRegistration } from "@/lib/server/text-registration";
+import { config } from "@/lib/server/env";
 import { canManage, requireOrg } from "@/lib/supabase/server";
+
+const onHold = () => !config().textingFeature;
 
 const PAGE = "/dashboard/settings/calls";
 
 // The business saves its details, or saves and sends them to HAJIB for approval.
 export async function saveTextRegistration(formData: FormData) {
+  if (onHold()) redirect("/dashboard");
   const { supabase, org } = await requireOrg();
   if (!canManage(org.role)) redirect(`${PAGE}?error=role#texting-registration`);
   const form = readForm((k) => formData.get(k));
@@ -29,6 +33,7 @@ export async function saveTextRegistration(formData: FormData) {
 
 // Anyone on the team can ask for a fresh status.
 export async function checkTextRegistration() {
+  if (onHold()) redirect("/dashboard");
   const { org } = await requireOrg();
   await refreshRegistration(org.id);
   revalidatePath(PAGE);
@@ -37,6 +42,7 @@ export async function checkTextRegistration() {
 
 // HAJIB platform admins only: approve and file, decline, or check a business's status.
 export async function adminFileRegistration(formData: FormData) {
+  if (onHold()) redirect("/dashboard");
   const { user } = await requireAdmin();
   const id = String(formData.get("org") ?? "");
   const r = await fileBrand(id, user.email ?? "admin");
@@ -45,6 +51,7 @@ export async function adminFileRegistration(formData: FormData) {
 }
 
 export async function adminDeclineRegistration(formData: FormData) {
+  if (onHold()) redirect("/dashboard");
   const { user } = await requireAdmin();
   await declineRequest(String(formData.get("org") ?? ""), String(formData.get("reason") ?? "").trim(), user.email ?? "admin");
   revalidatePath("/admin/texting");
@@ -52,6 +59,7 @@ export async function adminDeclineRegistration(formData: FormData) {
 }
 
 export async function adminCheckRegistration(formData: FormData) {
+  if (onHold()) redirect("/dashboard");
   await requireAdmin();
   await refreshRegistration(String(formData.get("org") ?? ""));
   revalidatePath("/admin/texting");

@@ -158,6 +158,6 @@ Take the name, phone number, date, time, type of event and expected number of gu
 
 [HAJIB.AI](/for/masjids) is an AI phone receptionist that answers your masjid's line 24 hours a day, in English and Arabic. Callers can switch language just by speaking it, and your team reads every note in English. It says it is an AI in its first sentence on every call and answers only from the answers your masjid approved, such as prayer times or Jumuah details. Any question without an approved answer, including religious questions, becomes a message with a callback number. It never guesses.
 
-Holidays and closures change the answer on that day only, which helps around Eid and special events. Calls you mark as urgent, like a janazah, are flagged and sent to the right person by text. Calls are not recorded; you see a written summary of each one. You can keep your current number and forward it.
+Holidays and closures change the answer on that day only, which helps around Eid and special events. Calls you mark as urgent, like a janazah, are flagged and sent to the right person by email. Calls are not recorded; you see a written summary of each one. You can keep your current number and forward it.
 
 If you want every call to your masjid answered, day and night, start a free trial, no card needed, at https://hajib.ai/signup.

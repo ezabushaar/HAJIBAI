@@ -97,6 +97,9 @@ export function config() {
     // Text messages go through the same Twilio account. Needs a number or messaging service.
     // Texts to callers from each business's own number. Off until A2P 10DLC registration is approved.
     callerSms: v("CALLER_SMS") === "1",
+    // Texting is on hold (owner's call, Dec 29 2026): every texting screen is hidden and nothing is
+    // sent or filed until HAJIB_TEXTING=1 is set in Vercel.
+    textingFeature: v("HAJIB_TEXTING") === "1",
     // Call recordings are written by the voice agent (RECORDING_S3_* on the agent). This switch only
     // tells the dashboard they are set up there.
     recordingReady: v("RECORDING_READY") === "1",

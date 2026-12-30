@@ -16,6 +16,7 @@ export async function sendCallerText(
   input: { to: string; callId: string | null; kind: "booking" | "address" | "link" | "reminder"; link?: string; when?: string; service?: string },
 ): Promise<TextResult> {
   const c = config();
+  if (!c.textingFeature) return { ok: false, reason: "texts_not_available" };
   if (!/^\+1\d{10}$/.test(input.to)) return { ok: false, reason: "not_a_mobile_number" };
   const db = adminDb();
   // Each business texts once its own registration is approved (or the old platform switch is on).

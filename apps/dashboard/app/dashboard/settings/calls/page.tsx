@@ -199,6 +199,8 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
           </form>
         ) : null}
         </SettingRow>
+        {config().textingFeature ? (
+          <>
         <SettingRow id="texts" icon="sms" iconTone="teal" title={t("texts.title")} intro={t("texts.intro")} state={texts?.caller_texts_enabled ? (smsLive ? t("more.s.on") : t("more.s.onWaiting")) : t("more.s.off")} tone={texts?.caller_texts_enabled ? (smsLive ? "on" : "wait") : "idle"}>
         {!smsLive ? <p className="mb-3 text-sm text-amber-800">{t("texts.notLive")}</p> : null}
         {canEdit ? (
@@ -235,6 +237,8 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
         >
           <TextRegistration reg={regRow as never} manager={canEdit} carrier={carrier} problems={regProblems} />
         </SettingRow>
+          </>
+        ) : null}
       </SettingGroup>
 
       <SettingGroup title={t("more.g.privacy")}>

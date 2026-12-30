@@ -1,3 +1,4 @@
+import { config } from "@/lib/server/env";
 import Link from "next/link";
 import { Doorway } from "@/components/doorway";
 import { AdminNav } from "@/components/admin/admin-nav";
@@ -29,7 +30,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             </span>
             <span className="text-[22px] font-semibold leading-none tracking-[-0.03em]" dir="ltr">HAJIB.AI</span>
           </Link>
-          <AdminNav nav={NAV} />
+          <AdminNav nav={config().textingFeature ? NAV : NAV.filter(([href]) => href !== "/admin/texting")} />
           <div className="mt-auto hidden space-y-3 lg:block">
             <div className="rounded-2xl bg-white/10 p-4">
               <span className="inline-flex rounded-full bg-teal-500 px-2.5 py-0.5 text-xs font-semibold text-[#04201B]">{role === "owner" ? "Super admin" : "Staff"}</span>

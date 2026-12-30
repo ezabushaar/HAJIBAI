@@ -137,7 +137,7 @@ Put these steps in place this week:
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI is an AI phone receptionist that can answer your office phone 24 hours a day, in English and Arabic. It says it is an AI in its first sentence on every call. It answers only from the answers you approved, such as your hours, directions, parking and accepted insurance plans. It does not give medical advice. A question with no approved answer becomes a message with a callback number, never a guess, and urgent calls are flagged and sent to the right person on your team by text.
+HAJIB.AI is an AI phone receptionist that can answer your office phone 24 hours a day, in English and Arabic. It says it is an AI in its first sentence on every call. It answers only from the answers you approved, such as your hours, directions, parking and accepted insurance plans. It does not give medical advice. A question with no approved answer becomes a message with a callback number, never a guess, and urgent calls are flagged and sent to the right person on your team by email.
 
 Holidays and closures change the answer on that day only. Calls are not recorded, and you see a written summary of each call. Patients who prefer Arabic can speak Arabic, while your team reads every note in English. Check with your compliance adviser about how any phone service fits your office's privacy rules. You can read more on our [clinics and dental offices page](/for/clinics).
 

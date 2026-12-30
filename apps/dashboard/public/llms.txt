@@ -8,7 +8,7 @@ Key facts:
 - The receptionist says it is an AI in its first sentence on every call.
 - It answers only from answers the owner approved. A question with no answer becomes a message with a callback number, never a guess.
 - Callers can speak English or Arabic and switch language by speaking it. The team reads every note in English.
-- Urgent calls are flagged and sent to the right person by text.
+- Urgent calls are flagged and sent to the right person by email.
 - Business hours, holidays and closures change the answer on that day only.
 - Team phone: an extension for each person, optional direct local numbers, each registered for 911 at the business address, and calling from the browser.
 - Calls are not recorded. The owner sees a written summary of each call.

@@ -10,6 +10,7 @@ export const maxDuration = 60;
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET?.trim();
   if (secret && req.headers.get("authorization") !== `Bearer ${secret}`) return new Response("Unauthorized", { status: 401 });
+  if (!config().textingFeature) return Response.json({ sent: 0, reason: "texting on hold" });
   // Each business's own texting approval is checked when its reminder is sent (sendCallerText).
   const anyApproved = (await adminDb().from("text_registrations").select("organization_id", { count: "exact", head: true }).eq("status", "approved")).count ?? 0;
   if (!config().callerSms && !anyApproved) return Response.json({ sent: 0, reason: "off" });

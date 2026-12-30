@@ -181,6 +181,6 @@ Many small businesses settle on something like this:
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI is an AI phone receptionist for local businesses. It can answer the business phone 24 hours a day in English and Arabic, and you can use it alongside your own staff, so it covers the rush and after hours while your team handles the calls they are free to take. It says it is an AI in its first sentence, answers only from answers you approved, and takes a message with a callback number when it has no answer. Urgent calls are flagged and sent to the right person by text, calls are not recorded, and you see a written summary of each call. You can keep your current number and forward it.
+HAJIB.AI is an AI phone receptionist for local businesses. It can answer the business phone 24 hours a day in English and Arabic, and you can use it alongside your own staff, so it covers the rush and after hours while your team handles the calls they are free to take. It says it is an AI in its first sentence, answers only from answers you approved, and takes a message with a callback number when it has no answer. Urgent calls are flagged and sent to the right person by email, calls are not recorded, and you see a written summary of each call. You can keep your current number and forward it.
 
 Want to try it with your own calls? Start a free trial, no card needed, at https://hajib.ai/signup.

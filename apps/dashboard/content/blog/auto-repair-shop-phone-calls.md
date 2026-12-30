@@ -164,6 +164,6 @@ Here is a simple workflow you can put in place this week.
 
 HAJIB.AI is an AI phone receptionist that answers your shop's phone 24 hours a day, in English and Arabic, so you can keep working on the car in front of you. It says it is an AI in its first sentence on every call. It gives callers only the answers you approved, such as your hours, your oil change price, your diagnostic fee and your towing information. When a caller asks something it has no approved answer for, like the price of a repair, it does not guess. It takes a message with a callback number, and your team gets a short note.
 
-Urgent calls, like a breakdown, are flagged and sent to the right person by text. Holidays and closures change the answer on that day only. Calls are not recorded, and you see a written summary of each call. You can keep your current number and forward it to the HAJIB.AI number. Learn more on our [auto repair page](/for/auto-repair).
+Urgent calls, like a breakdown, are flagged and sent to the right person by email. Holidays and closures change the answer on that day only. Calls are not recorded, and you see a written summary of each call. You can keep your current number and forward it to the HAJIB.AI number. Learn more on our [auto repair page](/for/auto-repair).
 
 Start a free trial, no card needed, at [https://hajib.ai/signup](https://hajib.ai/signup).

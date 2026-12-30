@@ -41,7 +41,7 @@ export default async function Capabilities() {
   const caps: Cap[] = [
     { key: "transfer", icon: "phone", tone: "teal", href: "/dashboard/settings/staff", state: !(people as unknown[] | null)?.length ? "off" : c.transferLive ? "on" : "setup" },
     { key: "booking", icon: "calendar", tone: "teal", href: "/dashboard/settings/booking", state: !r.booking_enabled ? "off" : !cal ? "setup" : (cal as { last_error: string | null }).last_error ? "reconnect" : "on" },
-    { key: "texts", icon: "sms", tone: "teal", href: "/dashboard/settings/calls#texts", state: !r.caller_texts_enabled ? "off" : c.callerSms ? "on" : "approval" },
+    ...(c.textingFeature ? [{ key: "texts", icon: "sms", tone: "teal", href: "/dashboard/settings/calls#texts", state: !r.caller_texts_enabled ? "off" : c.callerSms ? "on" : "approval" } as Cap] : []),
     { key: "emails", icon: "mail", tone: "blue", href: "/dashboard/settings/calls#emails", state: r.email_alerts === false ? "off" : s.callEmails ? "on" : "setup" },
     { key: "chat", icon: "chat", tone: "blue", href: "/dashboard/settings/calls#chat", state: r.chat_enabled ? "on" : "off" },
     { key: "crm", icon: "crm", tone: "blue", href: "/dashboard/integrations#crm", state: !crmRows.length ? "off" : crmRows.some((x) => x.last_error) ? "reconnect" : "on" },

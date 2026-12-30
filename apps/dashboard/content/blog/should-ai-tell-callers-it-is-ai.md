@@ -126,6 +126,6 @@ Disclosure is the first sentence. Everything after it either confirms the caller
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI says it is an AI in its first sentence on every call. It answers only from the answers you approved, and when a caller asks something it has no approved answer for, it takes a message with a callback number instead of guessing. Your team gets a short written note for every call, so a caller who wants a person can be called back by one. Callers can speak English or Arabic and switch language just by speaking it, and your team reads every note in English. Urgent calls are flagged and sent to the right person by text. Industry pages such as [/for/clinics](/for/clinics) and [/for/masjids](/for/masjids) show how this looks for different businesses.
+HAJIB.AI says it is an AI in its first sentence on every call. It answers only from the answers you approved, and when a caller asks something it has no approved answer for, it takes a message with a callback number instead of guessing. Your team gets a short written note for every call, so a caller who wants a person can be called back by one. Callers can speak English or Arabic and switch language just by speaking it, and your team reads every note in English. Urgent calls are flagged and sent to the right person by email. Industry pages such as [/for/clinics](/for/clinics) and [/for/masjids](/for/masjids) show how this looks for different businesses.
 
 You can try it with a free trial, no card needed, at [https://hajib.ai/signup](https://hajib.ai/signup).

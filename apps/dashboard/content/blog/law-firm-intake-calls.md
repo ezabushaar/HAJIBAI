@@ -162,6 +162,6 @@ Print this, adjust it to your practice, and have your attorneys approve every li
 
 [HAJIB.AI](/for/law-firms) is an AI phone receptionist that answers your firm's line 24 hours a day, in English and Arabic. It tells every caller it is an AI in its first sentence, and it only gives answers your firm has approved, like your office hours, your practice areas or how consultations are scheduled. It does not guess. A question without an approved answer, including any request for legal advice, becomes a message with a callback number, and your team reads a short written note in English for every call.
 
-You can choose which calls are urgent so they are sent to the right attorney by text. Calls are not recorded; you see a written summary instead. You can keep your current number and forward it.
+You can choose which calls are urgent so they are sent to the right attorney by email. Calls are not recorded; you see a written summary instead. You can keep your current number and forward it.
 
 If you want every new client call answered, even after hours, start a free trial, no card needed, at https://hajib.ai/signup.

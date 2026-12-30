@@ -182,6 +182,6 @@ A few ways to get there:
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI is an AI receptionist that answers your business phone 24 hours a day in English and Arabic. It answers only with the answers you approved. When a caller asks something you have not given it an answer for, it takes a message with a callback number instead of guessing, and your team gets a short written note for every call, in English. Urgent calls are flagged and sent to the right person by text, which helps your on-call person know which callback cannot wait. Your callback log starts with a clear note instead of a garbled voicemail.
+HAJIB.AI is an AI receptionist that answers your business phone 24 hours a day in English and Arabic. It answers only with the answers you approved. When a caller asks something you have not given it an answer for, it takes a message with a callback number instead of guessing, and your team gets a short written note for every call, in English. Urgent calls are flagged and sent to the right person by email, which helps your on-call person know which callback cannot wait. Your callback log starts with a clear note instead of a garbled voicemail.
 
 You can start a free trial, no card needed, at [https://hajib.ai/signup](https://hajib.ai/signup).

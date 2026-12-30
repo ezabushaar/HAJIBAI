@@ -155,6 +155,6 @@ Be honest about after-hours charges if you have them. Tell the caller before you
 
 HAJIB.AI is an AI phone receptionist that answers your business phone 24 hours a day, in English and Arabic. It says it is an AI in its first sentence on every call. It answers only from answers you approved, such as your service area, your hours, and the safety line telling callers in danger to call 911. It never guesses. When a caller needs something it has no approved answer for, it takes a message with a callback number.
 
-Urgent calls are flagged and sent to the right person by text, so your on-call tech hears about a burst pipe without having to answer every night call. Holidays and closures change the answer on that day only. Calls are not recorded, and you see a written summary of each call in the morning. You can keep your current number and forward it to the HAJIB.AI number. Read more on our [home services page](/for/home-services).
+Urgent calls are flagged and sent to the right person by email, so your on-call tech hears about a burst pipe without having to answer every night call. Holidays and closures change the answer on that day only. Calls are not recorded, and you see a written summary of each call in the morning. You can keep your current number and forward it to the HAJIB.AI number. Read more on our [home services page](/for/home-services).
 
 Start a free trial, no card needed, at [https://hajib.ai/signup](https://hajib.ai/signup).

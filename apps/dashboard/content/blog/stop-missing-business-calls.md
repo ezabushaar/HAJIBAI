@@ -162,7 +162,7 @@ Many businesses mix these. A common setup is staff answering during normal hours
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI is an AI phone receptionist built for local businesses like yours. It answers your business phone 24 hours a day in English and Arabic. It says it is an AI in its first sentence, answers only with the answers you approved, and when a caller asks something you have not covered, it takes a message with a callback number instead of guessing. Urgent calls are flagged and sent to the right person by text, and your hours, holidays and closures change what it says on that day only.
+HAJIB.AI is an AI phone receptionist built for local businesses like yours. It answers your business phone 24 hours a day in English and Arabic. It says it is an AI in its first sentence, answers only with the answers you approved, and when a caller asks something you have not covered, it takes a message with a callback number instead of guessing. Urgent calls are flagged and sent to the right person by email, and your hours, holidays and closures change what it says on that day only.
 
 You can keep your current number and forward it. Calls are not recorded; you get a written summary of each call, and your team reads every note in English even when the caller spoke Arabic. If you run a restaurant, see how it works during the rush on our [restaurants page](/for/restaurants), or for plumbers and HVAC teams, the [home services page](/for/home-services).
 

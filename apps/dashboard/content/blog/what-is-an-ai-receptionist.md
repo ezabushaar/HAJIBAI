@@ -136,6 +136,6 @@ It may be a weaker fit if most of your calls need deep, case-by-case judgment, o
 
 HAJIB.AI is an AI phone receptionist for local businesses. It says it is an AI in its first sentence on every call and answers only from answers you approved. When it has no approved answer, it takes a message with a callback number instead of guessing. Callers can speak English or Arabic and switch by speaking the other language, and your team reads every note in English.
 
-Urgent calls are flagged and sent to the right person by text. Business hours, holidays and closures change the answer on that day only. Calls are not recorded; you see a written summary of each call. Nothing reaches a caller until you approve the receptionist, and you can keep your current number and forward it. You can see how this works for patient calls on our [clinics page](/for/clinics) or for new client calls on the [law firms page](/for/law-firms).
+Urgent calls are flagged and sent to the right person by email. Business hours, holidays and closures change the answer on that day only. Calls are not recorded; you see a written summary of each call. Nothing reaches a caller until you approve the receptionist, and you can keep your current number and forward it. You can see how this works for patient calls on our [clinics page](/for/clinics) or for new client calls on the [law firms page](/for/law-firms).
 
 Want to hear it for yourself? Start a free trial, no card needed, at https://hajib.ai/signup.

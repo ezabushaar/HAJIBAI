@@ -201,6 +201,6 @@ Repeat the test whenever you change staff, phone setup or hours.
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI is an AI phone receptionist that answers your business phone 24 hours a day in English and Arabic. Urgent calls are flagged and sent to the right person by text, so your on-call contact gets the details without anyone having to listen to a voicemail. The receptionist says it is an AI in its first sentence, answers only from the answers you approved, including your 911 line and your urgent and non-urgent scripts, and takes a message with a callback number for anything it has no answer for. Calls are not recorded; you see a written summary of each call. Your backup timing and on-call schedule are still yours to set and keep current.
+HAJIB.AI is an AI phone receptionist that answers your business phone 24 hours a day in English and Arabic. Urgent calls are flagged and sent to the right person by email, so your on-call contact gets the details without anyone having to listen to a voicemail. The receptionist says it is an AI in its first sentence, answers only from the answers you approved, including your 911 line and your urgent and non-urgent scripts, and takes a message with a callback number for anything it has no answer for. Calls are not recorded; you see a written summary of each call. Your backup timing and on-call schedule are still yours to set and keep current.
 
 To make sure your urgent calls reach the right person, start a free trial with no card needed at [hajib.ai/signup](https://hajib.ai/signup).

@@ -136,6 +136,6 @@ Good providers answer these quickly and in plain words. If the 911 answer is vag
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI includes a team phone: an extension for each person, optional direct local numbers, and calling from the browser. Each number is registered for 911 at the business address. The AI receptionist can answer your main line 24 hours a day in English and Arabic, give callers the answers you approved, and send your team a short written note for every other call. Urgent calls are flagged and sent to the right person by text. You can keep your current number and forward it to your HAJIB.AI number.
+HAJIB.AI includes a team phone: an extension for each person, optional direct local numbers, and calling from the browser. Each number is registered for 911 at the business address. The AI receptionist can answer your main line 24 hours a day in English and Arabic, give callers the answers you approved, and send your team a short written note for every other call. Urgent calls are flagged and sent to the right person by email. You can keep your current number and forward it to your HAJIB.AI number.
 
 You can start a free trial, no card needed, at [https://hajib.ai/signup](https://hajib.ai/signup).
