@@ -17,6 +17,8 @@ export function Notice({ tone = "info", children }: { tone?: keyof typeof TONES;
 
 // One place for every message a form can send back through the address bar.
 const ERRORS: Record<string, string> = {
+  reg_locked: "Texting registration is being handled, so it cannot be changed right now.",
+  reg_not_ready: "Texting registration is not switched on yet. Nothing was saved.",
   role: "Only an owner or admin of the organization can do that.",
   rate: "Too many attempts. Wait a few minutes, then try again.",
   needs_main: "Get the business's main number first, then add direct numbers for your team.",
@@ -87,6 +89,8 @@ export function FormError({ code, locale = "en" }: { code?: string; locale?: Loc
 
 // One place for every "it worked" note a form can send back through the address bar.
 const SAVED: Record<string, string> = {
+  reg_saved: "Texting details saved. Send them when they are complete.",
+  reg_sent: "Sent to HAJIB. You will see the status here once it is filed.",
   password: "Password saved. Use it next time you sign in.",
   contact: "Contact saved.",
   merged: "Merged. Calls and messages from both numbers now show here.",

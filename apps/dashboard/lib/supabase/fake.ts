@@ -73,7 +73,7 @@ const TABLES: Record<string, unknown[]> = {
     { id: "o2", kind: "ai", to_e164: "+13175550131", status: "voicemail", created_at: ago(190), duration_seconds: 40, purpose: "Order ready" },
     { id: "o3", kind: "team", to_e164: "+13175550177", status: "no_answer", created_at: ago(1500), duration_seconds: 0, purpose: "" },
   ],
-  phone_numbers: [{ e164: "+13175550142", status: "active" }],
+  phone_numbers: [{ e164: "+13175550142", status: "active", carrier: "telnyx", label: "Main" }],
 };
 
 type Result = { data: unknown; count: number | null; error: null };

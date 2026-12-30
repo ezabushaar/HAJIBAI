@@ -1,13 +1,15 @@
 import { addCallReason, blockNumber, removeCallReason, saveCallerTexts, saveCallHandling, saveChat, savePrivacy, saveRecording, saveEmailAlerts, saveWebhook, unblockNumber } from "@/app/actions/settings";
 import { cleanLinks } from "@/lib/core/caller-text";
 import { config } from "@/lib/server/env";
+import { textingLive, type RegistrationStatus } from "@/lib/core/text-registration";
+import { TextRegistration } from "@/components/text-registration";
 import { FormError, SavedNote } from "@/components/notice";
 import { SettingGroup, SettingRow } from "@/components/page";
 import { OpenFromHash } from "@/components/open-from-hash";
 import { SubmitButton } from "@/components/submit-button";
 import { btnQuiet, btnSmall, input, label, panel, pill } from "@/components/ui";
 import { formatPhone } from "@/lib/core/phone";
-import { ltr } from "@/lib/i18n/messages";
+import { ltr, type MessageKey } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
 import { canManage, requireOrg } from "@/lib/supabase/server";
 import { integrationStatus } from "@/lib/server/env";
@@ -17,7 +19,7 @@ export async function generateMetadata() {
 }
 
 // Calls: how a call starts and ends, why people call, and who is never answered.
-export default async function CallSettings({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
+export default async function CallSettings({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string; reg_problem?: string }> }) {
   const sp = await searchParams;
   const { supabase, org } = await requireOrg();
   const { t, locale } = await getT();
@@ -39,7 +41,13 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
     caller_text_address?: string;
   } | null;
   const textLinks = cleanLinks(texts?.caller_text_links);
-  const smsLive = config().callerSms;
+  // Texting registration (10DLC) for this business. Missing before migration 0064: then null.
+  const regRow = (await supabase.from("text_registrations").select("*").maybeSingle()).data as (Record<string, unknown> & { status?: RegistrationStatus }) | null;
+  const { data: nums } = await supabase.from("phone_numbers").select("carrier, label, created_at").order("created_at");
+  const mainNum = (nums ?? []).find((n) => n.label !== "Direct line");
+  const carrier = mainNum ? (mainNum.carrier === "telnyx" ? "telnyx" : "twilio") : null;
+  const smsLive = textingLive(config().callerSms, regRow?.status);
+  const regProblems = String(sp.reg_problem ?? "").split(",").filter(Boolean);
   const rec = (await supabase.from("receptionist_configs").select("recording_enabled, recording_days").maybeSingle()).data as {
     recording_enabled?: boolean;
     recording_days?: number;
@@ -215,6 +223,17 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
             <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
           </form>
         ) : null}
+        </SettingRow>
+        <SettingRow
+          id="texting-registration"
+          icon="shield"
+          iconTone="blue"
+          title={t("reg.title")}
+          intro={t("reg.rowIntro")}
+          state={t(`reg.state.${regRow?.status ?? "none"}` as MessageKey)}
+          tone={regRow?.status === "approved" ? "on" : regRow?.status && regRow.status !== "draft" ? "wait" : "idle"}
+        >
+          <TextRegistration reg={regRow as never} manager={canEdit} carrier={carrier} problems={regProblems} />
         </SettingRow>
       </SettingGroup>
 

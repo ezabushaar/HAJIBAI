@@ -11,6 +11,7 @@ const NAV: Array<[string, string]> = [
   ["/admin/users", "Users"],
   ["/admin/activity", "Activity"],
   ["/admin/ports", "Number transfers"],
+  ["/admin/texting", "Texting registrations"],
   ["/admin/settings", "Settings"],
   ["/admin/status", "Platform status"],
 ];

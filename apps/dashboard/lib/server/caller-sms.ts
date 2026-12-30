@@ -2,6 +2,7 @@ import "server-only";
 
 import { cleanLinks, findLink, MAX_TEXTS_PER_CALL, MAX_TEXTS_PER_NUMBER_PER_DAY, textBody } from "@/lib/core/caller-text";
 import { sendTelnyxSms } from "@/lib/core/telnyx";
+import { textingLive, type RegistrationStatus } from "@/lib/core/text-registration";
 import { sendSms } from "@/lib/core/twilio";
 import { adminDb } from "./admin-db";
 import { config } from "./env";
@@ -15,9 +16,13 @@ export async function sendCallerText(
   input: { to: string; callId: string | null; kind: "booking" | "address" | "link" | "reminder"; link?: string; when?: string; service?: string },
 ): Promise<TextResult> {
   const c = config();
-  if (!c.callerSms) return { ok: false, reason: "texts_not_available" };
   if (!/^\+1\d{10}$/.test(input.to)) return { ok: false, reason: "not_a_mobile_number" };
   const db = adminDb();
+  // Each business texts once its own registration is approved (or the old platform switch is on).
+  if (!c.callerSms) {
+    const { data: reg } = await db.from("text_registrations").select("status").eq("organization_id", orgId).maybeSingle();
+    if (!textingLive(false, reg?.status as RegistrationStatus | undefined)) return { ok: false, reason: "texts_not_available" };
+  }
   const [{ data: cfg }, { data: org }, { data: nums }] = await Promise.all([
     db.from("receptionist_configs").select("display_name, caller_texts_enabled, caller_text_links, caller_text_address, privacy_mode").eq("organization_id", orgId).maybeSingle(),
     db.from("organizations").select("name").eq("id", orgId).maybeSingle(),
