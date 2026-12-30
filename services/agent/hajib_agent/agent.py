@@ -369,6 +369,11 @@ async def _off(fn, *args) -> ToolResult:
             logger.warning("tool %s took %.2fs", name, took)
 
 
+def should_refresh_summary(turns: int, last_at: int, busy: bool, every: int = 4) -> bool:
+    """Refresh the running summary after every few new turns, one request at a time."""
+    return not busy and turns >= 2 and turns - last_at >= every
+
+
 def finish_with_details(finish_call, org, call_id, seconds, outcome, details) -> bool:
     """Length and outcome, plus how the call ended and its words, in one write when the store takes
     them (True). An older store without that option still gets the length (False)."""
@@ -890,6 +895,24 @@ async def entrypoint(ctx: JobContext) -> None:
         except Exception:
             logger.exception("could not record the start of the call")
 
+    # The summary is written while the call is still going, every few turns, because the worker
+    # gets only a few seconds after the caller hangs up: too little for one more AI request.
+    rolling: dict = {"summary": None, "at": 0, "busy": False}
+
+    async def _refresh_summary() -> None:
+        rolling["busy"] = True
+        try:
+            text = await asyncio.wait_for(summarize(transcript), 20)
+            if text and call_id:
+                rolling["summary"] = text
+                save_progress = getattr(repo, "save_call_progress", None)
+                if save_progress is not None:
+                    await asyncio.to_thread(save_progress, org, call_id, list(transcript.turns), text)
+        except Exception:
+            logger.warning("could not refresh the call summary", exc_info=True)
+        finally:
+            rolling["busy"] = False
+
     if config.transcripts_enabled:
 
         @session.on("conversation_item_added")
@@ -898,6 +921,9 @@ async def entrypoint(ctx: JobContext) -> None:
             text = getattr(item, "text_content", None)
             if text:
                 transcript.add(getattr(item, "role", ""), text)
+                if should_refresh_summary(len(transcript.turns), rolling["at"], rolling["busy"]):
+                    rolling["at"] = len(transcript.turns)
+                    asyncio.create_task(_refresh_summary())
 
     agent_ref: dict = {}
     # The language the caller last spoke, from what speech recognition heard. System lines (still
@@ -946,45 +972,50 @@ async def entrypoint(ctx: JobContext) -> None:
     async def _close_call_record() -> None:
         if not call_id:
             return
-        # One write carries the length, how it ended, the tags and the words. A separate second
-        # write was being lost at the end of calls, so nothing important waits for it any more.
+        # The worker gets only a few seconds after the caller hangs up. Fast, important writes go
+        # first, in one request: length, how it ended, tags, the words and the latest summary. The
+        # owner's email follows. A final, fuller summary is tried last and may not finish.
         kept = transcript.turns if config.transcripts_enabled else None
         try:
             tags = clean_tags(agent_ref["agent"].tags) if agent_ref.get("agent") else []
         except Exception:
             tags = []
-        details_saved = False
+        details: dict = {"ended_reason": ended["reason"], "tags": tags, "transcript": kept}
+        if config.transcripts_enabled and rolling["summary"]:
+            details["summary"] = rolling["summary"]
         try:
             if finish_call is not None:
-                details_saved = await asyncio.to_thread(
-                    finish_with_details, finish_call, org, call_id, int(time.monotonic() - started), "completed",
-                    {"ended_reason": ended["reason"], "tags": tags, "transcript": kept},
+                await asyncio.to_thread(
+                    finish_with_details, finish_call, org, call_id, int(time.monotonic() - started), "completed", details,
                 )
         except Exception:
             logger.exception("could not save the end of the call")
         try:
+            await _flag_review()
+        except Exception:
+            logger.exception("could not mark the call for review")
+        try:
+            if config.webhook_url:
+                payload = call_payload(
+                    call_id=call_id, organization_name=config.organization_name, caller=caller,
+                    started_at=started_at, seconds=int(time.monotonic() - started), summary=rolling["summary"],
+                    tags=tags, ended_reason=ended["reason"],
+                )
+                await asyncio.to_thread(send_webhook, config.webhook_url, payload)
+            # The owner's email about this call. The site checks the setting and sends it once.
+            await asyncio.to_thread(notify_site, call_id)
+        except Exception:
+            logger.exception("could not send the call notices")
+        try:
             box.flush_gaps()
         except Exception:
             logger.exception("could not report unanswered questions")
-        try:
-            if save_details is not None:
-                summary = await save_call_end(
-                    save_details, org, call_id, kept, ended["reason"], tags,
-                    _summary if config.transcripts_enabled else None,
-                    skip_first=details_saved,
-                )
-                if config.webhook_url:
-                    payload = call_payload(
-                        call_id=call_id, organization_name=config.organization_name, caller=caller,
-                        started_at=started_at, seconds=int(time.monotonic() - started), summary=summary,
-                        tags=tags, ended_reason=ended["reason"],
-                    )
-                    await asyncio.to_thread(send_webhook, config.webhook_url, payload)
-                await _flag_review()
-                # The owner's email about this call. The site checks the setting and sends it once.
-                await asyncio.to_thread(notify_site, call_id)
-        except Exception:
-            logger.exception("could not record the end of the call")
+        # Last, and only if there were words since the latest summary: a final summary.
+        if config.transcripts_enabled and len(transcript.turns) > rolling["at"] and save_details is not None:
+            try:
+                await save_call_end(save_details, org, call_id, kept, ended["reason"], tags, _summary, skip_first=True)
+            except Exception:
+                logger.warning("could not save the final summary", exc_info=True)
 
     ctx.add_shutdown_callback(_close_call_record)
 

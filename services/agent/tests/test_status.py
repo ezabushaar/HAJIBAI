@@ -84,3 +84,26 @@ def test_monitored_and_transcribed_is_one_sentence():
 
     assert phrase("monitored_transcribed", "en") == "This call may be monitored and transcribed."
     assert has_phrase("monitored_transcribed", "ar") and not has_phrase("monitored_transcribed", "xx")
+
+
+def test_summary_refreshes_every_few_turns_one_at_a_time():
+    from hajib_agent.agent import should_refresh_summary
+
+    assert should_refresh_summary(4, 0, False)
+    assert not should_refresh_summary(5, 4, False)
+    assert should_refresh_summary(8, 4, False)
+    assert not should_refresh_summary(8, 4, True)
+    assert not should_refresh_summary(1, 0, False)
+
+
+def test_progress_and_final_write_carry_the_summary():
+    import json
+    from hajib_agent.supabase_repo import SupabaseRepository
+
+    repo = SupabaseRepository("https://x.supabase.co", "k")
+    sent = []
+    repo._send = lambda m, u, h, b=None: sent.append(json.loads(b))
+    repo.save_call_progress("o", "c", [{"role": "caller", "text": "hi"}], "Asked about prayer times.")
+    repo.finish_call("o", "c", 30, "completed", details={"ended_reason": "caller_hung_up", "summary": "Asked about prayer times."})
+    assert sent[0]["summary"] == "Asked about prayer times." and sent[0]["transcript"][0]["text"] == "hi"
+    assert sent[1]["summary"] == "Asked about prayer times." and sent[1]["ended_reason"] == "caller_hung_up"

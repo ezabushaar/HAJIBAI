@@ -582,6 +582,10 @@ class SupabaseRepository:
             patch["summary"] = summary[:2000]
         self._patch("calls", organization_id, call_id, patch)
 
+    def save_call_progress(self, organization_id: str, call_id: str, transcript: list[dict], summary: str) -> None:
+        """During the call: the words so far and the running summary."""
+        self._patch("calls", organization_id, call_id, {"transcript": transcript, "summary": summary[:2000]})
+
     def flag_call_review(self, organization_id: str, call_id: str, reason: str) -> None:
         """Mark the call for the owner to check, with a short reason."""
         if reason.strip():
@@ -605,4 +609,6 @@ class SupabaseRepository:
                 patch["tags"] = list(details["tags"])
             if details.get("transcript") is not None:
                 patch["transcript"] = details["transcript"]
+            if details.get("summary"):
+                patch["summary"] = str(details["summary"])[:2000]
         self._patch("calls", organization_id, call_id, patch)
