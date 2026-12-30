@@ -10,8 +10,8 @@ const COPY = {
       pro: "For high-volume lines, wholesalers and chains.",
     } as Record<PlanKey, string>,
     perMonth: "/ month",
-    minutes: (n: number) => `${n} minutes a month`,
-    minutesNote: "Calls in and out together",
+    minutes: (n: number) => `${n.toLocaleString("en-US")} minutes a month`,
+    minutesNote: "Calls in and out together. Calls under 10 seconds are free.",
     popular: "Most popular",
     included: "Every plan includes",
     features: [
@@ -33,7 +33,7 @@ const COPY = {
     } as Record<PlanKey, string>,
     perMonth: "/ شهرياً",
     minutes: (n: number) => `${n} دقيقة شهرياً`,
-    minutesNote: "المكالمات الواردة والصادرة معاً",
+    minutesNote: "المكالمات الواردة والصادرة معاً. المكالمات الأقصر من 10 ثوانٍ مجانية.",
     popular: "الأكثر طلباً",
     included: "كل الخطط تشمل",
     features: [

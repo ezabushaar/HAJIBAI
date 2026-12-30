@@ -49,9 +49,9 @@ describe("AI discovery", () => {
   const llms = readFileSync("apps/dashboard/public/llms.txt", "utf8");
   it("llms.txt starts with the name and a summary, and states only the site's plan prices", () => {
     expect(llms.startsWith("# HAJIB.AI\n\n> ")).toBe(true);
-    expect(llms).toContain("Starter: $49 a month, 100 minutes.");
-    expect(llms).toContain("Growth: $99 a month, 300 minutes.");
-    expect(llms).toContain("Pro: $199 a month, 600 minutes.");
+    expect(llms).toContain("Starter: $49 a month, 450 minutes.");
+    expect(llms).toContain("Growth: $99 a month, 1,000 minutes.");
+    expect(llms).toContain("Pro: $199 a month, 2,000 minutes.");
     expect(llms).not.toMatch(/[–—]/);
   });
 

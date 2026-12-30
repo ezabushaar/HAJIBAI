@@ -104,6 +104,16 @@ describe("minutes used", () => {
     expect(Number(u.unfinished_calls)).toBe(1);
   });
 
+  it("calls under 10 seconds are free", async () => {
+    await db.exec(`
+      insert into calls (organization_id, started_at, duration_seconds) values
+        ('${A}', '2026-11-25T10:00:00Z', 9),
+        ('${A}', '2026-11-25T11:00:00Z', 10),
+        ('${A}', '2026-11-25T12:00:00Z', 3);
+    `);
+    const u = await usage(A, "2026-12-09T12:00:00Z");
+    expect(Number(u.used_seconds)).toBe(10);
+  });
   it("a call that runs past the end of the period counts only up to the boundary", async () => {
     await db.exec(`insert into calls (organization_id, started_at, duration_seconds) values ('${A}', '2026-12-19T23:58:00Z', 300)`);
     expect(Number((await usage(A, "2026-12-19T23:59:59Z")).used_seconds)).toBe(120);
@@ -147,9 +157,9 @@ describe("allowance and state", () => {
 
   it("goes ok, warning at 80%, over at 100%", async () => {
     await db.exec(`update usage_allowances set included_minutes = 10 where plan = 'standard'`);
-    await db.exec(`insert into calls (organization_id, started_at, duration_seconds) values ('${A}', now() - interval '1 hour', 479)`);
+    await db.exec(`insert into calls (organization_id, started_at, duration_seconds) values ('${A}', now() - interval '1 hour', 470)`);
     expect((await usage(A)).state).toBe("ok");
-    await db.exec(`insert into calls (organization_id, started_at, duration_seconds) values ('${A}', now() - interval '1 hour', 1)`);
+    await db.exec(`insert into calls (organization_id, started_at, duration_seconds) values ('${A}', now() - interval '1 hour', 10)`);
     expect((await usage(A)).state).toBe("warning");
     await db.exec(`insert into calls (organization_id, started_at, duration_seconds) values ('${A}', now() - interval '1 hour', 120)`);
     expect((await usage(A)).state).toBe("over");

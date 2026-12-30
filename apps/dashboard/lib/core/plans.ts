@@ -11,9 +11,9 @@ export type PlanTier = {
 };
 
 export const PLANS: PlanTier[] = [
-  { key: "starter", priceCents: 4900, minutes: 100 },
-  { key: "growth", priceCents: 9900, minutes: 300 },
-  { key: "pro", priceCents: 19900, minutes: 600 },
+  { key: "starter", priceCents: 4900, minutes: 450 },
+  { key: "growth", priceCents: 9900, minutes: 1000 },
+  { key: "pro", priceCents: 19900, minutes: 2000 },
 ];
 
 // The plan most businesses should start on; shown as recommended.

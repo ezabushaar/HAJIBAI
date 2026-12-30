@@ -15,9 +15,9 @@ Key facts:
 - The business can keep its current number and forward it to the HAJIB.AI number.
 
 Plans (monthly, calls in and out count together, local number included, free trial with no card):
-- Starter: $49 a month, 100 minutes.
-- Growth: $99 a month, 300 minutes.
-- Pro: $199 a month, 600 minutes.
+- Starter: $49 a month, 450 minutes.
+- Growth: $99 a month, 1,000 minutes.
+- Pro: $199 a month, 2,000 minutes.
 - Out of minutes: calls are still answered and the receptionist takes a message.
 
 ## Main pages
