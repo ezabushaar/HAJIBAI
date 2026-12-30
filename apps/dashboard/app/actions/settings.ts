@@ -499,10 +499,22 @@ export async function saveWebhook(formData: FormData) {
 
 export async function saveEmailAlerts(formData: FormData) {
   const { supabase, org } = await manager(formData, CALLS);
-  const on = formData.get("email_alerts") === "1";
-  const { error } = await supabase.from("receptionist_configs").update({ email_alerts: on, updated_at: new Date().toISOString() }).eq("organization_id", org.id);
+  // Email updates (design v6): after each call (every call, only urgent and upset callers, or off),
+  // the morning summary and the Monday summary.
+  const raw = String(formData.get("call_email_mode") ?? "all");
+  const mode = raw === "important" || raw === "off" ? raw : "all";
+  const now = new Date().toISOString();
+  const base = { email_alerts: mode !== "off", morning_briefing: formData.get("morning_briefing") === "1", updated_at: now };
+  let { error } = await supabase
+    .from("receptionist_configs")
+    .update({ ...base, call_email_mode: mode, weekly_digest: formData.get("weekly_digest") === "1" })
+    .eq("organization_id", org.id);
+  // Before migration 0065 the new columns are missing: save what exists.
+  if (error && (error.code === "PGRST204" || error.code === "42703")) {
+    ({ error } = await supabase.from("receptionist_configs").update(base).eq("organization_id", org.id));
+  }
   if (error) redirect(`${CALLS}?error=failed#emails`);
-  redirect(`${CALLS}?saved=${on ? "emails_on" : "emails_off"}#emails`);
+  redirect(`${CALLS}?saved=emails#emails`);
 }
 
 const SMART = "/dashboard/settings/smart";

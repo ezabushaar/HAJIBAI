@@ -46,6 +46,18 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
   const { data: nums } = await supabase.from("phone_numbers").select("carrier, label, created_at").order("created_at");
   const mainNum = (nums ?? []).find((n) => n.label !== "Direct line");
   const carrier = mainNum ? (mainNum.carrier === "telnyx" ? "telnyx" : "twilio") : null;
+  // Email updates. The mode and weekly columns arrive with migration 0065; before it they are missing.
+  const mail = (await supabase.from("receptionist_configs").select("morning_briefing, call_email_mode, weekly_digest").maybeSingle()).data as {
+    morning_briefing?: boolean;
+    call_email_mode?: string;
+    weekly_digest?: boolean;
+  } | null;
+  const emailMode = c?.email_alerts === false ? "off" : mail?.call_email_mode === "important" ? "important" : "all";
+  const emailState = [
+    emailMode === "all" ? t("callEmails.s.all") : emailMode === "important" ? t("callEmails.s.important") : null,
+    mail?.morning_briefing ? t("callEmails.s.daily") : null,
+    mail?.weekly_digest ? t("callEmails.s.weekly") : null,
+  ].filter(Boolean).join(locale === "ar" ? "، " : ", ") || t("more.s.off");
   const smsLive = textingLive(config().callerSms, regRow?.status);
   const regProblems = String(sp.reg_problem ?? "").split(",").filter(Boolean);
   const rec = (await supabase.from("receptionist_configs").select("recording_enabled, recording_days").maybeSingle()).data as {
@@ -277,15 +289,45 @@ export default async function CallSettings({ searchParams }: { searchParams: Pro
       </SettingGroup>
 
       <SettingGroup title={t("more.g.connections")}>
-        <SettingRow id="emails" icon="mail" iconTone="blue" title={t("callEmails.title")} intro={t("callEmails.intro")} state={c?.email_alerts === false ? t("more.s.off") : emailReady ? t("more.s.on") : t("more.s.onWaiting")} tone={c?.email_alerts === false ? "idle" : emailReady ? "on" : "wait"}>
-        {canEdit && c ? (
-          <form action={saveEmailAlerts} className="flex flex-wrap items-center gap-3">
-            <span className={c.email_alerts === false ? pill.idle : pill.success}>{c.email_alerts === false ? t("callEmails.off") : t("callEmails.on")}</span>
-            <input type="hidden" name="email_alerts" value={c.email_alerts === false ? "1" : "0"} />
-            <SubmitButton className={btnQuiet} pendingText={t("common.saving")}>{c.email_alerts === false ? t("callEmails.turnOn") : t("callEmails.turnOff")}</SubmitButton>
-            {!emailReady ? <span className="text-sm text-slate">{t("callEmails.notReady")}</span> : null}
-          </form>
-        ) : null}
+        <SettingRow
+          id="emails"
+          icon="mail"
+          iconTone="blue"
+          title={t("callEmails.title")}
+          intro={t("callEmails.intro")}
+          state={emailState}
+          tone={emailMode === "off" && !mail?.morning_briefing && !mail?.weekly_digest ? "idle" : emailReady ? "on" : "wait"}
+        >
+          {canEdit && c ? (
+            <form action={saveEmailAlerts} className="max-w-xl space-y-5">
+              <fieldset className="space-y-2">
+                <legend className={label}>{t("callEmails.afterCall")}</legend>
+                {(["all", "important", "off"] as const).map((m) => (
+                  <label key={m} className="flex items-start gap-3 rounded-xl border border-line p-3 text-sm has-[:checked]:border-teal-600 has-[:checked]:bg-mint/50">
+                    <input type="radio" name="call_email_mode" value={m} defaultChecked={emailMode === m} className="mt-0.5 h-4 w-4 accent-carbon" />
+                    <span>
+                      <span className="font-medium">{t(`callEmails.mode.${m}` as MessageKey)}</span>
+                      <span className="block text-neutral-600">{t(`callEmails.mode.${m}.help` as MessageKey)}</span>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+              <fieldset className="space-y-2">
+                <legend className={label}>{t("callEmails.summaries")}</legend>
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" name="morning_briefing" value="1" defaultChecked={!!mail?.morning_briefing} className="h-4 w-4 accent-carbon" />
+                  {t("callEmails.daily")}
+                </label>
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" name="weekly_digest" value="1" defaultChecked={!!mail?.weekly_digest} className="h-4 w-4 accent-carbon" />
+                  {t("callEmails.weekly")}
+                </label>
+              </fieldset>
+              <p className="text-xs text-neutral-600">{t("callEmails.who")}</p>
+              <SubmitButton className={btnSmall} pendingText={t("common.saving")}>{t("common.save")}</SubmitButton>
+              {!emailReady ? <p className="text-sm text-slate">{t("callEmails.notReady")}</p> : null}
+            </form>
+          ) : null}
         </SettingRow>
         <SettingRow id="chat" icon="chat" iconTone="blue" title={t("chat.title")} intro={t("chat.intro")} state={chat?.chat_enabled ? t("more.s.on") : t("more.s.off")} tone={chat?.chat_enabled ? "on" : "idle"}>
         {canEdit ? (

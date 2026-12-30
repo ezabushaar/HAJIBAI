@@ -27,6 +27,14 @@
     {
       "path": "/api/cron/texting",
       "schedule": "20 14 * * *"
+    },
+    {
+      "path": "/api/cron/weekly",
+      "schedule": "5 13 * * 1"
+    },
+    {
+      "path": "/api/cron/weekly",
+      "schedule": "5 16 * * 1"
     }
   ]
 }

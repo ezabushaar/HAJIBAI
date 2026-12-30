@@ -87,6 +87,8 @@ export type BriefingInput = {
   siteUrl: string;
   // Calls the receptionist asked the owner to check.
   toCheck?: Array<{ id: string; name: string; reason: string }>;
+  // The weekly summary uses the same email, about the last 7 days.
+  period?: "day" | "week";
 };
 
 const clip = (s: string, n: number) => {
@@ -109,7 +111,7 @@ export function briefingEmail(b: BriefingInput) {
       ? `${plural(owed, "caller is", "callers are")} waiting for a call back`
       : check.length
         ? `${plural(check.length, "call", "calls")} to check`
-        : `Last 24 hours: ${plural(b.calls, "call", "calls")} answered`;
+        : `${b.period === "week" ? "Last 7 days" : "Last 24 hours"}: ${plural(b.calls, "call", "calls")} answered`;
   const caught = [
     `${plural(b.calls, "call", "calls")} answered`,
     b.leads ? plural(b.leads, "new lead", "new leads") : null,
@@ -205,14 +207,27 @@ export function briefingEmail(b: BriefingInput) {
     meta: extra.length ? `Also: ${extra.join(", ")}.` : undefined,
     body: `${section(stats, 20)}${sectionHtml}${owed ? "" : section(panel("Nobody is waiting for a call back."), 20)}`,
     actions: button(`${base}/dashboard`, "Open your dashboard"),
-    footnote: "You get this digest each morning.",
-    settings: { href: `${base}/dashboard/settings/smart`, label: "Turn off the morning digest" },
+    footnote: b.period === "week" ? "You get this summary every Monday morning." : "You get this digest each morning.",
+    settings: b.period === "week"
+      ? { href: `${base}/dashboard/settings/calls#emails`, label: "Turn off the weekly summary" }
+      : { href: `${base}/dashboard/settings/smart`, label: "Turn off the morning digest" },
     siteUrl: base,
   });
   return { subject, text, html };
 }
 
 // Is it time for this organization's briefing? Once a day, at or after 7 in the morning there.
+// Is it time for the weekly summary? Monday, at or after 7 in the morning there, once a week.
+export function weeklyDue(timeZone: string, lastSentOn: string | null, now = new Date()) {
+  const { due, today } = briefingDue(timeZone, lastSentOn, now);
+  let weekday = now.getUTCDay();
+  try {
+    const name = new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short" }).format(now);
+    weekday = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(name);
+  } catch {}
+  return { due: due && weekday === 1, today };
+}
+
 export function briefingDue(timeZone: string, lastSentOn: string | null, now = new Date()) {
   let today: string;
   let hour: number;

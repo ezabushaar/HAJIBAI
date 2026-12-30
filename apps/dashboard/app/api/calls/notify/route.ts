@@ -1,4 +1,4 @@
-import { callEmail } from "@/lib/core/call-email";
+import { callEmail, shouldEmailCall } from "@/lib/core/call-email";
 import { formatPhone } from "@/lib/core/phone";
 import { after } from "next/server";
 import { adminDb } from "@/lib/server/admin-db";
@@ -44,6 +44,14 @@ export async function POST(req: Request) {
     db.from("memberships").select("user_id").eq("organization_id", org).in("role", ["owner", "admin"]).limit(5),
   ]);
   if (cfg && cfg.email_alerts === false) return Response.json({ sent: false, reason: "off" }, { status: 202 });
+  // "Only urgent and upset callers": other calls are marked handled and not emailed. Read on its own,
+  // so before migration 0065 every call is emailed as before.
+  let mode = "all";
+  try {
+    const { data: m } = await db.from("receptionist_configs").select("call_email_mode").eq("organization_id", org).maybeSingle();
+    mode = String(m?.call_email_mode ?? "all");
+  } catch {}
+  if (!shouldEmailCall(mode, claimed.tags as string[] | null)) return Response.json({ sent: false, reason: "not_important" }, { status: 202 });
 
   const emails: string[] = [];
   for (const m of members ?? []) {

@@ -120,6 +120,7 @@ const SAVED: Record<string, string> = {
   smart: "Saved. The next call uses it.",
   emails_on: "Saved. You get an email after each call.",
   emails_off: "Saved. Call emails are off.",
+  emails: "Saved. Your email updates are set.",
 };
 
 export function SavedNote({ code, locale = "en" }: { code?: string; locale?: Locale }) {

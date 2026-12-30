@@ -109,3 +109,11 @@ export function testCallNumber(raw: string): string | null {
   if (area === "900" || area === "976" || area.slice(1) === "11") return null;
   return n;
 }
+
+// The owner's choice of which calls are emailed: every call, only urgent and upset callers, or none.
+export function shouldEmailCall(mode: string, tags: string[] | null | undefined): boolean {
+  if (mode === "off") return false;
+  if (mode !== "important") return true;
+  const t = tags ?? [];
+  return t.includes("urgent") || t.includes("complaint");
+}

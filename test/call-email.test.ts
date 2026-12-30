@@ -71,3 +71,16 @@ describe("check this call in the email", () => {
     expect(callEmail(base, "A", "https://hajib.ai").text).not.toContain("Check this call");
   });
 });
+
+import { shouldEmailCall } from "../apps/dashboard/lib/core/call-email";
+import { describe as d2, expect as e2, it as i2 } from "vitest";
+d2("which calls are emailed", () => {
+  i2("follows the owner's choice", () => {
+    e2(shouldEmailCall("all", [])).toBe(true);
+    e2(shouldEmailCall("off", ["urgent"])).toBe(false);
+    e2(shouldEmailCall("important", ["new_lead"])).toBe(false);
+    e2(shouldEmailCall("important", ["urgent"])).toBe(true);
+    e2(shouldEmailCall("important", ["complaint"])).toBe(true);
+    e2(shouldEmailCall("important", null)).toBe(false);
+  });
+});

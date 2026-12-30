@@ -81,3 +81,19 @@ describe("morning briefing", () => {
     expect(briefingDue("Nope/Zone", null, at).today).toBe("2026-12-09");
   });
 });
+
+import { weeklyDue, briefingEmail as be } from "../apps/dashboard/lib/core/insights";
+import { describe as d3, expect as e3, it as i3 } from "vitest";
+d3("weekly summary", () => {
+  i3("is due Monday morning local time, once", () => {
+    const mon = new Date("2026-12-28T14:00:00Z"); // Monday 9:00 Indianapolis
+    e3(weeklyDue("America/Indiana/Indianapolis", null, mon).due).toBe(true);
+    e3(weeklyDue("America/Indiana/Indianapolis", "2026-12-28", mon).due).toBe(false);
+    e3(weeklyDue("America/Indiana/Indianapolis", null, new Date("2026-12-29T14:00:00Z")).due).toBe(false);
+    e3(weeklyDue("America/Indiana/Indianapolis", null, new Date("2026-12-28T10:00:00Z")).due).toBe(false);
+  });
+  i3("says last 7 days", () => {
+    const m = be({ orgName: "IMCA", calls: 12, leads: 0, complaints: 0, orders: 0, newMessages: [], estimateCents: null, siteUrl: "https://hajib.ai", period: "week" });
+    e3(m.subject).toBe("Last 7 days: 12 calls answered");
+  });
+});
