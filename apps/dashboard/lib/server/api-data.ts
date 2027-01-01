@@ -131,3 +131,176 @@ export async function callStats(a: ApiAuth, daysIn: unknown) {
     messages_waiting: waiting ?? 0,
   };
 }
+
+// ---------------------------------------------------------------- setup: read and change the receptionist
+// What an AI assistant (Claude, ChatGPT) needs to set a business up by conversation. Every change
+// is scoped by the key's organization and needs a key with write access. Nothing here can turn the
+// receptionist on, change phone numbers, transfers, billing or who can sign in: those stay in the
+// dashboard, where the owner approves them. Changes apply from the next call.
+
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const readOnly = { ok: false as const, error: "read_only_key", hint: "This key can only read. Create a key with write access in the dashboard: Integrations > API keys." };
+
+export async function getReceptionist(a: ApiAuth) {
+  const [cfg, hours, closures, answers, gaps] = await Promise.all([
+    a.db.from("receptionist_configs").select("display_name, greeting, after_hours_greeting, languages, published, timezone").eq("organization_id", a.orgId).maybeSingle(),
+    a.db.from("hours_windows").select("id, label, weekday, opens, closes").eq("organization_id", a.orgId).order("weekday").limit(100),
+    a.db.from("schedule_exceptions").select("id, on_date, closed, opens, closes, note").eq("organization_id", a.orgId).gte("on_date", new Date().toISOString().slice(0, 10)).order("on_date").limit(30),
+    a.db.from("knowledge_items").select("id", { count: "exact", head: true }).eq("organization_id", a.orgId).eq("approved", true),
+    a.db.from("knowledge_gaps").select("id", { count: "exact", head: true }).eq("organization_id", a.orgId).eq("status", "open"),
+  ]);
+  const c = cfg.data;
+  return {
+    name: c?.display_name ?? null,
+    live: !!c?.published,
+    time_zone: c?.timezone ?? null,
+    languages: c?.languages ?? [],
+    greeting: c?.greeting ?? "",
+    after_hours_greeting: c?.after_hours_greeting ?? "",
+    weekly_hours: (hours.data ?? []).map((h) => ({ id: h.id, day: DAYS[h.weekday as number], label: h.label, opens: String(h.opens).slice(0, 5), closes: String(h.closes).slice(0, 5) })),
+    upcoming_closures: (closures.data ?? []).map((x) => ({ id: x.id, date: x.on_date, closed: x.closed, opens: x.opens ? String(x.opens).slice(0, 5) : null, closes: x.closes ? String(x.closes).slice(0, 5) : null, note: x.note })),
+    approved_answers: answers.count ?? 0,
+    unanswered_questions: gaps.count ?? 0,
+  };
+}
+
+export async function updateGreeting(a: ApiAuth, args: { greeting?: unknown; after_hours_greeting?: unknown }) {
+  if (!a.canWrite) return readOnly;
+  const { greetingProblem } = await import("@/lib/core/greeting");
+  const changes: Record<string, string> = {};
+  for (const k of ["greeting", "after_hours_greeting"] as const) {
+    if (args[k] === undefined) continue;
+    const t = text(args[k], 500);
+    const problem = greetingProblem(t);
+    if (problem) return { ok: false as const, error: "bad_greeting", field: k, hint: problem };
+    changes[k] = t;
+  }
+  if (!Object.keys(changes).length) return { ok: false as const, error: "nothing_to_change" };
+  const { data } = await a.db.from("receptionist_configs").update(changes).eq("organization_id", a.orgId).select("greeting, after_hours_greeting").maybeSingle();
+  return data ? { ok: true as const, ...data, note: "Used from the next call." } : { ok: false as const, error: "not_set_up", hint: "Finish setup in the dashboard first." };
+}
+
+export async function listAnswers(a: ApiAuth, opts: { search?: unknown; limit?: unknown }) {
+  let q = a.db
+    .from("knowledge_items")
+    .select("id, question, answer, approved, category, updated_at")
+    .eq("organization_id", a.orgId)
+    .order("updated_at", { ascending: false })
+    .limit(clamp(opts.limit, 1, 100, 30));
+  const s = typeof opts.search === "string" ? opts.search.replace(/[%,()]/g, "").trim().slice(0, 60) : "";
+  if (s) q = q.or(`question.ilike.%${s}%,answer.ilike.%${s}%`);
+  const { data } = await q;
+  return data ?? [];
+}
+
+export async function addAnswer(a: ApiAuth, args: { question?: unknown; answer?: unknown }) {
+  if (!a.canWrite) return readOnly;
+  const question = text(args.question, 300);
+  const answer = text(args.answer, 2000);
+  if (question.length < 3 || answer.length < 2) return { ok: false as const, error: "missing_text", hint: "Give the question callers ask and the answer Hajib should give." };
+  const { data } = await a.db
+    .from("knowledge_items")
+    .insert({ organization_id: a.orgId, question, answer, approved: true, category: "faq", source: "added from an AI assistant" })
+    .select("id, question, answer")
+    .maybeSingle();
+  return data ? { ok: true as const, answer: data, note: "Approved and used from the next call." } : { ok: false as const, error: "failed" };
+}
+
+export async function updateAnswer(a: ApiAuth, args: { answer_id?: unknown; question?: unknown; answer?: unknown }) {
+  if (!a.canWrite) return readOnly;
+  if (typeof args.answer_id !== "string" || !ID.test(args.answer_id)) return { ok: false as const, error: "bad_id" };
+  const changes: Record<string, unknown> = { updated_at: new Date().toISOString(), approved: true };
+  if (args.question !== undefined) changes.question = text(args.question, 300);
+  if (args.answer !== undefined) changes.answer = text(args.answer, 2000);
+  if ((changes.question as string | undefined) === "" || (changes.answer as string | undefined) === "") return { ok: false as const, error: "missing_text" };
+  const { data } = await a.db.from("knowledge_items").update(changes).eq("organization_id", a.orgId).eq("id", args.answer_id).select("id, question, answer").maybeSingle();
+  return data ? { ok: true as const, answer: data } : { ok: false as const, error: "not_found" };
+}
+
+export async function removeAnswer(a: ApiAuth, id: unknown) {
+  if (!a.canWrite) return readOnly;
+  if (typeof id !== "string" || !ID.test(id)) return { ok: false as const, error: "bad_id" };
+  const { data } = await a.db.from("knowledge_items").delete().eq("organization_id", a.orgId).eq("id", id).select("id").maybeSingle();
+  return data ? { ok: true as const, removed: data.id } : { ok: false as const, error: "not_found" };
+}
+
+export async function listUnanswered(a: ApiAuth, opts: { limit?: unknown }) {
+  const { data } = await a.db
+    .from("knowledge_gaps")
+    .select("id, question, times, last_asked_at")
+    .eq("organization_id", a.orgId)
+    .eq("status", "open")
+    .order("times", { ascending: false })
+    .limit(clamp(opts.limit, 1, 100, 25));
+  return data ?? [];
+}
+
+export async function answerUnanswered(a: ApiAuth, args: { question_id?: unknown; answer?: unknown }) {
+  if (!a.canWrite) return readOnly;
+  if (typeof args.question_id !== "string" || !ID.test(args.question_id)) return { ok: false as const, error: "bad_id" };
+  const answer = text(args.answer, 2000);
+  if (answer.length < 2) return { ok: false as const, error: "missing_text" };
+  const { data: gap } = await a.db.from("knowledge_gaps").select("id, question").eq("organization_id", a.orgId).eq("id", args.question_id).eq("status", "open").maybeSingle();
+  if (!gap) return { ok: false as const, error: "not_found" };
+  const { data } = await a.db
+    .from("knowledge_items")
+    .insert({ organization_id: a.orgId, question: String(gap.question).slice(0, 300), answer, approved: true, category: "faq", source: "answered from a caller's question" })
+    .select("id, question, answer")
+    .maybeSingle();
+  if (!data) return { ok: false as const, error: "failed" };
+  await a.db.from("knowledge_gaps").update({ status: "answered" }).eq("organization_id", a.orgId).eq("id", gap.id);
+  return { ok: true as const, answer: data };
+}
+
+// Replace the regular week. days: [{ day: "monday", opens: "09:00", closes: "17:00" }], several
+// windows a day allowed; a day left out is closed. An empty list closes every day.
+export async function setWeeklyHours(a: ApiAuth, args: { days?: unknown; label?: unknown }) {
+  if (!a.canWrite) return readOnly;
+  if (!Array.isArray(args.days) || args.days.length > 28) return { ok: false as const, error: "bad_days" };
+  const label = text(args.label, 40) || "Office";
+  const rows = [];
+  for (const d of args.days as Array<Record<string, unknown>>) {
+    const weekday = DAYS.indexOf(String(d?.day ?? "").toLowerCase());
+    const opens = String(d?.opens ?? "");
+    const closes = String(d?.closes ?? "");
+    if (weekday < 0 || !TIME_RE.test(opens) || !TIME_RE.test(closes) || opens >= closes) {
+      return { ok: false as const, error: "bad_window", hint: "Each entry needs day (sunday to saturday), opens and closes as HH:MM, 24 hours, opens before closes.", entry: d };
+    }
+    rows.push({ organization_id: a.orgId, label, weekday, opens, closes });
+  }
+  const del = await a.db.from("hours_windows").delete().eq("organization_id", a.orgId).eq("label", label);
+  if (del.error) return { ok: false as const, error: "failed" };
+  if (rows.length) {
+    const ins = await a.db.from("hours_windows").insert(rows);
+    if (ins.error) return { ok: false as const, error: "failed" };
+  }
+  return { ok: true as const, label, windows: rows.map((r) => ({ day: DAYS[r.weekday], opens: r.opens, closes: r.closes })), note: "Used from the next call." };
+}
+
+// A holiday or special day: closed all day, or open for special hours.
+export async function addClosure(a: ApiAuth, args: { date?: unknown; closed?: unknown; opens?: unknown; closes?: unknown; note?: unknown }) {
+  if (!a.canWrite) return readOnly;
+  const on_date = String(args.date ?? "");
+  if (!DATE_RE.test(on_date) || Number.isNaN(Date.parse(on_date))) return { ok: false as const, error: "bad_date", hint: "Use YYYY-MM-DD." };
+  if (on_date < new Date().toISOString().slice(0, 10)) return { ok: false as const, error: "past_date" };
+  const closed = args.closed !== false;
+  const opens = closed ? null : String(args.opens ?? "");
+  const closes = closed ? null : String(args.closes ?? "");
+  if (!closed && (!TIME_RE.test(opens!) || !TIME_RE.test(closes!) || opens! >= closes!)) return { ok: false as const, error: "bad_hours" };
+  const { data } = await a.db
+    .from("schedule_exceptions")
+    .insert({ organization_id: a.orgId, on_date, closed, opens, closes, note: text(args.note, 120) })
+    .select("id, on_date, closed, opens, closes, note")
+    .maybeSingle();
+  return data ? { ok: true as const, closure: data } : { ok: false as const, error: "failed" };
+}
+
+export async function removeClosure(a: ApiAuth, id: unknown) {
+  if (!a.canWrite) return readOnly;
+  if (typeof id !== "string" || !ID.test(id)) return { ok: false as const, error: "bad_id" };
+  const { data } = await a.db.from("schedule_exceptions").delete().eq("organization_id", a.orgId).eq("id", id).select("id").maybeSingle();
+  return data ? { ok: true as const, removed: data.id } : { ok: false as const, error: "not_found" };
+}
