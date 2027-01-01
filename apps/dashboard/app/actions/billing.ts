@@ -34,7 +34,7 @@ export async function startCheckout(formData: FormData) {
     organizationId: org.id,
     email: user.email ?? null,
     customerId: (billing.stripe_customer_id as string | null) ?? null,
-    plan: isPlanKey(formData.get("plan")) ? (formData.get("plan") as "starter" | "growth" | "pro") : null,
+    plan: isPlanKey(formData.get("plan")) ? (formData.get("plan") as "lite" | "starter" | "growth" | "pro") : null,
   }).catch(logStripe("checkout", org.id));
   // Billing switched on but Stripe refused: say so, rather than "not open yet".
   if (!url) redirect(`${from}?error=${integrationStatus().billingReady ? "billing_failed" : "billing_closed"}`);

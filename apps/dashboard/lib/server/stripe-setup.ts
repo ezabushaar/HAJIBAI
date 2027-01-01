@@ -22,7 +22,7 @@ export const WEBHOOK_EVENTS: Stripe.WebhookEndpointCreateParams.EnabledEvent[] =
   "customer.subscription.resumed",
 ];
 
-const NAMES: Record<PlanKey, string> = { starter: "HAJIB.AI Starter", growth: "HAJIB.AI Growth", pro: "HAJIB.AI Pro" };
+const NAMES: Record<PlanKey, string> = { lite: "HAJIB.AI Lite", starter: "HAJIB.AI Starter", growth: "HAJIB.AI Growth", pro: "HAJIB.AI Pro" };
 
 export function lookupKey(plan: PlanKey): string {
   return `hajib_${plan}_monthly`;
@@ -49,7 +49,7 @@ export async function planPriceId(s: Stripe, plan: PlanKey): Promise<string> {
       recurring: { interval: "month" },
       lookup_key: lookupKey(plan),
       transfer_lookup_key: true,
-      product_data: { name: NAMES[plan], metadata: { app: "hajib", plan, minutes: String(tier.minutes) } },
+      product_data: { name: NAMES[plan], metadata: { app: "hajib", plan, calls: String(tier.calls), minutes: String(tier.minutes) } },
       metadata: { app: "hajib", plan },
     });
   }

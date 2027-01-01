@@ -9,7 +9,7 @@ const day = (iso: string, locale: Locale = "en") =>
 // The same notice as usageNotice, in the user's language. English keeps the text from lib/core.
 function noticeText(v: UsageView, english: string, locale: Locale, t: Translate) {
   if (locale === "en") return english;
-  const vars = { used: v.usedMinutes, allow: v.allowanceMinutes ?? 0 };
+  const vars = { used: v.usedCalls, allow: v.allowanceCalls ?? 0 };
   const renews = t("usage.renews", { date: day(v.periodEnd, locale) });
   const limited = v.atLimit !== "continue";
   if (v.state === "warning") {
@@ -26,7 +26,7 @@ export function UsageNotice({ usage, locale = "en" }: { usage: UsageView | null;
   return n && usage ? <Notice tone={n.tone}>{noticeText(usage, n.text, locale, translator(locale))}</Notice> : null;
 }
 
-// Minutes this period on the billing page.
+// Calls this period on the billing page.
 export function UsagePanel({ usage, locale = "en" }: { usage: UsageView | null; locale?: Locale }) {
   if (!usage) return null;
   const t = translator(locale);
@@ -38,8 +38,8 @@ export function UsagePanel({ usage, locale = "en" }: { usage: UsageView | null; 
         <div className="text-sm text-neutral-600">{t("usage.title")}</div>
         <div className="mt-1 text-lg font-semibold">
           {capped
-            ? t("usage.usedOf", { used: usage.usedMinutes, allow: usage.allowanceMinutes ?? 0 })
-            : t("usage.used", { used: usage.usedMinutes })}
+            ? t("usage.usedOf", { used: usage.usedCalls, allow: usage.allowanceCalls ?? 0 })
+            : t("usage.used", { used: usage.usedCalls })}
         </div>
         <p className="text-sm text-neutral-600">
           {t("usage.period", { start: day(usage.periodStart, locale), end: day(usage.periodEnd, locale) })}
@@ -81,13 +81,13 @@ export function UsageMini({ usage, locale = "en" }: { usage: UsageView | null; l
     >
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-xs font-medium text-neutral-600">{t("usage.title")}</span>
-        <span className="shrink-0 text-[13px] font-medium tabular-nums" dir="ltr" title={capped ? t("usage.usedOf", { used: usage.usedMinutes, allow: usage.allowanceMinutes ?? 0 }) : undefined}>
-          {capped ? `${usage.usedMinutes} / ${usage.allowanceMinutes ?? 0}` : t("usage.used", { used: usage.usedMinutes })}
+        <span className="shrink-0 text-[13px] font-medium tabular-nums" dir="ltr" title={capped ? t("usage.usedOf", { used: usage.usedCalls, allow: usage.allowanceCalls ?? 0 }) : undefined}>
+          {capped ? `${usage.usedCalls} / ${usage.allowanceCalls ?? 0}` : t("usage.used", { used: usage.usedCalls })}
         </span>
       </div>
       {capped ? (
         <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white" role="progressbar" aria-label={t("usage.barLabel")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={usage.bar}>
-          <div className={`h-1.5 rounded-full ${bar}`} style={{ width: `${Math.max(usage.bar, usage.usedMinutes ? 3 : 0)}%` }} />
+          <div className={`h-1.5 rounded-full ${bar}`} style={{ width: `${Math.max(usage.bar, usage.usedCalls ? 3 : 0)}%` }} />
         </div>
       ) : null}
     </a>

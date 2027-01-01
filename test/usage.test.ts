@@ -112,12 +112,24 @@ describe("minutes used", () => {
         ('${A}', '2026-11-25T12:00:00Z', 3);
     `);
     const u = await usage(A, "2026-12-09T12:00:00Z");
-    expect(Number(u.used_seconds)).toBe(10);
+    // One counted call, and every counted call uses at least 3 minutes of the meter (sold by the call).
+    expect(Number(u.used_seconds)).toBe(180);
+  });
+
+  it("sold by the call: a month counts the larger of calls x 3 minutes and its real minutes", async () => {
+    await db.exec(`
+      insert into calls (organization_id, started_at, duration_seconds) values
+        ('${A}', '2026-11-25T10:00:00Z', 60), ('${A}', '2026-11-25T11:00:00Z', 60);
+    `);
+    expect(Number((await usage(A, "2026-12-09T12:00:00Z")).used_seconds)).toBe(360);
+    await db.exec(`insert into calls (organization_id, started_at, duration_seconds) values ('${A}', '2026-11-26T10:00:00Z', 900)`);
+    // 3 calls but 17 real minutes: the minutes win, so long calls use more of the allowance.
+    expect(Number((await usage(A, "2026-12-09T12:00:00Z")).used_seconds)).toBe(1020);
   });
   it("a call that runs past the end of the period counts only up to the boundary", async () => {
     await db.exec(`insert into calls (organization_id, started_at, duration_seconds) values ('${A}', '2026-12-19T23:58:00Z', 300)`);
-    expect(Number((await usage(A, "2026-12-19T23:59:59Z")).used_seconds)).toBe(120);
-    // In the next period the other 180 seconds count.
+    expect(Number((await usage(A, "2026-12-19T23:59:59Z")).used_seconds)).toBe(180);
+    // In the next period the other 180 seconds count (the call itself belongs to the first period).
     expect(Number((await usage(A, "2026-12-21T00:00:00Z")).used_seconds)).toBe(180);
   });
 
@@ -125,7 +137,7 @@ describe("minutes used", () => {
     await db.exec(`insert into calls (organization_id, started_at, duration_seconds) values ('${B}', '2026-12-14T10:00:00Z', 90)`);
     const u = await usage(B, "2026-12-14T12:00:00Z");
     expect(new Date(u.period_start).toISOString()).toBe("2026-11-15T00:00:00.000Z");
-    expect(Number(u.used_seconds)).toBe(90);
+    expect(Number(u.used_seconds)).toBe(180);
   });
 
   it("never counts another organization's calls", async () => {
@@ -133,7 +145,7 @@ describe("minutes used", () => {
       insert into calls (organization_id, started_at, duration_seconds) values
         ('${A}', '2026-12-01T10:00:00Z', 100), ('${B}', '2026-12-01T10:00:00Z', 5000);
     `);
-    expect(Number((await usage(A, "2026-12-09T12:00:00Z")).used_seconds)).toBe(100);
+    expect(Number((await usage(A, "2026-12-09T12:00:00Z")).used_seconds)).toBe(180);
   });
 });
 
@@ -273,7 +285,7 @@ describe("tenant isolation", () => {
     const [a] = await server("select * from usage_check($1)", [A]);
     const [b] = await server("select * from usage_check($1)", [B]);
     expect(Number(a!.used_seconds)).toBe(900);
-    expect(Number(b!.used_seconds)).toBe(30);
+    expect(Number(b!.used_seconds)).toBe(180);
   });
 });
 

@@ -14,11 +14,12 @@ Key facts:
 - Calls are not recorded. The owner sees a written summary of each call.
 - The business can keep its current number and forward it to the HAJIB.AI number.
 
-Plans (monthly, calls in and out count together, local number included, free trial with no card):
-- Starter: $49 a month, 450 minutes.
-- Growth: $99 a month, 1,000 minutes.
-- Pro: $199 a month, 2,000 minutes.
-- Out of minutes: calls are still answered and the receptionist takes a message.
+Plans (monthly, sold by the call, calls in and out count together, up to 3 minutes a call on average, calls under 10 seconds free, local number included, free trial with no card):
+- Lite: $19 a month, 40 calls.
+- Starter: $49 a month, 150 calls.
+- Growth: $99 a month, 350 calls.
+- Pro: $199 a month, 800 calls.
+- Out of calls: calls are still answered and the receptionist takes a message.
 
 ## Main pages
 

@@ -51,8 +51,8 @@ export async function GET(req: Request) {
         orgName: (cfg?.display_name as string) || "your business",
         daysLeft: Number.isFinite(trialEnd) ? Math.max(1, Math.ceil((trialEnd - Date.now()) / 86_400_000)) : 0,
         site: c.siteUrl,
-        usedMinutes: Math.round((usage?.used_seconds ?? 0) / 60),
-        allowance: usage?.allowance_minutes ?? null,
+        usedMinutes: Math.ceil((usage?.used_seconds ?? 0) / 180),
+        allowance: usage?.allowance_minutes != null ? Math.floor(usage.allowance_minutes / 3) : null,
       });
       if (await sendMail(emails, mail)) sent++;
     }

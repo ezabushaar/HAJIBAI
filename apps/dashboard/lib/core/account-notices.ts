@@ -36,12 +36,12 @@ export function noticeEmail(kind: NoticeKind, d: { orgName: string; daysLeft: nu
       body: `Hajib still answers calls for ${d.orgName}, but only to take messages. Pick a plan to turn full answers back on: ${billing}`,
     },
     minutes_80: {
-      subject: "You have used 80% of your HAJIB.AI minutes",
-      body: `${d.orgName} has used ${d.usedMinutes} of ${d.allowance ?? 0} minutes this period. Move up a plan anytime: ${billing}`,
+      subject: "You have used 80% of your HAJIB.AI calls",
+      body: `${d.orgName} has used ${d.usedMinutes} of ${d.allowance ?? 0} included calls this period. Move up a plan anytime: ${billing}`,
     },
     minutes_100: {
-      subject: "Your HAJIB.AI minutes are used up",
-      body: `${d.orgName} has used all ${d.allowance ?? 0} minutes this period. Hajib still answers, but only to take messages, until the next period or a bigger plan: ${billing}`,
+      subject: "Your HAJIB.AI calls are used up",
+      body: `${d.orgName} has used all ${d.allowance ?? 0} included calls this period. Hajib still answers, but only to take messages, until the next period or a bigger plan: ${billing}`,
     },
   };
   const m = lines[kind];

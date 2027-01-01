@@ -53,7 +53,7 @@ describe("usage notice for the owner", () => {
   it("warns at 80% and says what happens at the limit", () => {
     const n = usageNotice(usageView(row({ used_seconds: 4800, state: "warning" })))!;
     expect(n.tone).toBe("warn");
-    expect(n.text).toMatch(/80 of your 100 included minutes/);
+    expect(n.text).toMatch(/27 of your 33 included calls/);
     expect(n.text).toMatch(/take a message/);
   });
 

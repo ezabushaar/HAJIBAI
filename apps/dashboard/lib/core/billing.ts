@@ -1,6 +1,6 @@
 // Billing rules and Stripe webhook handling. Pure: the database and the Stripe API are passed in.
 
-export type Plan = "pilot" | "standard" | "trial" | "starter" | "growth" | "pro";
+export type Plan = "pilot" | "standard" | "trial" | "lite" | "starter" | "growth" | "pro";
 export type BillingState = {
   plan: Plan;
   status: string;
@@ -82,7 +82,7 @@ export type SubscriptionPatch = {
   current_period_end: string | null;
   cancel_at_period_end: boolean;
   // Set when checkout named a plan (subscription metadata): the usage cap follows it.
-  plan?: "starter" | "growth" | "pro";
+  plan?: "lite" | "starter" | "growth" | "pro";
 };
 
 export type BillingStore = {
@@ -121,17 +121,17 @@ export function subscriptionPatch(sub: SubscriptionLike): SubscriptionPatch {
 
 // The plan the customer pays for now. The price's lookup key (hajib_<plan>_monthly) wins, because a
 // switch in the Stripe billing portal changes the price but not the checkout metadata.
-function planOfSubscription(sub: SubscriptionLike): "starter" | "growth" | "pro" | undefined {
+function planOfSubscription(sub: SubscriptionLike): "lite" | "starter" | "growth" | "pro" | undefined {
   for (const item of sub.items?.data ?? []) {
-    const m = /^hajib_(starter|growth|pro)_monthly$/.exec(item.price?.lookup_key ?? "");
-    if (m) return m[1] as "starter" | "growth" | "pro";
+    const m = /^hajib_(lite|starter|growth|pro)_monthly$/.exec(item.price?.lookup_key ?? "");
+    if (m) return m[1] as "lite" | "starter" | "growth" | "pro";
   }
   return planFromMetadata(sub.metadata);
 }
 
-function planFromMetadata(meta: Record<string, string> | null | undefined): "starter" | "growth" | "pro" | undefined {
+function planFromMetadata(meta: Record<string, string> | null | undefined): "lite" | "starter" | "growth" | "pro" | undefined {
   const p = meta?.plan;
-  return p === "starter" || p === "growth" || p === "pro" ? p : undefined;
+  return p === "lite" || p === "starter" || p === "growth" || p === "pro" ? p : undefined;
 }
 
 // Events can arrive late, twice or out of order. So an event is only a hint: the subscription is

@@ -24,6 +24,10 @@ export type UsageView = {
   percent: number | null; // the real share, may be above 100
   bar: number; // 0 to 100, for a progress bar
   minutesLeft: number | null;
+  // What the owner sees: plans are sold by the call. One call unit is 3 minutes of the meter
+  // (the database counts the larger of calls answered and minutes / 3), so these follow from it.
+  usedCalls: number;
+  allowanceCalls: number | null;
   unfinished: number;
   source: "override" | "plan" | "none";
   atLimit: AtLimit;
@@ -51,6 +55,8 @@ export function usageView(row: UsageRow | null | undefined): UsageView | null {
     percent,
     bar: percent == null ? 0 : Math.min(100, percent),
     minutesLeft: allowance ? Math.max(0, allowance - usedMinutes) : null,
+    usedCalls: Math.ceil(seconds / 180),
+    allowanceCalls: allowance ? Math.floor(allowance / 3) : null,
     unfinished: Math.max(0, n(row.unfinished_calls)),
     source: row.allowance_source === "override" || row.allowance_source === "plan" ? row.allowance_source : "none",
     atLimit: row.at_limit === "continue" ? "continue" : "limited",
@@ -68,7 +74,7 @@ export function usageNotice(v: UsageView | null): { tone: "warn" | "bad"; text: 
     return {
       tone: "warn",
       text:
-        `Your receptionist has used ${v.usedMinutes} of your ${v.allowanceMinutes} included minutes this period. ` +
+        `Your receptionist has used ${v.usedCalls} of your ${v.allowanceCalls} included calls this period. ` +
         (v.atLimit === "continue"
           ? `Calls keep being answered as usual past the limit. ${renews}`
           : `At the limit, calls are still answered, but the receptionist only says the line is limited and offers to take a message. ${renews}`),
@@ -78,7 +84,7 @@ export function usageNotice(v: UsageView | null): { tone: "warn" | "bad"; text: 
     return {
       tone: "bad",
       text:
-        `Your receptionist has used all ${v.allowanceMinutes} included minutes this period (${v.usedMinutes} used). ` +
+        `Your receptionist has used all ${v.allowanceCalls} included calls this period (${v.usedCalls} used). ` +
         (v.atLimit === "continue"
           ? `Calls are still answered as usual. ${renews}`
           : `Calls are still answered, but the receptionist says the line is limited, offers to take a message and keeps calls short. ${renews} Contact us to raise your allowance.`),
@@ -115,7 +121,7 @@ export function checkUsageAction(form: { minutes: unknown; at_limit: unknown; no
   return { ok: true, value: { minutes, atLimit: form.at_limit, note } };
 }
 
-export const PLANS_WITH_MINUTES = ["starter", "growth", "pro", "standard", "trial", "pilot"] as const;
+export const PLANS_WITH_MINUTES = ["lite", "starter", "growth", "pro", "standard", "trial", "pilot"] as const;
 export type PlanWithMinutes = (typeof PLANS_WITH_MINUTES)[number];
 
 export function checkPlanMinutesAction(form: { plan: unknown; minutes: unknown; note: unknown; confirm: unknown }): Checked<{

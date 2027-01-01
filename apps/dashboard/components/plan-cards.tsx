@@ -3,16 +3,17 @@ import type { Locale } from "@/lib/i18n/messages";
 
 const COPY = {
   en: {
-    names: { starter: "Starter", growth: "Growth", pro: "Pro" } as Record<PlanKey, string>,
+    names: { lite: "Lite", starter: "Starter", growth: "Growth", pro: "Pro" } as Record<PlanKey, string>,
     fits: {
+      lite: "For a masjid, a solo trade or a quiet line.",
       starter: "For a small shop with a steady phone.",
       growth: "For busy businesses that live on the phone.",
       pro: "For high-volume lines, wholesalers and chains.",
     } as Record<PlanKey, string>,
     perMonth: "/ month",
-    minutes: (n: number) => `${n.toLocaleString("en-US")} minutes a month`,
-    minutesNote: "Calls in and out together. Calls under 10 seconds are free.",
-    popular: "Most popular",
+    minutes: (n: number) => `${n.toLocaleString("en-US")} calls a month`,
+    minutesNote: "Calls in and out together, up to 3 minutes a call on average. Calls under 10 seconds are free.",
+    popular: "Recommended",
     included: "Every plan includes",
     features: [
       "English and Arabic, 24/7",
@@ -22,19 +23,20 @@ const COPY = {
       "Hajib calls customers back",
       "A local phone number",
     ],
-    over: "Run out of minutes? Calls are still answered: Hajib takes a message. Move up a plan anytime.",
+    over: "Run out of calls? No surprise bill. Calls are still answered: Hajib takes a message. Move up a plan anytime.",
   },
   ar: {
-    names: { starter: "الأساسية", growth: "النمو", pro: "الاحترافية" } as Record<PlanKey, string>,
+    names: { lite: "البداية", starter: "الأساسية", growth: "النمو", pro: "الاحترافية" } as Record<PlanKey, string>,
     fits: {
+      lite: "لمسجد أو صاحب مهنة أو خط هادئ.",
       starter: "لمحل صغير عنده مكالمات ثابتة.",
       growth: "للأنشطة المشغولة اللي تعيش على الهاتف.",
       pro: "للخطوط الكثيفة وتجار الجملة والفروع.",
     } as Record<PlanKey, string>,
     perMonth: "/ شهرياً",
-    minutes: (n: number) => `${n} دقيقة شهرياً`,
-    minutesNote: "المكالمات الواردة والصادرة معاً. المكالمات الأقصر من 10 ثوانٍ مجانية.",
-    popular: "الأكثر طلباً",
+    minutes: (n: number) => `${n} مكالمة شهرياً`,
+    minutesNote: "المكالمات الواردة والصادرة معاً، بمعدل حتى 3 دقائق للمكالمة. المكالمات الأقصر من 10 ثوانٍ مجانية.",
+    popular: "الخيار الأنسب",
     included: "كل الخطط تشمل",
     features: [
       "عربي وإنجليزي، ٢٤ ساعة",
@@ -44,7 +46,7 @@ const COPY = {
       "حاجب يتصل بزبائنك ويرد عليهم",
       "رقم هاتف محلي",
     ],
-    over: "خلصت الدقائق؟ المكالمات لا تزال يُرد عليها: حاجب يأخذ رسالة. ارفع خطتك متى شئت.",
+    over: "خلصت المكالمات؟ بدون فواتير مفاجئة. المكالمات لا تزال يُرد عليها: حاجب يأخذ رسالة. ارفع خطتك متى شئت.",
   },
 };
 
@@ -65,7 +67,7 @@ export function PlanCards({
   const dark = tone === "dark";
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {PLANS.map((p) => {
           const featured = p.key === POPULAR;
           return (
@@ -88,7 +90,7 @@ export function PlanCards({
                 <span className="text-[2.5rem] font-semibold leading-none tracking-[-0.03em] tabular-nums" dir="ltr">{dollars(p.priceCents)}</span>
                 <span className={`text-sm ${featured || dark ? "text-white/70" : "text-neutral-600"}`}>{t.perMonth}</span>
               </p>
-              <p className="mt-4 text-[15px] font-medium">{t.minutes(p.minutes)}</p>
+              <p className="mt-4 text-[15px] font-medium">{t.minutes(p.calls)}</p>
               <p className={`text-xs ${featured || dark ? "text-white/60" : "text-neutral-500"}`}>{t.minutesNote}</p>
               <div className="mt-6 flex-1" />
               {current === p.key ? null : action(p.key)}
