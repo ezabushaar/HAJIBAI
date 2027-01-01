@@ -6,6 +6,7 @@ import { INDUSTRIES } from "@/lib/industries";
 import type { Locale } from "@/lib/landing-copy";
 import type { PlanPrice } from "@/lib/server/stripe";
 import { PlanCards } from "@/components/plan-cards";
+import { PLAN_FAQ } from "@/lib/plan-faq";
 
 // The public page, v6 identity: deep ink, signal teal, warm sand. The one bold thing is the
 // doorway in the hero, where a visitor can talk to Hajib live. Every claim on this page is
@@ -18,12 +19,24 @@ const quiet = `${btn} border border-line bg-white text-ink hover:border-neutral-
 
 const COPY = {
   en: {
-    nav: { how: "How it works", industries: "Industries", pricing: "Pricing", other: "العربية", signIn: "Sign in", start: "Start free" },
+    nav: { how: "How it works", industries: "Industries", pricing: "Pricing", other: "العربية", signIn: "Sign in", start: "Try it free" },
     h1: "Your phone, answered the way you would.",
     lead: "HAJIB answers your business line in English and Arabic, gives callers the answers you approved, and hands you the rest, ready to act on.",
-    cta1: "Start free",
+    cta1: "Try it free",
     cta2: "Talk to Hajib now",
+    noCard: "14 days free. No credit card. Cancel anytime.",
     keep: "Works with the number you already have: forward your line to your HAJIB number.",
+    callEyebrow: "On every call",
+    callTitle: "What Hajib does on a call.",
+    callSub: "Everything here is in every plan.",
+    calls: [
+      ["Takes the message for you", "Name, number and what they need, emailed to you when the call ends. Urgent and upset callers are flagged."],
+      ["Books the appointment", "Finds an open time in your Google Calendar and books it while the caller is still on the line."],
+      ["Hands the call to you", "A warm transfer: Hajib tells your team who is calling and why before it connects them."],
+      ["Knows your business", "Your hours, prices, menu and policies. It answers only from what you approved."],
+      ["Speaks English and Arabic", "It switches when the caller does, with 18 voices including Saudi, Gulf, Levantine and Syrian Arabic."],
+      ["Calls customers back", "Missed someone? Hajib can call them back for you, from the same calls in your plan."],
+    ],
     demoTitle: "Talk to Hajib now",
     demoBody: "A live AI call to a sample restaurant, in your browser. No sign-up.",
     demoMore: "Try it for another business",
@@ -54,7 +67,7 @@ const COPY = {
       ["911 ready", "Team phone numbers can carry a registered 911 address."],
     ],
     priceEyebrow: "Pricing",
-    priceTitle: "Simple plans. Pick your minutes.",
+    priceTitle: "Simple plans. Pay by the call.",
     plansSub: "Start with a free trial, no card needed. Pick a plan when you are ready.",
     choose: "Start free trial",
     faqTitle: "Questions owners ask",
@@ -63,18 +76,32 @@ const COPY = {
       ["What happens when it does not know an answer?", "It takes a message and puts it in your inbox for your team."],
       ["Can I hear it before callers do?", "Yes. You can talk to it in your browser at any time, before or after it goes live."],
       ["Does it speak Arabic?", "Yes. It answers in English or Arabic and can switch in the same call."],
+      ["Does it work with my calendar and CRM?", "Google Calendar for booking, HubSpot for contacts, and Zapier or Make for almost anything else."],
+      ["Does it work with Claude or other AI assistants?", "Yes. Connect Claude, or any assistant that works with MCP, and ask who called today, read a call or mark a message done. Every plan includes it."],
     ],
     finalTitle: "Stop sending customers to voicemail.",
     terms: "Terms",
     privacy: "Privacy",
   },
   ar: {
-    nav: { how: "كيف يعمل", industries: "القطاعات", pricing: "الأسعار", other: "English", signIn: "تسجيل الدخول", start: "ابدأ مجانًا" },
+    nav: { how: "كيف يعمل", industries: "القطاعات", pricing: "الأسعار", other: "English", signIn: "تسجيل الدخول", start: "جرّبه مجانًا" },
     h1: "هاتفك، يُردّ عليه كما تردّ أنت.",
     lead: "حاجب يردّ على خط عملك بالعربية والإنجليزية، ويجيب المتصلين بما وافقت عليه، ويسلّمك الباقي جاهزًا للتنفيذ.",
-    cta1: "ابدأ مجانًا",
+    cta1: "جرّبه مجانًا",
     cta2: "كلّم حاجب الآن",
+    noCard: "١٤ يومًا مجانًا. بدون بطاقة ائتمان. ألغِ متى شئت.",
     keep: "يعمل مع رقمك الحالي: حوّل خطك إلى رقم حاجب.",
+    callEyebrow: "في كل مكالمة",
+    callTitle: "ماذا يفعل حاجب في المكالمة.",
+    callSub: "كل هذا في كل الخطط.",
+    calls: [
+      ["يأخذ الرسالة عنك", "الاسم والرقم وما يحتاجه المتصل، تصلك بالبريد فور انتهاء المكالمة. المتصلون العاجلون والمنزعجون يُعلَّمون."],
+      ["يحجز الموعد", "يجد وقتًا متاحًا في تقويم جوجل ويحجزه والمتصل ما زال على الخط."],
+      ["يحوّل المكالمة إليك", "تحويل مع تعريف: يخبر حاجب فريقك من المتصل ولماذا قبل أن يوصله."],
+      ["يعرف نشاطك", "ساعاتك وأسعارك وقائمتك وسياساتك. يجيب فقط مما اعتمدته."],
+      ["يتكلم العربية والإنجليزية", "يغيّر اللغة حين يغيّرها المتصل، مع 18 صوتًا منها السعودية والخليجية والشامية والسورية."],
+      ["يعاود الاتصال بعملائك", "فاتتك مكالمة؟ يتصل حاجب بالعميل عنك، من نفس مكالمات خطتك."],
+    ],
     demoTitle: "كلّم حاجب الآن",
     demoBody: "مكالمة حقيقية مع مطعم تجريبي، من المتصفح مباشرة. بدون تسجيل.",
     demoMore: "جرّبه لنشاط آخر",
@@ -105,7 +132,7 @@ const COPY = {
       ["جاهز لـ ٩١١", "أرقام هاتف الفريق يمكن أن تحمل عنوانًا مسجلًا لـ ٩١١."],
     ],
     priceEyebrow: "الأسعار",
-    priceTitle: "خطط بسيطة. اختر دقائقك.",
+    priceTitle: "خطط بسيطة. ادفع حسب المكالمات.",
     plansSub: "ابدأ بتجربة مجانية بدون بطاقة. اختر خطتك لما تكون جاهز.",
     choose: "ابدأ التجربة المجانية",
     faqTitle: "أسئلة يطرحها أصحاب الأعمال",
@@ -114,6 +141,8 @@ const COPY = {
       ["ماذا يحدث حين لا يعرف الإجابة؟", "يأخذ رسالة ويضعها في صندوق الوارد لفريقك."],
       ["هل أستطيع سماعه قبل المتصلين؟", "نعم. تستطيع التحدث معه من المتصفح في أي وقت، قبل التفعيل وبعده."],
       ["هل يتحدث العربية؟", "نعم. يجيب بالعربية أو الإنجليزية ويمكنه التبديل في المكالمة نفسها."],
+      ["هل يعمل مع التقويم وأنظمة العملاء؟", "تقويم جوجل للحجز، وهب سبوت لجهات الاتصال، وزابير أو ميك لأي شيء آخر تقريبًا."],
+      ["هل يعمل مع كلود أو مساعدات الذكاء الاصطناعي الأخرى؟", "نعم. اربط كلود، أو أي مساعد يعمل مع بروتوكول إم سي بي، واسأله من اتصل اليوم أو اقرأ مكالمة أو علّم رسالة كمنجزة. مشمول في كل الخطط."],
     ],
     finalTitle: "لا ترسل زبائنك للبريد الصوتي.",
     terms: "الشروط",
@@ -167,7 +196,10 @@ export function Landing({ locale }: { locale: Locale; price?: PlanPrice | null }
               <Link href="/signup" className={primary}>{t.cta1}</Link>
               <a href="#demo" className={quiet}>{t.cta2}</a>
             </div>
-            <p className="text-sm text-neutral-500">{t.keep}</p>
+            <div className="flex flex-col gap-1">
+              <p className="text-sm font-medium text-neutral-700">{t.noCard}</p>
+              <p className="text-sm text-neutral-500">{t.keep}</p>
+            </div>
           </div>
 
           <div id="demo" className="scroll-mt-24 overflow-hidden rounded-3xl bg-ink text-white">
@@ -188,6 +220,21 @@ export function Landing({ locale }: { locale: Locale; price?: PlanPrice | null }
               <TestCall tone="dark" locale={locale} demo="restaurants" label={t.demoTitle} />
               <Link href={`${base}/for/clinics#demo`} className={`mt-4 inline-flex min-h-11 items-center rounded text-[14px] text-teal-300 underline-offset-4 hover:underline ${focus}`}>{t.demoMore}</Link>
             </div>
+          </div>
+        </section>
+
+        {/* What happens on a call, plain white between the hero and the sand. */}
+        <section className={`${wrap} py-20`}>
+          <p className={eyebrow}>{t.callEyebrow}</p>
+          <h2 className={`mt-2 max-w-2xl ${h2}`}>{t.callTitle}</h2>
+          <p className="mt-3 text-lg text-neutral-600">{t.callSub}</p>
+          <div className="mt-10 grid gap-x-10 gap-y-8 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-3">
+            {t.calls.map(([a, b]) => (
+              <div key={a}>
+                <span className="text-[17px] font-semibold">{a}</span>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-neutral-600">{b}</p>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -281,7 +328,7 @@ export function Landing({ locale }: { locale: Locale; price?: PlanPrice | null }
         <section className={`${wrap} max-w-3xl py-20`}>
           <h2 className={h2}>{t.faqTitle}</h2>
           <div className="mt-8 border-t border-line">
-            {t.faq.map(([q, a]) => (
+            {[...t.faq, ...PLAN_FAQ[locale]].map(([q, a]) => (
               <details key={q} className="hj-faq border-b border-line">
                 <summary className={`flex min-h-14 items-center justify-between gap-4 py-3 text-[17px] font-medium ${focus}`}>
                   {q}

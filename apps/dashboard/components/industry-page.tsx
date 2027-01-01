@@ -3,6 +3,8 @@ import { Wordmark } from "@/components/brand-mark";
 import { Doorway } from "@/components/doorway";
 import { TestCall } from "@/components/test-call";
 import { INDUSTRIES, type Industry } from "@/lib/industries";
+import { PlanCards } from "@/components/plan-cards";
+import { PLAN_FAQ } from "@/lib/plan-faq";
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600";
 const primary = `inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-teal-500 px-6 text-[15px] font-semibold text-[#04201B] transition-[transform,background-color] hover:bg-teal-400 active:scale-[0.97] ${focus}`;
@@ -12,9 +14,12 @@ const UI = {
   en: {
     other: "العربية",
     signIn: "Sign in",
-    start: "Get started",
+    start: "Try it free",
     for: "HAJIB.AI for",
-    cta: "Set up your receptionist",
+    cta: "Try it free",
+    noCard: "14 days free. No credit card. Cancel anytime.",
+    plans: "Plans from $19 a month. Pay by the call.",
+    plansSub: "Every feature on every plan. Start with a free trial, no card needed.",
     demoTitle: "Talk to Hajib now",
     demoBody: "Call a made-up business from your browser. Ask anything a customer would. Two minutes, no sign-up, nothing is recorded.",
     demoNone: "Hear Hajib as a restaurant, clinic, home service, salon or masjid.",
@@ -32,9 +37,12 @@ const UI = {
   ar: {
     other: "English",
     signIn: "تسجيل الدخول",
-    start: "ابدأ الآن",
+    start: "جرّبه مجانًا",
     for: "حاجب لـ",
-    cta: "جهّز موظف الاستقبال",
+    cta: "جرّبه مجانًا",
+    noCard: "١٤ يومًا مجانًا. بدون بطاقة ائتمان. ألغِ متى شئت.",
+    plans: "خطط من 19 دولارًا شهريًا. ادفع حسب المكالمات.",
+    plansSub: "كل الميزات في كل الخطط. ابدأ بتجربة مجانية بدون بطاقة.",
     demoTitle: "تحدّث مع حاجب الآن",
     demoBody: "اتصل بنشاط تجريبي من متصفحك. اسأل أي شيء يسأله العميل. دقيقتان، دون تسجيل، ولا يُسجَّل شيء.",
     demoNone: "اسمع حاجب في مطعم أو عيادة أو خدمات منزلية أو صالون أو مسجد.",
@@ -54,7 +62,8 @@ const UI = {
 // One industry's page: its own promise, the questions its callers ask, a sample call, a live demo
 // (for industries with a demo business), and its own questions, with structured data for search.
 export function IndustryPage({ ind, locale }: { ind: Industry; locale: "en" | "ar" }) {
-  const c = ind[locale];
+  const c0 = ind[locale];
+  const c = { ...c0, faq: [...c0.faq, ...PLAN_FAQ[locale]] };
   const u = UI[locale];
   const ar = locale === "ar";
   const base = ar ? "/ar/for" : "/for";
@@ -113,7 +122,8 @@ export function IndustryPage({ ind, locale }: { ind: Industry; locale: "en" | "a
               <Link href="/signup" className={primary}>{u.cta}</Link>
               <a href="#demo" className={secondary}>{u.demoTitle}</a>
             </div>
-            <p className="mt-5 text-sm text-neutral-600">{u.honest}</p>
+            <p className="mt-4 text-sm font-medium text-neutral-700">{u.noCard}</p>
+            <p className="mt-2 text-sm text-neutral-600">{u.honest}</p>
           </div>
 
           <figure id="demo" className="relative scroll-mt-24 overflow-hidden rounded-3xl bg-ink p-6 text-white sm:p-8">
@@ -167,6 +177,16 @@ export function IndustryPage({ ind, locale }: { ind: Industry; locale: "en" | "a
                   </div>
                 ))}
               </dl>
+            </div>
+          </div>
+        </section>
+
+        <section id="pricing" className="scroll-mt-20 py-16 sm:py-24">
+          <div className={wrap}>
+            <h2 className={h2}>{u.plans}</h2>
+            <p className={`mt-3 max-w-2xl text-lg ${body}`}>{u.plansSub}</p>
+            <div className="mt-10">
+              <PlanCards locale={locale} action={(plan) => <Link href={`/signup?plan=${plan}`} className={`${primary} w-full`}>{u.cta}</Link>} />
             </div>
           </div>
         </section>

@@ -100,7 +100,7 @@ export const INDUSTRIES: Industry[] = [
       ],
       faq: [
         ["Does it give medical advice?", "No. It answers only from the information you approve and never diagnoses or advises."],
-        ["Does it book into our scheduling system?", "Not yet. It takes the request and your front desk confirms it, usually the same day."],
+        ["Does it book into our scheduling system?", "It books straight into Google Calendar. With another scheduling system, it takes the request and your front desk confirms it, usually the same day."],
       ],
     },
     ar: {
@@ -122,7 +122,7 @@ export const INDUSTRIES: Industry[] = [
       ],
       faq: [
         ["هل يقدم نصائح طبية؟", "لا. يجيب فقط من المعلومات التي تعتمدها، ولا يشخّص ولا ينصح."],
-        ["هل يحجز في نظام المواعيد لدينا؟", "ليس بعد. يأخذ الطلب ويؤكده مكتب الاستقبال، غالبًا في اليوم نفسه."],
+        ["هل يحجز في نظام المواعيد لدينا؟", "يحجز مباشرة في تقويم جوجل. مع نظام مواعيد آخر، يأخذ الطلب ويؤكده مكتب الاستقبال، غالبًا في اليوم نفسه."],
       ],
     },
   },
