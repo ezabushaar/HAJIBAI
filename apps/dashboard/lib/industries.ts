@@ -1,7 +1,8 @@
 // One landing page per industry, in English and Arabic. Every claim is something HAJIB does today:
-// answers from approved information, takes messages and booking requests for the team to confirm,
-// takes phone orders (where the owner turns it on), transfers to staff, flags calls to check.
-// It does not book into calendars or take payments, so neither is claimed.
+// answers from approved information, takes messages, books into Google Calendar (where the owner
+// connects it; otherwise it takes booking requests for the team to confirm), takes phone orders
+// (where the owner turns it on), transfers to staff, flags calls to check. It takes no payments and
+// sends no texts today, so neither is claimed. Reviewed against the v3 claims audit, Jan 2027.
 
 export type IndustrySlug =
   | "restaurants"
@@ -35,13 +36,13 @@ export const INDUSTRIES: Industry[] = [
     en: {
       name: "Restaurants",
       title: "Never miss a dinner-rush order again.",
-      sub: "Hajib answers every call in English or Arabic, takes the order, reads it back, and sends it to your team while the kitchen keeps cooking.",
+      sub: "Hajib answers in English or Arabic, takes the order, reads it back, and sends it to your team while the kitchen keeps cooking.",
       asks: ["Are you open now?", "Do you deliver to my area?", "Is the meat halal?", "I want two shawarma plates for pickup."],
       does: [
         ["Takes phone orders", "Checks items and prices against your menu, reads the order back, and saves it marked Order."],
         ["Answers the usual questions", "Hours, delivery area, parking, halal, catering, from answers you approved."],
         ["Speaks your callers' language", "Switches between English and Arabic in the same call."],
-        ["Catches every missed call", "Busy line, after hours, or a full dining room: nobody gets voicemail."],
+        ["Answers when you can't", "Busy line, after hours or a full dining room: whenever your line forwards to Hajib, callers get an answer instead of voicemail."],
       ],
       sample: [
         ["hajib", "Thank you for calling Bayt Grill. I'm the AI assistant. How can I help?"],
@@ -63,7 +64,7 @@ export const INDUSTRIES: Industry[] = [
         ["يأخذ الطلبات بالهاتف", "يتحقق من الأصناف والأسعار في قائمتك، ويقرأ الطلب على المتصل، ويحفظه بعلامة «طلب»."],
         ["يجيب على الأسئلة المعتادة", "الساعات ومنطقة التوصيل والمواقف والحلال والتموين، من إجابات اعتمدتها."],
         ["يتحدث بلغة عملائك", "ينتقل بين العربية والإنجليزية في المكالمة نفسها."],
-        ["لا تضيع أي مكالمة", "خط مشغول أو بعد الدوام أو صالة ممتلئة: لا أحد يسمع البريد الصوتي."],
+        ["يردّ حين لا تستطيع", "خط مشغول أو بعد الدوام أو صالة ممتلئة: متى ما حوّلت خطك إلى حاجب، يجد المتصل من يجيبه بدل البريد الصوتي."],
       ],
       sample: [
         ["hajib", "أهلًا بك، شكرًا لاتصالك ببيت الشواء. أنا مساعد ذكاء اصطناعي. كيف أقدر أساعدك؟"],
@@ -84,10 +85,10 @@ export const INDUSTRIES: Industry[] = [
     en: {
       name: "Clinics and dental offices",
       title: "Your front desk, answering every patient call.",
-      sub: "Hajib answers questions about hours, insurance and directions, takes appointment requests, and flags urgent calls for your staff.",
+      sub: "Hajib answers questions about hours, insurance and directions, books appointments into Google Calendar, and flags urgent calls for your staff.",
       asks: ["Do you take my insurance?", "Can I get an appointment this week?", "Where do I park?", "I need to move my appointment."],
       does: [
-        ["Takes appointment requests", "Name, reason, preferred day and a callback number, ready for your front desk to confirm."],
+        ["Books the appointment", "Into the open times in your Google Calendar. With another scheduling system, it takes the request for your front desk to confirm."],
         ["Answers from your approved info", "Insurance, hours, new patients, directions. Never medical advice."],
         ["Points emergencies to 911", "Callers with an emergency are told to hang up and call 911. Hajib does not call for help."],
         ["Flags calls to check", "Anything it was unsure about shows up for your team to review."],
@@ -95,21 +96,21 @@ export const INDUSTRIES: Industry[] = [
       sample: [
         ["hajib", "Thank you for calling Northside Family Clinic. I'm the clinic's AI assistant. How can I help?"],
         ["caller", "Do you take Anthem?"],
-        ["hajib", "Yes, we accept Anthem. Would you like me to take an appointment request?"],
-        ["caller", "Yes, Thursday morning if possible."],
+        ["hajib", "Yes, we accept Anthem. Thursday at 9:30 AM is open. Shall I book it?"],
+        ["caller", "Yes, please."],
       ],
       faq: [
         ["Does it give medical advice?", "No. It answers only from the information you approve and never diagnoses or advises."],
-        ["Does it book into our scheduling system?", "It books straight into Google Calendar. With another scheduling system, it takes the request and your front desk confirms it, usually the same day."],
+        ["Does it book into our scheduling system?", "It books straight into Google Calendar. With another scheduling system, it takes the request and your front desk confirms it."],
       ],
     },
     ar: {
       name: "العيادات وعيادات الأسنان",
       title: "مكتب استقبالك يرد على كل مريض.",
-      sub: "يجيب حاجب عن الساعات والتأمين والاتجاهات، ويأخذ طلبات المواعيد، وينبّه فريقك إلى المكالمات العاجلة.",
+      sub: "يجيب حاجب عن الساعات والتأمين والاتجاهات، ويحجز المواعيد في تقويم جوجل، وينبّه فريقك إلى المكالمات العاجلة.",
       asks: ["هل تقبلون تأميني؟", "هل يوجد موعد هذا الأسبوع؟", "أين أركن السيارة؟", "أريد تغيير موعدي."],
       does: [
-        ["يأخذ طلبات المواعيد", "الاسم والسبب واليوم المفضل ورقم للتواصل، جاهزة ليؤكدها مكتب الاستقبال."],
+        ["يحجز الموعد", "في الأوقات المتاحة بتقويم جوجل. ومع نظام مواعيد آخر، يأخذ الطلب ليؤكده مكتب الاستقبال."],
         ["يجيب من معلوماتك المعتمدة", "التأمين والساعات والمرضى الجدد والاتجاهات. دون أي نصيحة طبية."],
         ["يوجّه الطوارئ إلى 911", "يُطلب من المتصل في حالة الطوارئ إنهاء المكالمة والاتصال بـ 911. حاجب لا يتصل بالطوارئ بنفسه."],
         ["يحدد المكالمات للمراجعة", "كل ما لم يكن متأكدًا منه يظهر لفريقك لمراجعته."],
@@ -117,12 +118,12 @@ export const INDUSTRIES: Industry[] = [
       sample: [
         ["hajib", "شكرًا لاتصالك بعيادة نورث سايد. أنا مساعد العيادة الذكي. كيف أقدر أساعدك؟"],
         ["caller", "هل تقبلون تأمين أنثم؟"],
-        ["hajib", "نعم، نقبل أنثم. هل تريد أن أسجل لك طلب موعد؟"],
-        ["caller", "نعم، صباح الخميس إن أمكن."],
+        ["hajib", "نعم، نقبل أنثم. الخميس الساعة ٩:٣٠ صباحًا متاح. أحجزه لك؟"],
+        ["caller", "نعم، لو سمحت."],
       ],
       faq: [
         ["هل يقدم نصائح طبية؟", "لا. يجيب فقط من المعلومات التي تعتمدها، ولا يشخّص ولا ينصح."],
-        ["هل يحجز في نظام المواعيد لدينا؟", "يحجز مباشرة في تقويم جوجل. مع نظام مواعيد آخر، يأخذ الطلب ويؤكده مكتب الاستقبال، غالبًا في اليوم نفسه."],
+        ["هل يحجز في نظام المواعيد لدينا؟", "يحجز مباشرة في تقويم جوجل. مع نظام مواعيد آخر، يأخذ الطلب ويؤكده مكتب الاستقبال."],
       ],
     },
   },
@@ -182,10 +183,10 @@ export const INDUSTRIES: Industry[] = [
     en: {
       name: "Salons and barbershops",
       title: "Book more chairs without picking up the phone.",
-      sub: "Hajib answers while your hands are busy, tells callers your prices, and takes booking requests your team confirms by text.",
+      sub: "Hajib answers while your hands are busy, tells callers your prices, and books appointments into your Google Calendar.",
       asks: ["How much is a haircut?", "Do you take walk-ins?", "Can I book Saturday at 2?", "Do you have a women-only area?"],
       does: [
-        ["Takes booking requests", "Service, day, time and name, ready for you to confirm."],
+        ["Books the appointment", "Service, day, time and name, into the open times in your Google Calendar."],
         ["Shares your price list", "Only the prices you approved, never a guess."],
         ["Answers in English or Arabic", "Many callers feel more at home in their own language."],
         ["Remembers returning clients", "Regulars are greeted by name the next time they call."],
@@ -204,10 +205,10 @@ export const INDUSTRIES: Industry[] = [
     ar: {
       name: "الصالونات ومحلات الحلاقة",
       title: "احجز كراسي أكثر دون أن ترفع الهاتف.",
-      sub: "يرد حاجب ويداك مشغولتان، ويخبر المتصلين بأسعارك، ويأخذ طلبات الحجز التي يؤكدها فريقك برسالة.",
+      sub: "يرد حاجب ويداك مشغولتان، ويخبر المتصلين بأسعارك، ويحجز المواعيد في تقويم جوجل.",
       asks: ["كم سعر قص الشعر؟", "هل تستقبلون بدون موعد؟", "هل أحجز السبت الساعة 2؟", "هل يوجد قسم للنساء فقط؟"],
       does: [
-        ["يأخذ طلبات الحجز", "الخدمة واليوم والوقت والاسم، جاهزة لتؤكدها."],
+        ["يحجز الموعد", "الخدمة واليوم والوقت والاسم، في الأوقات المتاحة بتقويم جوجل."],
         ["يشارك قائمة أسعارك", "الأسعار التي اعتمدتها فقط، دون تخمين."],
         ["يجيب بالعربية أو الإنجليزية", "كثير من العملاء يرتاحون بلغتهم."],
         ["يتذكر العملاء الدائمين", "يُحيّا العميل المعتاد باسمه في المكالمة التالية."],
@@ -408,7 +409,7 @@ export const INDUSTRIES: Industry[] = [
       does: [
         ["Answers store questions", "Hours, location, returns and parking."],
         ["Takes product requests", "What they want and how to reach them, for your staff to check."],
-        ["Works through rush hours", "Every call answered while staff serve customers."],
+        ["Works through rush hours", "Calls get answered while staff serve customers."],
         ["English and Arabic", "No caller turned away by language."],
       ],
       sample: [

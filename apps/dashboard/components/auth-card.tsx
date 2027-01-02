@@ -81,6 +81,20 @@ function EmailField({ t }: { t: ReturnType<typeof translator> }) {
 
 // Sign in, create an account, forgot password and set a new password: the form on white, the
 // brand's listening rings on the dark side. Password is the default; an emailed link is the other way.
+// What happens after signing up, in the order the product really runs (v3 signup).
+const STEPS = {
+  en: {
+    title: "What happens after you sign up.",
+    steps: [["Create your account", "The form on this page."], ["Confirm your email", "We send a link to the address you gave."], ["Teach it your business", "Greeting, hours and your common questions. It can read your website to start. You approve every answer."], ["Call it yourself", "Talk to it in your browser. Change anything you don't like."], ["Go live when you are ready", "Get a local number and forward your line to it. Nothing reaches callers before this step."]],
+    trialLabel: "The trial:", trial: "14 days or 50 calls, whichever comes first. No card. Every feature included. After that, plans start at $19 a month for 40 calls.",
+  },
+  ar: {
+    title: "ماذا يحدث بعد التسجيل.",
+    steps: [["أنشئ حسابك", "النموذج في هذه الصفحة."], ["أكّد بريدك", "نرسل رابطًا إلى البريد الذي أدخلته."], ["عرّفه بنشاطك", "الترحيب والمواعيد وأكثر الأسئلة. يمكنه قراءة موقعك للبداية، وتوافق على كل إجابة."], ["كلّمه بنفسك", "من المتصفح، وعدّل ما لا يعجبك."], ["شغّله حين تكون جاهزًا", "خذ رقمًا محليًا وحوّل خطك إليه. لا يصل شيء إلى المتصلين قبل هذه الخطوة."]],
+    trialLabel: "التجربة:", trial: "١٤ يومًا أو ٥٠ مكالمة، أيهما أسبق. بدون بطاقة، وكل الميزات مشمولة. بعدها تبدأ الخطط من 19 دولارًا شهريًا لـ٤٠ مكالمة.",
+  },
+} as const;
+
 export function AuthCard({
   mode,
   method = "password",
@@ -236,7 +250,22 @@ export function AuthCard({
           </p>
         </div>
       </div>
-      <aside aria-hidden className="relative hidden overflow-hidden bg-carbon lg:block">
+      {mode === "signup" ? (
+        <aside className="bg-carbon px-6 py-12 text-white sm:px-12 lg:flex lg:flex-col lg:justify-center">
+          <h2 className="max-w-md text-[2rem] font-bold leading-[1.1] tracking-[-0.03em]">{STEPS[locale].title}</h2>
+          <ol className="mt-8 flex max-w-md flex-col gap-6 border-s-2 border-teal-400/45 ps-6">
+            {STEPS[locale].steps.map(([a, b], i) => (
+              <li key={a} className="relative">
+                <span aria-hidden className={`absolute -start-[34px] top-1 h-4 w-4 rounded-full border-2 border-teal-400 ${i === 0 ? "bg-teal-400" : "bg-carbon"}`} />
+                <b className="text-lg">{a}</b>
+                <p className="mt-1 text-[15px] leading-relaxed text-white/70">{b}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-10 max-w-md rounded-2xl bg-white/[0.06] p-5 text-[15px] leading-relaxed text-white/75"><b className="text-white">{STEPS[locale].trialLabel}</b> {STEPS[locale].trial}</p>
+        </aside>
+      ) : null}
+      <aside aria-hidden className={`relative hidden overflow-hidden bg-carbon ${mode === "signup" ? "" : "lg:block"}`}>
         {/* v6: the doorway, still. Nothing loops on the sign-in page. */}
         <div className="absolute inset-0 flex items-center justify-center">
           <Doorway size={160} bar="#0A1A1F" />

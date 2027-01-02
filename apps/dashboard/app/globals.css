@@ -282,3 +282,13 @@ input[type="checkbox"].hj-switch:checked {
 @keyframes hj-halo { 0% { box-shadow: 0 0 0 0 rgba(0,184,156,.35) } 100% { box-shadow: 0 0 0 18px rgba(0,184,156,0) } }
 .hj-halo-once { animation: hj-halo 1.2s ease-out 1 both; }
 @media (prefers-reduced-motion: reduce) { .hj-fade, .hj-sheet, .hj-halo-once { animation: none } }
+/* Public home v3: the call player and the receipt card. */
+@keyframes hj-rise-in { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+.hj-rise { animation: hj-rise-in .35s ease-out }
+@keyframes hj-ring-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(26,199,170,.45) } 50% { box-shadow: 0 0 0 10px rgba(26,199,170,0) } }
+.hj-ring { animation: hj-ring-pulse 1.6s ease-out infinite }
+@keyframes hj-bar { 0%,100% { transform: scaleY(.3) } 50% { transform: scaleY(1) } }
+.hj-wave span { display: block; width: 3px; border-radius: 2px; background: #1ac7aa; animation: hj-bar 1.1s ease-in-out infinite }
+.hj-receipt { position: relative }
+.hj-receipt::after { content: ""; position: absolute; inset-inline: 0; bottom: -10px; height: 10px; background: radial-gradient(circle at 10px -2px, transparent 9px, #FBF8F2 10px) repeat-x; background-size: 20px 10px }
+@media (prefers-reduced-motion: reduce) { .hj-rise, .hj-ring, .hj-wave span { animation: none } }
