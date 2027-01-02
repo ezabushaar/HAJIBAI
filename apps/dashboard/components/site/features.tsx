@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { CalendarSample, KnowledgeSample, MessagesSample, RouteDiagram, DashboardSample } from "@/components/site/product";
+import { HomeBento } from "@/components/site/home-bento";
+import { PageHero, Shot, SiteEnd, h1Big, h2Big } from "@/components/site/kit";
 import { SiteShell } from "@/components/site/shell";
 import { Container, Crumbs, FAQ, Icon, LinkButton, Section, SectionIntro, TrustNotice, display, focus, type IconName } from "@/components/site/ui";
 import { CLAIMS } from "@/lib/site/claims";
@@ -140,6 +142,12 @@ function Visual({ slug, locale }: { slug: FeatureSlug; locale: Locale }) {
   return <div className="rounded-[22px] bg-ink p-3"><DashboardSample locale={locale} rows={ar ? [{ time: "8:40 PM", name: "متصل بعد الدوام", what: "هل تفتحون غدًا؟", outcome: "answered", label: "تمت الإجابة" }, { time: "7:55 PM", name: "مايا ك.", what: "تريد عرض سعر", outcome: "message", label: "رسالة لك" }] : [{ time: "8:40 PM", name: "After-hours caller", what: "Are you open tomorrow?", outcome: "answered", label: "Answered" }, { time: "7:55 PM", name: "Maya K.", what: "Wants a quote", outcome: "message", label: "Message for you" }]} recap={ar ? { name: "مايا ك.", phone: "(317) 555-0177", summary: "تريد عرض سعر لتنظيف مكتب صغير الأسبوع القادم.", facts: [["الوقت", "بعد الدوام"], ["الاتصال", "صباح الغد"]], outcome: "message", label: "تم أخذ الرسالة", next: "اتصل بمايا صباحًا." } : { name: "Maya K.", phone: "(317) 555-0177", summary: "Wants a quote to clean a small office next week.", facts: [["When", "After hours"], ["Callback", "Tomorrow morning"]], outcome: "message", label: "Message captured", next: "Call Maya in the morning." }} /></div>;
 }
 
+const SHOT: Partial<Record<FeatureSlug, (l: Locale) => string>> = {
+  "call-answering": () => "/home/app-calls.webp",
+  knowledge: () => "/home/app-knowledge.webp",
+  messages: (l) => (l === "ar" ? "/home/app-messages_ar.webp" : "/home/app-messages.webp"),
+};
+
 export function FeaturePage({ locale, slug }: { locale: Locale; slug: FeatureSlug }) {
   const w = W[locale];
   const f = FEAT[locale][slug];
@@ -148,41 +156,45 @@ export function FeaturePage({ locale, slug }: { locale: Locale; slug: FeatureSlu
   const related = FEATURE_SLUGS.filter((s) => s !== slug).slice(0, 3);
   return (
     <SiteShell locale={locale} path={`/features/${slug}`}>
-      <section className="bg-canvas pb-14 pt-10 sm:pt-14">
+      <section className="bg-canvas pb-14 pt-10 sm:pb-20 sm:pt-14">
         <Container>
           <Crumbs items={[[w.product, L("/features")], [f.name]]} />
-          <div className="mt-6 grid items-center gap-10 lg:grid-cols-2">
+          <div className="mt-6 grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
             <div>
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-mint text-mint-ink"><Icon name={f.icon} /></span>
-              <h1 className={`mt-5 text-[38px] font-bold sm:text-[52px] ${display(locale)}`}>{f.h1}</h1>
-              <p className="mt-4 max-w-[56ch] text-[18px] leading-[1.6] text-slate">{f.lead}</p>
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-ink text-teal-300"><Icon name={f.icon} className="h-6 w-6" /></span>
+              <h1 className={`mt-5 text-balance ${h1Big(locale)}`}>{f.h1}</h1>
+              <p className="mt-5 max-w-[56ch] text-[18px] leading-[1.6] text-slate sm:text-[19px]">{f.lead}</p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <LinkButton href={signup} variant="ink" size="lg">{w.start}</LinkButton>
                 <LinkButton href={L("/demo")} variant="outline" size="lg" icon="play">{w.hear}</LinkButton>
               </div>
+              <p className="mt-4 flex items-center gap-2 text-[15px] text-slate"><Icon name="check" className="h-4 w-4 text-teal-700" />{CLAIMS.trial[locale]}</p>
             </div>
-            <Visual slug={slug} locale={locale} />
+            {SHOT[slug] ? <Shot src={SHOT[slug]!(locale)} alt={f.name} locale={locale} priority /> : <Visual slug={slug} locale={locale} />}
           </div>
         </Container>
       </section>
-      <section className="border-y border-line bg-white py-8">
+      <section className="bg-ink py-10 text-white">
         <Container>
           <ol className="grid gap-4 md:grid-cols-3">
             {[w.when, w.hajib, w.you].map((h, i) => (
               <li key={h} className="flex gap-3">
-                <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-ink text-[14px] font-semibold text-white">{i + 1}</span>
-                <div><p className="text-[14px] font-semibold text-slate">{h}</p><p className="text-[16px] font-medium">{f.flow[i]}</p></div>
+                <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-teal-500 text-[15px] font-bold text-ink">{i + 1}</span>
+                <div><p className="text-[14px] font-semibold text-[#8FA5A2]">{h}</p><p className="text-[17px] font-medium">{f.flow[i]}</p></div>
               </li>
             ))}
           </ol>
         </Container>
       </section>
-      <Section tone="canvas">
-        <SectionIntro locale={locale} title={w.usesT} />
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {f.uses.map(([t, b]) => <div key={t} className="rounded-2xl border border-line bg-white p-5"><p className="text-[18px] font-semibold">{t}</p><p className="mt-2 text-[15px] leading-[1.55] text-slate">{b}</p></div>)}
-        </div>
-      </Section>
+      <section className="bg-canvas py-16 sm:py-24">
+        <Container>
+          <h2 className={h2Big(locale)}>{w.usesT}</h2>
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
+            {f.uses.map(([t, b], i) => <div key={t} className="rounded-3xl bg-white p-6 shadow-[0_1px_0_rgba(10,26,31,0.06),0_12px_32px_-18px_rgba(10,26,31,0.25)]"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-mint text-[15px] font-bold text-mint-ink">{i + 1}</span><p className="mt-4 text-[19px] font-semibold">{t}</p><p className="mt-2 text-[16px] leading-[1.55] text-slate">{b}</p></div>)}
+          </div>
+          {SHOT[slug] ? <div className="mx-auto mt-12 max-w-[760px]"><Visual slug={slug} locale={locale} /></div> : null}
+        </Container>
+      </section>
       <Section tone="white">
         <div className="grid gap-10 lg:grid-cols-2">
           <div>
@@ -205,11 +217,8 @@ export function FeaturePage({ locale, slug }: { locale: Locale; slug: FeatureSlu
             </Link>
           ))}
         </div>
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-ink p-6 text-white sm:p-8">
-          <div><p className="text-[20px] font-semibold">{w.plans}</p><p className="mt-1 text-[15px] text-[#B9C9C7]">{CLAIMS.trial[locale]}</p></div>
-          <div className="flex gap-3"><LinkButton href={signup}>{w.start}</LinkButton><LinkButton href={L("/pricing")} variant="outlineDark">{w.seePlans}</LinkButton></div>
-        </div>
       </Section>
+      <SiteEnd locale={locale} />
     </SiteShell>
   );
 }
@@ -223,46 +232,38 @@ const IDX = {
 export function FeaturesIndex({ locale }: { locale: Locale }) {
   const c = IDX[locale];
   const L = (p: string) => localePath(locale, p);
+  const ar = locale === "ar";
+  type Card = { href: string; icon: IconName; name: string; note: string; group: string };
+  const cards: Card[] = [];
+  c.groups.forEach(([g, feats, extras]) => {
+    (feats as FeatureSlug[]).forEach((s) => cards.push({ href: L(`/features/${s}`), icon: FEAT[locale][s].icon, name: FEAT[locale][s].name, note: FEAT[locale][s].lead, group: g as string }));
+    (extras as Array<"voices" | "integrations">).forEach((e) => { const [icon, name, note] = c.extra[e]; cards.push({ href: L(`/${e}`), icon: icon as IconName, name, note, group: g as string }); });
+  });
+  cards.push({ href: L("/demo"), icon: "play", name: ar ? "جرّب مكالمة مباشرة" : "Live demo", note: ar ? "كلّم نشاطًا تجريبيًا من متصفحك، بدون تسجيل." : "Talk to a sample business from your browser. No sign-up.", group: ar ? "جرّبه" : "Try it" });
   return (
     <SiteShell locale={locale} path="/features">
-      <section className="bg-canvas pb-12 pt-14 sm:pt-20">
+      <PageHero locale={locale} title={c.h1} lead={c.lead} art={<Shot src="/home/app-results.webp" alt={ar ? "نتائج حاجب" : "Hajib results screen"} locale={locale} priority />} />
+      <HomeBento locale={locale} h2={h2Big(locale)} />
+      <section className="bg-white py-16 sm:py-24">
         <Container>
-          <h1 className={`max-w-[20ch] text-[38px] font-bold sm:text-[54px] ${display(locale)}`}>{c.h1}</h1>
-          <p className="mt-4 max-w-[60ch] text-[18px] leading-[1.6] text-slate">{c.lead}</p>
+          <h2 className={h2Big(locale)}>{ar ? "كل ميزة بالتفصيل." : "Every feature, in detail."}</h2>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {cards.map((k) => (
+              <Link key={k.href} href={k.href} className={`group flex flex-col rounded-3xl border border-line bg-canvas p-6 transition-colors hover:border-ink hover:bg-white ${focus}`}>
+                <div className="flex items-center justify-between">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-ink text-teal-300"><Icon name={k.icon} className="h-6 w-6" /></span>
+                  <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-slate">{k.group}</span>
+                </div>
+                <p className="mt-5 text-[19px] font-semibold">{k.name}</p>
+                <p className="mt-2 flex-1 text-[15px] leading-[1.55] text-slate">{k.note}</p>
+                <span className="mt-4 inline-flex items-center gap-1 text-[15px] font-semibold text-teal-700">{ar ? "اعرف المزيد" : "Learn more"}<Icon name="arrow" className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" /></span>
+              </Link>
+            ))}
+          </div>
+          <div className="mt-10"><TrustNotice title={c.notT}>{c.not}</TrustNotice></div>
         </Container>
       </section>
-      <Section tone="white">
-        <div className="space-y-12">
-          {c.groups.map(([g, feats, extras]) => (
-            <div key={g as string}>
-              <h2 className={`text-[26px] font-semibold ${locale === "ar" ? "font-display-ar" : "tracking-[-0.02em]"}`}>{g as string}</h2>
-              <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {(feats as FeatureSlug[]).map((s) => {
-                  const f = FEAT[locale][s];
-                  return (
-                    <Link key={s} href={L(`/features/${s}`)} className={`rounded-2xl border border-line bg-canvas p-5 hover:border-ink/40 ${focus}`}>
-                      <span className="text-teal-800"><Icon name={f.icon} className="h-6 w-6" /></span>
-                      <p className="mt-3 text-[19px] font-semibold">{f.name}</p>
-                      <p className="mt-2 text-[15px] leading-[1.55] text-slate">{f.lead}</p>
-                    </Link>
-                  );
-                })}
-                {(extras as Array<"voices" | "integrations">).map((e) => {
-                  const [icon, name, note] = c.extra[e];
-                  return (
-                    <Link key={e} href={L(`/${e}`)} className={`rounded-2xl border border-line bg-canvas p-5 hover:border-ink/40 ${focus}`}>
-                      <span className="text-teal-800"><Icon name={icon} className="h-6 w-6" /></span>
-                      <p className="mt-3 text-[19px] font-semibold">{name}</p>
-                      <p className="mt-2 text-[15px] leading-[1.55] text-slate">{note}</p>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="mt-12"><TrustNotice title={c.notT}>{c.not}</TrustNotice></div>
-      </Section>
+      <SiteEnd locale={locale} />
     </SiteShell>
   );
 }

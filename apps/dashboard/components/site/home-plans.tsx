@@ -81,7 +81,7 @@ const Sample = ({ label, dark }: { label: string; dark?: boolean }) => (
   <span className={`absolute end-3 top-3 rounded-full px-2 py-0.5 text-[12px] font-medium ${dark ? "bg-white/10 text-[#B9C9C7]" : "bg-canvas text-slate"}`}>{label}</span>
 );
 
-export function HomeSteps({ locale, h2 }: { locale: Locale; h2: string }) {
+export function HomeSteps({ locale, h2, demoHref = "#demo" }: { locale: Locale; h2: string; demoHref?: string }) {
   const t = T[locale];
   const ar = locale === "ar";
   const signup = ar ? "/ar/signup" : "/signup";
@@ -136,7 +136,7 @@ export function HomeSteps({ locale, h2 }: { locale: Locale; h2: string }) {
                 <div className="flex flex-1 flex-col p-6">
                   <p className="text-[20px] font-semibold">{s.t}</p>
                   <p className="mt-2 text-[16px] leading-relaxed text-slate">{s.b}</p>
-                  {k === 1 && <a href="#demo" className={`mt-4 inline-flex items-center gap-1.5 self-start rounded-lg text-[15px] font-semibold text-teal-700 hover:underline ${focus}`}><Icon name="play" className="h-4 w-4" />{t.tryCall}</a>}
+                  {k === 1 && <a href={demoHref} className={`mt-4 inline-flex items-center gap-1.5 self-start rounded-lg text-[15px] font-semibold text-teal-700 hover:underline ${focus}`}><Icon name="play" className="h-4 w-4" />{t.tryCall}</a>}
                 </div>
               </div>
             </li>

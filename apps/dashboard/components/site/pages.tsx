@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import { INDUSTRY_ICON, INDUSTRY_PHOTO, PageHero, Photo, Shot, SiteEnd } from "@/components/site/kit";
 import manifest from "@/public/voices/manifest.json";
 import { DemoPicker } from "@/components/site/interactive";
 import { SiteShell } from "@/components/site/shell";
@@ -13,17 +15,8 @@ import { INDUSTRY_NAMES, INDUSTRY_ORDER, localePath, type Locale } from "@/lib/s
 
 const signupHref = (l: Locale) => (l === "ar" ? "/ar/signup" : "/signup");
 
-function Hero({ locale, title, lead, crumbs, children }: { locale: Locale; title: string; lead: string; crumbs?: Array<[string, string?]>; children?: React.ReactNode }) {
-  return (
-    <section className="bg-canvas pb-12 pt-10 sm:pt-16">
-      <Container>
-        {crumbs ? <div className="mb-6"><Crumbs items={crumbs} /></div> : null}
-        <h1 className={`max-w-[22ch] text-[36px] font-bold sm:text-[52px] ${display(locale)}`}>{title}</h1>
-        <p className="mt-4 max-w-[62ch] text-[18px] leading-[1.6] text-slate">{lead}</p>
-        {children}
-      </Container>
-    </section>
-  );
+function Hero({ locale, title, lead, crumbs, children, art, actions = false }: { locale: Locale; title: string; lead: string; crumbs?: Array<[string, string?]>; children?: React.ReactNode; art?: React.ReactNode; actions?: boolean }) {
+  return <PageHero locale={locale} title={title} lead={lead} crumbs={crumbs} art={art} actions={actions}>{children}</PageHero>;
 }
 
 // ---------------------------------------------------------------- voices
@@ -46,12 +39,13 @@ export function VoicesPage({ locale }: { locale: Locale }) {
     : { h1: "اختر الصوت الذي يناسب عملك.", lead: "استمع قبل أن تختار. كل صوت يتحدث العربية والإنجليزية، ويستطيع المتصل تغيير اللغة في المكالمة نفسها. هذه عينات مسجلة حقيقية لكل صوت.", labels: { filter: "اللغة الأساسية", all: "الكل", en: "الإنجليزية", ar: "العربية", accent: "اللهجة", anyAccent: "أي لهجة", none: "لا توجد أصوات مطابقة. أزل أحد الفلاتر.", enSample: "عينة بالإنجليزية", arSample: "عينة بالعربية", said: "عينة مسجلة", text: "نص العينة", count: "{n} من ١٨ صوتًا" }, note: "العينات تحيات قصيرة. جودة المكالمة الحقيقية تعتمد أيضًا على خط المتصل والضوضاء حوله.", cta: "جرّب حاجب لنشاطك" };
   return (
     <SiteShell locale={locale} path="/voices">
-      <Hero locale={locale} title={t.h1} lead={t.lead} />
+      <Hero locale={locale} title={t.h1} lead={t.lead} actions art={<Shot src="/home/app-receptionist.webp" alt={t.h1} locale={locale} priority />} />
       <Section tone="white">
         <VoiceLibrary voices={voiceRows(locale)} labels={t.labels} />
         <p className="mt-8 text-[15px] text-slate">{t.note}</p>
         <div className="mt-6"><LinkButton href={signupHref(locale)} variant="ink" size="lg">{t.cta}</LinkButton></div>
       </Section>
+      <SiteEnd locale={locale} steps={false} />
     </SiteShell>
   );
 }
@@ -115,6 +109,7 @@ export function IntegrationsPage({ locale }: { locale: Locale }) {
         <p className="mt-10 text-[15px] text-slate">{t.where}</p>
         <div className="mt-4 flex flex-wrap gap-3"><LinkButton href={L("/integrations/mcp")} variant="ink">{t.mcpCta}</LinkButton><LinkButton href="/docs/mcp" variant="outline">{t.docs}</LinkButton></div>
       </Section>
+      <SiteEnd locale={locale} pricing={false} />
     </SiteShell>
   );
 }
@@ -147,6 +142,7 @@ export function McpPage({ locale }: { locale: Locale }) {
         <div className="mt-6"><TrustNotice title={en ? "What stays in your dashboard" : "ما يبقى في لوحة التحكم"}>{t.stays}</TrustNotice></div>
         <div className="mt-6 flex flex-wrap gap-3"><LinkButton href="/docs/mcp" variant="ink">{t.setup}</LinkButton><LinkButton href={signupHref(locale)} variant="outline">{t.start}</LinkButton></div>
       </Section>
+      <SiteEnd locale={locale} steps={false} pricing={false} />
     </SiteShell>
   );
 }
@@ -223,6 +219,7 @@ export function DemoPage({ locale, initial }: { locale: Locale; initial?: string
           </div>
         </div>
       </Section>
+      <SiteEnd locale={locale} />
     </SiteShell>
   );
 }
@@ -241,20 +238,20 @@ export function IndustriesIndex({ locale, lines }: { locale: Locale; lines: Reco
         <div className="space-y-10">
           {groups.map(([g, slugs]) => (
             <div key={g}>
-              <h2 className="text-[20px] font-semibold">{g}</h2>
+              <h2 className={`text-[26px] font-bold ${locale === "ar" ? "font-display-ar" : "tracking-[-0.03em]"}`}>{g}</h2>
               <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {slugs.map((s) => (
-                  <Link key={s} href={L(`/for/${s}`)} className={`rounded-2xl border border-line bg-canvas p-5 hover:border-ink/40 ${focus}`}>
-                    <p className="text-[18px] font-semibold">{INDUSTRY_NAMES[locale][s]}</p>
-                    <p className="mt-2 text-[15px] leading-[1.5] text-slate">{lines[s]}</p>
+                  <Link key={s} href={L(`/for/${s}`)} className={`group overflow-hidden rounded-3xl border border-line bg-white transition-colors hover:border-ink ${focus}`}>
+                    {INDUSTRY_PHOTO[s] ? <Image src={INDUSTRY_PHOTO[s]} alt="" width={600} height={400} className="h-40 w-full object-cover" /> : <span className="flex h-40 items-center justify-center bg-ink text-teal-300"><Icon name={INDUSTRY_ICON[s] ?? "phone"} className="h-10 w-10" /></span>}
+                    <span className="block p-5"><span className="block text-[19px] font-semibold">{INDUSTRY_NAMES[locale][s]}</span><span className="mt-2 block text-[15px] leading-[1.5] text-slate">{lines[s]}</span></span>
                   </Link>
                 ))}
               </div>
             </div>
           ))}
         </div>
-        <div className="mt-12"><LinkButton href={signupHref(locale)} variant="ink" size="lg">{en ? "Start free trial" : "ابدأ التجربة المجانية"}</LinkButton></div>
       </Section>
+      <SiteEnd locale={locale} />
     </SiteShell>
   );
 }
@@ -268,12 +265,13 @@ export function AboutPage({ locale }: { locale: Locale }) {
     : { h1: "بنينا حاجب للأعمال التي لا تستطيع التوقف عن العمل للرد على كل مكالمة.", lead: "حاجب من صنع Hajib LLC في إنديانابوليس. بدأ من مشكلة بسيطة رأيناها في المحلات وشركات الجملة والمراكز المجتمعية: يرن الهاتف وصاحب العمل مشغول، فيذهب المتصل إلى البريد الصوتي.", values: [["الوضوح", "إجابات واضحة للمتصل، وملاحظة واضحة لك، وسعر مفهوم."], ["اللغة", "كثير من الأعمال التي نعرفها تخدم عملاءها بالعربية والإنجليزية، وحاجب يفعل الاثنين في المكالمة نفسها."], ["التحكم", "لا يُقال شيء بدون موافقتك، ولا يصل شيء للمتصلين حتى تحوّل خطك."]], story: "قصة المؤسس", storyNote: "ستُضاف قصة المؤسس وصورته هنا بعد كتابتها واعتمادها.", contact: "تواصل مع الفريق" };
   return (
     <SiteShell locale={locale} path="/about">
-      <Hero locale={locale} title={t.h1} lead={t.lead} />
+      <Hero locale={locale} title={t.h1} lead={t.lead} art={<Photo src="/home/photo-shop.webp" alt="" locale={locale} priority />} />
       <Section tone="white">
         <div className="grid gap-4 md:grid-cols-3">{t.values.map(([k, v]) => <div key={k} className="rounded-2xl border border-line p-5"><p className="text-[19px] font-semibold">{k}</p><p className="mt-2 text-[15px] leading-[1.55] text-slate">{v}</p></div>)}</div>
         <p className="mt-10 text-[15px] text-slate">{COMPANY[locale]}</p>
         <div className="mt-4"><LinkButton href={localePath(locale, "/contact")} variant="ink">{t.contact}</LinkButton></div>
       </Section>
+      <SiteEnd locale={locale} steps={false} pricing={false} />
     </SiteShell>
   );
 }
@@ -303,6 +301,7 @@ export function ContactPage({ locale }: { locale: Locale }) {
           </div>
         </div>
       </Section>
+      <SiteEnd locale={locale} steps={false} pricing={false} />
     </SiteShell>
   );
 }
@@ -340,6 +339,7 @@ export function ChangelogPage({ locale }: { locale: Locale }) {
           ))}
         </ol>
       </Section>
+      <SiteEnd locale={locale} steps={false} pricing={false} />
     </SiteShell>
   );
 }

@@ -28,7 +28,7 @@ const T = {
 
 const BRANDS: Array<[string, string]> = [["hubspot", "HubSpot"], ["zapier", "Zapier"], ["make", "Make"], ["google", "Google Calendar"]];
 
-export function HomeBento({ locale, h2, seeAllHref }: { locale: Locale; h2: string; seeAllHref: string }) {
+export function HomeBento({ locale, h2, seeAllHref }: { locale: Locale; h2: string; seeAllHref?: string }) {
   const t = T[locale];
   const base = "relative overflow-hidden rounded-3xl p-6 text-ink";
   const card = `${base} bg-white`;
@@ -38,7 +38,7 @@ export function HomeBento({ locale, h2, seeAllHref }: { locale: Locale; h2: stri
       <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <h2 className={h2}>{t.title}</h2>
-          <Link href={seeAllHref} className={`text-[16px] font-semibold text-teal-300 underline underline-offset-4 ${focus}`}>{t.seeAll}</Link>
+          {seeAllHref && <Link href={seeAllHref} className={`text-[16px] font-semibold text-teal-300 underline underline-offset-4 ${focus}`}>{t.seeAll}</Link>}
         </div>
         <div className="mt-10 grid gap-4 md:auto-rows-[220px] md:grid-cols-4">
           <div className={`${card} md:col-span-2`}>
