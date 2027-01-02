@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DemoTabs, HearButton } from "@/components/site/home-demo";
+import { HomeBento } from "@/components/site/home-bento";
 import { HomePricing, HomeSteps } from "@/components/site/home-plans";
 import { LegacyAnchors } from "@/components/site/legacy-anchors";
 import { SiteShell } from "@/components/site/shell";
@@ -210,24 +211,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         </Container>
       </section>
 
-      {/* Feature grid */}
-      <section className="bg-ink py-16 text-white sm:py-24">
-        <Container>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <h2 className={h2}>{c.gridT}</h2>
-            <Link href={L("/features")} className={`text-[16px] font-semibold text-teal-300 underline underline-offset-4 ${focus}`}>{c.seeAll}</Link>
-          </div>
-          <ul className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-            {c.grid.map(([icon, t, b]) => (
-              <li key={t}>
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.07] text-teal-300"><Icon name={icon} className="h-6 w-6" /></span>
-                <p className="mt-4 text-[18px] font-semibold">{t}</p>
-                <p className="mt-1 text-[15px] text-[#B9C9C7]">{b}</p>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </section>
+      <HomeBento locale={locale} h2={h2} seeAllHref={L("/features")} />
 
       {/* Industries */}
       <section id="industries" className="scroll-mt-20 bg-white py-16 sm:py-24">
