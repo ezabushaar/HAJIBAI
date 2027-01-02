@@ -12,67 +12,65 @@ import type { Locale } from "@/lib/site/nav";
 
 const T = {
   en: {
-    stepsT: "Live in three steps.",
-    stepsL: "Set it up from your phone or laptop. No hardware, no contract.",
+    stepsT: "Set up Hajib in three steps.",
+    stepsL: "Use your phone or laptop. No special hardware.",
     steps: [
-      { t: "Teach it", b: "Add your hours, services and answers, or let it read your website. It only says what you approve." },
-      { t: "Test it", b: "Call it from your browser, hear how it answers, and fix anything in a minute." },
-      { t: "Forward your line", b: "Forward your calls to your Hajib number. You keep your number and can stop anytime." },
+      { t: "Add your business information", b: "Add your hours, services and answers, or review suggestions from your website." },
+      { t: "Try your receptionist", b: "Call it from your browser, hear how it answers, and make adjustments before customers reach it." },
+      { t: "Turn on call forwarding", b: "Keep your existing number. Forward all or missed calls, as your carrier supports, and turn forwarding off when you want." },
     ],
     sample: "Sample",
     kb: [["Hours", "Mon to Sat, 9 am to 9 pm"], ["Delivery", "Within 5 miles, $4"], ["Parking", "Free lot behind the store"]],
     kbImport: "Import from website",
     caller: "Caller", hajib: "Hajib",
     q: "Are you open on Sunday?", a: "We're closed Sundays. Want me to take a message?",
-    tryCall: "Try a live call",
+    tryCall: "Try a live demo",
     yourNum: "Your number", hajibNum: "Your Hajib number", fwdOn: "Forwarding on",
     start: "Start free trial",
-    priceT: "Simple pricing. Every feature on every plan.",
+    priceT: "Simple monthly plans. All features included.",
     priceL: CLAIMS.trial.en,
-    sliderQ: "How many calls do you get a day?",
+    sliderQ: "About how many calls do you get per day?",
     perDay: (n: number) => (n >= 40 ? "40 or more a day" : `About ${n} a day`),
-    monthly: (n: number) => `about ${n} calls a month`,
-    fits: "Fits you",
-    fit: ["Up to about 1 call a day", "Up to about 5 calls a day", "Up to about 11 calls a day", "Up to about 26 calls a day"],
+    monthly: (n: number) => `est. ${n} calls a month (30 days)`,
+    fits: "Suggested for you",
+    fit: ["About 1 call a day on average", "About 5 calls a day on average", "About 11 calls a day on average", "About 26 calls a day on average"],
     mo: "/mo", calls: "calls a month",
-    perCall: (c: string) => `${c} a call when you use them all`,
-    more: "More than 800 calls a month? Email us and we'll set up a plan.",
-    includedT: "Every plan includes",
-    included: [["globe", "English and Arabic"], ["mic", "18 voices"], ["transfer", "Warm transfer"], ["cal", "Calendar booking"], ["mail", "Note after every call"], ["alert", "Urgent alerts"], ["book", "Reads your website"], ["plug", "HubSpot, Zapier, Make, MCP"]] as Array<[IconName, string]>,
-    countT: "How calls count", countB: CLAIMS.counting.en,
-    limitT: "No surprise bill", limitB: CLAIMS.atLimit.en,
+    more: "Need a higher call allowance? Contact our team.",
+    includedT: "All receptionist features included",
+    included: [["globe", "English and Arabic"], ["mic", "18 voices"], ["transfer", "Call transfers"], ["cal", "Calendar booking"], ["mail", "Call summaries"], ["alert", "Priority alerts"], ["book", "Website-based setup"], ["plug", "HubSpot, Zapier, Make, Claude"]] as Array<[IconName, string]>,
+    countT: "How usage is counted", countB: CLAIMS.counting.en,
+    limitT: "No automatic overage charges", limitB: CLAIMS.atLimit.en,
     compare: "Compare plans in detail",
   },
   ar: {
-    stepsT: "جاهز في ثلاث خطوات.",
-    stepsL: "جهّزه من هاتفك أو حاسوبك. بلا أجهزة وبلا عقد.",
+    stepsT: "جهّز حاجب في ثلاث خطوات.",
+    stepsL: "استخدم هاتفك أو حاسوبك، دون أجهزة خاصة.",
     steps: [
-      { t: "علّمه", b: "أضف مواعيدك وخدماتك وإجاباتك، أو دعه يقرأ موقعك. لا يقول إلا ما تعتمده." },
-      { t: "جرّبه", b: "اتصل به من متصفحك، واسمع كيف يرد، وعدّل أي شيء في دقيقة." },
-      { t: "حوّل خطك", b: "حوّل مكالماتك إلى رقم حاجب الخاص بك. رقمك يبقى لك، وتوقف متى شئت." },
+      { t: "أضف معلومات نشاطك", b: "أضف ساعات العمل والخدمات والإجابات، أو راجع الاقتراحات المأخوذة من موقعك." },
+      { t: "جرّب موظف الاستقبال", b: "اتصل به من متصفحك، واسمع كيف يرد، وعدّل ما تريد قبل أن يصل إليه عملاؤك." },
+      { t: "فعّل تحويل المكالمات", b: "احتفظ برقمك الحالي، وحوّل كل المكالمات أو الفائتة منها حسب ما يتيحه مزوّد خدمتك، وأوقف التحويل متى شئت." },
     ],
     sample: "مثال",
-    kb: [["المواعيد", "من السبت إلى الخميس، ٩ صباحًا إلى ٩ مساءً"], ["التوصيل", "حتى ٥ أميال، ٤ دولارات"], ["المواقف", "موقف مجاني خلف المحل"]],
+    kb: [["ساعات العمل", "من السبت إلى الخميس، ٩ صباحًا إلى ٩ مساءً"], ["التوصيل", "حتى ٥ أميال، ٤ دولارات"], ["المواقف", "موقف مجاني خلف المحل"]],
     kbImport: "استيراد من الموقع",
     caller: "المتصل", hajib: "حاجب",
-    q: "هل أنتم مفتوحون يوم الجمعة؟", a: "نفتح بعد صلاة الجمعة. هل أترك لك رسالة؟",
+    q: "هل أنتم مفتوحون يوم الجمعة؟", a: "نحن مغلقون يوم الجمعة. هل أسجّل لك رسالة؟",
     tryCall: "جرّب مكالمة مباشرة",
     yourNum: "رقمك", hajibNum: "رقم حاجب الخاص بك", fwdOn: "التحويل يعمل",
-    start: "ابدأ التجربة المجانية",
-    priceT: "أسعار بسيطة. كل الميزات في كل خطة.",
+    start: "ابدأ تجربتك المجانية",
+    priceT: "خطط شهرية بسيطة. كل الميزات مشمولة.",
     priceL: CLAIMS.trial.ar,
-    sliderQ: "كم مكالمة تصلك في اليوم؟",
+    sliderQ: "كم مكالمة تصلك يوميًا تقريبًا؟",
     perDay: (n: number) => (n >= 40 ? "40 أو أكثر يوميًا" : `نحو ${n} يوميًا`),
-    monthly: (n: number) => `نحو ${n} مكالمة شهريًا`,
-    fits: "تناسبك",
-    fit: ["حتى مكالمة واحدة يوميًا تقريبًا", "حتى 5 مكالمات يوميًا تقريبًا", "حتى 11 مكالمة يوميًا تقريبًا", "حتى 26 مكالمة يوميًا تقريبًا"],
+    monthly: (n: number) => `تقديريًا ${n} مكالمة شهريًا (٣٠ يومًا)`,
+    fits: "مقترحة لحجم مكالماتك",
+    fit: ["نحو مكالمة واحدة يوميًا في المتوسط", "نحو 5 مكالمات يوميًا في المتوسط", "نحو 11 مكالمة يوميًا في المتوسط", "نحو 26 مكالمة يوميًا في المتوسط"],
     mo: "/شهريًا", calls: "مكالمة شهريًا",
-    perCall: (c: string) => `${c} للمكالمة عند استخدامها كلها`,
-    more: "أكثر من 800 مكالمة شهريًا؟ راسلنا ونجهّز لك خطة.",
-    includedT: "كل خطة تشمل",
-    included: [["globe", "العربية والإنجليزية"], ["mic", "18 صوتًا"], ["transfer", "تحويل مع شرح"], ["cal", "حجز المواعيد"], ["mail", "ملاحظة بعد كل مكالمة"], ["alert", "تنبيهات عاجلة"], ["book", "يقرأ موقعك"], ["plug", "HubSpot، Zapier، Make، MCP"]] as Array<[IconName, string]>,
-    countT: "كيف تُحسب المكالمات", countB: CLAIMS.counting.ar,
-    limitT: "بدون فاتورة مفاجئة", limitB: CLAIMS.atLimit.ar,
+    more: "تحتاج حدًّا شهريًا أعلى؟ تواصل مع فريقنا.",
+    includedT: "كل ميزات موظف الاستقبال مشمولة",
+    included: [["globe", "العربية والإنجليزية"], ["mic", "18 صوتًا"], ["transfer", "تحويل المكالمات"], ["cal", "حجز المواعيد"], ["mail", "ملخصات المكالمات"], ["alert", "تنبيهات الأولوية"], ["book", "يقرأ موقعك"], ["plug", "HubSpot، Zapier، Make، Claude"]] as Array<[IconName, string]>,
+    countT: "كيف يُحتسب الاستخدام", countB: CLAIMS.counting.ar,
+    limitT: "لا رسوم إضافية تلقائية", limitB: CLAIMS.atLimit.ar,
     compare: "قارن الخطط بالتفصيل",
   },
 } as const;
@@ -192,7 +190,6 @@ export function HomePricing({ locale, h2, compareHref, asPage, overHref }: { loc
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {plans.map((p, i) => {
             const on = i === pick;
-            const per = `$${(Number(p.price.replace(/[^0-9.]/g, "")) / p.calls).toFixed(2)}`;
             return (
               <div key={p.key} className={`relative flex flex-col rounded-3xl p-6 transition-colors duration-200 ${on ? "bg-ink text-white shadow-[0_24px_48px_-24px_rgba(10,26,31,0.6)]" : "border border-line bg-white"}`}>
                 <div className="flex items-center justify-between gap-2">
@@ -202,7 +199,6 @@ export function HomePricing({ locale, h2, compareHref, asPage, overHref }: { loc
                 <p className={`mt-1 text-[14px] ${on ? "text-[#B9C9C7]" : "text-slate"}`}>{t.fit[i]}</p>
                 <p className="mt-5"><bdi dir="ltr" className="text-[46px] font-bold leading-none tracking-[-0.04em] tabular-nums">{p.price}</bdi><span className={`text-[15px] ${on ? "text-[#B9C9C7]" : "text-slate"}`}>{t.mo}</span></p>
                 <p className={`mt-3 flex items-center gap-2 text-[15px] ${on ? "text-white" : "text-ink"}`}><Icon name="phone" className={`h-4 w-4 ${on ? "text-teal-300" : "text-teal-600"}`} /><span><bdi dir="ltr" className="font-semibold tabular-nums">{p.calls}</bdi> {t.calls}</span></p>
-                <p className={`mt-1 text-[13px] ${on ? "text-[#B9C9C7]" : "text-slate"}`}>{t.perCall(per)}</p>
                 <Link
                   href={`${ar ? "/ar" : ""}/signup?plan=${p.key}`}
                   className={`mt-6 inline-flex min-h-11 items-center justify-center rounded-xl text-[15px] font-semibold transition-colors ${on ? `bg-teal-500 text-ink hover:bg-teal-400 ${focusDark}` : `bg-canvas text-ink hover:bg-neutral-100 ${focus}`}`}

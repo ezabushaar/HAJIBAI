@@ -20,8 +20,8 @@ export const INDUSTRY_ICON: Record<string, IconName> = {
 };
 
 const W = {
-  en: { start: "Start free trial", demo: "Try a live call", end: "Let Hajib answer your next call.", illustration: "Illustration", sample: "Sample data" },
-  ar: { start: "ابدأ التجربة المجانية", demo: "جرّب مكالمة مباشرة", end: "دع حاجب يرد على مكالمتك التالية.", illustration: "رسم توضيحي", sample: "بيانات تجريبية" },
+  en: { start: "Start free trial", demo: "Try a live demo", end: "Let Hajib answer your next call.", illustration: "Illustrative scenario", sample: "Sample data" },
+  ar: { start: "ابدأ تجربتك المجانية", demo: "جرّب مكالمة مباشرة", end: "دع حاجب يرد على مكالمتك التالية.", illustration: "مشهد توضيحي", sample: "بيانات تجريبية" },
 };
 
 // Hero used by every sub page. `art` goes on the right on desktop.

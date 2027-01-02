@@ -7,22 +7,22 @@ import type { Locale } from "@/lib/site/nav";
 
 const T = {
   en: {
-    title: "Built for real front-desk work.", seeAll: "See all features", sample: "Sample",
+    title: "More than answering calls.", seeAll: "See all features", sample: "Sample",
     lang: "English and Arabic, same call", q: "Do you deliver to Carmel?", a: "نعم، نوصّل إلى كارمل خلال ساعة.", aDir: "rtl",
-    book: "Books it", slots: ["Fri 5", "Sat 11", "Sat 2", "Sat 4", "Mon 9", "Mon 1"], cal: "Google or Outlook calendar",
-    listen: "Listen and take over", takeOver: "Take over",
-    transfer: "Warm transfer", to: "To Sara", toB: "\"Dana, wants a quote for a new water heater.\"",
-    note: "A note after every call", noteT: "Missed you at 7:42 pm: Jen", noteB: "Wants the blue rain jacket in medium. Call back before noon.", flag: "Needs a call back",
-    tools: "Works with your tools",
+    book: "Appointment booking", slots: ["Fri 5", "Sat 11", "Sat 2", "Sat 4", "Mon 9", "Mon 1"], cal: "With a connected Google or Outlook calendar",
+    listen: "Listen in or take over", takeOver: "Take over",
+    transfer: "Call transfers", to: "To Sara", toB: "\"Dana, wants a quote for a new water heater.\"",
+    note: "Call summaries", noteT: "Missed you at 7:42 pm: Jen", noteB: "Wants the blue rain jacket in medium. Call back before noon.", flag: "Needs a call back",
+    tools: "Integrations",
   },
   ar: {
-    title: "مصمَّم لعمل الاستقبال الحقيقي.", seeAll: "كل الميزات", sample: "مثال",
+    title: "أكثر من مجرد الرد على المكالمات.", seeAll: "كل الميزات", sample: "مثال",
     lang: "العربية والإنجليزية في المكالمة نفسها", q: "عندكم توصيل لكارمل؟", a: "Yes, we deliver to Carmel within the hour.", aDir: "ltr",
-    book: "يحجز الموعد", slots: ["الجمعة 5", "السبت 11", "السبت 2", "السبت 4", "الاثنين 9", "الاثنين 1"], cal: "تقويم جوجل أو أوتلوك",
-    listen: "استمع واستلم المكالمة", takeOver: "استلم المكالمة",
-    transfer: "تحويل مع تعريف", to: "إلى سارة", toB: "«دانة، تريد عرض سعر لسخان ماء جديد.»",
-    note: "ملاحظة بعد كل مكالمة", noteT: "فاتتك الساعة 7:42 مساءً: جين", noteB: "تريد الجاكيت الأزرق مقاس وسط. اتصل بها قبل الظهر.", flag: "تحتاج معاودة اتصال",
-    tools: "يعمل مع أدواتك",
+    book: "حجز المواعيد", slots: ["الجمعة 5", "السبت 11", "السبت 2", "السبت 4", "الاثنين 9", "الاثنين 1"], cal: "مع تقويم جوجل أو أوتلوك المتصل",
+    listen: "استمع للمكالمة أو تولَّ الرد عليها", takeOver: "تولَّ الرد",
+    transfer: "تحويل المكالمات", to: "إلى سارة", toB: "«دانة، تريد عرض سعر لسخان ماء جديد.»",
+    note: "ملخصات المكالمات", noteT: "فاتتك الساعة 7:42 مساءً: جين", noteB: "تريد الجاكيت الأزرق مقاس وسط. اتصل بها قبل الظهر.", flag: "تحتاج معاودة اتصال",
+    tools: "الربط مع أدواتك",
   },
 } as const;
 

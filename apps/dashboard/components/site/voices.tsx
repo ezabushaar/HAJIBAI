@@ -10,6 +10,7 @@ export type VoiceRow = { key: string; name: string; primary: "en" | "ar"; accent
 export function VoiceLibrary({ voices, labels }: { voices: VoiceRow[]; labels: { filter: string; all: string; en: string; ar: string; accent: string; anyAccent: string; none: string; enSample: string; arSample: string; said: string; text: string; count: string } }) {
   const [lang, setLang] = useState<"all" | "en" | "ar">("all");
   const [accent, setAccent] = useState("all");
+  const sep = /[\u0600-\u06FF]/.test(labels.all) ? "، " : ", ";
   const accents = Array.from(new Set(voices.filter((v) => lang === "all" || v.primary === lang).map((v) => v.accent)));
   const shown = voices.filter((v) => (lang === "all" || v.primary === lang) && (accent === "all" || v.accent === accent));
   const chip = (on: boolean) => `inline-flex min-h-11 cursor-pointer items-center rounded-xl border px-4 text-[15px] font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal-700 ${on ? "border-ink bg-mint" : "border-line bg-white hover:border-ink/40"}`;
@@ -38,10 +39,10 @@ export function VoiceLibrary({ voices, labels }: { voices: VoiceRow[]; labels: {
         {shown.map((v) => (
           <li key={v.key} className="rounded-2xl border border-line bg-white p-5">
             <p className="text-[19px] font-semibold">{v.name}</p>
-            <p className="mt-1 text-[15px] text-slate">{v.accent}, {v.tone}</p>
+            <p className="mt-1 text-[15px] text-slate">{v.accent}{sep}{v.tone}</p>
             <div className="mt-4 space-y-2">
-              <SamplePlayer src={`/voices/${v.key}-en.mp3`} label={`${v.name}, ${labels.enSample}`} note={labels.said} lang="en" />
-              <SamplePlayer src={`/voices/${v.key}-ar.mp3`} label={`${v.name}, ${labels.arSample}`} note={labels.said} lang="ar" />
+              <SamplePlayer src={`/voices/${v.key}-en.mp3`} label={`${v.name}${sep}${labels.enSample}`} note={labels.said} lang="en" />
+              <SamplePlayer src={`/voices/${v.key}-ar.mp3`} label={`${v.name}${sep}${labels.arSample}`} note={labels.said} lang="ar" />
             </div>
             <details className="mt-3 text-[14px] text-slate">
               <summary className="min-h-11 cursor-pointer py-2 font-medium text-teal-800">{labels.text}</summary>

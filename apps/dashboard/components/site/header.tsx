@@ -10,7 +10,7 @@ import { localePath, navGroups, otherPath, pricingLink, type Locale } from "@/li
 // outside; no hover-only menus. On phones a full-width panel with accordions, trial button last.
 const W = {
   en: { signIn: "Sign in", start: "Start free trial", lang: "العربية", langLabel: "Read this page in Arabic", menu: "Open menu", close: "Close menu", skip: "Skip to content", home: "HAJIB.AI home" },
-  ar: { signIn: "تسجيل الدخول", start: "ابدأ التجربة المجانية", lang: "English", langLabel: "Read this page in English", menu: "افتح القائمة", close: "أغلق القائمة", skip: "انتقل إلى المحتوى", home: "الصفحة الرئيسية لحاجب" },
+  ar: { signIn: "تسجيل الدخول", start: "ابدأ تجربتك المجانية", lang: "English", langLabel: "Read this page in English", menu: "افتح القائمة", close: "أغلق القائمة", skip: "انتقل إلى المحتوى", home: "الصفحة الرئيسية لحاجب" },
 };
 
 export function SiteHeader({ locale, path, dark = false, plan }: { locale: Locale; path: string; dark?: boolean; plan?: string }) {

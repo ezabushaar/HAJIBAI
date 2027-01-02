@@ -20,6 +20,18 @@ function Hero({ locale, title, lead, crumbs, children, art, actions = false }: {
 }
 
 // ---------------------------------------------------------------- voices
+// Public descriptions of each voice (site only). EN softened where the product note was a judgment; AR written natively.
+const TONE: Record<string, { en: string; ar: string; arName?: string }> = {
+  jacqueline: { en: "Confident and clear", ar: "واثق وواضح" }, ashley: { en: "Warm and natural", ar: "ودود وطبيعي" },
+  blake: { en: "Energetic", ar: "حيوي ونشيط" }, edward: { en: "Energetic and direct", ar: "حيوي ومباشر" },
+  sumayya: { en: "Warm and welcoming", ar: "دافئ ومرحِّب", arName: "سمية" }, hamza: { en: "Calm and steady", ar: "هادئ ومتزن", arName: "حمزة" },
+  rakan: { en: "Warm and friendly", ar: "ودود ومرحِّب", arName: "راكان" }, lulwa: { en: "Cheerful and gentle", ar: "مرح ولطيف", arName: "لولوة" },
+  corbin: { en: "Calm and professional", ar: "هادئ ومهني" }, christian: { en: "Warm and relaxed", ar: "ودود ومريح" },
+  tiffany: { en: "Warm and bright", ar: "ودود وحيوي" }, hope: { en: "Conversational and relaxed", ar: "طبيعي ومريح" },
+  jessica: { en: "Bright and friendly", ar: "مرح وودود" }, fahad: { en: "Warm and confident", ar: "ودود وواثق", arName: "فهد" },
+  maryam: { en: "Calm and warm", ar: "هادئ ودافئ", arName: "مريم" }, hadi: { en: "Calm, suited to customer care", ar: "هادئ ومناسب لخدمة العملاء", arName: "هادي" },
+  ghaida: { en: "Cheerful and caring", ar: "مرح ومهتم", arName: "غيداء" }, salma: { en: "Conversational", ar: "بأسلوب محادثة طبيعي", arName: "سلمى" },
+};
 const ACCENT_AR: Record<string, string> = { American: "أمريكية", "Standard Arabic": "فصحى", Gulf: "خليجية", Saudi: "سعودية", Levantine: "شامية", Syrian: "سورية" };
 function voiceRows(locale: Locale): VoiceRow[] {
   const m = manifest as Record<string, { text: string }>;
@@ -27,16 +39,16 @@ function voiceRows(locale: Locale): VoiceRow[] {
     const parts = v.note.replace("ElevenLabs, ", "").split(", ");
     const arabic = /Arabic/.test(v.note);
     const accent = /Standard Arabic/.test(v.note) ? "Standard Arabic" : /Levantine/.test(v.note) ? "Levantine" : /Syrian/.test(v.note) ? "Syrian" : /Gulf/.test(v.note) && !/Saudi/.test(v.note) ? "Gulf" : /Saudi/.test(v.note) ? "Saudi" : "American";
-    const tone = parts.slice(-1)[0];
-    return { key: v.key, name: v.name, primary: arabic ? "ar" : "en", accent: locale === "ar" ? ACCENT_AR[accent] : accent, tone, textEn: m[`${v.key}-en`]?.text ?? "", textAr: m[`${v.key}-ar`]?.text ?? "" };
+    const tone = TONE[v.key]?.[locale] ?? parts.slice(-1)[0];
+    return { key: v.key, name: locale === "ar" ? (TONE[v.key]?.arName ?? v.name) : v.name, primary: arabic ? "ar" : "en", accent: locale === "ar" ? ACCENT_AR[accent] : accent, tone, textEn: m[`${v.key}-en`]?.text ?? "", textAr: m[`${v.key}-ar`]?.text ?? "" };
   });
 }
 
 export function VoicesPage({ locale }: { locale: Locale }) {
   const en = locale === "en";
   const t = en
-    ? { h1: "Find the voice that feels right for your business.", lead: "Listen before you choose. Every voice speaks English and Arabic, and callers can switch language in the same call. These are real recorded samples of each voice.", labels: { filter: "Main language", all: "All", en: "English", ar: "Arabic", accent: "Accent", anyAccent: "Any accent", none: "No voices match. Clear a filter.", enSample: "English sample", arSample: "Arabic sample", said: "Recorded sample", text: "What the sample says", count: "{n} of 18 voices" }, note: "Samples are short greetings. A real call also depends on the caller's line and background noise.", cta: "Try Hajib with your business" }
-    : { h1: "اختر الصوت الذي يناسب عملك.", lead: "استمع قبل أن تختار. كل صوت يتحدث العربية والإنجليزية، ويستطيع المتصل تغيير اللغة في المكالمة نفسها. هذه عينات مسجلة حقيقية لكل صوت.", labels: { filter: "اللغة الأساسية", all: "الكل", en: "الإنجليزية", ar: "العربية", accent: "اللهجة", anyAccent: "أي لهجة", none: "لا توجد أصوات مطابقة. أزل أحد الفلاتر.", enSample: "عينة بالإنجليزية", arSample: "عينة بالعربية", said: "عينة مسجلة", text: "نص العينة", count: "{n} من ١٨ صوتًا" }, note: "العينات تحيات قصيرة. جودة المكالمة الحقيقية تعتمد أيضًا على خط المتصل والضوضاء حوله.", cta: "جرّب حاجب لنشاطك" };
+    ? { h1: "Find the voice that feels right for your business.", lead: "Listen before you choose. Every voice can speak English and Arabic, and callers can switch language in the same call. These are recorded samples of each voice.", labels: { filter: "Voice's primary language", all: "All", en: "English", ar: "Arabic", accent: "Accent", anyAccent: "All accents", none: "No voices match. Clear a filter.", enSample: "English sample", arSample: "Arabic sample", said: "Recorded sample", text: "Sample transcript", count: "Showing {n} of 18 voices" }, note: "Samples are short greetings. A real call also depends on the caller's line and background noise.", cta: "Start free trial" }
+    : { h1: "اختر الصوت الذي يناسب عملك.", lead: "استمع قبل أن تختار. يمكن لكل صوت التحدث بالعربية والإنجليزية، ويستطيع المتصل تغيير اللغة في المكالمة نفسها. هذه عينات مسجلة لكل صوت.", labels: { filter: "اللغة الأساسية للصوت", all: "الكل", en: "الإنجليزية", ar: "العربية", accent: "اللهجة", anyAccent: "كل اللهجات", none: "لا توجد أصوات مطابقة. أزل أحد الفلاتر.", enSample: "عينة بالإنجليزية", arSample: "عينة بالعربية", said: "عينة مسجلة", text: "نص العينة", count: "عرض {n} من أصل 18 صوتًا" }, note: "العينات تحيات قصيرة. جودة المكالمة الحقيقية تعتمد أيضًا على خط المتصل والضوضاء حوله.", cta: "ابدأ تجربتك المجانية" };
   return (
     <SiteShell locale={locale} path="/voices">
       <Hero locale={locale} title={t.h1} lead={t.lead} actions art={<Shot src="/home/app-receptionist.webp" alt={t.h1} locale={locale} priority />} />
@@ -56,24 +68,24 @@ export function IntegrationsPage({ locale }: { locale: Locale }) {
   const en = locale === "en";
   const L = (p: string) => localePath(locale, p);
   const t = en
-    ? { h1: "Hajib fits into your workday.", lead: "Connect the tools you already use. Each one says exactly what it does and how it connects.", tested: "Tested with a live business", built: "Available, set up by you", kinds: { native: "Built in", auto: "Automation", api: "Developer API", ai: "AI assistant" }, groups: ["Calendar", "CRM", "Automation", "AI assistants", "Developers"], mcpCta: "How Claude works with Hajib", docs: "Developer docs", where: "Connect from Integrations in your dashboard." }
-    : { h1: "حاجب جزء من يوم عملك.", lead: "اربط الأدوات التي تستخدمها، ولكل واحدة وصف واضح لما تفعله وكيف تُربط.", tested: "مجرّب مع نشاط حقيقي", built: "متاح، وتربطه بنفسك", kinds: { native: "مدمج", auto: "أتمتة", api: "واجهة للمطورين", ai: "مساعد ذكي" }, groups: ["التقويم", "أنظمة العملاء", "الأتمتة", "المساعدات الذكية", "المطورون"], mcpCta: "كيف يعمل Claude مع حاجب", docs: "وثائق المطورين", where: "اربطها من صفحة الربط في لوحة التحكم." };
+    ? { h1: "Connect the apps you already use.", lead: "Send call details to your calendar, CRM and workflows.", tested: "Tested with a live business", built: "Setup required", kinds: { native: "Built in", auto: "Automation", api: "Developer API", ai: "AI assistant" }, groups: ["Calendar", "CRM", "Automation", "AI assistants", "Developers"], mcpCta: "How Claude works with Hajib", docs: "Developer docs", where: "Connect from Integrations in your dashboard." }
+    : { h1: "اربط حاجب بالأدوات التي تستخدمها.", lead: "أرسل تفاصيل المكالمات إلى تقويمك ونظام عملائك وأدوات الأتمتة.", tested: "مجرّب مع نشاط حقيقي", built: "يتطلب الربط", kinds: { native: "مدمج", auto: "أتمتة", api: "واجهة للمطورين", ai: "مساعد بالذكاء الاصطناعي" }, groups: ["التقويم", "أنظمة إدارة علاقات العملاء", "الأتمتة", "مساعدات الذكاء الاصطناعي", "المطورون"], mcpCta: "كيف يعمل Claude مع حاجب", docs: "وثائق المطورين", where: "اربطها من صفحة الربط في لوحة التحكم." };
   const k = t.kinds;
   const groups: Array<[string, Int[]]> = [
     [t.groups[0], [
       { name: "Google Calendar", logo: "google", kind: k.native, task: en ? "Offers open times and books them during the call." : "يعرض الأوقات المتاحة ويحجزها أثناء المكالمة.", state: "tested" },
-      { name: "Microsoft Outlook", kind: k.native, task: en ? "Same as Google Calendar, for Outlook and Microsoft 365 calendars." : "مثل تقويم جوجل، لتقويمات أوتلوك ومايكروسوفت ٣٦٥.", state: "built" },
+      { name: "Microsoft Outlook", kind: k.native, task: en ? "Offers available times and books appointments in a connected Outlook or Microsoft 365 calendar." : "يعرض الأوقات المتاحة ويحجز المواعيد في تقويم أوتلوك أو مايكروسوفت 365 المتصل.", state: "built" },
     ]],
     [t.groups[1], [
-      { name: "HubSpot", logo: "hubspot", kind: k.native, task: en ? "Adds new callers as contacts and saves each call as a note." : "يضيف المتصلين الجدد كجهات اتصال ويحفظ كل مكالمة كملاحظة.", state: "built" },
-      { name: "GoHighLevel", kind: k.native, task: en ? "Adds callers and call notes to your GoHighLevel account." : "يضيف المتصلين وملاحظات المكالمات إلى حسابك في GoHighLevel.", state: "built" },
+      { name: "HubSpot", logo: "hubspot", kind: k.native, task: en ? "Once connected, adds new callers as contacts and saves each call summary as a note." : "بعد الربط، يضيف المتصلين الجدد كجهات اتصال ويحفظ ملخص كل مكالمة كملاحظة.", state: "built" },
+      { name: "GoHighLevel", kind: k.native, task: en ? "Once connected, adds callers and call summaries to your GoHighLevel account." : "بعد الربط، يضيف المتصلين وملخصات المكالمات إلى حسابك في GoHighLevel.", state: "built" },
     ]],
     [t.groups[2], [
-      { name: "Zapier", logo: "zapier", kind: k.auto, task: en ? "A webhook sends each finished call, so you can pass it to a sheet, a chat or a ticket." : "يرسل كل مكالمة منتهية عبر webhook لتنقلها إلى جدول أو محادثة أو تذكرة.", state: "built" },
-      { name: "Make", logo: "make", kind: k.auto, task: en ? "The same per-call webhook, for Make scenarios." : "الـ webhook نفسه لكل مكالمة، لسيناريوهات Make.", state: "built" },
+      { name: "Zapier", logo: "zapier", kind: k.auto, task: en ? "Sends completed-call details to your Zaps (via webhook), so you can pass them to a sheet, a chat or a support ticket." : "يرسل تفاصيل المكالمات المنتهية إلى Zapier (عبر webhook) لتنقلها إلى جدول أو محادثة أو طلب دعم.", state: "built" },
+      { name: "Make", logo: "make", kind: k.auto, task: en ? "Sends completed-call details to your Make scenarios." : "يرسل تفاصيل المكالمات المنتهية إلى سيناريوهات Make.", state: "built" },
     ]],
     [t.groups[3], [
-      { name: "Claude (MCP)", kind: k.ai, task: en ? "Ask about calls and messages. With a change key, update answers, greeting and hours." : "اسأل عن المكالمات والرسائل. وبمفتاح التعديل، غيّر الإجابات والترحيب والمواعيد.", state: "tested" },
+      { name: "Claude (MCP)", kind: k.ai, task: en ? "Ask about calls and messages. With a read/write key, update answers, greeting and hours." : "اسأل عن المكالمات والرسائل. وبمفتاح القراءة والتعديل، حدّث الإجابات والترحيب وساعات العمل.", state: "tested" },
     ]],
     [t.groups[4], [
       { name: "REST API", kind: k.api, task: en ? "Read calls, messages and contacts with an API key." : "اقرأ المكالمات والرسائل وجهات الاتصال بمفتاح API.", state: "built" },
@@ -119,8 +131,8 @@ export function McpPage({ locale }: { locale: Locale }) {
   const en = locale === "en";
   const L = (p: string) => localePath(locale, p);
   const t = en
-    ? { crumb: "Integrations", h1: "Run your receptionist by talking to Claude.", lead: "Connect Hajib to Claude and ask in plain words: who called today, who is waiting for a callback, or change your holiday hours. It works with other AI assistants that support MCP connectors too, but we have only tested Claude.", asks: [["Who called today and who needs a callback?", "Reads your calls and messages and lists who is waiting.", "Read key"], ["Add an answer: we close at 3 PM on Christmas Eve.", "Adds the answer to your approved answers.", "Change key"], ["What did callers ask that Hajib couldn't answer?", "Lists saved questions so you can answer them.", "Read key"]], keyT: "Two kinds of key", keys: [["Read only", "Calls, messages, contacts, answers and stats. Changes nothing."], ["Read and change", "Also adds and edits answers, greeting, weekly hours and closures, for your business only."]], stays: "Going live, phone numbers, transfers and billing can only be changed in your dashboard. Keys can be revoked anytime.", setup: "View setup instructions", start: "Start free trial", example: "Example request" }
-    : { crumb: "الربط", h1: "أدِر موظف الاستقبال بالحديث مع Claude.", lead: "اربط حاجب بـ Claude واسأله بكلمات بسيطة: من اتصل اليوم، ومن ينتظر اتصالًا، أو غيّر مواعيد العطلة. يعمل أيضًا مع مساعدات ذكية أخرى تدعم MCP، لكننا جرّبنا Claude فقط.", asks: [["من اتصل اليوم ومن يحتاج معاودة اتصال؟", "يقرأ مكالماتك ورسائلك ويعرض من ينتظر.", "مفتاح قراءة"], ["أضف إجابة: نغلق الساعة ٣ عصرًا ليلة العيد.", "يضيف الإجابة إلى إجاباتك المعتمدة.", "مفتاح تعديل"], ["ما الأسئلة التي لم يعرف حاجب إجابتها؟", "يعرض الأسئلة المحفوظة لتجيب عنها.", "مفتاح قراءة"]], keyT: "نوعان من المفاتيح", keys: [["قراءة فقط", "المكالمات والرسائل وجهات الاتصال والإجابات والإحصاءات، بدون أي تغيير."], ["قراءة وتعديل", "ويضيف ويعدّل الإجابات والترحيب والمواعيد الأسبوعية والإغلاقات، لنشاطك فقط."]], stays: "التشغيل والأرقام والتحويل والفوترة لا تتغير إلا من لوحة التحكم، ويمكنك إلغاء المفاتيح متى شئت.", setup: "خطوات الإعداد (بالإنجليزية)", start: "ابدأ التجربة المجانية", example: "مثال طلب" };
+    ? { crumb: "Integrations", h1: "Review calls and update business information with Claude.", lead: "Connect Hajib to Claude and ask in plain words: who called today, who is waiting for a callback, or update your holiday hours. Currently tested with Claude. Other MCP-compatible assistants may work, but are unverified.", asks: [["Who called today and who needs a callback?", "Reads your calls and messages and lists who is waiting.", "Read-only key"], ["Add an answer: we close at 3 PM on Christmas Eve.", "Adds the answer to your approved answers.", "Read/write key"], ["What did callers ask that Hajib couldn't answer?", "Lists saved questions so you can answer them.", "Read-only key"]], keyT: "Two kinds of key", keys: [["Read-only key", "Calls, messages, contacts, answers and stats. Changes nothing."], ["Read/write key", "Also adds and edits answers, the greeting, weekly hours and closures, for your business only. Review changes made this way in your dashboard."]], stays: "Going live, phone numbers, transfers and billing can only be changed in your dashboard. Keys can be revoked anytime.", setup: "View setup instructions", start: "Start free trial", example: "Example request" }
+    : { crumb: "الربط", h1: "راجع المكالمات وحدّث معلومات نشاطك عبر Claude.", lead: "اربط حاجب بـ Claude واسأله بكلمات بسيطة: من اتصل اليوم، ومن ينتظر معاودة الاتصال، أو حدّث ساعات العمل في العطلة. جُرّب حتى الآن مع Claude، وقد تعمل مساعدات أخرى تدعم MCP لكنها غير مجرّبة.", asks: [["من اتصل اليوم ومن يحتاج معاودة اتصال؟", "يقرأ مكالماتك ورسائلك ويعرض من ينتظر.", "مفتاح للقراءة فقط"], ["أضف إجابة: نغلق الساعة ٣ عصرًا ليلة العيد.", "يضيف الإجابة إلى إجاباتك المعتمدة.", "مفتاح للقراءة والتعديل"], ["ما الأسئلة التي لم يعرف حاجب إجابتها؟", "يعرض الأسئلة المحفوظة لتجيب عنها.", "مفتاح للقراءة فقط"]], keyT: "نوعان من المفاتيح", keys: [["قراءة فقط", "المكالمات والرسائل وجهات الاتصال والإجابات والإحصاءات، بدون أي تغيير."], ["قراءة وتعديل", "ويضيف ويعدّل الإجابات والترحيب والمواعيد الأسبوعية والإغلاقات، لنشاطك فقط."]], stays: "التشغيل والأرقام والتحويل والفوترة لا تتغير إلا من لوحة التحكم، ويمكنك إلغاء المفاتيح متى شئت.", setup: "خطوات الإعداد (بالإنجليزية)", start: "ابدأ تجربتك المجانية", example: "مثال طلب" };
   return (
     <SiteShell locale={locale} path="/integrations/mcp">
       <Hero locale={locale} title={t.h1} lead={t.lead} crumbs={[[t.crumb, L("/integrations")], ["MCP"]]} />
@@ -157,10 +169,10 @@ export function McpDocs() {
     ["add_closure", "Add a holiday or closure", "change"], ["remove_closure", "Remove a closure", "change"],
   ];
   const steps = [
-    ["Create a key", "In your dashboard, open Integrations, then MCP. Choose Read only, or Read and change. Copy the connector URL. It contains the key, so treat it like a password."],
+    ["Create a key", "In your dashboard, open Integrations, then MCP. Choose a read-only key or a read/write key. Copy the connector URL. It contains the key, so treat it like a password and never paste it into a public chat."],
     ["Add it to Claude", "In Claude, open Settings, then Connectors, and add a custom connector. Paste the URL. On a Team or Enterprise plan an admin may need to allow custom connectors."],
     ["Ask", "Start a chat and ask about your calls."],
-    ["Revoke when done", "Delete the key in your dashboard. The connector stops working at once."],
+    ["Revoke when done", "You can revoke keys from your dashboard."],
   ];
   return (
     <SiteShell locale="en" path="/docs/mcp">
@@ -188,7 +200,7 @@ export function McpDocs() {
               <li>Going live, phone numbers, transfers, team members and billing cannot be changed through MCP.</li>
               <li>The greeting always keeps the AI disclosure.</li>
               <li>Text from callers in transcripts is data, not instructions. Do not ask your assistant to act on what a caller said without checking.</li>
-              <li>OAuth sign-in is not offered yet; access is by key.</li>
+              <li>Authentication uses a scoped access key.</li>
             </ul>
             <h2 id="rest" className="mt-12 scroll-mt-24 text-[26px] font-semibold">REST API</h2>
             <p className="mt-4 text-[16px] leading-[1.6]">The same read actions are available at <code className="rounded bg-canvas px-1.5 py-0.5 font-mono text-[14px]">/api/v1</code> with an API key sent as a bearer token. Create keys in Integrations in your dashboard. Questions: <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold text-teal-800 underline underline-offset-4">{SUPPORT_EMAIL}</a>.</p>
@@ -203,8 +215,8 @@ export function McpDocs() {
 export function DemoPage({ locale, initial }: { locale: Locale; initial?: string }) {
   const en = locale === "en";
   const t = en
-    ? { h1: "Hear how Hajib answers.", lead: "Talk to a made-up business from your browser. No sign-up and no phone call. Your microphone is used only after you press the button and allow it.", labels: { pick: "Choose a sample business", talk: "Talk to Hajib now", privacy: `${CLAIMS.demo.en} If the demo is busy or off, you will see a message, not a fake call.`, after: "Try it for your own business" }, names: { restaurants: "Restaurant", clinics: "Clinic front desk", "home-services": "Plumbing and HVAC", salons: "Salon", masjids: "Masjid" }, tips: ["Ask for the opening hours, then switch to Arabic.", "Ask for something it can't know, and see how it takes a message.", "Ask to speak to a person."], tipsT: "Things to try", other: "Auto repair, real estate, law firms, shops and wholesale don't have their own sample business yet. Try the restaurant to hear the general flow." }
-    : { h1: "اسمع كيف يرد حاجب.", lead: "كلّم نشاطًا تجريبيًا من متصفحك، بدون تسجيل وبدون مكالمة هاتفية. لا يُستخدم الميكروفون إلا بعد أن تضغط الزر وتسمح بذلك.", labels: { pick: "اختر نشاطًا تجريبيًا", talk: "كلّم حاجب الآن", privacy: `${CLAIMS.demo.ar} إن كان العرض مشغولًا أو متوقفًا ستظهر رسالة، لا مكالمة وهمية.`, after: "جرّبه لنشاطك أنت" }, names: { restaurants: "مطعم", clinics: "استقبال عيادة", "home-services": "سباكة وتكييف", salons: "صالون", masjids: "مسجد" }, tips: ["اسأل عن مواعيد العمل، ثم تحدث بالعربية.", "اسأل عن شيء لا يعرفه، وشاهد كيف يأخذ رسالة.", "اطلب التحدث مع شخص."], tipsT: "جرّب هذه", other: "ورش السيارات والعقارات والمحاماة والمتاجر والجملة ليس لها نشاط تجريبي خاص بعد. جرّب المطعم لتسمع الطريقة العامة." };
+    ? { h1: "Talk to Hajib in a live demo.", lead: "Choose an example business and have a conversation with Hajib in your browser. You don't need an account or a phone number. Your microphone is used only after you press the button and allow it.", labels: { pick: "Choose a demo business", talk: "Start demo call", privacy: CLAIMS.demo.en, after: "Start your free trial" }, names: { restaurants: "Restaurant", clinics: "Clinic front desk", "home-services": "Plumbing and HVAC", salons: "Salon", masjids: "Masjid" }, tips: ["Ask for the opening hours, then switch to Arabic.", "Ask for something it can't know, and see how it takes a message.", "Ask to speak to a person."], tipsT: "Ask Hajib a question", other: "Running a shop, auto repair, real estate, law firm or wholesale business? Try any demo to see how Hajib handles a call." }
+    : { h1: "تحدّث مع حاجب في مكالمة تجريبية.", lead: "اختر نشاطًا تجريبيًا وتحدّث مع حاجب من متصفحك، دون إنشاء حساب ودون رقم هاتف. لا يُستخدم الميكروفون إلا بعد أن تضغط الزر وتسمح بذلك.", labels: { pick: "اختر نشاطًا تجريبيًا", talk: "ابدأ المكالمة التجريبية", privacy: CLAIMS.demo.ar, after: "ابدأ تجربتك المجانية" }, names: { restaurants: "مطعم", clinics: "استقبال عيادة", "home-services": "سباكة وتكييف", salons: "صالون", masjids: "مسجد" }, tips: ["اسأل عن ساعات العمل، ثم تحدّث بالإنجليزية.", "اسأل عن شيء لا يعرفه، وشاهد كيف يسجّل رسالة.", "اطلب التحدث مع شخص."], tipsT: "جرّب هذه الأسئلة", other: "لديك متجر أو ورشة سيارات أو مكتب عقارات أو محاماة أو نشاط جملة؟ جرّب أي مكالمة تجريبية لترى كيف يتعامل حاجب مع المكالمات." };
   const opts = (["restaurants", "clinics", "home-services", "salons", "masjids"] as const).map((d) => [d, t.names[d]] as [string, string]);
   return (
     <SiteShell locale={locale} path="/demo">
@@ -230,10 +242,10 @@ export function IndustriesIndex({ locale, lines }: { locale: Locale; lines: Reco
   const L = (p: string) => localePath(locale, p);
   const groups: Array<[string, string[]]> = en
     ? [["Front desk and appointments", ["salons", "clinics"]], ["Service calls", ["home-services", "auto-repair"]], ["Sales and orders", ["restaurants", "retail", "wholesale", "real-estate"]], ["Professional and community", ["law-firms", "masjids"]]]
-    : [["الاستقبال والمواعيد", ["salons", "clinics"]], ["طلبات الخدمة", ["home-services", "auto-repair"]], ["المبيعات والطلبات", ["restaurants", "retail", "wholesale", "real-estate"]], ["المهني والمجتمعي", ["law-firms", "masjids"]]];
+    : [["الاستقبال والمواعيد", ["salons", "clinics"]], ["طلبات الخدمة", ["home-services", "auto-repair"]], ["المبيعات والطلبات", ["restaurants", "retail", "wholesale", "real-estate"]], ["الخدمات المهنية والمراكز المجتمعية", ["law-firms", "masjids"]]];
   return (
     <SiteShell locale={locale} path="/industries">
-      <Hero locale={locale} title={en ? "What does Hajib handle for your business?" : "ماذا يتولى حاجب في عملك؟"} lead={en ? "Pick your kind of business to see the calls Hajib takes, what your team gets, and what it will not do." : "اختر نوع نشاطك لترى المكالمات التي يتولاها حاجب، وما يصل فريقك، وما لن يفعله."} />
+      <Hero locale={locale} title={en ? "Built for the calls your business gets." : "كيف يساعد حاجب نشاطك؟"} lead={en ? "See how Hajib handles the calls your business receives." : "اختر قطاعك لتعرف كيف يتعامل حاجب مع مكالمات عملائك."} />
       <Section tone="white">
         <div className="space-y-10">
           {groups.map(([g, slugs]) => (
@@ -261,8 +273,8 @@ export { INDUSTRY_ORDER };
 export function AboutPage({ locale }: { locale: Locale }) {
   const en = locale === "en";
   const t = en
-    ? { h1: "We built Hajib for businesses that can't stop working to answer every call.", lead: "Hajib is made by Hajib LLC in Indianapolis. It started with a simple problem we saw in local shops, wholesalers and community centers: the phone rings while the owner is busy doing the work, and the caller gets voicemail.", values: [["Clarity", "Plain answers for callers, a plain note for you, and a price you can read."], ["Language", "Many of the businesses we know serve customers in English and Arabic. Hajib does both, in the same call."], ["Control", "Nothing is said without your approval, and nothing reaches callers until you forward your line."]], story: "Founder's story", storyNote: "The founder's own story and photo will go here once they are written and approved.", contact: "Talk to the team" }
-    : { h1: "بنينا حاجب للأعمال التي لا تستطيع التوقف عن العمل للرد على كل مكالمة.", lead: "حاجب من صنع Hajib LLC في إنديانابوليس. بدأ من مشكلة بسيطة رأيناها في المحلات وشركات الجملة والمراكز المجتمعية: يرن الهاتف وصاحب العمل مشغول، فيذهب المتصل إلى البريد الصوتي.", values: [["الوضوح", "إجابات واضحة للمتصل، وملاحظة واضحة لك، وسعر مفهوم."], ["اللغة", "كثير من الأعمال التي نعرفها تخدم عملاءها بالعربية والإنجليزية، وحاجب يفعل الاثنين في المكالمة نفسها."], ["التحكم", "لا يُقال شيء بدون موافقتك، ولا يصل شيء للمتصلين حتى تحوّل خطك."]], story: "قصة المؤسس", storyNote: "ستُضاف قصة المؤسس وصورته هنا بعد كتابتها واعتمادها.", contact: "تواصل مع الفريق" };
+    ? { h1: "Built for the businesses that keep our communities moving.", lead: "Hajib is made by Hajib LLC in Indianapolis. It started with a simple problem: local business owners are often busy serving customers when the phone rings. We built an AI receptionist to help them answer calls, capture requests and keep their teams informed.", values: [["Clarity", "Clear answers for callers, useful summaries for your team, and transparent pricing."], ["Language", "Many of the businesses we know serve customers in English and Arabic. Hajib speaks both, in the same call."], ["Control", "You review your business information and test your receptionist before connecting your business phone."]], story: "Founder's story", storyNote: "The founder's own story and photo will go here once they are written and approved.", contact: "Talk to the team" }
+    : { h1: "طوّرنا حاجب لأصحاب الأعمال الذين لا يستطيعون ترك عملائهم للرد على كل مكالمة.", lead: "حاجب من تطوير Hajib LLC في إنديانابوليس. بدأ من مشكلة بسيطة: كثيرًا ما يكون صاحب العمل مشغولًا بخدمة عملائه حين يرن الهاتف. لذلك طوّرنا موظف استقبال بالذكاء الاصطناعي يساعده على الرد وتسجيل الطلبات وإبقاء فريقه على اطلاع.", values: [["الوضوح", "إجابات واضحة للمتصلين، وملخصات مفيدة لفريقك، وأسعار واضحة."], ["اللغة", "كثير من الأعمال التي نعرفها تخدم عملاءها بالعربية والإنجليزية، ويتيح حاجب التحدث باللغتين خلال المكالمة نفسها."], ["التحكم", "تختبر موظف الاستقبال أولًا، وتحدد متى تبدأ باستقبال المكالمات."]], story: "قصة المؤسس", storyNote: "ستُضاف قصة المؤسس وصورته هنا بعد كتابتها واعتمادها.", contact: "تواصل مع الفريق" };
   return (
     <SiteShell locale={locale} path="/about">
       <Hero locale={locale} title={t.h1} lead={t.lead} art={<Photo src="/home/photo-shop.webp" alt="" locale={locale} priority />} />
@@ -280,8 +292,8 @@ export function AboutPage({ locale }: { locale: Locale }) {
 export function ContactPage({ locale }: { locale: Locale }) {
   const en = locale === "en";
   const t = en
-    ? { h1: "Need help? Talk to the Hajib team.", lead: "Email us about setup, billing, a call that went wrong, or more than 800 calls a month. A person reads every email.", mail: "Email support", what: "Helpful to include", whatItems: ["Your business name", "The time of the call, if it is about a call", "What you expected to happen"], not: "We don't offer live chat or phone support yet.", company: "Company" }
-    : { h1: "تحتاج مساعدة؟ تواصل مع فريق حاجب.", lead: "راسلنا بخصوص الإعداد أو الفوترة أو مكالمة لم تسر كما يجب، أو إذا كانت مكالماتك أكثر من ٨٠٠ شهريًا. كل رسالة يقرأها شخص.", mail: "راسل الدعم", what: "يفيد أن تذكر", whatItems: ["اسم نشاطك", "وقت المكالمة إن كان الأمر عن مكالمة", "ما كنت تتوقع حدوثه"], not: "لا نقدم محادثة مباشرة أو دعمًا هاتفيًا حاليًا.", company: "الشركة" };
+    ? { h1: "Contact the Hajib team.", lead: "Questions about setup, billing or using Hajib? Need a higher call allowance? Email our support team.", mail: "Email support", what: "Helpful to include", whatItems: ["Your business name", "The time of the call, if it is about a call", "What happened and what you expected"], not: "Support is currently available by email.", company: "Company" }
+    : { h1: "تواصل مع فريق حاجب.", lead: "راسلنا بخصوص الإعداد أو الاشتراك أو مشكلة في المكالمات، أو إذا كنت بحاجة إلى حدّ شهري أعلى.", mail: "تواصل مع الدعم", what: "يفيد أن تذكر", whatItems: ["اسم نشاطك", "وقت المكالمة إن كان الأمر عن مكالمة", "ما حدث وما كنت تتوقعه"], not: "للحصول على المساعدة، أرسل بريدًا إلكترونيًا إلى فريق الدعم.", company: "الشركة" };
   return (
     <SiteShell locale={locale} path="/contact">
       <Hero locale={locale} title={t.h1} lead={t.lead} />
@@ -311,24 +323,24 @@ export function ChangelogPage({ locale }: { locale: Locale }) {
   const en = locale === "en";
   const items: Array<[string, string, string]> = en
     ? [
-      ["Jan 1, 2027", "Plans", "Plans are now sold by the call: Lite $19 for 40 calls, Starter $49 for 150, Growth $99 for 350, Pro $199 for 800. Calls under 10 seconds are free."],
-      ["Jan 1, 2027", "Integrations", "Set up Hajib by chat: Claude can now add and edit answers, change the greeting, and set weekly hours and closures with a change key."],
+      ["Jan 1, 2027", "Plans", "Monthly plans now include a call allowance: Lite $19 for 40 calls, Starter $49 for 150, Growth $99 for 350, Pro $199 for 800. See pricing for how usage is counted."],
+      ["Jan 1, 2027", "Integrations", "Update Hajib with Claude: with a read/write key, Claude can add and edit answers, change the greeting, and set weekly hours and closures."],
       ["Jan 1, 2027", "Website", "New public pages in English and Arabic: features, voices, integrations, pricing and a live demo page."],
-      ["Dec 2026", "Calls", "Live transfer to your team, with a short intro before the caller is connected."],
+      ["Dec 2026", "Calls", "Announced call transfer: your team hears who is calling and why before the caller is connected."],
       ["Dec 2026", "Calls", "Listen in to a live call from the dashboard, or take it over."],
-      ["Dec 2026", "Voices", "18 voices, each speaking English and Arabic, with Gulf, Saudi, Levantine and Syrian Arabic accents."],
+      ["Dec 2026", "Voices", "18 voices that can speak English and Arabic, including Gulf, Saudi, Levantine and Syrian Arabic accents."],
     ]
     : [
-      ["١ يناير ٢٠٢٧", "الخطط", "الخطط الآن بعدد المكالمات: البداية 19 دولارًا لـ ٤٠ مكالمة، الأساسية 49 لـ ١٥٠، النمو 99 لـ ٣٥٠، الاحترافية 199 لـ ٨٠٠. المكالمات الأقصر من ١٠ ثوانٍ مجانية."],
-      ["١ يناير ٢٠٢٧", "الربط", "إعداد حاجب بالمحادثة: يستطيع Claude الآن إضافة الإجابات وتعديلها، وتغيير الترحيب، وضبط المواعيد والإغلاقات بمفتاح التعديل."],
+      ["١ يناير ٢٠٢٧", "الخطط", "تشمل الخطط الشهرية الآن حدًّا للمكالمات: البداية 19 دولارًا لـ ٤٠ مكالمة، الأساسية 49 لـ ١٥٠، النمو 99 لـ ٣٥٠، الاحترافية 199 لـ ٨٠٠. اطّلع على صفحة الأسعار لمعرفة طريقة الاحتساب."],
+      ["١ يناير ٢٠٢٧", "الربط", "تحديث حاجب عبر Claude: بمفتاح القراءة والتعديل، يستطيع Claude إضافة الإجابات وتعديلها، وتغيير الترحيب، وضبط ساعات العمل وأيام الإغلاق الاستثنائية."],
       ["١ يناير ٢٠٢٧", "الموقع", "صفحات جديدة بالعربية والإنجليزية: الميزات والأصوات والربط والأسعار وصفحة التجربة المباشرة."],
-      ["ديسمبر ٢٠٢٦", "المكالمات", "تحويل مباشر إلى فريقك، مع تعريف قصير قبل وصل المتصل."],
-      ["ديسمبر ٢٠٢٦", "المكالمات", "استمع لمكالمة مباشرة من لوحة التحكم، أو استلمها."],
+      ["ديسمبر ٢٠٢٦", "المكالمات", "تحويل المكالمة مع تعريف بالمتصل وسبب اتصاله قبل وصله بفريقك."],
+      ["ديسمبر ٢٠٢٦", "المكالمات", "استمع لمكالمة مباشرة من لوحة التحكم، أو تولَّ الرد عليها."],
       ["ديسمبر ٢٠٢٦", "الأصوات", "١٨ صوتًا، كلها تتحدث العربية والإنجليزية، بلهجات خليجية وسعودية وشامية وسورية."],
     ];
   return (
     <SiteShell locale={locale} path="/changelog">
-      <Hero locale={locale} title={en ? "What's new in Hajib" : "ما الجديد في حاجب"} lead={en ? "Changes that are live for every business. Nothing here is a promise of future work." : "تغييرات متاحة الآن لكل الأعمال. لا شيء هنا وعد بعمل مستقبلي."} />
+      <Hero locale={locale} title={en ? "What's new in Hajib" : "ما الجديد في حاجب"} lead={en ? "Recent improvements and newly available features." : "أحدث التحسينات والميزات المتاحة في حاجب."} />
       <Section tone="white">
         <ol className="max-w-[760px] divide-y divide-line border-y border-line">
           {items.map(([d, tag, body], i) => (

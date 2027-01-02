@@ -12,8 +12,8 @@ import { industry as industryMeta } from "@/lib/industries";
 // to the call to action, three caller jobs, one written call, what happens after, exact limits,
 // plans line and sector questions. The demo button names exactly which sample it opens.
 const W = {
-  en: { ind: "Industries", start: "Start free trial", hear: "Hear the sample business", hearGeneral: "Hear a general sample (restaurant)", jobsT: "Calls Hajib handles for you", callT: "One call, start to finish", sample: "Sample call, written example", hajib: "Hajib", caller: "Caller", gets: "What your team gets", afterT: "After the call", limitsT: "What it will not do", common: ["Not an emergency line. Callers with an emergency are told to call 911.", "Answers only from what you approved.", "Says it is an AI on every call."], plans: "Same plans as every business", month: "/mo", calls: "calls", seePlans: "See plans", faqT: "Questions", related: "Related industries", illustration: "Illustration" },
-  ar: { ind: "القطاعات", start: "ابدأ التجربة المجانية", hear: "اسمع النشاط التجريبي", hearGeneral: "اسمع مثالًا عامًا (مطعم)", jobsT: "مكالمات يتولاها حاجب", callT: "مكالمة واحدة من البداية للنهاية", sample: "مثال مكتوب لمكالمة", hajib: "حاجب", caller: "المتصل", gets: "ما يصل فريقك", afterT: "بعد المكالمة", limitsT: "ما لن يفعله", common: ["ليس خط طوارئ، ويُطلب من المتصل في حالة الطوارئ الاتصال بـ 911.", "يجيب فقط مما اعتمدته.", "يقول إنه مساعد ذكي في كل مكالمة."], plans: "الخطط نفسها لكل الأعمال", month: "/شهريًا", calls: "مكالمة", seePlans: "اطّلع على الخطط", faqT: "أسئلة", related: "قطاعات مرتبطة", illustration: "رسم توضيحي" },
+  en: { ind: "Industries", start: "Start free trial", hear: "Try the demo", hearGeneral: "Try the restaurant demo", jobsT: "Common calls Hajib can handle", callT: "One call, start to finish", sample: "Written example call", hajib: "Hajib", caller: "Caller", gets: "What your team receives", afterT: "After the call", limitsT: "What to know before setup", plans: "Same plans as every business", month: "/mo", calls: "calls", seePlans: "See plans", faqT: "Frequently asked questions", related: "Related industries", illustration: "Illustrative scenario" },
+  ar: { ind: "القطاعات", start: "ابدأ تجربتك المجانية", hear: "جرّب المكالمة التجريبية", hearGeneral: "جرّب مكالمة المطعم التجريبية", jobsT: "مكالمات شائعة يتولاها حاجب", callT: "مكالمة واحدة من البداية إلى النهاية", sample: "مثال مكتوب لمكالمة", hajib: "حاجب", caller: "المتصل", gets: "ما يصل إلى فريقك", afterT: "بعد المكالمة", limitsT: "معلومات مهمة قبل التشغيل", plans: "الخطط نفسها لكل الأعمال", month: "/شهريًا", calls: "مكالمة", seePlans: "اطّلع على الخطط", faqT: "الأسئلة الشائعة", related: "قطاعات مرتبطة", illustration: "مشهد توضيحي" },
 };
 
 export function IndustryLanding({ slug, locale }: { slug: string; locale: Locale }) {
@@ -90,7 +90,7 @@ export function IndustryLanding({ slug, locale }: { slug: string; locale: Locale
           </div>
           <div>
             <h2 className={h2Class(locale)}>{w.limitsT}</h2>
-            <ul className="mt-6 space-y-3">{[...p.limits, ...w.common].map((x) => <li key={x} className="flex gap-3 text-[16px] leading-[1.55]"><Icon name="x" className="mt-1 h-4 w-4 text-danger-text" />{x}</li>)}</ul>
+            <ul className="mt-6 space-y-3">{p.limits.map((x) => <li key={x} className="flex gap-3 text-[16px] leading-[1.55]"><Icon name="alert" className="mt-1 h-4 w-4 text-sand-ink" />{x}</li>)}</ul>
           </div>
         </div>
       </Section>

@@ -84,14 +84,14 @@ function EmailField({ t }: { t: ReturnType<typeof translator> }) {
 // What happens after signing up, in the order the product really runs (v3 signup).
 const STEPS = {
   en: {
-    title: "What happens after you sign up.",
-    steps: [["Create your account", "The form on this page."], ["Confirm your email", "We send a link to the address you gave."], ["Teach it your business", "Greeting, hours and your common questions. It can read your website to start. You approve every answer."], ["Call it yourself", "Talk to it in your browser. Change anything you don't like."], ["Go live when you are ready", "Get a local number and forward your line to it. Nothing reaches callers before this step."]],
-    trialLabel: "The trial:", trial: "14 days or 50 calls, whichever comes first. No card. Every feature included. After that, plans start at $19 a month for 40 calls.",
+    title: "What happens next?",
+    steps: [["Confirm your email", "Open the confirmation link we email you."], ["Add your business information", "Greeting, hours and your common questions. It can read your website to start, and you approve each answer."], ["Try your receptionist", "Talk to it in your browser. Adjust your greeting and answers before connecting your number."], ["Go live when you are ready", "Get your Hajib number, test your receptionist and choose when to forward business calls."]],
+    trialLabel: "The trial:", trial: "Every feature included. After the trial, plans start at $19 a month for 40 calls.",
   },
   ar: {
-    title: "ماذا يحدث بعد التسجيل.",
-    steps: [["أنشئ حسابك", "النموذج في هذه الصفحة."], ["أكّد بريدك", "نرسل رابطًا إلى البريد الذي أدخلته."], ["عرّفه بنشاطك", "الترحيب والمواعيد وأكثر الأسئلة. يمكنه قراءة موقعك للبداية، وتوافق على كل إجابة."], ["كلّمه بنفسك", "من المتصفح، وعدّل ما لا يعجبك."], ["شغّله حين تكون جاهزًا", "خذ رقمًا محليًا وحوّل خطك إليه. لا يصل شيء إلى المتصلين قبل هذه الخطوة."]],
-    trialLabel: "التجربة:", trial: "١٤ يومًا أو ٥٠ مكالمة، أيهما أسبق. بدون بطاقة، وكل الميزات مشمولة. بعدها تبدأ الخطط من 19 دولارًا شهريًا لـ٤٠ مكالمة.",
+    title: "ماذا بعد التسجيل؟",
+    steps: [["أكّد بريدك الإلكتروني", "افتح رابط التأكيد الذي نرسله إليك."], ["أضف معلومات نشاطك", "الترحيب وساعات العمل وأكثر الأسئلة تكرارًا. يمكنه قراءة موقعك للبداية، وتعتمد كل إجابة بنفسك."], ["جرّب موظف الاستقبال", "تحدّث معه من المتصفح، وعدّل الترحيب والإجابات قبل ربط رقمك."], ["ابدأ حين تكون جاهزًا", "احصل على رقم حاجب، واختبر موظف الاستقبال، واختر متى تحوّل مكالمات عملك."]],
+    trialLabel: "التجربة:", trial: "كل الميزات مشمولة. بعد التجربة تبدأ الخطط من 19 دولارًا شهريًا لـ٤٠ مكالمة.",
   },
 } as const;
 
@@ -220,18 +220,18 @@ export function AuthCard({
           <p className="mt-2 text-[15px] leading-relaxed text-neutral-600">{t(intros[mode])}</p>
           {mode === "signup" && intent?.planName && !sent && !confirm ? (
             <p className="mt-5 rounded-xl border border-teal-600/30 bg-mint px-4 py-3 text-[15px] text-mint-ink">
-              {locale === "ar" ? `اخترت خطة ${intent.planName}. لا يُخصم شيء أثناء التجربة، وتختار خطتك حين تنتهي.` : `Interested in ${intent.planName}. No charge during the trial. You choose your plan when it ends.`}
+              {locale === "ar" ? `الخطة المحددة: ${intent.planName}. يمكنك اختيار خطتك المدفوعة بعد انتهاء التجربة.` : `Selected plan: ${intent.planName}. You can choose your paid plan after the trial.`}
             </p>
           ) : null}
           {errorText && !recovery ? <p role="alert" className="hj-pop mt-6 rounded-xl bg-danger-subtle px-4 py-3 text-sm text-danger-text">{errorText}</p> : null}
           {body}
           {mode === "signup" && !sent && !confirm ? (
             <p className="mt-4 text-[14px] leading-relaxed text-neutral-600">
-              {locale === "ar" ? "اقرأ " : "Read the "}
+              {locale === "ar" ? "بإنشاء حسابك، فإنك توافق على " : "By creating an account, you agree to the "}
               <Link href="/legal/terms" className={link}>{locale === "ar" ? "الشروط" : "Terms"}</Link>
               {locale === "ar" ? " و" : " and "}
-              <Link href="/legal/privacy" className={link}>{locale === "ar" ? "الخصوصية" : "Privacy notice"}</Link>
-              {locale === "ar" ? ". هي مسودات خلال المرحلة التجريبية وستُحدَّث قبل الإطلاق العام." : ". They are drafts during the pilot and will be updated before general release."}
+              <Link href="/legal/privacy" className={link}>{locale === "ar" ? "إشعار الخصوصية" : "Privacy notice"}</Link>
+              {locale === "ar" ? "." : "."}
             </p>
           ) : null}
           {showSwitch ? (
