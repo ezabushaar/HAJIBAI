@@ -292,3 +292,15 @@ input[type="checkbox"].hj-switch:checked {
 .hj-receipt { position: relative }
 .hj-receipt::after { content: ""; position: absolute; inset-inline: 0; bottom: -10px; height: 10px; background: radial-gradient(circle at 10px -2px, transparent 9px, #FBF8F2 10px) repeat-x; background-size: 20px 10px }
 @media (prefers-reduced-motion: reduce) { .hj-rise, .hj-ring, .hj-wave span { animation: none } }
+
+/* Blog article body (brief 10): readable measure, clear headings, teal links. */
+.hj-prose { font-size: 18px; line-height: 1.7; color: #0a1a1f; }
+.hj-prose > * + * { margin-top: 1.1em; }
+.hj-prose h2 { font-size: 28px; line-height: 1.2; font-weight: 650; letter-spacing: -0.02em; margin-top: 2em; scroll-margin-top: 96px; }
+.hj-prose h3 { font-size: 21px; line-height: 1.3; font-weight: 650; margin-top: 1.6em; scroll-margin-top: 96px; }
+.hj-prose ul { list-style: disc; padding-inline-start: 1.4em; }
+.hj-prose ol { list-style: decimal; padding-inline-start: 1.4em; }
+.hj-prose li + li { margin-top: 0.4em; }
+.hj-prose a { color: #005f52; text-decoration: underline; text-underline-offset: 3px; }
+.hj-prose blockquote { border-inline-start: 3px solid #00b89c; background: #f5f6f2; padding: 14px 18px; border-radius: 0 12px 12px 0; }
+.hj-prose strong { font-weight: 650; }

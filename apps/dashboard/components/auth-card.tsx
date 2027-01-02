@@ -102,7 +102,10 @@ export function AuthCard({
   confirm,
   error,
   locale = "en",
+  intent,
 }: {
+  // From the pricing or industry page: shown so the visitor sees their choice was kept.
+  intent?: { plan?: string; planName?: string; industry?: string; query: string };
   mode: AuthMode;
   method?: "password" | "link";
   sent?: boolean;
@@ -120,7 +123,11 @@ export function AuthCard({
     forgot: "auth.forgotIntro",
     reset: "auth.resetIntro",
   };
-  const switchHref = (to: "password" | "link") => `/${mode}${to === "link" ? "?method=link" : ""}`;
+  const keep = intent?.query ?? "";
+  const switchHref = (to: "password" | "link") => {
+    const q = [to === "link" ? "method=link" : "", keep].filter(Boolean).join("&");
+    return `/${mode}${q ? `?${q}` : ""}`;
+  };
 
   let body: React.ReactNode;
   const recovery = error && RECOVERY[error] && mode !== "reset" ? error : null;
@@ -208,8 +215,21 @@ export function AuthCard({
         <div key={`${mode}-${method}`} className="hj-enter mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
           <h1 className="text-[2rem] font-semibold leading-tight tracking-[-0.03em]">{t(titles[mode])}</h1>
           <p className="mt-2 text-[15px] leading-relaxed text-neutral-600">{t(intros[mode])}</p>
+          {mode === "signup" && intent?.planName && !sent && !confirm ? (
+            <p className="mt-5 rounded-xl border border-teal-600/30 bg-mint px-4 py-3 text-[15px] text-mint-ink">
+              {locale === "ar" ? `اخترت خطة ${intent.planName}. لا يُخصم شيء أثناء التجربة، وتختار خطتك حين تنتهي.` : `Interested in ${intent.planName}. No charge during the trial. You choose your plan when it ends.`}
+            </p>
+          ) : null}
           {errorText && !recovery ? <p role="alert" className="hj-pop mt-6 rounded-xl bg-danger-subtle px-4 py-3 text-sm text-danger-text">{errorText}</p> : null}
           {body}
+          {mode === "signup" && !sent && !confirm ? (
+            <p className="mt-4 text-[14px] leading-relaxed text-neutral-600">
+              {locale === "ar" ? "بإنشاء الحساب فإنك توافق على " : "By creating an account you agree to the "}
+              <Link href="/legal/terms" className={link}>{locale === "ar" ? "الشروط" : "Terms"}</Link>
+              {locale === "ar" ? " وتقرّ بـ" : " and acknowledge the "}
+              <Link href="/legal/privacy" className={link}>{locale === "ar" ? "سياسة الخصوصية" : "Privacy notice"}</Link>.
+            </p>
+          ) : null}
           {showSwitch ? (
             <div className="mt-6">
               <div className="flex items-center gap-3 text-xs text-neutral-500">
@@ -244,7 +264,7 @@ export function AuthCard({
           ) : null}
           <p className="mt-8 text-sm text-neutral-600">
             {mode === "signup" ? t("auth.haveAccount") : mode === "login" ? t("auth.newHere") : null}{" "}
-            <Link href={mode === "login" ? "/signup" : "/login"} className={link}>
+            <Link href={mode === "login" ? `/signup${keep ? `?${keep}` : ""}` : `/login${keep ? `?${keep}` : ""}`} className={link}>
               {mode === "login" ? t("auth.createLink") : mode === "signup" ? t("auth.signIn") : t("auth.backToSignIn")}
             </Link>
           </p>

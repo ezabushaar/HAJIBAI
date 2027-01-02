@@ -265,8 +265,10 @@ export function loadPosts() {
 export function buildAll() {
   const all = loadPosts();
   const files = new Map();
-  files.set("public/blog/index.html", indexPage(all));
-  for (const p of all) files.set(`public/blog/${p.slug}.html`, postPage(p, all));
+  // The blog pages are React pages (app/(main)/blog) with the shared site header and footer; this
+  // script writes their content, rendered from the small Markdown below, into lib/blog-content.ts.
+  const content = all.map((p) => { const { html, toc } = render(p.body); return { slug: p.slug, title: p.title, description: p.description, date: p.date, tags: p.tags, words: p.words, minutes: minutes(p.words), html, toc }; });
+  files.set("lib/blog-content.ts", `// Written by scripts/build-blog.mjs from content/blog. Do not edit by hand.\nexport type BlogPost = { slug: string; title: string; description: string; date: string; tags: string[]; words: number; minutes: number; html: string; toc: { id: string; text: string }[] };\nexport const BLOG: BlogPost[] = ${JSON.stringify(content, null, 1)};\n`);
   files.set(
     "lib/blog-posts.ts",
     `// Written by scripts/build-blog.mjs from content/blog. Do not edit by hand.\nexport const BLOG_POSTS: { slug: string; title: string; date: string }[] = ${JSON.stringify(all.map(({ slug, title, date }) => ({ slug, title, date })), null, 2)};\n`,
