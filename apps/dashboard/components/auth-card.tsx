@@ -103,7 +103,10 @@ export function AuthCard({
   error,
   locale = "en",
   intent,
+  base = "",
 }: {
+  // "/ar" when rendered on the Arabic routes, so links between sign-in screens stay in Arabic.
+  base?: string;
   // From the pricing or industry page: shown so the visitor sees their choice was kept.
   intent?: { plan?: string; planName?: string; industry?: string; query: string };
   mode: AuthMode;
@@ -126,7 +129,7 @@ export function AuthCard({
   const keep = intent?.query ?? "";
   const switchHref = (to: "password" | "link") => {
     const q = [to === "link" ? "method=link" : "", keep].filter(Boolean).join("&");
-    return `/${mode}${q ? `?${q}` : ""}`;
+    return `${mode === "login" || mode === "signup" ? base : ""}/${mode}${q ? `?${q}` : ""}`;
   };
 
   let body: React.ReactNode;
@@ -191,7 +194,7 @@ export function AuthCard({
         {!signup ? (
           <div className="-mt-1 text-end">
             <span className="flex flex-wrap justify-end gap-x-4">
-              <Link href="/login?error=help" className={`${link} text-sm`}>{t("rec.help.link")}</Link>
+              <Link href={`${base}/login?error=help`} className={`${link} text-sm`}>{t("rec.help.link")}</Link>
               <Link href="/forgot" className={`${link} text-sm`}>{t("auth.forgotLink")}</Link>
             </span>
           </div>
@@ -209,7 +212,7 @@ export function AuthCard({
     <main lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className="grid min-h-screen lg:grid-cols-[1fr_1.05fr]">
       <HtmlLang lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} />
       <div className="flex flex-col px-6 py-8 sm:px-12">
-        <Link href="/" className="w-fit rounded p-1 focus-visible:outline-2 focus-visible:outline-teal-600" aria-label={t("auth.home")}>
+        <Link href={base || "/"} className="w-fit rounded p-1 focus-visible:outline-2 focus-visible:outline-teal-600" aria-label={t("auth.home")}>
           <Wordmark className="h-[18px] w-auto text-carbon" />
         </Link>
         <div key={`${mode}-${method}`} className="hj-enter mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
@@ -224,10 +227,11 @@ export function AuthCard({
           {body}
           {mode === "signup" && !sent && !confirm ? (
             <p className="mt-4 text-[14px] leading-relaxed text-neutral-600">
-              {locale === "ar" ? "بإنشاء الحساب فإنك توافق على " : "By creating an account you agree to the "}
+              {locale === "ar" ? "اقرأ " : "Read the "}
               <Link href="/legal/terms" className={link}>{locale === "ar" ? "الشروط" : "Terms"}</Link>
-              {locale === "ar" ? " وتقرّ بـ" : " and acknowledge the "}
-              <Link href="/legal/privacy" className={link}>{locale === "ar" ? "سياسة الخصوصية" : "Privacy notice"}</Link>.
+              {locale === "ar" ? " و" : " and "}
+              <Link href="/legal/privacy" className={link}>{locale === "ar" ? "الخصوصية" : "Privacy notice"}</Link>
+              {locale === "ar" ? ". هي مسودات خلال المرحلة التجريبية وستُحدَّث قبل الإطلاق العام." : ". They are drafts during the pilot and will be updated before general release."}
             </p>
           ) : null}
           {showSwitch ? (
@@ -264,7 +268,7 @@ export function AuthCard({
           ) : null}
           <p className="mt-8 text-sm text-neutral-600">
             {mode === "signup" ? t("auth.haveAccount") : mode === "login" ? t("auth.newHere") : null}{" "}
-            <Link href={mode === "login" ? `/signup${keep ? `?${keep}` : ""}` : `/login${keep ? `?${keep}` : ""}`} className={link}>
+            <Link href={mode === "login" ? `${base}/signup${keep ? `?${keep}` : ""}` : `${base}/login${keep ? `?${keep}` : ""}`} className={link}>
               {mode === "login" ? t("auth.createLink") : mode === "signup" ? t("auth.signIn") : t("auth.backToSignIn")}
             </Link>
           </p>

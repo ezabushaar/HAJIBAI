@@ -19,8 +19,8 @@ export function IndustryLanding({ slug, locale }: { slug: string; locale: Locale
   const w = W[locale];
   const L = (x: string) => localePath(locale, x);
   const hasDemo = industryMeta(slug)?.demo ?? false;
-  const signup = `/signup?industry=${slug}${locale === "ar" ? "&lang=ar" : ""}`;
-  const demoHref = `${L(`/try/${hasDemo ? slug : "restaurants"}`)}`;
+  const signup = `${locale === "ar" ? "/ar" : ""}/signup?industry=${slug}`;
+  const demoHref = `${L("/demo")}?d=${hasDemo ? slug : "restaurants"}`;
   return (
     <SiteShell locale={locale} path={`/for/${slug}`}>
       <section className="bg-sand pb-14 pt-10 sm:pt-14">

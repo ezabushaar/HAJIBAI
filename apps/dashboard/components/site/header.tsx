@@ -46,7 +46,7 @@ export function SiteHeader({ locale, path, dark = false, plan }: { locale: Local
   const ring = dark ? "focus-visible:outline-teal-300" : "focus-visible:outline-teal-700";
   const f = `focus-visible:outline-2 focus-visible:outline-offset-2 ${ring}`;
   const muted = dark ? "text-white/80 hover:text-white" : "text-ink/75 hover:text-ink";
-  const signup = `/signup${plan ? `?plan=${plan}` : ""}${locale === "ar" ? `${plan ? "&" : "?"}lang=ar` : ""}`;
+  const signup = `${locale === "ar" ? "/ar" : ""}/signup${plan ? `?plan=${plan}` : ""}`;
 
   return (
     <header className={`sticky top-0 z-50 transition-colors duration-200 ${surface}`}>
@@ -103,7 +103,7 @@ export function SiteHeader({ locale, path, dark = false, plan }: { locale: Local
         </nav>
         <div className="ms-auto hidden items-center gap-2 lg:flex">
           <Link href={otherPath(locale, path)} hrefLang={locale === "en" ? "ar" : "en"} aria-label={w.langLabel} className={`inline-flex h-11 items-center rounded-lg px-3 text-[15px] font-medium ${muted} ${f}`} lang={locale === "en" ? "ar" : "en"}>{w.lang}</Link>
-          <Link href="/login" className={`inline-flex h-11 items-center rounded-lg px-3 text-[15px] font-medium ${muted} ${f}`}>{w.signIn}</Link>
+          <Link href={locale === "ar" ? "/ar/login" : "/login"} className={`inline-flex h-11 items-center rounded-lg px-3 text-[15px] font-medium ${muted} ${f}`}>{w.signIn}</Link>
           <Link href={signup} className={`inline-flex h-11 items-center rounded-xl px-4 text-[15px] font-semibold ${dark ? "bg-teal-500 text-ink hover:bg-teal-400" : "bg-ink text-white hover:bg-ink-2"} ${f}`}>{w.start}</Link>
         </div>
         <button ref={menuBtn} type="button" aria-expanded={mobile} aria-controls="mobile-menu" aria-label={mobile ? w.close : w.menu} onClick={() => setMobile(!mobile)} className={`ms-auto inline-flex h-11 w-11 items-center justify-center rounded-lg lg:hidden ${f}`}>
@@ -128,7 +128,7 @@ export function SiteHeader({ locale, path, dark = false, plan }: { locale: Local
             ))}
             <Link href={pricingLink(locale).href} onClick={() => setMobile(false)} className="flex min-h-14 items-center border-b border-line text-[17px] font-semibold">{pricingLink(locale).label}</Link>
             <Link href={otherPath(locale, path)} lang={locale === "en" ? "ar" : "en"} className="flex min-h-14 items-center border-b border-line text-[17px] font-semibold">{w.lang}</Link>
-            <Link href="/login" className="flex min-h-14 items-center text-[17px] font-semibold">{w.signIn}</Link>
+            <Link href={locale === "ar" ? "/ar/login" : "/login"} className="flex min-h-14 items-center text-[17px] font-semibold">{w.signIn}</Link>
           </div>
           <div className="border-t border-line p-5">
             <Link href={signup} className="flex min-h-[52px] items-center justify-center rounded-xl bg-ink text-[17px] font-semibold text-white">{w.start}</Link>

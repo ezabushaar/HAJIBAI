@@ -1,21 +1,8 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { TryPage } from "@/components/try-page";
-import { INDUSTRIES, industry } from "@/lib/industries";
+import { redirect } from "next/navigation";
 
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return INDUSTRIES.filter((i) => i.demo).map((i) => ({ industry: i.slug }));
-}
-
-export async function generateMetadata({ params }: { params: Promise<{ industry: string }> }): Promise<Metadata> {
-  const ind = industry((await params).industry);
-  if (!ind) return {};
-  return { title: "كلّم حاجب الآن", robots: { index: false } };
-}
-
+// The old per-industry demo pages now open the one shared demo with that sample business picked,
+// so the time limit and privacy note are written once (CLAIMS.demo).
 export default async function Try({ params }: { params: Promise<{ industry: string }> }) {
-  const ind = industry((await params).industry);
-  if (!ind || !ind.demo) notFound();
-  return <TryPage ind={ind} locale="ar" />;
+  const { industry } = await params;
+  redirect(`/ar/demo?d=${encodeURIComponent(industry)}`);
 }

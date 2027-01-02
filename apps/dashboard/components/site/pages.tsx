@@ -11,7 +11,7 @@ import { INDUSTRY_NAMES, INDUSTRY_ORDER, localePath, type Locale } from "@/lib/s
 // Smaller public pages: voices, integrations, MCP, developer docs, demo, industries index,
 // about, contact and what's new. Facts come from lib/site/claims.ts and the voice catalog.
 
-const signupHref = (l: Locale) => (l === "ar" ? "/signup?lang=ar" : "/signup");
+const signupHref = (l: Locale) => (l === "ar" ? "/ar/signup" : "/signup");
 
 function Hero({ locale, title, lead, crumbs, children }: { locale: Locale; title: string; lead: string; crumbs?: Array<[string, string?]>; children?: React.ReactNode }) {
   return (
@@ -204,18 +204,18 @@ export function McpDocs() {
 }
 
 // ---------------------------------------------------------------- demo
-export function DemoPage({ locale }: { locale: Locale }) {
+export function DemoPage({ locale, initial }: { locale: Locale; initial?: string }) {
   const en = locale === "en";
   const t = en
-    ? { h1: "Hear how Hajib answers.", lead: "Talk to a made-up business from your browser. No sign-up and no phone call. Your microphone is used only after you press the button and allow it.", labels: { pick: "Choose a sample business", talk: "Talk to Hajib now", privacy: "You are talking to a made-up business. Please don't share personal or sensitive information. The call ends on its own after 5 minutes. If the demo is busy or off, you will see a message, not a fake call.", after: "Try it for your own business" }, names: { restaurants: "Restaurant", clinics: "Clinic front desk", "home-services": "Plumbing and HVAC", salons: "Salon", masjids: "Masjid" }, tips: ["Ask for the opening hours, then switch to Arabic.", "Ask for something it can't know, and see how it takes a message.", "Ask to speak to a person."], tipsT: "Things to try", other: "Auto repair, real estate, law firms, shops and wholesale don't have their own sample business yet. Try the restaurant to hear the general flow." }
-    : { h1: "اسمع كيف يرد حاجب.", lead: "كلّم نشاطًا تجريبيًا من متصفحك، بدون تسجيل وبدون مكالمة هاتفية. لا يُستخدم الميكروفون إلا بعد أن تضغط الزر وتسمح بذلك.", labels: { pick: "اختر نشاطًا تجريبيًا", talk: "كلّم حاجب الآن", privacy: "أنت تتحدث مع نشاط تجريبي. من فضلك لا تشارك معلومات شخصية أو حساسة. تنتهي المكالمة تلقائيًا بعد ٥ دقائق. إن كان العرض مشغولًا أو متوقفًا ستظهر رسالة، لا مكالمة وهمية.", after: "جرّبه لنشاطك أنت" }, names: { restaurants: "مطعم", clinics: "استقبال عيادة", "home-services": "سباكة وتكييف", salons: "صالون", masjids: "مسجد" }, tips: ["اسأل عن مواعيد العمل، ثم تحدث بالعربية.", "اسأل عن شيء لا يعرفه، وشاهد كيف يأخذ رسالة.", "اطلب التحدث مع شخص."], tipsT: "جرّب هذه", other: "ورش السيارات والعقارات والمحاماة والمتاجر والجملة ليس لها نشاط تجريبي خاص بعد. جرّب المطعم لتسمع الطريقة العامة." };
+    ? { h1: "Hear how Hajib answers.", lead: "Talk to a made-up business from your browser. No sign-up and no phone call. Your microphone is used only after you press the button and allow it.", labels: { pick: "Choose a sample business", talk: "Talk to Hajib now", privacy: `${CLAIMS.demo.en} If the demo is busy or off, you will see a message, not a fake call.`, after: "Try it for your own business" }, names: { restaurants: "Restaurant", clinics: "Clinic front desk", "home-services": "Plumbing and HVAC", salons: "Salon", masjids: "Masjid" }, tips: ["Ask for the opening hours, then switch to Arabic.", "Ask for something it can't know, and see how it takes a message.", "Ask to speak to a person."], tipsT: "Things to try", other: "Auto repair, real estate, law firms, shops and wholesale don't have their own sample business yet. Try the restaurant to hear the general flow." }
+    : { h1: "اسمع كيف يرد حاجب.", lead: "كلّم نشاطًا تجريبيًا من متصفحك، بدون تسجيل وبدون مكالمة هاتفية. لا يُستخدم الميكروفون إلا بعد أن تضغط الزر وتسمح بذلك.", labels: { pick: "اختر نشاطًا تجريبيًا", talk: "كلّم حاجب الآن", privacy: `${CLAIMS.demo.ar} إن كان العرض مشغولًا أو متوقفًا ستظهر رسالة، لا مكالمة وهمية.`, after: "جرّبه لنشاطك أنت" }, names: { restaurants: "مطعم", clinics: "استقبال عيادة", "home-services": "سباكة وتكييف", salons: "صالون", masjids: "مسجد" }, tips: ["اسأل عن مواعيد العمل، ثم تحدث بالعربية.", "اسأل عن شيء لا يعرفه، وشاهد كيف يأخذ رسالة.", "اطلب التحدث مع شخص."], tipsT: "جرّب هذه", other: "ورش السيارات والعقارات والمحاماة والمتاجر والجملة ليس لها نشاط تجريبي خاص بعد. جرّب المطعم لتسمع الطريقة العامة." };
   const opts = (["restaurants", "clinics", "home-services", "salons", "masjids"] as const).map((d) => [d, t.names[d]] as [string, string]);
   return (
     <SiteShell locale={locale} path="/demo">
       <Hero locale={locale} title={t.h1} lead={t.lead} />
       <Section tone="white">
         <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr]">
-          <DemoPicker options={opts} locale={locale} labels={t.labels} startHref={signupHref(locale)} />
+          <DemoPicker options={opts} locale={locale} labels={t.labels} startHref={signupHref(locale)} initial={initial} />
           <div>
             <p className="text-[17px] font-semibold">{t.tipsT}</p>
             <ul className="mt-3 space-y-2">{t.tips.map((x) => <li key={x} className="flex gap-2 text-[16px]"><Icon name="check" className="mt-1 h-4 w-4 text-teal-700" />{x}</li>)}</ul>

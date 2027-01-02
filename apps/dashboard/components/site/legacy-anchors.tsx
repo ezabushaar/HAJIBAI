@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 // Old links from the previous site (/#inbox, /#answers, /#talk) land on the section or page that
 // now covers them. Fragments never reach the server, so this runs in the browser.
-const MAP: Record<string, string> = { "#inbox": "#what", "#answers": "/features/knowledge", "#talk": "#demo", "#messages": "#what", "#inbox-demo": "#demo" };
+const MAP: Record<string, string> = { "#inbox": "#what", "#answers": "/features/knowledge", "#talk": "#hear", "#demo": "#hear", "#messages": "#what", "#mcp": "/integrations/mcp" };
 
 export function LegacyAnchors({ prefix = "" }: { prefix?: string }) {
   useEffect(() => {

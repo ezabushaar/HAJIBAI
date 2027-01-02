@@ -128,7 +128,7 @@ export function footerColumns(locale: Locale): Array<{ title: string; links: Nav
   const l = (path: string, label: string): NavLink => ({ href: localePath(locale, path), label });
   const legal = locale === "en" ? ["Terms", "Privacy"] : ["الشروط (بالإنجليزية)", "الخصوصية (بالإنجليزية)"];
   return [
-    { title: t.product, links: [l("/features", t.allFeat), l("/features/call-answering", t.f.answering[0]), l("/features/call-routing", t.f.routing[0]), l("/features/appointments", t.f.appointments[0]), l("/features/messages", t.f.messages[0]), l("/voices", t.f.voices[0]), l("/pricing", t.pricing), l("/demo", t.f.demo[0])] },
+    { title: t.product, links: [l("/features", t.allFeat), l("/features/call-answering", t.f.answering[0]), l("/features/knowledge", t.f.knowledge[0]), l("/features/call-routing", t.f.routing[0]), l("/features/appointments", t.f.appointments[0]), l("/features/messages", t.f.messages[0]), l("/voices", t.f.voices[0]), l("/pricing", t.pricing), l("/demo", t.f.demo[0])] },
     { title: t.industries, links: [...INDUSTRY_ORDER.slice(0, 6).map((s) => l(`/for/${s}`, INDUSTRY_NAMES[locale][s])), l("/industries", t.allInd)] },
     { title: t.resources, links: [l("/blog", t.r.blog[0]), l("/integrations", t.f.integrations[0]), l("/integrations/mcp", t.r.mcp[0]), l("/docs/mcp", t.r.docs[0]), l("/changelog", t.r.changelog[0])] },
     { title: locale === "en" ? "Company" : "الشركة", links: [l("/about", t.r.about[0]), l("/contact", t.r.contact[0]), l("/legal/terms", legal[0]), l("/legal/privacy", legal[1])] },

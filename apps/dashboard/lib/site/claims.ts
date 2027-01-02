@@ -44,6 +44,9 @@ export const CLAIMS = {
     en: "Every call starts with Hajib saying it is an AI.", ar: "تبدأ كل مكالمة بأن يقول حاجب إنه مساعد ذكي." },
   emergency: { id: "C25", state: "verified", source: "agent rules",
     en: "Not an emergency line. Callers with an emergency are told to hang up and call 911.", ar: "ليس خط طوارئ. يُطلب من المتصل في حالة الطوارئ إنهاء المكالمة والاتصال بـ 911." },
+  demo: { id: "C21b", state: "verified", source: "api/demo-call: 2 minutes a call, 3 a day per visitor, 300 a day site-wide",
+    en: "Two minutes a call, up to 3 demos a day. You are talking to a made-up business, so please don't share personal information. Call audio is not recorded.",
+    ar: "دقيقتان لكل مكالمة، وحتى ٣ تجارب في اليوم. أنت تتحدث مع نشاط تجريبي، فلا تشارك معلومات شخصية. صوت المكالمة لا يُسجَّل." },
   // Not to be marketed.
   texting: { id: "C20", state: "held", source: "owner hold", en: "Texting callers", ar: "الرسائل النصية" },
   hipaa: { id: "C24", state: "unknown", source: "no BAA", en: "Not HIPAA compliant.", ar: "غير متوافق مع HIPAA." },

@@ -96,8 +96,8 @@ export function BilingualShowcase({ pairs, labels }: { pairs: Pair[]; labels: { 
 }
 
 // Live browser demo with a choice of sample business. Only industries with a real demo are offered.
-export function DemoPicker({ options, locale, labels, startHref }: { options: Array<[string, string]>; locale: "en" | "ar"; labels: { pick: string; talk: string; privacy: string; after: string }; startHref: string }) {
-  const [demo, setDemo] = useState(options[0][0]);
+export function DemoPicker({ options, locale, labels, startHref, initial }: { options: Array<[string, string]>; locale: "en" | "ar"; labels: { pick: string; talk: string; privacy: string; after: string }; startHref: string; initial?: string }) {
+  const [demo, setDemo] = useState(options.some(([k]) => k === initial) ? (initial as string) : options[0][0]);
   return (
     <div className="rounded-[22px] border border-line bg-white p-5 sm:p-7">
       <fieldset>
@@ -128,7 +128,7 @@ export function PricingSelector({ plans, locale, labels }: {
 }) {
   const [pick, setPick] = useState<number | null>(null);
   const chosen = pick !== null && pick < plans.length ? plans[pick].key : null;
-  const q = locale === "ar" ? "&lang=ar" : "";
+  const pre = locale === "ar" ? "/ar" : "";
   return (
     <div>
       <fieldset>
@@ -156,7 +156,7 @@ export function PricingSelector({ plans, locale, labels }: {
               </div>
               <p className="mt-3"><bdi dir="ltr" className="text-[46px] font-bold leading-none tracking-[-0.03em] tabular-nums">{p.price}</bdi><span className="text-[16px] text-slate"> {labels.month}</span></p>
               <p className="mt-2 text-[17px] font-semibold"><bdi dir="ltr" className="tabular-nums">{p.calls}</bdi> {labels.calls}</p>
-              <Link href={`/signup?plan=${p.key}${q}`} className={`mt-5 inline-flex min-h-11 items-center justify-center rounded-xl text-[15px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${on ? "bg-ink text-white hover:bg-ink-2" : "border border-ink/20 hover:border-ink/40"}`}>{labels.start}</Link>
+              <Link href={`${pre}/signup?plan=${p.key}`} className={`mt-5 inline-flex min-h-11 items-center justify-center rounded-xl text-[15px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${on ? "bg-ink text-white hover:bg-ink-2" : "border border-ink/20 hover:border-ink/40"}`}>{labels.start}</Link>
             </div>
           );
         })}

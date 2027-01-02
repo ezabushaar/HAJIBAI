@@ -144,7 +144,7 @@ export function FeaturePage({ locale, slug }: { locale: Locale; slug: FeatureSlu
   const w = W[locale];
   const f = FEAT[locale][slug];
   const L = (p: string) => localePath(locale, p);
-  const signup = locale === "ar" ? "/signup?lang=ar" : "/signup";
+  const signup = locale === "ar" ? "/ar/signup" : "/signup";
   const related = FEATURE_SLUGS.filter((s) => s !== slug).slice(0, 3);
   return (
     <SiteShell locale={locale} path={`/features/${slug}`}>

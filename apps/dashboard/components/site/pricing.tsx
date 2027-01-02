@@ -10,7 +10,7 @@ const C = {
   en: {
     h1: "Simple plans. Clear call allowances.",
     lead: "Every plan has every feature. You choose how many calls a month. Start with a free trial, no card.",
-    sel: { ask: "How many calls do you get in a typical month?", ranges: ["Under 40", "41 to 150", "151 to 350", "351 to 800", "Over 800"], suggested: "Suggested for your estimate", month: "/month", calls: "calls a month", start: "Start free trial", over: "For more than 800 calls a month, email us and we will set up the right allowance.", overCta: "Email the team", overHref: `mailto:${SUPPORT_EMAIL}?subject=More%20than%20800%20calls` },
+    sel: { ask: "How many calls do you get in a typical month?", ranges: ["40 or fewer", "41 to 150", "151 to 350", "351 to 800", "Over 800"], suggested: "Suggested for your estimate", month: "/month", calls: "calls a month", start: "Start free trial", over: "For more than 800 calls a month, email us and we will set up the right allowance.", overCta: "Email the team", overHref: `mailto:${SUPPORT_EMAIL}?subject=More%20than%20800%20calls` },
     everyT: "On every plan",
     every: [
       ["Answer calls", ["English and Arabic, 18 voices", "Answers from what you approve", "Reads your website to suggest answers", "Says it is an AI on every call"]],
@@ -36,7 +36,7 @@ const C = {
   ar: {
     h1: "خطط بسيطة. عدد مكالمات واضح.",
     lead: "كل خطة فيها كل الميزات، وأنت تختار عدد المكالمات في الشهر. ابدأ بتجربة مجانية، بدون بطاقة.",
-    sel: { ask: "كم مكالمة تصلك في الشهر عادة؟", ranges: ["أقل من 40", "41 إلى 150", "151 إلى 350", "351 إلى 800", "أكثر من 800"], suggested: "مقترحة حسب تقديرك", month: "/شهريًا", calls: "مكالمة شهريًا", start: "ابدأ التجربة المجانية", over: "لأكثر من ٨٠٠ مكالمة شهريًا، راسلنا وسنجهز العدد المناسب.", overCta: "راسل الفريق", overHref: `mailto:${SUPPORT_EMAIL}?subject=More%20than%20800%20calls` },
+    sel: { ask: "كم مكالمة تصلك في الشهر عادة؟", ranges: ["40 أو أقل", "41 إلى 150", "151 إلى 350", "351 إلى 800", "أكثر من 800"], suggested: "مقترحة حسب تقديرك", month: "/شهريًا", calls: "مكالمة شهريًا", start: "ابدأ التجربة المجانية", over: "لأكثر من ٨٠٠ مكالمة شهريًا، راسلنا وسنجهز العدد المناسب.", overCta: "راسل الفريق", overHref: `mailto:${SUPPORT_EMAIL}?subject=More%20than%20800%20calls` },
     everyT: "في كل الخطط",
     every: [
       ["الرد على المكالمات", ["العربية والإنجليزية، ١٨ صوتًا", "يجيب مما تعتمده", "يقرأ موقعك ليقترح إجابات", "يقول إنه مساعد ذكي في كل مكالمة"]],
@@ -63,7 +63,7 @@ const C = {
 
 export function PricingPage({ locale }: { locale: Locale }) {
   const c = C[locale];
-  const signup = locale === "ar" ? "/signup?lang=ar" : "/signup";
+  const signup = locale === "ar" ? "/ar/signup" : "/signup";
   return (
     <SiteShell locale={locale} path="/pricing">
       <section className="bg-canvas pb-14 pt-14 sm:pt-20">
