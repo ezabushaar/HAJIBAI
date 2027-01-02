@@ -1,7 +1,7 @@
-import { PricingSelector } from "@/components/site/interactive";
+import { HomePricing } from "@/components/site/home-plans";
 import { SiteShell } from "@/components/site/shell";
 import { Container, FAQ, Icon, LinkButton, Section, SectionIntro, display } from "@/components/site/ui";
-import { CLAIMS, SUPPORT_EMAIL, planRows } from "@/lib/site/claims";
+import { CLAIMS, SUPPORT_EMAIL } from "@/lib/site/claims";
 import type { Locale } from "@/lib/site/nav";
 
 // Pricing (brief section 8). Nothing is recommended until the visitor picks a range. The counting
@@ -66,27 +66,21 @@ export function PricingPage({ locale }: { locale: Locale }) {
   const signup = locale === "ar" ? "/ar/signup" : "/signup";
   return (
     <SiteShell locale={locale} path="/pricing">
-      <section className="bg-canvas pb-14 pt-14 sm:pt-20">
-        <Container>
-          <h1 className={`max-w-[18ch] text-[38px] font-bold sm:text-[54px] ${display(locale)}`}>{c.h1}</h1>
-          <p className="mt-4 max-w-[60ch] text-[18px] leading-[1.6] text-slate">{c.lead}</p>
-          <div className="mt-10"><PricingSelector plans={planRows(locale)} locale={locale} labels={c.sel} /></div>
-          <p className="mt-5 text-[15px] text-slate">{CLAIMS.trial[locale]}</p>
-        </Container>
-      </section>
+      <HomePricing locale={locale} asPage h2={`text-[38px] font-bold sm:text-[54px] ${display(locale)}`} overHref={c.sel.overHref} />
       <Section tone="white">
         <SectionIntro locale={locale} title={c.everyT} />
         <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {c.every.map(([g, items]) => (
-            <div key={g} className="rounded-2xl border border-line p-5">
-              <p className="text-[17px] font-semibold">{g}</p>
+          {c.every.map(([g, items], gi) => (
+            <div key={g} className="rounded-3xl border border-line p-6">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-mint text-mint-ink"><Icon name={(["phone", "transfer", "mail"] as const)[gi]} className="h-5 w-5" /></span>
+              <p className="mt-4 text-[19px] font-semibold">{g}</p>
               <ul className="mt-3 space-y-2">{items.map((x) => <li key={x} className="flex gap-2 text-[15px]"><Icon name="check" className="mt-0.5 h-4 w-4 text-teal-700" />{x}</li>)}</ul>
             </div>
           ))}
         </div>
         <div className="mt-6 rounded-2xl bg-canvas p-5">
           <p className="text-[15px] font-semibold">{c.notT}</p>
-          <p className="mt-1 text-[15px] text-slate">{c.not.join(" · ")}</p>
+          <ul className="mt-3 flex flex-wrap gap-2">{c.not.map((x) => <li key={x} className="rounded-full border border-line bg-white px-3 py-1 text-[14px] text-slate">{x}</li>)}</ul>
         </div>
       </Section>
       <Section tone="canvas" id="usage">

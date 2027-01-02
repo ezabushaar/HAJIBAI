@@ -157,7 +157,8 @@ function pickPlan(perDay: number, calls: number[]) {
   return i === -1 ? calls.length - 1 : i;
 }
 
-export function HomePricing({ locale, h2, compareHref }: { locale: Locale; h2: string; compareHref: string }) {
+export function HomePricing({ locale, h2, compareHref, asPage, overHref }: { locale: Locale; h2: string; compareHref?: string; asPage?: boolean; overHref?: string }) {
+  const H = asPage ? "h1" : "h2";
   const t = T[locale];
   const ar = locale === "ar";
   const plans = planRows(locale);
@@ -167,13 +168,13 @@ export function HomePricing({ locale, h2, compareHref }: { locale: Locale; h2: s
   const sid = useId();
   const pct = ((perDay - 1) / 39) * 100;
   return (
-    <section id="pricing" className="scroll-mt-20 bg-white py-16 sm:py-24">
+    <section id="pricing" className={`scroll-mt-20 ${asPage ? "bg-canvas pt-14 pb-16 sm:pt-20" : "bg-white py-16 sm:py-24"}`}>
       <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8">
-        <h2 className={`mx-auto max-w-[22ch] text-center ${h2}`}>{t.priceT}</h2>
+        <H className={`mx-auto max-w-[22ch] text-center ${h2}`}>{t.priceT}</H>
         <p className="mt-3 text-center text-[16px] text-slate">{t.priceL}</p>
 
         {/* slider */}
-        <div className="mx-auto mt-10 max-w-[620px] rounded-2xl bg-canvas p-5 sm:p-6">
+        <div className={`mx-auto mt-10 max-w-[620px] rounded-2xl ${asPage ? "bg-white" : "bg-canvas"} p-5 sm:p-6`}>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <label htmlFor={sid} className="text-[16px] font-semibold">{t.sliderQ}</label>
             <span className="text-[15px] text-slate" aria-live="polite"><span className="font-semibold text-ink">{t.perDay(perDay)}</span>{ar ? "، " : ", "}{t.monthly(perDay * 30)}</span>
@@ -210,10 +211,10 @@ export function HomePricing({ locale, h2, compareHref }: { locale: Locale; h2: s
             );
           })}
         </div>
-        {over && <p className="mt-4 text-center text-[15px] text-slate">{t.more}</p>}
+        {over && <p className="mt-4 text-center text-[15px] text-slate">{overHref ? <a href={overHref} className={`font-semibold text-teal-700 underline underline-offset-4 ${focus}`}>{t.more}</a> : t.more}</p>}
 
-        {/* everything included */}
-        <div className="mt-10 overflow-hidden rounded-3xl border border-line">
+        {/* everything included (the pricing page has its own, longer list) */}
+        {!asPage && <div className="mt-10 overflow-hidden rounded-3xl border border-line bg-white">
           <div className="grid lg:grid-cols-[1fr_2fr]">
             <div className="bg-[#FBF8F1] p-6 sm:p-8">
               <p className="text-[22px] font-semibold">{t.includedT}</p>
@@ -231,8 +232,8 @@ export function HomePricing({ locale, h2, compareHref }: { locale: Locale; h2: s
               ))}
             </ul>
           </div>
-        </div>
-        <div className="mt-6 text-center"><Link href={compareHref} className={`rounded text-[16px] font-semibold underline-offset-4 hover:underline ${focus}`}>{t.compare}</Link></div>
+        </div>}
+        {compareHref && <div className="mt-6 text-center"><Link href={compareHref} className={`rounded text-[16px] font-semibold underline-offset-4 hover:underline ${focus}`}>{t.compare}</Link></div>}
       </div>
     </section>
   );
