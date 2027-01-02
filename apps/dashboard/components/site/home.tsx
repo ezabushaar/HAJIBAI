@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { DemoTabs, HearButton } from "@/components/site/home-demo";
+import { HomePricing, HomeSteps } from "@/components/site/home-plans";
 import { LegacyAnchors } from "@/components/site/legacy-anchors";
 import { SiteShell } from "@/components/site/shell";
 import { Container, FAQ, Icon, LinkButton, display, focus, type IconName } from "@/components/site/ui";
-import { CLAIMS, planRows } from "@/lib/site/claims";
+import { CLAIMS } from "@/lib/site/claims";
 import { INDUSTRY_NAMES, localePath, type Locale } from "@/lib/site/nav";
 
 // Public home, v5 (Jan 2027): sell with things people can see and hear. A real photo-led hero
@@ -252,39 +253,8 @@ export function HomePage({ locale }: { locale: Locale }) {
         </Container>
       </section>
 
-      {/* How it works */}
-      <section id="how" className="scroll-mt-20 bg-sand py-16 sm:py-24">
-        <Container>
-          <h2 className={`text-center ${h2}`}>{c.howT}</h2>
-          <ol className="mt-12 grid gap-10 md:grid-cols-3">
-            {c.how.map(([icon, t, b], k) => (
-              <li key={t} className="text-center">
-                <span className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white text-ink shadow-sm"><Icon name={icon as IconName} className="h-7 w-7" /><span className="absolute -end-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-teal-500 text-[13px] font-bold text-ink">{k + 1}</span></span>
-                <p className="mt-5 text-[20px] font-semibold">{t}</p>
-                <p className="mx-auto mt-2 max-w-[28ch] text-[16px] text-slate">{b}</p>
-              </li>
-            ))}
-          </ol>
-        </Container>
-      </section>
-
-      {/* Pricing */}
-      <section id="pricing" className="scroll-mt-20 bg-white py-16 sm:py-24">
-        <Container>
-          <h2 className={`mx-auto max-w-[22ch] text-center ${h2}`}>{c.priceT}</h2>
-          <p className="mt-3 text-center text-[16px] text-slate">{CLAIMS.trial[locale]}</p>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {planRows(locale).map((p) => (
-              <Link key={p.key} href={`${ar ? "/ar" : ""}/signup?plan=${p.key}`} className={`rounded-2xl border border-line p-6 transition-colors hover:border-ink ${focus}`}>
-                <span className="block text-[16px] font-semibold">{p.name}</span>
-                <span className="mt-3 block"><bdi dir="ltr" className="text-[44px] font-bold leading-none tracking-[-0.04em] tabular-nums">{p.price}</bdi><span className="text-[15px] text-slate">{c.mo}</span></span>
-                <span className="mt-2 block text-[15px] text-slate"><bdi dir="ltr" className="tabular-nums">{p.calls}</bdi> {c.calls}</span>
-              </Link>
-            ))}
-          </div>
-          <div className="mt-8 text-center"><LinkButton href={L("/pricing")} variant="quiet">{c.compare}</LinkButton></div>
-        </Container>
-      </section>
+      <HomeSteps locale={locale} h2={h2} />
+      <HomePricing locale={locale} h2={h2} compareHref={L("/pricing")} />
 
       {/* FAQ */}
       <section id="faq" className="bg-canvas py-16 sm:py-24">

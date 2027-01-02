@@ -304,3 +304,9 @@ input[type="checkbox"].hj-switch:checked {
 .hj-prose a { color: #005f52; text-decoration: underline; text-underline-offset: 3px; }
 .hj-prose blockquote { border-inline-start: 3px solid #00b89c; background: #f5f6f2; padding: 14px 18px; border-radius: 0 12px 12px 0; }
 .hj-prose strong { font-weight: 650; }
+
+/* Home pricing slider */
+.hajib-range { -webkit-appearance: none; appearance: none; height: 8px; border-radius: 999px; background: linear-gradient(to right, var(--color-teal-500) var(--p), var(--color-neutral-200) var(--p)); }
+.hajib-range[style*="rtl"] { background: linear-gradient(to left, var(--color-teal-500) var(--p), var(--color-neutral-200) var(--p)); }
+.hajib-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 999px; background: #fff; border: 3px solid var(--color-ink); box-shadow: 0 2px 6px rgba(10,26,31,.25); cursor: pointer; }
+.hajib-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 999px; background: #fff; border: 3px solid var(--color-ink); cursor: pointer; }
