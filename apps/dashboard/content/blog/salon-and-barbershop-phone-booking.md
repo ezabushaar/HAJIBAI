@@ -2,6 +2,7 @@
 title: Phone Booking for Salons and Barbershops Without the Chaos
 description: How salons and barbershops can handle phone calls mid-service, take bookings correctly, answer price and walk-in questions, and set a clear phone policy.
 date: 2026-12-12
+updated: 2027-01-02
 tags: salons, barbershops, booking
 ---
 
@@ -147,8 +148,8 @@ If your shop serves an Arabic-speaking community, some clients will feel more co
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI is an AI phone receptionist that answers your shop's phone 24 hours a day, in English and Arabic, so you can keep your hands on your client. It says it is an AI in its first sentence on every call. It answers only from answers you approved, like your hours, your walk-in policy, your starting prices and your cancellation policy. When a caller asks something it has no approved answer for, it takes a message with a callback number. It never guesses.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-Holidays and closures change the answer on that day only. Calls are not recorded, and you see a written summary of each call, so you can call clients back between services. Callers can speak Arabic, and your team reads every note in English. You can learn more on our [salons and barbershops page](/for/salons).
+With Google Calendar or Outlook connected, it can book open times. Otherwise, it takes the booking request for your team to confirm. Read more on our [salons page](/for/salons).
 
-Start a free trial, no card needed, at [https://hajib.ai/signup](https://hajib.ai/signup).
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

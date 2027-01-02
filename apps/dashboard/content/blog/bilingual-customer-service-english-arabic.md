@@ -2,6 +2,7 @@
 title: Bilingual Customer Service in English and Arabic for US Businesses
 description: How to serve callers in English and Arabic, with greetings, useful phrases, natural language switching, bilingual answers and notes your whole team can read.
 date: 2026-12-12
+updated: 2027-01-02
 tags: Arabic, bilingual service, phone answering
 ---
 
@@ -162,6 +163,8 @@ Not every Arabic speaker is Muslim, and not every Muslim speaks Arabic. Some cal
 
 ## How HAJIB.AI handles this
 
-[HAJIB.AI](/) is an AI phone receptionist that answers your business phone 24 hours a day in English and Arabic. Callers can switch language just by speaking it, and your team reads every note in English. It says it is an AI in its first sentence on every call and answers only from the answers you approved. When it has no approved answer, it takes a message with a callback number instead of guessing. Calls are not recorded; you see a written summary of each one. You can keep your current number and forward it. See how this works for [clinics](/for/clinics), [restaurants](/for/restaurants) and [masjids](/for/masjids).
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-If you want every caller served in the language they speak, start a free trial, no card needed, at https://hajib.ai/signup.
+Callers can switch between English and Arabic during the call, and you can listen to each voice before you choose one. Read more on our [voices page](/voices).
+
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

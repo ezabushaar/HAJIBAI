@@ -16,11 +16,6 @@ export const BLOG_POSTS: { slug: string; title: string; date: string }[] = [
     "date": "2026-12-12"
   },
   {
-    "slug": "after-hours-calls-hvac-plumbing",
-    "title": "After-Hours Emergency Calls for HVAC, Plumbing and Home Services",
-    "date": "2026-12-12"
-  },
-  {
     "slug": "ai-receptionist-vs-answering-service-vs-voicemail",
     "title": "AI Receptionist vs Answering Service vs Voicemail",
     "date": "2026-12-12"
@@ -46,18 +41,18 @@ export const BLOG_POSTS: { slug: string; title: string; date: string }[] = [
     "date": "2026-12-12"
   },
   {
-    "slug": "phone-call-privacy-recording-summaries",
-    "title": "Business Phone Privacy: Call Recordings vs Written Summaries",
-    "date": "2026-12-12"
-  },
-  {
     "slug": "call-forwarding-keep-your-business-number",
     "title": "Call Forwarding for Small Business Owners, Explained",
     "date": "2026-12-12"
   },
   {
-    "slug": "holiday-hours-phone-message",
-    "title": "Holiday Hours and Closures Callers Always Get Right",
+    "slug": "restaurant-catering-inquiries-by-phone",
+    "title": "Capture Catering Inquiries and Follow Up",
+    "date": "2026-12-12"
+  },
+  {
+    "slug": "after-hours-calls-hvac-plumbing",
+    "title": "Handling After-Hours Service Calls Safely",
     "date": "2026-12-12"
   },
   {
@@ -71,6 +66,11 @@ export const BLOG_POSTS: { slug: string; title: string; date: string }[] = [
     "date": "2026-12-12"
   },
   {
+    "slug": "wholesale-reorders-by-phone",
+    "title": "How to Capture Wholesale Reorders More Reliably",
+    "date": "2026-12-12"
+  },
+  {
     "slug": "get-a-local-business-phone-number",
     "title": "How to Get a Local Business Phone Number",
     "date": "2026-12-12"
@@ -81,18 +81,23 @@ export const BLOG_POSTS: { slug: string; title: string; date: string }[] = [
     "date": "2026-12-12"
   },
   {
+    "slug": "holiday-hours-phone-message",
+    "title": "How to Keep Your Phone Greeting Updated for Holidays",
+    "date": "2026-12-12"
+  },
+  {
+    "slug": "urgent-call-routing-small-business",
+    "title": "How to Route Urgent Business Calls",
+    "date": "2026-12-12"
+  },
+  {
     "slug": "set-up-ai-receptionist-in-an-afternoon",
-    "title": "How to Set Up an AI Receptionist in One Afternoon",
+    "title": "How to Set Up Your AI Receptionist",
     "date": "2026-12-12"
   },
   {
     "slug": "take-phone-messages-that-get-returned",
     "title": "How to Take a Phone Message That Actually Gets Returned",
-    "date": "2026-12-12"
-  },
-  {
-    "slug": "wholesale-reorders-by-phone",
-    "title": "How to Take Wholesale Reorders by Phone Without Mistakes",
     "date": "2026-12-12"
   },
   {
@@ -116,13 +121,13 @@ export const BLOG_POSTS: { slug: string; title: string; date: string }[] = [
     "date": "2026-12-12"
   },
   {
-    "slug": "urgent-call-routing-small-business",
-    "title": "Make Sure Urgent Calls Reach the Right Person",
+    "slug": "salon-and-barbershop-phone-booking",
+    "title": "Phone Booking for Salons and Barbershops Without the Chaos",
     "date": "2026-12-12"
   },
   {
-    "slug": "salon-and-barbershop-phone-booking",
-    "title": "Phone Booking for Salons and Barbershops Without the Chaos",
+    "slug": "phone-call-privacy-recording-summaries",
+    "title": "Phone Call Privacy: Audio, Transcripts and Summaries",
     "date": "2026-12-12"
   },
   {
@@ -143,11 +148,6 @@ export const BLOG_POSTS: { slug: string; title: string; date: string }[] = [
   {
     "slug": "should-ai-tell-callers-it-is-ai",
     "title": "Should an AI Receptionist Tell Callers It Is an AI?",
-    "date": "2026-12-12"
-  },
-  {
-    "slug": "restaurant-catering-inquiries-by-phone",
-    "title": "Turn Catering Phone Inquiries Into Booked Events",
     "date": "2026-12-12"
   }
 ];

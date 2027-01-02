@@ -1,7 +1,8 @@
 ---
-title: Business Phone Privacy: Call Recordings vs Written Summaries
-description: A practical guide to privacy on business calls: recordings versus written summaries, consent rules, minimal notes, who sees them, and sensitive details.
+title: Phone Call Privacy: Audio, Transcripts and Summaries
+description: A practical guide to privacy on business calls: audio recordings, transcripts and written summaries, consent rules, minimal notes, who sees them, and sensitive details.
 date: 2026-12-12
+updated: 2027-01-02
 tags: privacy, phone calls, small business
 ---
 
@@ -102,11 +103,11 @@ Some businesses get sensitive calls every day. Here is how to think about the mo
 
 ### Clinics and dental offices
 
-Patients may share health details without being asked. Your message should record only what is needed to call back and book. Clinics often have specific privacy duties for patient information, so confirm your process with whoever handles compliance for your practice. See [/for/clinics](/for/clinics) for how a phone receptionist fits into a front desk.
+Patients may share health details without being asked. Your message should record only what is needed to call back and book. Clinics often have specific privacy duties for patient information, so confirm your process with whoever handles compliance for your practice. See [clinics page](/for/clinics) for how a phone receptionist fits into a front desk.
 
 ### Law firms
 
-A caller describing a legal problem may assume it is confidential from the first word. Keep intake notes short until an attorney has spoken with them. Your state bar is the right place to ask about intake and confidentiality rules. See [/for/law-firms](/for/law-firms).
+A caller describing a legal problem may assume it is confidential from the first word. Keep intake notes short until an attorney has spoken with them. Your state bar is the right place to ask about intake and confidentiality rules. See [law firms page](/for/law-firms).
 
 ### Home services
 
@@ -114,7 +115,7 @@ Addresses, gate codes, and "nobody will be home until six" are all details a str
 
 ### Masjids and community centers
 
-Calls about funerals, family hardship or counseling deserve extra care. Route them to the right person and keep the note brief. See [/for/masjids](/for/masjids).
+Calls about funerals, family hardship or counseling deserve extra care. Route them to the right person and keep the note brief. See [masjids page](/for/masjids).
 
 ### When a caller asks you to delete something
 
@@ -146,6 +147,6 @@ If a provider cannot answer these clearly, that tells you something. Write down 
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI does not record calls. Instead, you see a short written summary of each call, in English, whether the caller spoke English or Arabic. The receptionist answers only from the answers you approved, and when it has no approved answer it takes a message with a callback number. That keeps each note focused on what your team needs to act, which fits the minimal-notes approach in this guide. You still decide who on your team follows up and how you store what you keep, and your own adviser is the right person to confirm the rules for your business.
+Call audio is not recorded. Hajib writes a short summary of each call, and when transcription is on, the full written transcript is saved in your dashboard. The receptionist answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. You decide who on your team can see calls. Our [Privacy notice](/legal/privacy) explains what is stored and which providers process call data. Your own adviser is the right person to confirm the rules for your business.
 
-You can start a free trial, no card needed, at [https://hajib.ai/signup](https://hajib.ai/signup).
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

@@ -2,6 +2,7 @@
 title: Business Phone Greeting Examples for Every Kind of Business
 description: What a great business phone greeting includes, how long it should be, and dozens of examples, including after-hours, holiday and English and Arabic versions.
 date: 2026-12-12
+updated: 2027-01-02
 tags: phone greetings, scripts, small business
 ---
 
@@ -204,6 +205,8 @@ The Arabic line means "thank you for calling, we will call you back soon."
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI is an AI phone receptionist for local businesses. It says it is an AI in its first sentence on every call, then answers from the answers you approved. Callers can speak English or Arabic and switch language just by speaking it, so you do not need a menu of language options. Business hours, holidays and closures change the answer on that day only, so your holiday message is never left up by mistake. Your team reads every note in English.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-Want a greeting that is right every day of the year? Start a free trial, no card needed, at https://hajib.ai/signup.
+You write the greeting and set business hours, holidays and closures in your dashboard, and Hajib uses the schedule you set. Read more on our [approved answers page](/features/knowledge).
+
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

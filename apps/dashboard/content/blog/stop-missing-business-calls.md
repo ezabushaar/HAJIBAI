@@ -1,7 +1,8 @@
 ---
 title: How a Small Business Stops Missing Phone Calls
-description: Why local businesses miss calls at rush hour, after hours and with full hands, and a practical plan to make sure every caller gets an answer.
+description: Why local businesses miss calls at rush hour, after hours and with full hands, and a practical plan to answer more of them.
 date: 2026-12-12
+updated: 2027-01-02
 order: 2
 tags: missed calls, phone answering, small business
 ---
@@ -136,7 +137,7 @@ A live person answers when you cannot. Good for businesses that need a human voi
 
 ### An AI phone receptionist
 
-Answers every call at any hour, gives callers answers you approved, and takes messages for everything else. Good for repetitive questions and after-hours calls. It needs clear, current answers from you, and some callers will always prefer to talk to a person.
+Handles the calls forwarded to it, including after hours, gives callers answers you approved, and takes messages for everything else. Good for repetitive questions and after-hours calls. It needs clear, current answers from you, and some callers will always prefer to talk to a person.
 
 Many businesses mix these. A common setup is staff answering during normal hours, with an answering option picking up when the line is busy and after closing.
 
@@ -162,8 +163,8 @@ Many businesses mix these. A common setup is staff answering during normal hours
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI is an AI phone receptionist built for local businesses like yours. It answers your business phone 24 hours a day in English and Arabic. It says it is an AI in its first sentence, answers only with the answers you approved, and when a caller asks something you have not covered, it takes a message with a callback number instead of guessing. Urgent calls are flagged and sent to the right person by email, and your hours, holidays and closures change what it says on that day only.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-You can keep your current number and forward it. Calls are not recorded; you get a written summary of each call, and your team reads every note in English even when the caller spoke Arabic. If you run a restaurant, see how it works during the rush on our [restaurants page](/for/restaurants), or for plumbers and HVAC teams, the [home services page](/for/home-services).
+Forward all calls, missed calls or after-hours calls, and Hajib answers the ones forwarded to it. Read more on our [call answering page](/features/call-answering).
 
-Ready to stop missing calls? Start a free trial, no card needed, at https://hajib.ai/signup.
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

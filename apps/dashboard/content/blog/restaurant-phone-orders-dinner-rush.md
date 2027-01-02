@@ -2,6 +2,7 @@
 title: How to Handle Restaurant Phone Orders During the Dinner Rush
 description: A practical plan for dinner rush phone calls: who answers, how to read orders back, quick answers to common questions, and a rush-hour script.
 date: 2026-12-12
+updated: 2027-01-02
 tags: restaurants, phone orders, dinner rush
 ---
 
@@ -144,8 +145,8 @@ Sometimes the honest answer is that you are too busy to take an order on the pho
 
 ## How HAJIB.AI handles this
 
-If you want help answering the phone during service, HAJIB.AI is an AI phone receptionist made for local businesses like yours. It answers your line 24 hours a day in English and Arabic, and it tells every caller in its first sentence that it is an AI. You write the answers once: your hours, whether your meat is halal, your delivery area, how to order online. It gives callers only the answers you approved. If a caller asks something you did not answer, it never guesses. It takes a message with a callback number and sends your team a short note.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-Your hours, holidays and closures change the answer on that day only, so a holiday closing does not mean rewriting everything. Calls are not recorded, and you see a written summary of each call. Callers can speak Arabic, and your team still reads every note in English. You can keep your current number and forward it to the HAJIB.AI number. You can see more on our [restaurants page](/for/restaurants).
+With phone orders turned on, it offers items and prices from your approved menu, reads the order back, and sends it to your team to confirm. It does not take payment. Read more on our [restaurants page](/for/restaurants).
 
-Start a free trial, no card needed, at [https://hajib.ai/signup](https://hajib.ai/signup).
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

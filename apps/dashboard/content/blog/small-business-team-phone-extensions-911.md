@@ -2,6 +2,7 @@
 title: A Team Phone System for a Small Business, Including 911
 description: Set up a small business team phone: extensions, direct numbers, transfers, callbacks from the business number, and a 911 address for every line.
 date: 2026-12-12
+updated: 2027-01-02
 tags: business phone, team, setup
 ---
 
@@ -129,13 +130,15 @@ Good providers answer these quickly and in plain words. If the 911 answer is vag
 
 ## How this looks by industry
 
-- **Restaurants:** one main number for orders, an extension for the manager, and a clear rule for catering inquiries. See [/for/restaurants](/for/restaurants).
-- **Home services:** a main number, an on-call extension for emergencies, and direct numbers for senior technicians if customers call them often. See [/for/home-services](/for/home-services).
-- **Real estate:** direct numbers make sense for agents whose numbers appear on signs. See [/for/real-estate](/for/real-estate).
-- **Wholesale:** extensions for each sales rep and one for the warehouse, so reorders reach the right desk. See [/for/wholesale](/for/wholesale).
+- **Restaurants:** one main number for orders, an extension for the manager, and a clear rule for catering inquiries. See [restaurants page](/for/restaurants).
+- **Home services:** a main number, an on-call extension for emergencies, and direct numbers for senior technicians if customers call them often. See [home services page](/for/home-services).
+- **Real estate:** direct numbers make sense for agents whose numbers appear on signs. See [real estate page](/for/real-estate).
+- **Wholesale:** extensions for each sales rep and one for the warehouse, so reorders reach the right desk. See [wholesale page](/for/wholesale).
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI includes a team phone: an extension for each person, optional direct local numbers, and calling from the browser. Each number is registered for 911 at the business address. The AI receptionist can answer your main line 24 hours a day in English and Arabic, give callers the answers you approved, and send your team a short written note for every other call. Urgent calls are flagged and sent to the right person by email. You can keep your current number and forward it to your HAJIB.AI number.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-You can start a free trial, no card needed, at [https://hajib.ai/signup](https://hajib.ai/signup).
+Besides the AI receptionist, the dashboard includes team lines: an extension for each person, optional direct local numbers, calling from the browser, and 911 address registration for each number. That registration is for calls your team places from those lines. Hajib's AI receptionist is not an emergency service and cannot send help. Read more on our [pricing page](/pricing).
+
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

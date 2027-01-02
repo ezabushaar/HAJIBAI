@@ -1,11 +1,12 @@
 ---
-title: How to Set Up an AI Receptionist in One Afternoon
-description: A step-by-step checklist to set up an AI receptionist in one afternoon: hours, top questions, messages, greeting, local number, tests and forwarding.
+title: How to Set Up Your AI Receptionist
+description: A step-by-step checklist to set up an AI receptionist: hours, top questions, messages, greeting, local number, tests and forwarding.
 date: 2026-12-12
+updated: 2027-01-02
 tags: ai receptionist, setup, checklist
 ---
 
-You have decided to let an AI receptionist answer your business phone, and now you are staring at a setup screen wondering where to start. The good news: most of the work is not technical. It is writing down things you already know, like your hours and the questions customers ask every day. This checklist walks you through one afternoon, from a blank page to a receptionist answering your calls, plus what to do in the first week.
+You have decided to let an AI receptionist answer your business phone, and now you are staring at a setup screen wondering where to start. The good news: most of the work is not technical. It is writing down things you already know, like your hours and the questions customers ask every day. This checklist walks you through it, from a blank page to a receptionist answering your calls, plus what to do in the first week.
 
 ## Before you start: block off the afternoon
 
@@ -40,12 +41,12 @@ Think about the last month of calls. What did people ask again and again? If you
 
 Common ones by industry:
 
-- **Restaurants:** hours, menu items, takeout, reservations, parking, catering. See [/for/restaurants](/for/restaurants).
-- **Clinics and dental offices:** new patients, insurance, appointments, location. See [/for/clinics](/for/clinics).
-- **Home services:** service area, emergency calls, estimates, scheduling. See [/for/home-services](/for/home-services).
-- **Salons and barbershops:** walk-ins, services, prices, booking. See [/for/salons](/for/salons).
-- **Auto repair:** what you fix, how soon you can look at a car, towing. See [/for/auto-repair](/for/auto-repair).
-- **Masjids and community centers:** prayer times, programs, hall bookings. See [/for/masjids](/for/masjids).
+- **Restaurants:** hours, menu items, takeout, reservations, parking, catering. See [restaurants page](/for/restaurants).
+- **Clinics and dental offices:** new patients, insurance, appointments, location. See [clinics page](/for/clinics).
+- **Home services:** service area, emergency calls, estimates, scheduling. See [home services page](/for/home-services).
+- **Salons and barbershops:** walk-ins, services, prices, booking. See [salons page](/for/salons).
+- **Auto repair:** what you fix, how soon you can look at a car, towing. See [auto repair page](/for/auto-repair).
+- **Masjids and community centers:** prayer times, programs, hall bookings. See [masjids page](/for/masjids).
 
 For each question, write a short answer, one or two sentences, in your own words. Read it out loud. If it sounds stiff, rewrite it the way you would say it at the counter.
 
@@ -178,6 +179,8 @@ After the first week, a weekly review is usually enough.
 
 ## How HAJIB.AI handles this
 
-The steps above follow how HAJIB.AI works. You write the answers once, get a local phone number, approve the receptionist and forward your line. Nothing reaches a caller until you approve it. The receptionist says it is an AI in its first sentence on every call, answers only from your approved answers, and takes a message with a callback number when it has none. Callers can speak English or Arabic and switch by speaking it, while your team reads every note in English. Urgent calls are flagged and sent to the right person by email, and holidays and closures change the answer on that day only. You can keep your current number.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-You can start a free trial, no card needed, at [https://hajib.ai/signup](https://hajib.ai/signup).
+Setup follows the steps in this guide: add your business information, try the receptionist in your browser, get a local number, and turn on forwarding when you are ready. Read more on our [call answering page](/features/call-answering).
+
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

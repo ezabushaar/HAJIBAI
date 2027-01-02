@@ -2,6 +2,7 @@
 title: Call Forwarding for Small Business Owners, Explained
 description: Keep your business number and forward calls to a new line or receptionist. Learn the forwarding types, how to test and undo them, and mistakes to avoid.
 date: 2026-12-12
+updated: 2027-01-02
 tags: call forwarding, business phone, setup
 ---
 
@@ -149,6 +150,8 @@ A few common patterns:
 
 ## How HAJIB.AI handles this
 
-With HAJIB.AI, an AI phone receptionist for local businesses, you can keep your current number and forward it to your HAJIB.AI number. Each plan includes a local number. You write your answers once, approve the receptionist, then forward your line using your carrier's steps. Nothing reaches a caller until you approve it. The receptionist says it is an AI in its first sentence, answers in English or Arabic from your approved answers only, and sends your team a short note for every other call.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-To try it with your own number, start a free trial with no card needed at [hajib.ai/signup](https://hajib.ai/signup).
+Every plan includes one local U.S. number. You can forward all calls, missed calls or after-hours calls, depending on your carrier, and turn forwarding off anytime. Number porting is not currently available. Read more on our [call answering page](/features/call-answering).
+
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

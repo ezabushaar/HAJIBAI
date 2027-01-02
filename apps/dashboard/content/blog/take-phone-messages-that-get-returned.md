@@ -2,6 +2,7 @@
 title: How to Take a Phone Message That Actually Gets Returned
 description: The fields every phone message needs, how to mark urgency and route it, a template you can copy, common mistakes, and how to close the loop with the caller.
 date: 2026-12-12
+updated: 2027-01-02
 tags: phone messages, customer service, how-to
 ---
 
@@ -188,6 +189,8 @@ Fill in "Called back by and when" and "Outcome." Mark the message done. This one
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI is an AI phone receptionist that takes messages this way on every call it cannot answer. It answers only from answers you approved, and when it has no answer it takes a message with a callback number instead of guessing. Urgent calls are flagged and sent to the right person by email. Callers can speak English or Arabic, and your team reads every note in English. Calls are not recorded; you see a written summary of each call. Even when your plan runs out of minutes, calls are still answered and the receptionist takes a message. See how this works for jobs and emergencies on our [home services page](/for/home-services), or for reorders on our [wholesale page](/for/wholesale).
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-Ready for messages that never get lost? Start a free trial, no card needed, at https://hajib.ai/signup.
+Each message comes with the caller's name, number and reason, and you can mark it handled or awaiting follow-up. Read more on our [messages and summaries page](/features/messages).
+
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

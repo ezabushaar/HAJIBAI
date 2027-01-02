@@ -2,6 +2,7 @@
 title: How to Get a Local Business Phone Number
 description: Why a local area code helps callers trust you, your options for getting one, what to set up on day one, and how to list your number the same way everywhere.
 date: 2026-12-12
+updated: 2027-01-02
 tags: business phone, local number, setup
 ---
 
@@ -171,6 +172,8 @@ If you are switching from an old number, keep the old one active for a while if 
 
 ## How HAJIB.AI handles this
 
-Every HAJIB.AI plan includes a local phone number. You write your answers once, approve the receptionist, and either share your new local number or keep your current number and forward it to your HAJIB.AI number. The receptionist answers 24 hours a day in English and Arabic, says it is an AI in its first sentence, and gives only the answers you approved. For your team, HAJIB.AI also offers an extension for each person, optional direct local numbers, each registered for 911 at the business address, and calling from the browser.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-To set up your local number today, start a free trial with no card needed at [hajib.ai/signup](https://hajib.ai/signup).
+Every plan includes one local U.S. number. In the dashboard you can also set up team lines with extensions and optional direct numbers, and register a 911 address for each number. That 911 registration is for calls your team places from those lines; Hajib's AI receptionist is not an emergency service. Read more on our [pricing page](/pricing).
+
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

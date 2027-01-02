@@ -2,6 +2,7 @@
 title: Answering "Do You Have It in Stock?" Without Leaving the Register
 description: How shops can handle stock questions and everyday phone calls without leaving customers at the counter, with hold policies, scripts and callback habits.
 date: 2026-12-12
+updated: 2027-01-02
 tags: retail, shops, phone answering
 ---
 
@@ -163,8 +164,8 @@ Walk new staff through a few sample calls. It takes a few minutes and saves many
 
 ## How HAJIB.AI handles this
 
-[HAJIB.AI](/for/retail) is an AI phone receptionist that answers your shop's phone 24 hours a day, in English and Arabic, so you can stay at the register. It says it is an AI in its first sentence and answers only from the answers you approved, such as your hours, location, parking, hold policy and return policy. Holidays and closures change the answer on that day only.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-It does not check your shelves or guess what is in stock. When a caller asks for a specific item, it takes a message with the item details and a callback number, and your team gets a short written note in English for every call. Calls are not recorded; you see a written summary instead. You can keep your current number and forward it.
+It does not see your stock. Stock questions become requests for your team to check and call back. Read more on our [shops and retail page](/for/retail).
 
-If you want to answer every caller without leaving the counter, start a free trial, no card needed, at https://hajib.ai/signup.
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

@@ -1,7 +1,8 @@
 ---
-title: After-Hours Emergency Calls for HVAC, Plumbing and Home Services
+title: Handling After-Hours Service Calls Safely
 description: How HVAC, plumbing and home service businesses can sort night calls, tell emergencies from routine jobs, decide who gets woken up, and talk to worried callers.
 date: 2026-12-12
+updated: 2027-01-02
 tags: home services, HVAC, plumbing
 ---
 
@@ -153,8 +154,8 @@ Be honest about after-hours charges if you have them. Tell the caller before you
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI is an AI phone receptionist that answers your business phone 24 hours a day, in English and Arabic. It says it is an AI in its first sentence on every call. It answers only from answers you approved, such as your service area, your hours, and the safety line telling callers in danger to call 911. It never guesses. When a caller needs something it has no approved answer for, it takes a message with a callback number.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-Urgent calls are flagged and sent to the right person by email, so your on-call tech hears about a burst pipe without having to answer every night call. Holidays and closures change the answer on that day only. Calls are not recorded, and you see a written summary of each call in the morning. You can keep your current number and forward it to the HAJIB.AI number. Read more on our [home services page](/for/home-services).
+For after-hours service calls, it can flag urgent requests and email your on-call person. It is not an emergency service, and callers in danger are told to call 911. Read more on our [home services page](/for/home-services).
 
-Start a free trial, no card needed, at [https://hajib.ai/signup](https://hajib.ai/signup).
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

@@ -1,7 +1,8 @@
 ---
-title: Turn Catering Phone Inquiries Into Booked Events
+title: Capture Catering Inquiries and Follow Up
 description: What to capture on the first catering call, who follows up and how fast, plus a catering inquiry checklist and phone script your restaurant can use today.
 date: 2026-12-12
+updated: 2027-01-02
 tags: restaurants, catering, phone calls
 ---
 
@@ -149,8 +150,8 @@ If you have a team member who speaks Arabic, make sure they know the catering ch
 
 ## How HAJIB.AI handles this
 
-Catering calls often come in when no one can talk. HAJIB.AI is an AI phone receptionist that answers your business phone 24 hours a day, in English and Arabic, and says it is an AI in its first sentence. You approve the answers it can give, such as whether you offer catering, which areas you deliver to, and whether your meat is halal. When a caller asks for something it has no approved answer for, like a custom quote, it takes a message with a callback number and sends your team a short note. It never guesses a price.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-Callers can switch between English and Arabic by speaking, and your catering owner reads every note in English. Calls are not recorded, and you see a written summary of each call, so the catering owner has the details in front of them before calling back. Learn more on our [restaurants page](/for/restaurants).
+Catering inquiries come to your team as messages with the date, head count and callback number, so your catering lead can quote and confirm. Read more on our [restaurants page](/for/restaurants).
 
-Try it with a free trial, no card needed, at [https://hajib.ai/signup](https://hajib.ai/signup).
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

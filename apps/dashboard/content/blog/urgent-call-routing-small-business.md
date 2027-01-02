@@ -1,7 +1,8 @@
 ---
-title: Make Sure Urgent Calls Reach the Right Person
+title: How to Route Urgent Business Calls
 description: Decide what counts as urgent, who gets alerted and how, set backups and after-hours rules, script what callers hear, and copy a simple urgent-call policy.
 date: 2026-12-12
+updated: 2027-01-02
 tags: urgent calls, call routing, after-hours
 ---
 
@@ -201,6 +202,8 @@ Repeat the test whenever you change staff, phone setup or hours.
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI is an AI phone receptionist that answers your business phone 24 hours a day in English and Arabic. Urgent calls are flagged and sent to the right person by email, so your on-call contact gets the details without anyone having to listen to a voicemail. The receptionist says it is an AI in its first sentence, answers only from the answers you approved, including your 911 line and your urgent and non-urgent scripts, and takes a message with a callback number for anything it has no answer for. Calls are not recorded; you see a written summary of each call. Your backup timing and on-call schedule are still yours to set and keep current.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-To make sure your urgent calls reach the right person, start a free trial with no card needed at [hajib.ai/signup](https://hajib.ai/signup).
+Priority calls are flagged and emailed to the people you choose, and Hajib can try a transfer to an available team member. It is not an emergency service. Read more on our [call routing page](/features/call-routing).
+
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

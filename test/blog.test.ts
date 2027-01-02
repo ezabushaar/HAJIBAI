@@ -5,7 +5,7 @@ import { buildAll, loadPosts, render } from "../apps/dashboard/scripts/build-blo
 
 type Post = { slug: string; title: string; description: string; date: string; tags: string[]; body: string; words: number };
 const posts = loadPosts() as Post[];
-const ALLOWED = /^(\/|\/for\/(restaurants|clinics|home-services|salons|auto-repair|real-estate|law-firms|masjids|retail|wholesale)|\/signup|\/blog(\/[a-z0-9-]+)?|https:\/\/hajib\.ai\/signup)(#[a-z0-9-]+)?$/;
+const ALLOWED = /^(\/|\/for\/(restaurants|clinics|home-services|salons|auto-repair|real-estate|law-firms|masjids|retail|wholesale)|\/features(\/(call-answering|call-routing|appointments|messages|knowledge))?|\/voices|\/pricing|\/demo|\/legal\/privacy|\/signup|\/blog(\/[a-z0-9-]+)?|https:\/\/hajib\.ai\/signup)(#[a-z0-9-]+)?$/;
 
 describe("blog", () => {
   it("has articles, each built and current", () => {

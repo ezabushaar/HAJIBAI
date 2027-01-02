@@ -2,10 +2,11 @@
 title: How to Write the Answers Your Phone Receptionist Gives
 description: Collect the questions callers really ask, write short spoken answers, decide what becomes a message, and keep it all current. Examples for many businesses.
 date: 2026-12-12
+updated: 2027-01-02
 tags: phone scripts, receptionist, how-to
 ---
 
-Whoever answers your phone, a new hire, an answering service or an AI receptionist, can only be as good as the answers you give them. Most businesses never write those answers down. They live in the owner's head, and every caller gets a slightly different version. This guide shows you how to build a simple answer sheet that sounds natural on the phone, stays accurate, and knows when to say "let me take a message."
+Whoever answers your phone, a new hire, an answering service or an AI receptionist, can only be as good as the answers you give them. Many businesses never write those answers down. They live in the owner's head, and every caller gets a slightly different version. This guide shows you how to build a simple answer sheet that sounds natural on the phone, stays accurate, and knows when to say "let me take a message."
 
 ## Why written answers matter
 
@@ -173,6 +174,8 @@ Out-of-date answers are worse than none. A caller who drives over because they w
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI is built around this exact idea. You write the answers once, approve them, and the receptionist answers only from what you approved. When a caller asks something you have not covered, it takes a message with a callback number instead of guessing, which shows you which answers to add next. Callers can speak English or Arabic, and your team reads every note in English. Business hours, holidays and closures change the answer on that day only, so you do not have to rewrite answers for a one-day closure.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-Ready to put your answer sheet to work? Start a free trial, no card needed, at https://hajib.ai/signup.
+You can add answers yourself, or let it read your website and suggest answers for you to review and approve. Read more on our [approved answers page](/features/knowledge).
+
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

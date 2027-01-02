@@ -26,7 +26,7 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
   const related = [...BLOG.filter((q) => q.slug !== p.slug && topicOf(q.slug) === topic), ...BLOG.filter((q) => q.slug !== p.slug && topicOf(q.slug) !== topic)].slice(0, 3);
   const url = `https://hajib.ai/blog/${p.slug}`;
   const ld = [
-    { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.description, datePublished: p.date, dateModified: p.date, mainEntityOfPage: url, url, wordCount: p.words, inLanguage: "en", author: { "@type": "Organization", name: "HAJIB.AI", url: "https://hajib.ai" }, publisher: { "@type": "Organization", name: "HAJIB.AI", url: "https://hajib.ai" } },
+    { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated, mainEntityOfPage: url, url, wordCount: p.words, inLanguage: "en", author: { "@type": "Organization", name: "HAJIB.AI", url: "https://hajib.ai" }, publisher: { "@type": "Organization", name: "HAJIB.AI", url: "https://hajib.ai" } },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: "https://hajib.ai" }, { "@type": "ListItem", position: 2, name: "Guides", item: "https://hajib.ai/blog" }, { "@type": "ListItem", position: 3, name: p.title, item: url }] },
   ];
   return (
@@ -37,7 +37,7 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
           <Crumbs items={[["Home", "/"], ["Guides", "/blog"], [topic]]} />
           <h1 className="mt-6 max-w-[24ch] text-[34px] font-bold leading-[1.08] tracking-[-0.04em] sm:text-[46px]">{p.title}</h1>
           <p className="mt-4 max-w-[65ch] text-[19px] leading-[1.6] text-slate">{p.description}</p>
-          <p className="mt-4 text-[15px] text-slate">HAJIB.AI, <time dateTime={p.date}>{date(p.date)}</time>, {p.minutes} min read</p>
+          <p className="mt-4 text-[15px] text-slate">HAJIB.AI, published <time dateTime={p.date}>{date(p.date)}</time>{p.updated !== p.date ? <>, updated <time dateTime={p.updated}>{date(p.updated)}</time></> : null}, {p.minutes} min read</p>
           <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,72ch)_240px] lg:justify-between">
             <div className="hj-prose" dangerouslySetInnerHTML={{ __html: p.html }} />
             <nav aria-label="On this page" className="hidden lg:block">

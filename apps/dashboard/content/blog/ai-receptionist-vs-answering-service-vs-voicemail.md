@@ -2,6 +2,7 @@
 title: AI Receptionist vs Answering Service vs Voicemail
 description: An honest comparison of voicemail, human answering services, AI receptionists and staff answering, with a checklist to pick what fits your business.
 date: 2026-12-12
+updated: 2027-01-02
 tags: AI receptionist, answering service, comparisons
 ---
 
@@ -181,6 +182,8 @@ Many small businesses settle on something like this:
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI is an AI phone receptionist for local businesses. It can answer the business phone 24 hours a day in English and Arabic, and you can use it alongside your own staff, so it covers the rush and after hours while your team handles the calls they are free to take. It says it is an AI in its first sentence, answers only from answers you approved, and takes a message with a callback number when it has no answer. Urgent calls are flagged and sent to the right person by email, calls are not recorded, and you see a written summary of each call. You can keep your current number and forward it.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-Want to try it with your own calls? Start a free trial, no card needed, at https://hajib.ai/signup.
+You can forward only the calls your team misses, or only after-hours calls, so it works alongside your staff. Read more on our [call answering page](/features/call-answering).
+
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

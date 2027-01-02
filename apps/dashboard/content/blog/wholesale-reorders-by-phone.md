@@ -1,7 +1,8 @@
 ---
-title: How to Take Wholesale Reorders by Phone Without Mistakes
+title: How to Capture Wholesale Reorders More Reliably
 description: A practical routine for wholesalers taking phone reorders from store owners, with what to capture, how to read orders back, pricing rules and confirmations.
 date: 2026-12-12
+updated: 2027-01-02
 tags: wholesale, distribution, phone orders
 ---
 
@@ -172,8 +173,8 @@ Walk through a few sample calls with new staff. It takes a few minutes and preve
 
 ## How HAJIB.AI handles this
 
-[HAJIB.AI](/for/wholesale) is an AI phone receptionist that answers your line 24 hours a day, in English and Arabic, even when the warehouse is loud. It says it is an AI in its first sentence on every call and answers only from the answers you approved, such as your hours, delivery days or how to open an account. It does not guess prices or anything else. When a caller asks something you have not approved, it takes a message with a callback number. A store owner can leave their reorder as a message, and your team reads a short written note in English, so you can call back, read the order back and confirm it.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-Urgent calls can be flagged and sent to the right person by email. Each person on your team can have an extension, and you can call from the browser. Calls are not recorded; you see a written summary of each one. You can keep your current number and forward it.
+It reads the reorder back to the caller and sends it to your team to check stock, price and account before anyone enters it. Read more on our [wholesale page](/for/wholesale).
 
-If you want every reorder call answered and written down, start a free trial, no card needed, at https://hajib.ai/signup.
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

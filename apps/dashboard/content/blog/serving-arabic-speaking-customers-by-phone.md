@@ -2,6 +2,7 @@
 title: Serving Arabic-Speaking Customers by Phone in the US
 description: A practical guide to greetings, dialects, names, trust and common questions when Arabic-speaking customers call your US business, with phrases to use.
 date: 2026-12-12
+updated: 2027-01-02
 tags: arabic, customer service, phone answering
 ---
 
@@ -22,7 +23,7 @@ Arabic phone conversations usually open with a greeting before any business. Ski
 - **السلام عليكم** (as-salamu alaykum): "Peace be upon you." The most common greeting, used by Muslims and understood by Arabic speakers everywhere.
 - **وعليكم السلام** (wa alaykum as-salam): "And upon you peace." The reply when someone greets you with as-salamu alaykum.
 - **مرحبا** (marhaba): "Hello." Friendly and neutral, fine for anyone.
-- **أهلا وسهلا** (ahlan wa sahlan): "Welcome." Warm and always appropriate.
+- **أهلا وسهلا** (ahlan wa sahlan): "Welcome." Warm and widely used.
 - **صباح الخير** (sabah al-khayr): "Good morning." The reply is **صباح النور** (sabah an-nur), "morning of light."
 - **مساء الخير** (masa' al-khayr): "Good evening." The reply is **مساء النور** (masa' an-nur).
 - **لحظة من فضلك** (lahza min fadlak): "One moment, please."
@@ -157,6 +158,8 @@ The staff member greeted properly, was honest about their limits, offered a real
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI is an AI phone receptionist for local businesses. Callers can speak English or Arabic and switch language just by speaking it, so the caller from the example above would be answered in Arabic the moment they used it. The receptionist says it is an AI in its first sentence on every call, and it answers only from the answers you approved. When it has no approved answer, it takes a message with a callback number instead of guessing. Your team reads every note in English, so you know exactly who called and what they need even if nobody on staff speaks Arabic. Calls are not recorded; you see a written summary of each call.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-If you serve Arabic-speaking customers and want every call answered warmly, day and night, start a free trial with no card needed at [hajib.ai/signup](https://hajib.ai/signup).
+Callers can switch between English and Arabic during the call, and you can listen to each voice before you choose one. Read more on our [voices page](/voices).
+
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

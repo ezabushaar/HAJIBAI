@@ -1,7 +1,8 @@
 ---
-title: Holiday Hours and Closures Callers Always Get Right
+title: How to Keep Your Phone Greeting Updated for Holidays
 description: Set weekly hours, one-off closures and holiday greetings so every caller hears the right answer, with sample messages and a yearly holiday checklist.
 date: 2026-12-12
+updated: 2027-01-02
 tags: business hours, holidays, phone greeting
 ---
 
@@ -164,6 +165,8 @@ Depending on who you serve and who works for you, you may also plan around Ramad
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI is an AI phone receptionist for local businesses. You set your business hours, holidays and closures once, and each one changes the answer on that day only, so callers hear your Thanksgiving closure on Thanksgiving and your regular hours the next morning, without anyone remembering to switch a greeting back. The receptionist answers 24 hours a day in English and Arabic, gives only the answers you approved, and turns any other question into a message with a callback number. You get a written summary of each call.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-If you want callers to always hear the right hours, start a free trial with no card needed at [hajib.ai/signup](https://hajib.ai/signup).
+Set holidays and closures ahead of time, and Hajib uses the hours you configured for each date. Read more on our [approved answers page](/features/knowledge).
+
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

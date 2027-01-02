@@ -2,6 +2,7 @@
 title: Running the Masjid Phone Line for Prayer Times and Programs
 description: A practical guide for masjids and Islamic centers on answering prayer time, Jumuah, Ramadan, nikah and janazah calls with care, day and night.
 date: 2026-12-12
+updated: 2027-01-02
 tags: masjids, community centers, phone answering
 ---
 
@@ -156,8 +157,8 @@ Take the name, phone number, date, time, type of event and expected number of gu
 
 ## How HAJIB.AI handles this
 
-[HAJIB.AI](/for/masjids) is an AI phone receptionist that answers your masjid's line 24 hours a day, in English and Arabic. Callers can switch language just by speaking it, and your team reads every note in English. It says it is an AI in its first sentence on every call and answers only from the answers your masjid approved, such as prayer times or Jumuah details. Any question without an approved answer, including religious questions, becomes a message with a callback number. It never guesses.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-Holidays and closures change the answer on that day only, which helps around Eid and special events. Calls you mark as urgent, like a janazah, are flagged and sent to the right person by email. Calls are not recorded; you see a written summary of each one. You can keep your current number and forward it.
+It shares prayer times and programs from the schedule you approve, and passes religious questions and hall requests to your office. Read more on our [masjids page](/for/masjids).
 
-If you want every call to your masjid answered, day and night, start a free trial, no card needed, at https://hajib.ai/signup.
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

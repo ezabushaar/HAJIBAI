@@ -2,6 +2,7 @@
 title: How to Turn Real Estate Sign Calls Into Real Leads
 description: A practical guide for agents and brokerages on answering sign calls and listing inquiries fast, asking the right questions and following up well.
 date: 2026-12-12
+updated: 2027-01-02
 tags: real estate, lead follow-up, phone answering
 ---
 
@@ -137,8 +138,8 @@ Keep a simple record of every lead and every attempt. A spreadsheet works. So do
 
 ## How HAJIB.AI handles this
 
-[HAJIB.AI](/for/real-estate) is an AI phone receptionist that answers your business line 24 hours a day, in English and Arabic. It says it is an AI in its first sentence on every call, then answers only from the answers you approved, such as your office hours or how showings are scheduled. When a caller asks something you have not approved, like whether an offer would be accepted, it does not guess. It takes a message with a callback number, and your team gets a short written note in English for every call.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-You can mark certain calls as urgent so they are sent to the right person by email, and give each agent an extension or a direct local number. Calls are not recorded; you see a written summary of each call instead. You can keep your current number and forward it, so your sign riders do not need to change.
+It answers from the listing facts you approve and sends showing requests and callback details to your agents to confirm. Read more on our [real estate page](/for/real-estate).
 
-If you want every sign call answered while you are busy showing homes, start a free trial, no card needed, at https://hajib.ai/signup.
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

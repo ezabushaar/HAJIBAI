@@ -2,6 +2,7 @@
 title: How a Small Law Firm Should Handle New Client Intake Calls
 description: A practical intake call guide for small law firms covering what to capture, conflict checks, what never to say, urgent calls and follow-up.
 date: 2026-12-12
+updated: 2027-01-02
 tags: law firms, client intake, phone answering
 ---
 
@@ -160,8 +161,8 @@ Print this, adjust it to your practice, and have your attorneys approve every li
 
 ## How HAJIB.AI handles this
 
-[HAJIB.AI](/for/law-firms) is an AI phone receptionist that answers your firm's line 24 hours a day, in English and Arabic. It tells every caller it is an AI in its first sentence, and it only gives answers your firm has approved, like your office hours, your practice areas or how consultations are scheduled. It does not guess. A question without an approved answer, including any request for legal advice, becomes a message with a callback number, and your team reads a short written note in English for every call.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-You can choose which calls are urgent so they are sent to the right attorney by email. Calls are not recorded; you see a written summary instead. You can keep your current number and forward it.
+For law firms, it collects basic contact details and a brief, non-confidential inquiry for your staff to review. It does not give legal advice, run conflict checks or promise a callback. Read more on our [law firms page](/for/law-firms).
 
-If you want every new client call answered, even after hours, start a free trial, no card needed, at https://hajib.ai/signup.
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

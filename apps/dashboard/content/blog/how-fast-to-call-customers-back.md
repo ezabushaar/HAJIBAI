@@ -2,6 +2,7 @@
 title: How Fast Should You Call Customers Back? A Callback Guide
 description: Practical callback rules for small businesses: how fast to return each kind of call, who owns it, what to say, and how to keep track of every promise.
 date: 2026-12-12
+updated: 2027-01-02
 tags: callbacks, customer service, small business
 ---
 
@@ -23,7 +24,7 @@ A caller placing an order is ready to buy right now. If they cannot reach you, t
 
 - Aim to call back as soon as the current rush allows, ideally within the same hour.
 - If the order window has passed (they wanted lunch and it is now three o'clock), still call. Apologize, and offer to help next time.
-- If you run a restaurant, see how this fits your service at [/for/restaurants](/for/restaurants).
+- If you run a restaurant, see how this fits your service at [restaurants page](/for/restaurants).
 
 ### Emergencies and urgent problems
 
@@ -32,7 +33,7 @@ A burst pipe at night, no heat in winter, a car that will not start on the highw
 - Call back right away, or have a clear on-call person who does.
 - If you cannot help, say so quickly and, if you can, point them to someone who can. They will remember that.
 - For anything involving health or danger, make sure your voicemail and your website tell people to call 911 for emergencies. Your callback is not a substitute for emergency services.
-- Home service businesses can read more at [/for/home-services](/for/home-services).
+- Home service businesses can read more at [home services page](/for/home-services).
 
 ### Sales leads and new client inquiries
 
@@ -40,7 +41,7 @@ A person asking for a quote, a listing, a consultation or a first appointment is
 
 - Call back the same business day, and sooner if you can.
 - If the lead came in after hours, make it the first call of the next morning.
-- Real estate agents and law firms in particular live on these calls. See [/for/real-estate](/for/real-estate) and [/for/law-firms](/for/law-firms).
+- Real estate agents and law firms in particular live on these calls. See [real estate page](/for/real-estate) and [law firms page](/for/law-firms).
 
 ### General questions
 
@@ -182,6 +183,8 @@ A few ways to get there:
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI is an AI receptionist that answers your business phone 24 hours a day in English and Arabic. It answers only with the answers you approved. When a caller asks something you have not given it an answer for, it takes a message with a callback number instead of guessing, and your team gets a short written note for every call, in English. Urgent calls are flagged and sent to the right person by email, which helps your on-call person know which callback cannot wait. Your callback log starts with a clear note instead of a garbled voicemail.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-You can start a free trial, no card needed, at [https://hajib.ai/signup](https://hajib.ai/signup).
+Priority calls are flagged and emailed to the people you choose, so your team can see which callbacks to make first. Read more on our [messages and summaries page](/features/messages).
+
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

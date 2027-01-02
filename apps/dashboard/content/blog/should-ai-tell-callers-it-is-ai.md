@@ -2,6 +2,7 @@
 title: Should an AI Receptionist Tell Callers It Is an AI?
 description: Why an AI receptionist should say it is an AI, how honest disclosure sounds on a real call, how callers react, and how to offer a person when they want one.
 date: 2026-12-12
+updated: 2027-01-02
 tags: ai receptionist, trust, customer experience
 ---
 
@@ -71,7 +72,7 @@ Callers with a simple question usually just ask it. Hours, location, parking, wh
 
 ### "Can I talk to a real person?"
 
-Some callers prefer a human, and that is fine. The worst thing an AI can do is argue or loop. The right move is to accept the request gracefully and take a message so a person calls back. More on that below.
+Some callers prefer a human, and that is fine. The worst thing an AI can do is argue or loop. The right move is to accept the request gracefully: transfer the call to an available person if that's set up, or take a message so a person calls back. More on that below.
 
 ### Testing it
 
@@ -126,6 +127,8 @@ Disclosure is the first sentence. Everything after it either confirms the caller
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI says it is an AI in its first sentence on every call. It answers only from the answers you approved, and when a caller asks something it has no approved answer for, it takes a message with a callback number instead of guessing. Your team gets a short written note for every call, so a caller who wants a person can be called back by one. Callers can speak English or Arabic and switch language just by speaking it, and your team reads every note in English. Urgent calls are flagged and sent to the right person by email. Industry pages such as [/for/clinics](/for/clinics) and [/for/masjids](/for/masjids) show how this looks for different businesses.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-You can try it with a free trial, no card needed, at [https://hajib.ai/signup](https://hajib.ai/signup).
+If a caller asks for a person, Hajib can transfer the call to an available team member you've set up, or take a message if no one answers. Read more on our [call routing page](/features/call-routing).
+
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

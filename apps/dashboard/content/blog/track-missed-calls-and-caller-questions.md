@@ -2,6 +2,7 @@
 title: How to Track Missed Calls and Caller Questions Without Fancy Tools
 description: A simple way to measure your business phone: track missed calls, top questions, callbacks owed and peak times, then turn them into better answers.
 date: 2026-12-12
+updated: 2027-01-02
 tags: missed calls, operations, small business
 ---
 
@@ -140,7 +141,7 @@ Once you know when calls pile up, you can plan for it:
 - Move tasks that need full attention, like inventory or paperwork, into the quiet hours.
 - Decide what happens after hours: voicemail with clear hours, an on-call person, or a receptionist that takes messages.
 
-Look at your notes by industry, too. A restaurant may see a wave just before dinner ([/for/restaurants](/for/restaurants)). An auto repair shop may get most calls first thing in the morning ([/for/auto-repair](/for/auto-repair)). A salon may get booking calls in the evening, after the salon is closed ([/for/salons](/for/salons)). Your log will show your own pattern.
+Look at your notes by industry, too. A restaurant may see a wave just before dinner ([restaurants page](/for/restaurants)). An auto repair shop may get most calls first thing in the morning ([auto repair page](/for/auto-repair)). A salon may get booking calls in the evening, after the salon is closed ([salons page](/for/salons)). Your log will show your own pattern.
 
 ## A monthly look at the bigger picture
 
@@ -164,6 +165,8 @@ Write two or three sentences about what you found and keep them with your log. O
 
 ## How HAJIB.AI handles this
 
-If writing every call down by hand is the part that never sticks, HAJIB.AI can take care of it. It answers your business phone 24 hours a day in English and Arabic, gives callers only the answers you approved, and sends your team a short written note for every other call, in English. Calls are not recorded, and you see a written summary of each call, which makes your weekly review much easier: the reasons people called are already written down. When a question comes up that you have no approved answer for, it takes a message with a callback number, which shows you exactly which answer to write next.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-You can start a free trial, no card needed, at [https://hajib.ai/signup](https://hajib.ai/signup).
+Your dashboard lists the calls it answers, each with a summary, and saves questions it couldn't answer for you to review. Read more on our [messages and summaries page](/features/messages).
+
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

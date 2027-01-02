@@ -28,7 +28,7 @@ export function parsePost(file, text) {
   const words = body.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
   // order: optional, lower first among posts of the same date (the general guides lead the list).
   const order = meta.order ? Number(meta.order) : 100;
-  return { slug, title: meta.title, description: meta.description, date: meta.date, tags, body, words, order };
+  return { slug, title: meta.title, description: meta.description, date: meta.date, updated: meta.updated ?? meta.date, tags, body, words, order };
 }
 
 // Inline marks: links, bold, italic. Text is escaped first; only these marks become HTML.
@@ -211,7 +211,7 @@ function postPage(p, all) {
   const url = `${SITE}/blog/${p.slug}`;
   const { html, toc } = render(p.body);
   const ld = [
-    { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.description, datePublished: p.date, dateModified: p.date, mainEntityOfPage: url, url, image: `${SITE}/share.jpg`, wordCount: p.words, keywords: p.tags.join(", "), inLanguage: "en", author: { "@type": "Organization", name: "HAJIB.AI", url: SITE }, publisher: { "@type": "Organization", name: "HAJIB.AI", url: SITE } },
+    { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated, mainEntityOfPage: url, url, image: `${SITE}/share.jpg`, wordCount: p.words, keywords: p.tags.join(", "), inLanguage: "en", author: { "@type": "Organization", name: "HAJIB.AI", url: SITE }, publisher: { "@type": "Organization", name: "HAJIB.AI", url: SITE } },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: SITE }, { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE}/blog` }, { "@type": "ListItem", position: 3, name: p.title, item: url }] },
   ];
   const extra = ld.map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`).join("\n") + "\n";
@@ -267,8 +267,8 @@ export function buildAll() {
   const files = new Map();
   // The blog pages are React pages (app/(main)/blog) with the shared site header and footer; this
   // script writes their content, rendered from the small Markdown below, into lib/blog-content.ts.
-  const content = all.map((p) => { const { html, toc } = render(p.body); return { slug: p.slug, title: p.title, description: p.description, date: p.date, tags: p.tags, words: p.words, minutes: minutes(p.words), html, toc }; });
-  files.set("lib/blog-content.ts", `// Written by scripts/build-blog.mjs from content/blog. Do not edit by hand.\nexport type BlogPost = { slug: string; title: string; description: string; date: string; tags: string[]; words: number; minutes: number; html: string; toc: { id: string; text: string }[] };\nexport const BLOG: BlogPost[] = ${JSON.stringify(content, null, 1)};\n`);
+  const content = all.map((p) => { const { html, toc } = render(p.body); return { slug: p.slug, title: p.title, description: p.description, date: p.date, updated: p.updated, tags: p.tags, words: p.words, minutes: minutes(p.words), html, toc }; });
+  files.set("lib/blog-content.ts", `// Written by scripts/build-blog.mjs from content/blog. Do not edit by hand.\nexport type BlogPost = { slug: string; title: string; description: string; date: string; updated: string; tags: string[]; words: number; minutes: number; html: string; toc: { id: string; text: string }[] };\nexport const BLOG: BlogPost[] = ${JSON.stringify(content, null, 1)};\n`);
   files.set(
     "lib/blog-posts.ts",
     `// Written by scripts/build-blog.mjs from content/blog. Do not edit by hand.\nexport const BLOG_POSTS: { slug: string; title: string; date: string }[] = ${JSON.stringify(all.map(({ slug, title, date }) => ({ slug, title, date })), null, 2)};\n`,

@@ -2,6 +2,7 @@
 title: What Is an AI Phone Receptionist and How Does It Work?
 description: A plain-language guide to AI phone receptionists: what happens on a call, what one should and should not do, and the questions to ask before you choose.
 date: 2026-12-12
+updated: 2027-01-02
 order: 1
 tags: AI receptionist, phone answering, guides
 ---
@@ -12,7 +13,7 @@ You keep hearing about AI phone receptionists, and you are not sure what they ac
 
 An AI phone receptionist is software that answers your business phone, talks with the caller in a natural voice, and handles the call the way you set it up. It can answer common questions, take messages, and alert your team when something is urgent.
 
-It is not a person, and a good one does not pretend to be. It is closer to a very patient front desk assistant who only knows what you taught it, never gets tired, and never puts a caller on hold because another line is ringing.
+It is not a person, and a good one does not pretend to be. It is closer to a very patient front desk assistant who only knows what you taught it and can handle routine forwarded calls even when your team is busy. It doesn't put a caller on hold because another line is ringing.
 
 ## What happens on a call, step by step
 
@@ -134,8 +135,8 @@ It may be a weaker fit if most of your calls need deep, case-by-case judgment, o
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI is an AI phone receptionist for local businesses. It says it is an AI in its first sentence on every call and answers only from answers you approved. When it has no approved answer, it takes a message with a callback number instead of guessing. Callers can speak English or Arabic and switch by speaking the other language, and your team reads every note in English.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-Urgent calls are flagged and sent to the right person by email. Business hours, holidays and closures change the answer on that day only. Calls are not recorded; you see a written summary of each call. Nothing reaches a caller until you approve the receptionist, and you can keep your current number and forward it. You can see how this works for patient calls on our [clinics page](/for/clinics) or for new client calls on the [law firms page](/for/law-firms).
+You can talk to it in a live demo in your browser before you sign up. Read more on our [live demo](/demo).
 
-Want to hear it for yourself? Start a free trial, no card needed, at https://hajib.ai/signup.
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

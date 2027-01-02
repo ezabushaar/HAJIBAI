@@ -1,7 +1,8 @@
 ---
 title: How to Tame the Clinic and Dental Office Front Desk Phone
-description: A guide to clinic and dental front desk calls: common patient questions, what staff should never answer, privacy, and triage for urgent calls.
+description: A guide to clinic and dental front desk calls: common patient questions, what staff should never answer, privacy, and a process for urgent calls.
 date: 2026-12-12
+updated: 2027-01-02
 tags: clinics, dental offices, front desk
 ---
 
@@ -93,7 +94,7 @@ Some practical habits help no matter what the exact rules say:
 - Keep voicemails short and general unless your adviser has approved more.
 - Turn computer screens away from the waiting room.
 
-## Triage for urgent calls
+## Handling urgent calls
 
 Some calls cannot wait for a callback at the end of the day. The front desk does not decide what is medically urgent, but it does need a clear, written process so urgent calls reach the right person quickly. Write this process with your providers, and review it with them at least once a year.
 
@@ -105,7 +106,7 @@ Your front desk should know a short list of situations where the only right answ
 
 ### Step two: urgent but not an emergency
 
-Agree with your providers which situations need a same-day callback from a clinician. For a dental office, this might include severe pain, swelling, a knocked-out tooth, or bleeding that will not stop. For a medical clinic, your providers will have their own list. The front desk does not judge how serious the problem is. It simply recognizes words on the list and follows the process.
+Agree with your providers which situations need a same-day callback from a clinician. For a dental office, this might include severe pain, swelling, a knocked-out tooth, or bleeding that will not stop. For a medical clinic, your providers will have their own list. The front desk does not judge how serious the problem is. It simply recognizes words on the list and follows the process. If you use an AI receptionist, don't ask it to triage. Have it tell anyone with an emergency to call 911, and send everything else to your staff.
 
 1. Take the caller's name, date of birth and callback number, and read the number back.
 2. Write down what the caller says is happening, in their own words.
@@ -137,8 +138,8 @@ Put these steps in place this week:
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI is an AI phone receptionist that can answer your office phone 24 hours a day, in English and Arabic. It says it is an AI in its first sentence on every call. It answers only from the answers you approved, such as your hours, directions, parking and accepted insurance plans. It does not give medical advice. A question with no approved answer becomes a message with a callback number, never a guess, and urgent calls are flagged and sent to the right person on your team by email.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-Holidays and closures change the answer on that day only. Calls are not recorded, and you see a written summary of each call. Patients who prefer Arabic can speak Arabic, while your team reads every note in English. Check with your compliance adviser about how any phone service fits your office's privacy rules. You can read more on our [clinics and dental offices page](/for/clinics).
+Hajib is not HIPAA compliant and does not sign a BAA. Use it only for general office information such as hours and directions, don't use it to handle patient health information, and check with your compliance adviser before forwarding patient calls. Read more on our [clinics page](/for/clinics).
 
-Start a free trial, no card needed, at [https://hajib.ai/signup](https://hajib.ai/signup).
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

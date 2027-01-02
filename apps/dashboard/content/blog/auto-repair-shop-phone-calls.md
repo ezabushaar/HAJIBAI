@@ -2,6 +2,7 @@
 title: Auto Repair Shop Phone Calls: A Workflow for a Busy Bay
 description: How auto repair shops can handle estimate questions, "is my car ready" calls, towing and breakdowns, and what to capture and never promise over the phone.
 date: 2026-12-12
+updated: 2027-01-02
 tags: auto repair, phone calls, workflow
 ---
 
@@ -162,8 +163,8 @@ Here is a simple workflow you can put in place this week.
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI is an AI phone receptionist that answers your shop's phone 24 hours a day, in English and Arabic, so you can keep working on the car in front of you. It says it is an AI in its first sentence on every call. It gives callers only the answers you approved, such as your hours, your oil change price, your diagnostic fee and your towing information. When a caller asks something it has no approved answer for, like the price of a repair, it does not guess. It takes a message with a callback number, and your team gets a short note.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-Urgent calls, like a breakdown, are flagged and sent to the right person by email. Holidays and closures change the answer on that day only. Calls are not recorded, and you see a written summary of each call. You can keep your current number and forward it to the HAJIB.AI number. Learn more on our [auto repair page](/for/auto-repair).
+It can share the prices you approve, like an oil change, and pass repair questions to your team. It does not diagnose problems. Read more on our [auto repair page](/for/auto-repair).
 
-Start a free trial, no card needed, at [https://hajib.ai/signup](https://hajib.ai/signup).
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).

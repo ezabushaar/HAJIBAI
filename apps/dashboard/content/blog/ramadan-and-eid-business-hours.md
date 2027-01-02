@@ -2,6 +2,7 @@
 title: Ramadan and Eid Hours for Restaurants, Shops and Masjids
 description: How to plan Ramadan and Eid hours, announce them by phone, website and signs, handle the iftar and suhoor rush, and copy sample messages in English and Arabic.
 date: 2026-12-12
+updated: 2027-01-02
 tags: ramadan, business hours, community
 ---
 
@@ -162,6 +163,8 @@ Use this a few weeks before Ramadan:
 
 ## How HAJIB.AI handles this
 
-HAJIB.AI is an AI phone receptionist that answers your business phone 24 hours a day in English and Arabic. You can set business hours, holidays and closures, and each one changes the answer on that day only, so your Eid closure is announced on Eid and your regular hours come back on their own after. The receptionist answers only from the answers you approved, like your iftar cutoff or Taraweeh time, and a question with no approved answer becomes a message with a callback number. Your team reads every note in English.
+HAJIB.AI is an AI receptionist for local businesses. It answers the calls you forward to it, in English or Arabic, and says it is an AI assistant at the start of each call. It answers using the business information you review and approve, and when it doesn't have an answer, it can take a message with a callback number. If a caller needs a person, it can transfer the call to an available team member, or take a message if no one picks up. Call audio is not recorded. You get a written summary of each call, and transcripts are saved when transcription is on.
 
-If you want every Ramadan and Eid call answered, even during the iftar rush, start a free trial with no card needed at [hajib.ai/signup](https://hajib.ai/signup).
+Set Ramadan hours and Eid closures ahead of time, and Hajib uses the schedule you configured for each date. Read more on our [approved answers page](/features/knowledge).
+
+Start a free trial, 14 days or 50 calls with no credit card, at [hajib.ai/signup](/signup).
