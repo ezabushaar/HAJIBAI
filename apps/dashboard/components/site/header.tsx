@@ -102,7 +102,7 @@ export function SiteHeader({ locale, path, dark = false, plan }: { locale: Local
           <Link href={pricingLink(locale).href} className={`inline-flex h-11 items-center rounded-lg px-3 text-[15px] font-medium ${muted} ${f}`}>{pricingLink(locale).label}</Link>
         </nav>
         <div className="ms-auto hidden items-center gap-2 lg:flex">
-          <Link href={otherPath(locale, path)} hrefLang={locale === "en" ? "ar" : "en"} aria-label={w.langLabel} className={`inline-flex h-11 items-center rounded-lg px-3 text-[15px] font-medium ${muted} ${f}`} lang={locale === "en" ? "ar" : "en"}>{w.lang}</Link>
+          <Link href={otherPath(locale, path)} hrefLang={locale === "en" ? "ar" : "en"} title={w.langLabel} className={`inline-flex h-11 items-center rounded-lg px-3 text-[15px] font-medium ${muted} ${f}`} lang={locale === "en" ? "ar" : "en"}>{w.lang}</Link>
           <Link href={locale === "ar" ? "/ar/login" : "/login"} className={`inline-flex h-11 items-center rounded-lg px-3 text-[15px] font-medium ${muted} ${f}`}>{w.signIn}</Link>
           <Link href={signup} className={`inline-flex h-11 items-center rounded-xl px-4 text-[15px] font-semibold ${dark ? "bg-teal-500 text-ink hover:bg-teal-400" : "bg-ink text-white hover:bg-ink-2"} ${f}`}>{w.start}</Link>
         </div>
